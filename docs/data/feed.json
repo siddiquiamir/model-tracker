@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-11-28T14:37:50.703975+00:00",
-  "scan_completed_at": "2026-11-28T14:39:30.699505+00:00",
+  "generated_at": "2026-11-28T15:09:08.327388+00:00",
+  "scan_completed_at": "2026-11-28T15:10:55.869020+00:00",
   "github_user": "siddiquiamir",
   "stats": {
-    "stories": 371,
-    "leaks": 37,
+    "stories": 370,
+    "leaks": 36,
     "releases": 88,
     "stories_24h": 11,
     "sources_ok": 14,
-    "total_cards": 927,
+    "total_cards": 926,
     "new_in_this_scan": 0
   },
   "stories": [
@@ -23718,6 +23718,92 @@
       "x_post_text": "registry evidence, not a launch: claude-mythos-preview\nhttps://raw.githubusercontent.com/BerriAI/litellm/58a788a1d159397a9e6b70f9a2e0f9df740109de/model_prices_and_context_window.json"
     },
     {
+      "id": "story-gpt-6-luna-decisions",
+      "group": "gpt-6-luna-decisions",
+      "kind": "registry",
+      "open_weights": false,
+      "title": "GPT-6 Luna Decisions",
+      "provider_slug": "openai",
+      "provider_name": "OpenAI",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-11-18T15:49:48.742354+00:00",
+      "updated_at": "2026-11-26T15:27:23.455064+00:00",
+      "first_source": "LiteLLM commit-pinned registry",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "gpt-6-luna-decisions",
+          "name": "concentrate/gpt-6-luna-decisions"
+        }
+      ],
+      "sources": [
+        {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-11-18T15:49:48.742354+00:00",
+          "title": "gpt-6-luna-decisions",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/197afe4e4b470ccc49293df885e29aa2956f62f9/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "197afe4e4b470ccc49293df885e29aa2956f62f9",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/c7ca39cbdfdbf84a690248edbea18ea9f16bdb20bccad3ca9f3c1e10f70fd544.json.gz"
+        },
+        {
+          "label": "Registry Update",
+          "scanner": "models-dev-git",
+          "detected_at": "2026-11-26T15:27:23.455064+00:00",
+          "title": "gpt-6-luna-decisions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/a5443e4e38579b5f94c103cf5cd710d43f1a1571",
+          "backfill": false,
+          "build": "a5443e4e38579b5f94c103cf5cd710d43f1a1571",
+          "evidence_path": "data/intelligence/evidence/models-dev-git/d311e7e1f36a58ff8ce5cf9e7580e84073d3f0f825170e1c49015bd219df4ae0.json.gz"
+        }
+      ],
+      "source_count": 2,
+      "backfill": false,
+      "header": "REGISTRY UPDATE · OPENAI",
+      "card_ids": [
+        "intel-b378405442982efbefc8",
+        "intel-41f51a6fec6650e9e415"
+      ],
+      "event_label": "Registry update",
+      "intelligence_only": true,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "openrouter/openai/gpt-6-luna-decisions",
+          "family": "gpt-6-luna-decisions",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"openrouter/openai/gpt-6-luna-decisions\": {\"input_cost_per_token\": 1e-07, \"litellm_provider\": \"openrouter\", \"max_input_tokens\": 1050000, \"mode\": \"evaluation\", \"output_cost_per_token\": 0.0, \"source\": \"https://openrouter.ai/openai/gpt-6-luna-decisions\"}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "c7ca39cbdfdbf84a690248edbea18ea9f16bdb20bccad3ca9f3c1e10f70fd544",
+          "method": "structured registry",
+          "build": "197afe4e4b470ccc49293df885e29aa2956f62f9",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/197afe4e4b470ccc49293df885e29aa2956f62f9/model_prices_and_context_window.json",
+          "first_seen": "2026-11-18T15:47:20+00:00"
+        },
+        {
+          "id": "concentrate/gpt-6-luna-decisions",
+          "family": "gpt-6-luna-decisions",
+          "file_path": "providers/concentrate/models/gpt-6-luna-decisions.toml",
+          "file_sha256": "757d3f23c37511f6aa56217d19b49deb0103ed36e206fc44c202882570710e0e",
+          "excerpt": "{\"concentrate/gpt-6-luna-decisions\": {\"schema\": 2, \"v2_only\": true, \"base_model\": \"openai/gpt-6-luna\", \"base_model_omit\": [\"limit.input\"], \"type\": \"decision\", \"name\": \"GPT-6 Luna Decisions\", \"modalities\": {\"input\": [\"text\", \"image/png\", \"image/jpeg\", \"image/webp\", \"image/gif\"], \"output\": [\"decision\"]}, \"capabilities\": {\"structured_output\": true, \"temperature\": false, \"top_p\": false, \"tools\": {\"supported\": false}, \"reasoning\": {\"supported\": false}, \"cache\": {\"implicit\": {\"min_tokens\": 1024}}}, \"limit\": {\"context\": 600000, \"output\": 0}, \"api\": {\"systemone\": {\"sdk\": {\"aisdk\": \"@ai-sdk/typesafe-ai\", \"opencodeai\": \"@opencode/ai/providers/typesafe-ai/decisions\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.1, \"cache\": {\"read\": 0.01, \"write\": {\"30m\": 0.125}}, \"overrides\": [{\"when\": {\"context\": {\"gte\": 272000}}, \"price\": 0.2, \"cache\": {\"read\": 0.02, \"write\": {\"30m\": 0.25}}}]}, \"output\": {\"price\": 0, \"overrides\": [{\"when\": {\"context\": {\"gte\": 272000}}, \"price\": 0}]}}}}}",
+          "canonical_id": "openai/gpt-6-luna",
+          "provider": "openai",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/a5443e4e38579b5f94c103cf5cd710d43f1a1571/providers/concentrate/models/gpt-6-luna-decisions.toml",
+          "build": "a5443e4e38579b5f94c103cf5cd710d43f1a1571",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/a5443e4e38579b5f94c103cf5cd710d43f1a1571",
+          "first_seen": "2026-11-26T15:17:06+00:00"
+        }
+      ],
+      "x_post_text": "registry evidence, not a launch: gpt-6-luna-decisions\nhttps://raw.githubusercontent.com/BerriAI/litellm/197afe4e4b470ccc49293df885e29aa2956f62f9/model_prices_and_context_window.json"
+    },
+    {
       "id": "story-tev-1",
       "group": "tev-1",
       "kind": "registry",
@@ -31339,149 +31425,6 @@
       "candidate_only": false,
       "registry_evidence": [],
       "x_post_text": "🟠 LEAK: Kimi-K3.1-Pro-DSpark by Moonshot\n\nFirst detected 15 Nov 21:09 UTC in vLLM pull request\nCodename: dspark\n\nvia @StatsWire"
-    },
-    {
-      "id": "story-gpt-6-luna-decisions",
-      "group": "gpt-6-luna-decisions",
-      "kind": "leak",
-      "open_weights": false,
-      "title": "GPT-6 Luna Decisions",
-      "provider_slug": "unknown",
-      "provider_name": "concentrate",
-      "accent_color": "#10b981",
-      "detected_at": "2026-11-14T14:45:31.782160+00:00",
-      "updated_at": "2026-11-14T14:45:31.782160+00:00",
-      "first_source": "LiteLLM registry",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "gpt-6-luna-decisions",
-          "name": "concentrate/gpt-6-luna-decisions"
-        }
-      ],
-      "sources": [
-        {
-          "label": "LiteLLM registry",
-          "scanner": "litellm",
-          "detected_at": "2026-11-14T14:45:31.782160+00:00",
-          "title": "2 New Model(s) Added to LiteLLM",
-          "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        },
-        {
-          "label": "LiteLLM commit-pinned registry",
-          "scanner": "litellm-intelligence",
-          "detected_at": "2026-11-18T15:49:48.742354+00:00",
-          "title": "gpt-6-luna-decisions",
-          "url": "https://raw.githubusercontent.com/BerriAI/litellm/197afe4e4b470ccc49293df885e29aa2956f62f9/model_prices_and_context_window.json",
-          "backfill": false,
-          "build": "197afe4e4b470ccc49293df885e29aa2956f62f9",
-          "evidence_path": "data/intelligence/evidence/litellm-intelligence/c7ca39cbdfdbf84a690248edbea18ea9f16bdb20bccad3ca9f3c1e10f70fd544.json.gz"
-        },
-        {
-          "label": "Registry Update",
-          "scanner": "models-dev-git",
-          "detected_at": "2026-11-26T15:27:23.455064+00:00",
-          "title": "gpt-6-luna-decisions",
-          "url": "https://codeload.github.com/anomalyco/models.dev/zip/a5443e4e38579b5f94c103cf5cd710d43f1a1571",
-          "backfill": false,
-          "build": "a5443e4e38579b5f94c103cf5cd710d43f1a1571",
-          "evidence_path": "data/intelligence/evidence/models-dev-git/d311e7e1f36a58ff8ce5cf9e7580e84073d3f0f825170e1c49015bd219df4ae0.json.gz"
-        }
-      ],
-      "source_count": 3,
-      "backfill": false,
-      "header": "LEAK · CONCENTRATE",
-      "card_ids": [
-        "litellm-diff-9093411f",
-        "intel-b378405442982efbefc8",
-        "intel-41f51a6fec6650e9e415"
-      ],
-      "event_label": "Registry update",
-      "intelligence_only": false,
-      "candidate_only": false,
-      "registry_evidence": [
-        {
-          "id": "openrouter/openai/gpt-6-luna-decisions",
-          "family": "gpt-6-luna-decisions",
-          "file_path": "model_prices_and_context_window.json",
-          "excerpt": "{\"openrouter/openai/gpt-6-luna-decisions\": {\"input_cost_per_token\": 1e-07, \"litellm_provider\": \"openrouter\", \"max_input_tokens\": 1050000, \"mode\": \"evaluation\", \"output_cost_per_token\": 0.0, \"source\": \"https://openrouter.ai/openai/gpt-6-luna-decisions\"}}",
-          "provider": "unknown",
-          "provider_evidence": "Integration route is not lab ownership",
-          "file_sha256": "c7ca39cbdfdbf84a690248edbea18ea9f16bdb20bccad3ca9f3c1e10f70fd544",
-          "method": "structured registry",
-          "build": "197afe4e4b470ccc49293df885e29aa2956f62f9",
-          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/197afe4e4b470ccc49293df885e29aa2956f62f9/model_prices_and_context_window.json",
-          "first_seen": "2026-11-18T15:47:20+00:00"
-        },
-        {
-          "id": "concentrate/gpt-6-luna-decisions",
-          "family": "gpt-6-luna-decisions",
-          "file_path": "providers/concentrate/models/gpt-6-luna-decisions.toml",
-          "file_sha256": "757d3f23c37511f6aa56217d19b49deb0103ed36e206fc44c202882570710e0e",
-          "excerpt": "{\"concentrate/gpt-6-luna-decisions\": {\"schema\": 2, \"v2_only\": true, \"base_model\": \"openai/gpt-6-luna\", \"base_model_omit\": [\"limit.input\"], \"type\": \"decision\", \"name\": \"GPT-6 Luna Decisions\", \"modalities\": {\"input\": [\"text\", \"image/png\", \"image/jpeg\", \"image/webp\", \"image/gif\"], \"output\": [\"decision\"]}, \"capabilities\": {\"structured_output\": true, \"temperature\": false, \"top_p\": false, \"tools\": {\"supported\": false}, \"reasoning\": {\"supported\": false}, \"cache\": {\"implicit\": {\"min_tokens\": 1024}}}, \"limit\": {\"context\": 600000, \"output\": 0}, \"api\": {\"systemone\": {\"sdk\": {\"aisdk\": \"@ai-sdk/typesafe-ai\", \"opencodeai\": \"@opencode/ai/providers/typesafe-ai/decisions\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.1, \"cache\": {\"read\": 0.01, \"write\": {\"30m\": 0.125}}, \"overrides\": [{\"when\": {\"context\": {\"gte\": 272000}}, \"price\": 0.2, \"cache\": {\"read\": 0.02, \"write\": {\"30m\": 0.25}}}]}, \"output\": {\"price\": 0, \"overrides\": [{\"when\": {\"context\": {\"gte\": 272000}}, \"price\": 0}]}}}}}",
-          "canonical_id": "openai/gpt-6-luna",
-          "provider": "openai",
-          "provider_evidence": "Explicit canonical catalog mapping",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/a5443e4e38579b5f94c103cf5cd710d43f1a1571/providers/concentrate/models/gpt-6-luna-decisions.toml",
-          "build": "a5443e4e38579b5f94c103cf5cd710d43f1a1571",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/a5443e4e38579b5f94c103cf5cd710d43f1a1571",
-          "first_seen": "2026-11-26T15:17:06+00:00"
-        }
-      ],
-      "x_post_text": "🟠 LEAK: GPT-6 Luna Decisions by concentrate\n\nFirst detected 14 Nov 14:45 UTC in LiteLLM registry\nConfirmed by LiteLLM commit-pinned registry, Registry Update\n\nvia @StatsWire"
-    },
-    {
-      "id": "story-litellm-registry-vercel_ai_gateway-9093411f",
-      "group": "litellm-registry-vercel_ai_gateway-9093411f",
-      "kind": "registry",
-      "open_weights": false,
-      "title": "LiteLLM Vercel AI Gateway Registry Update — 1 Entry Detected",
-      "provider_slug": "openrouter",
-      "provider_name": "Vercel AI Gateway",
-      "accent_color": "#10b981",
-      "detected_at": "2026-11-14T14:45:31.782160+00:00",
-      "updated_at": "2026-11-14T14:45:31.782160+00:00",
-      "first_source": "LiteLLM registry",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "jev",
-          "name": "vercel_ai_gateway/typesafe-ai/jev"
-        }
-      ],
-      "sources": [
-        {
-          "label": "LiteLLM registry",
-          "scanner": "litellm",
-          "detected_at": "2026-11-14T14:45:31.782160+00:00",
-          "title": "2 New Model(s) Added to LiteLLM",
-          "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        }
-      ],
-      "source_count": 1,
-      "backfill": false,
-      "header": "REGISTRY UPDATE · VERCEL AI GATEWAY",
-      "card_ids": [
-        "litellm-diff-9093411f"
-      ],
-      "event_label": "",
-      "intelligence_only": false,
-      "candidate_only": false,
-      "registry_evidence": [],
-      "x_post_text": "🔵 REGISTRY UPDATE: LiteLLM Vercel AI Gateway Registry Update — 1 Entry Detected\n\nFirst detected 14 Nov 14:45 UTC in LiteLLM registry\n\nvia @StatsWire"
     },
     {
       "id": "story-gemini-4-carbon",
@@ -106508,46 +106451,6 @@
       "x_post_text": "🚨 VLLM PR DAY-0 MODEL ONBOARDING (OPEN)\nKimi-K3.1-Pro-DSpark (vLLM PR #67807) spotted in vLLM PR PR #67807 (open)!\n\n• Kimi-K3.1-Pro-DSpark (Kimi-K3.1-Pro-DSpark)\n\nEvidence: vllm-project/vllm/pull/67807\nSource: public GitHub pull request #67807 on vllm-project/vllm.\n\nTracked by @StatsWire"
     },
     {
-      "id": "litellm-diff-9093411f",
-      "category": "cli-sdk-diff",
-      "scanner": "litellm",
-      "header": "LITELLM MASTER REGISTRY DIFF · MULTI-PROVIDER",
-      "title": "2 New Model(s) Added to LiteLLM",
-      "subtitle": "Verified model_prices_and_context_window.json diff",
-      "build_label": "Registry Diff",
-      "build_transition": "+2 model keys",
-      "models": [
-        {
-          "id": "vercel_ai_gateway/openai/gpt-6-luna-decisions",
-          "name": "vercel_ai_gateway/openai/gpt-6-luna-decisions"
-        },
-        {
-          "id": "vercel_ai_gateway/typesafe-ai/jev",
-          "name": "vercel_ai_gateway/typesafe-ai/jev"
-        }
-      ],
-      "evidence": "BerriAI/litellm/model_prices_and_context_window.json",
-      "source_text": "official LiteLLM master pricing & context window registry.",
-      "disclaimer_1": "",
-      "disclaimer_2": "",
-      "provider_name": "LITELLM",
-      "provider_slug": "modelsdev",
-      "accent_color": "#10b981",
-      "links": [
-        {
-          "label": "LiteLLM JSON Registry",
-          "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-        },
-        {
-          "label": "LiteLLM Commits",
-          "url": "https://github.com/BerriAI/litellm/commits/main"
-        }
-      ],
-      "detected_at": "2026-11-14T14:45:31.782160+00:00",
-      "pricing": null,
-      "x_post_text": "🚨 LITELLM MASTER REGISTRY DIFF · MULTI-PROVIDER\n2 New Model(s) Added to LiteLLM spotted in Registry Diff +2 model keys!\n\n• vercel_ai_gateway/openai/gpt-6-luna-decisions (vercel_ai_gateway/openai/gpt-6-luna-decisions)\n• vercel_ai_gateway/typesafe-ai/jev (vercel_ai_gateway/typesafe-ai/jev)\n\nEvidence: BerriAI/litellm/model_prices_and_context_window.json\nSource: official LiteLLM master pricing & context window registry.\n\nTracked by @StatsWire"
-    },
-    {
       "id": "ag-acp-1.4.5-1.5.0-diff",
       "category": "desktop-diff",
       "scanner": "antigravity-acp",
@@ -106750,25 +106653,25 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-11-28T14:38:59.068451+00:00",
+      "last_attempt": "2026-11-28T15:10:23.683708+00:00",
       "status": "ok",
-      "last_success": "2026-11-28T14:38:59.326976+00:00",
+      "last_success": "2026-11-28T15:10:23.946589+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.259,
-      "latest_build": "37664e6178ba510b6fed68744386c22d5338227205b0153ee1433f5a98b2ccec",
-      "builds_retained": 246,
+      "duration_seconds": 0.263,
+      "latest_build": "8e3fa66e0cb7eb9d9590f97be68f6b7deea07662168c925196ce93a06f812d07",
+      "builds_retained": 247,
       "identifiers": 10455
     },
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-11-28T14:38:59.467720+00:00",
+      "last_attempt": "2026-11-28T15:10:24.087433+00:00",
       "status": "ok",
-      "last_success": "2026-11-28T14:38:59.777176+00:00",
+      "last_success": "2026-11-28T15:10:24.406029+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.31,
+      "duration_seconds": 0.319,
       "latest_build": "89813239c4dadc032818ea0567bb13795ad5ee5c",
       "builds_retained": 104,
       "identifiers": 7098
@@ -106776,12 +106679,12 @@
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-11-28T14:35:41.138330+00:00",
+      "last_attempt": "2026-11-28T15:00:54.704278+00:00",
       "status": "ok",
-      "last_success": "2026-11-28T14:35:41.569699+00:00",
+      "last_success": "2026-11-28T15:00:55.157297+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.432,
+      "duration_seconds": 0.454,
       "latest_build": "9287abb53f093e1fe5da4c675f398350f0e73faa",
       "builds_retained": 248,
       "identifiers": 11745
@@ -106789,21 +106692,21 @@
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": true,
-      "last_attempt": "2026-11-28T14:38:59.925389+00:00",
+      "last_attempt": "2026-11-28T15:10:24.554491+00:00",
       "status": "failed",
       "error_type": "ValueError",
-      "consecutive_failures": 5498,
-      "duration_seconds": 15.044
+      "consecutive_failures": 5508,
+      "duration_seconds": 15.546
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-11-28T14:39:14.975837+00:00",
+      "last_attempt": "2026-11-28T15:10:40.106828+00:00",
       "status": "ok",
-      "last_success": "2026-11-28T14:39:15.154209+00:00",
+      "last_success": "2026-11-28T15:10:40.355866+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.178,
+      "duration_seconds": 0.249,
       "latest_build": "3.15.14",
       "builds_retained": 5,
       "identifiers": 3340
@@ -106813,61 +106716,61 @@
     "npm": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-11-28T14:37:50.704042+00:00",
+      "last_attempt": "2026-11-28T15:09:08.327454+00:00",
       "status": "ok",
-      "last_success": "2026-11-28T14:37:52.230755+00:00",
+      "last_success": "2026-11-28T15:09:09.852193+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.527
+      "duration_seconds": 1.525
     },
     "antigravity-acp": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-11-28T14:37:52.230813+00:00",
+      "last_attempt": "2026-11-28T15:09:09.852249+00:00",
       "status": "ok",
-      "last_success": "2026-11-28T14:37:52.337726+00:00",
+      "last_success": "2026-11-28T15:09:10.015685+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.107
+      "duration_seconds": 0.163
     },
     "docs-registries": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-11-28T14:37:52.337761+00:00",
+      "last_attempt": "2026-11-28T15:09:10.015725+00:00",
       "status": "ok",
-      "last_success": "2026-11-28T14:37:59.714356+00:00",
+      "last_success": "2026-11-28T15:09:21.708380+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 7.377
+      "duration_seconds": 11.693
     },
     "high-alpha": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-11-28T14:37:59.714445+00:00",
+      "last_attempt": "2026-11-28T15:09:21.708456+00:00",
       "status": "ok",
-      "last_success": "2026-11-28T14:38:59.068394+00:00",
+      "last_success": "2026-11-28T15:10:23.683654+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 59.354,
+      "duration_seconds": 61.975,
       "subsources": {
         "cloud-billing": {
           "status": "failed",
-          "checked_at": "2026-11-28T14:37:59.982909+00:00",
+          "checked_at": "2026-11-28T15:09:22.153556+00:00",
           "reason": "HTTPError"
         },
         "cloud-billing-public": {
           "status": "ok",
-          "checked_at": "2026-11-28T14:38:10.186568+00:00",
+          "checked_at": "2026-11-28T15:09:32.419549+00:00",
           "reason": ""
         },
         "gemini-v1alpha": {
           "status": "disabled",
-          "checked_at": "2026-11-28T14:38:10.279054+00:00",
+          "checked_at": "2026-11-28T15:09:32.506326+00:00",
           "reason": "missing_credentials"
         },
         "gemini-v1beta": {
           "status": "disabled",
-          "checked_at": "2026-11-28T14:38:10.279071+00:00",
+          "checked_at": "2026-11-28T15:09:32.506341+00:00",
           "reason": "missing_credentials"
         }
       }
@@ -106875,25 +106778,25 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-11-28T14:38:59.068451+00:00",
+      "last_attempt": "2026-11-28T15:10:23.683708+00:00",
       "status": "ok",
-      "last_success": "2026-11-28T14:38:59.326976+00:00",
+      "last_success": "2026-11-28T15:10:23.946589+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.259,
-      "latest_build": "37664e6178ba510b6fed68744386c22d5338227205b0153ee1433f5a98b2ccec",
-      "builds_retained": 246,
+      "duration_seconds": 0.263,
+      "latest_build": "8e3fa66e0cb7eb9d9590f97be68f6b7deea07662168c925196ce93a06f812d07",
+      "builds_retained": 247,
       "identifiers": 10455
     },
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-11-28T14:38:59.467720+00:00",
+      "last_attempt": "2026-11-28T15:10:24.087433+00:00",
       "status": "ok",
-      "last_success": "2026-11-28T14:38:59.777176+00:00",
+      "last_success": "2026-11-28T15:10:24.406029+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.31,
+      "duration_seconds": 0.319,
       "latest_build": "89813239c4dadc032818ea0567bb13795ad5ee5c",
       "builds_retained": 104,
       "identifiers": 7098
@@ -106901,12 +106804,12 @@
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-11-28T14:35:41.138330+00:00",
+      "last_attempt": "2026-11-28T15:00:54.704278+00:00",
       "status": "ok",
-      "last_success": "2026-11-28T14:35:41.569699+00:00",
+      "last_success": "2026-11-28T15:00:55.157297+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.432,
+      "duration_seconds": 0.454,
       "latest_build": "9287abb53f093e1fe5da4c675f398350f0e73faa",
       "builds_retained": 248,
       "identifiers": 11745
@@ -106914,21 +106817,21 @@
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": true,
-      "last_attempt": "2026-11-28T14:38:59.925389+00:00",
+      "last_attempt": "2026-11-28T15:10:24.554491+00:00",
       "status": "failed",
       "error_type": "ValueError",
-      "consecutive_failures": 5498,
-      "duration_seconds": 15.044
+      "consecutive_failures": 5508,
+      "duration_seconds": 15.546
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-11-28T14:39:14.975837+00:00",
+      "last_attempt": "2026-11-28T15:10:40.106828+00:00",
       "status": "ok",
-      "last_success": "2026-11-28T14:39:15.154209+00:00",
+      "last_success": "2026-11-28T15:10:40.355866+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.178,
+      "duration_seconds": 0.249,
       "latest_build": "3.15.14",
       "builds_retained": 5,
       "identifiers": 3340
@@ -106936,52 +106839,52 @@
     "antigravity": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-11-28T14:39:15.456443+00:00",
+      "last_attempt": "2026-11-28T15:10:40.654987+00:00",
       "status": "ok",
-      "last_success": "2026-11-28T14:39:26.956168+00:00",
+      "last_success": "2026-11-28T15:10:52.199154+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 11.5
+      "duration_seconds": 11.544
     },
     "kimi-vllm-openrouter": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-11-28T14:39:26.956233+00:00",
+      "last_attempt": "2026-11-28T15:10:52.199215+00:00",
       "status": "ok",
-      "last_success": "2026-11-28T14:39:28.730067+00:00",
+      "last_success": "2026-11-28T15:10:53.805275+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.774
+      "duration_seconds": 1.606
     },
     "arena": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-11-28T14:36:10.642108+00:00",
+      "last_attempt": "2026-11-28T15:01:25.881018+00:00",
       "status": "ok",
-      "last_success": "2026-11-28T14:36:21.234215+00:00",
+      "last_success": "2026-11-28T15:01:33.870328+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 10.592
+      "duration_seconds": 7.989
     },
     "huggingface": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-11-28T14:39:28.730123+00:00",
+      "last_attempt": "2026-11-28T15:10:53.805326+00:00",
       "status": "ok",
-      "last_success": "2026-11-28T14:39:30.305501+00:00",
+      "last_success": "2026-11-28T15:10:55.422891+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.575
+      "duration_seconds": 1.618
     },
     "openai-spec": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-11-28T14:39:30.305548+00:00",
+      "last_attempt": "2026-11-28T15:10:55.422928+00:00",
       "status": "ok",
-      "last_success": "2026-11-28T14:39:30.377393+00:00",
+      "last_success": "2026-11-28T15:10:55.539984+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.072
+      "duration_seconds": 0.117
     }
   },
   "identities": {
