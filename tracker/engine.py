@@ -19,6 +19,7 @@ from tracker.notifiers import build_intelligence_embed, build_story_embed, build
 from tracker.scanners import (
     BASELINES_FILE,
     AntigravityAcpScanner,
+    AntigravityCliScanner,
     AntigravityDesktopScanner,
     DocsAndGlobalRegistryScanner,
     HighAlphaLeakChannelsScanner,
@@ -115,11 +116,11 @@ RETIRED_CARD_IDS: Set[str] = {
 }
 
 # Scanners that re-emit their complete card set on every successful run (previous cards are replaced, not retained)
-AUTHORITATIVE_SCANNERS: Set[str] = {"antigravity", "antigravity-acp"}
+AUTHORITATIVE_SCANNERS: Set[str] = {"antigravity", "antigravity-cli", "antigravity-acp"}
 # Status/radar cards that are never "new events" and never notify
 SNAPSHOT_SCANNERS: Set[str] = set()
 # Cards whose detected_at is the source's own publish timestamp (not first-seen time)
-REFRESH_TIMESTAMP_SCANNERS: Set[str] = {"antigravity", "antigravity-acp"}
+REFRESH_TIMESTAMP_SCANNERS: Set[str] = {"antigravity", "antigravity-cli", "antigravity-acp"}
 CARD_RETENTION = timedelta(days=14)
 NOTIFY_MAX_AGE = timedelta(hours=48)
 STORY_ALERT_VERSION = "alerts:evidence:v1"
@@ -205,6 +206,7 @@ class TrackerEngine:
     def __init__(self, github_user: str = "siddiquiamir") -> None:
         self.github_user = github_user
         self.ag_scanner = AntigravityDesktopScanner()
+        self.ag_cli_scanner = AntigravityCliScanner()
         self.ag_acp_scanner = AntigravityAcpScanner()
         self.npm_scanner = NpmCliAndSdkScanner()
         self.kimi_router_scanner = KimiCodeAndRouterScanner()
@@ -329,6 +331,7 @@ class TrackerEngine:
             (scanner.source, scanner.scan, scanner.poll_interval, {scanner.source}) for scanner in self.intelligence_scanners
         ] + [
             ("antigravity", lambda: self.ag_scanner.scan(max_stable=8), 0, {"antigravity"}),
+            ("antigravity-cli", lambda: self.ag_cli_scanner.scan(max_builds=3), 300, {"antigravity-cli"}),
             ("kimi-vllm-openrouter", self.kimi_router_scanner.scan, 0, {"kimi-code", "vllm-registry", "openrouter"}),
             ("arena", self.arena_scanner.scan, 600, {"lmarena"}),
             ("huggingface", self.hf_scanner.scan, 0, {"huggingface"}),

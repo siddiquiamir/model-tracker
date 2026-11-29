@@ -197,6 +197,42 @@ class TestProviderAttributionAndCards(unittest.TestCase):
         self.assertEqual(stories[0]["provider_slug"], "anthropic")
         self.assertEqual(stories[0]["provider_name"], "Anthropic")
 
+    def test_antigravity_cli_scanner_streams_tar_gz_and_diffs_models_and_rpcs(self) -> None:
+        import gzip
+        import io
+        import tempfile
+        import pathlib
+        from tracker import scanners as sc_mod
+
+        old_payload = gzip.compress(b"binary header gemini-4-neon footer")
+        new_payload = gzip.compress(
+            b"binary header gemini-4-neon gemini-4-hydrogen-low gemini-4-argon-medium "
+            b"/google.gca.aicode.v1main.PredictionService/ClaimBankedQuotaReset\x00"
+        )
+
+        class _FakeResp(io.BytesIO):
+            headers = {"Last-Modified": "Sun, 29 Nov 2026 01:11:30 GMT"}
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+
+        def fake_urlopen(req, timeout=90):
+            url = req.full_url if hasattr(req, "full_url") else str(req)
+            return _FakeResp(new_payload if "1.5.20" in url else old_payload)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(sc_mod, "CACHE_DIR", pathlib.Path(tmp)), \
+                 patch("urllib.request.urlopen", side_effect=fake_urlopen):
+                cli = sc_mod.AntigravityCliScanner()
+                old_b = {"version": "1.5.19", "execution_id": "111", "archive_url": "https://x/1.5.19.tar.gz", "feed_url": "https://x/releases"}
+                new_b = {"version": "1.5.20", "execution_id": "222", "archive_url": "https://x/1.5.20.tar.gz", "feed_url": "https://x/releases"}
+                cards = cli.diff_two_builds(old_b, new_b, include_feature_rpcs=True)
+
+        mids = {m["id"] for c in cards for m in c.get("models", [])}
+        self.assertIn("gemini-4-hydrogen-low", mids)
+        self.assertIn("gemini-4-argon-medium", mids)
+        self.assertIn("ClaimBankedQuotaReset", mids)
+        self.assertTrue(all(c["scanner"] == "antigravity-cli" for c in cards))
+
 
 if __name__ == "__main__":
     unittest.main()

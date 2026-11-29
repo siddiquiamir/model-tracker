@@ -68,6 +68,7 @@ SCANNER_LABELS: Dict[str, str] = {
     "models-dev": "models.dev",
     "npm": "npm SDK release",
     "antigravity": "Antigravity desktop build",
+    "antigravity-cli": "Antigravity CLI build",
     "antigravity-acp": "Antigravity ACP config",
     "lmarena": "LMArena",
     "git-forensics": "SDK git history",

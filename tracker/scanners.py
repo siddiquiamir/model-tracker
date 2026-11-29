@@ -34,6 +34,7 @@ from tracker.extractor import (
 from tracker.novelty import get_catalog, normalize, strip_variants
 
 ANTIGRAVITY_RELEASES_URL = "https://antigravity-hub-auto-updater-974169037036.us-central1.run.app/releases"
+ANTIGRAVITY_CLI_RELEASES_URL = "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/releases"
 ANTIGRAVITY_GCS_BASE = "https://storage.googleapis.com/antigravity-public"
 ANTIGRAVITY_INSIDERS_YML = f"{ANTIGRAVITY_GCS_BASE}/insiders/latest-x64-linux.yml"
 
@@ -436,6 +437,190 @@ class AntigravityDesktopScanner:
             except Exception as exc:
                 print(f"[AntigravityScanner] Stable diff error ({older['version']} -> {newer['version']}): {exc}")
 
+        return all_cards
+
+
+class AntigravityCliScanner:
+    """
+    Scans standalone Google Antigravity CLI (`agy`) releases via the official auto-updater feed
+    (antigravity-cli-auto-updater.../releases). Streams `cli_linux_x64.tar.gz` through zlib in
+    chunks (zero disk bloat) and caches per-version model + feature-RPC snapshots in `.cache`.
+    """
+
+    def list_available_builds(self, max_builds: int = 3) -> List[Dict[str, str]]:
+        builds: List[Dict[str, str]] = []
+        try:
+            releases = _http_get_json(ANTIGRAVITY_CLI_RELEASES_URL)
+            for item in releases[:max_builds]:
+                ver = str(item.get("version") or "").strip()
+                exec_id = str(item.get("execution_id") or "").strip()
+                if not ver or not exec_id:
+                    continue
+                builds.append(
+                    {
+                        "version": ver,
+                        "execution_id": exec_id,
+                        "archive_url": f"{ANTIGRAVITY_GCS_BASE}/antigravity-cli/{ver}-{exec_id}/linux-x64/cli_linux_x64.tar.gz",
+                        "feed_url": ANTIGRAVITY_CLI_RELEASES_URL,
+                    }
+                )
+        except Exception as exc:
+            print(f"[AntigravityCliScanner] Failed to list CLI releases: {exc}")
+        return builds
+
+    def get_snapshot_for_build(self, build: Dict[str, str]) -> Dict[str, Any]:
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        slug = re.sub(r"[^0-9A-Za-z._-]", "_", f"{build['version']}_{build['execution_id']}")
+        snap_file = CACHE_DIR / f"ag_cli_{slug}.json"
+        if snap_file.exists():
+            try:
+                return json.loads(snap_file.read_text(encoding="utf-8"))
+            except Exception:
+                pass
+
+        from email.utils import parsedate_to_datetime
+        req = urllib.request.Request(
+            build["archive_url"],
+            headers={"User-Agent": "ModelPulse-Tracker/2.0"},
+        )
+        models: Set[str] = set()
+        feature_rpcs: Dict[str, Set[str]] = {}
+        pub_iso = datetime.now(timezone.utc).isoformat()
+        decomp = zlib.decompressobj(16 + zlib.MAX_WBITS)
+        overlap = b""
+
+        with urllib.request.urlopen(req, timeout=90) as resp:
+            lm = resp.headers.get("Last-Modified")
+            if lm:
+                try:
+                    pub_iso = parsedate_to_datetime(lm).astimezone(timezone.utc).isoformat()
+                except Exception:
+                    pass
+            while True:
+                compressed = resp.read(262_144)
+                if not compressed:
+                    break
+                chunk = decomp.decompress(compressed)
+                if not chunk:
+                    continue
+                window = overlap + chunk
+                models.update(extract_models_from_bytes(window))
+                for meth, routes in extract_antigravity_feature_rpcs(window).items():
+                    feature_rpcs.setdefault(meth, set()).update(routes)
+                overlap = window[-1024:]
+            tail = decomp.flush()
+            if tail:
+                window = overlap + tail
+                models.update(extract_models_from_bytes(window))
+                for meth, routes in extract_antigravity_feature_rpcs(window).items():
+                    feature_rpcs.setdefault(meth, set()).update(routes)
+
+        snap = {
+            "version": build["version"],
+            "execution_id": build["execution_id"],
+            "detected_at": pub_iso,
+            "models": sorted(models),
+            "feature_rpcs": {k: sorted(v) for k, v in feature_rpcs.items()},
+        }
+        try:
+            snap_file.write_text(json.dumps(snap, indent=2), encoding="utf-8")
+        except Exception:
+            pass
+        return snap
+
+    def diff_two_builds(self, old_build: Dict[str, str], new_build: Dict[str, str], include_feature_rpcs: bool = False) -> List[Dict[str, Any]]:
+        old_snap = self.get_snapshot_for_build(old_build)
+        new_snap = self.get_snapshot_for_build(new_build)
+        old_models = set(old_snap.get("models") or [])
+        new_models = set(new_snap.get("models") or [])
+        added = new_models - old_models
+        cards: List[Dict[str, Any]] = []
+        pub_iso = str(new_snap.get("detected_at") or datetime.now(timezone.utc).isoformat())
+        transition = f"{old_build['version']} -> {new_build['version']}"
+
+        if added:
+            family_groups = group_models_by_family(added)
+            for fam_key in sorted(family_groups.keys()):
+                mids = sorted(family_groups[fam_key])
+                provider = infer_provider(mids[0])
+                title = infer_family_title(mids)
+                card_id = re.sub(r"[^a-zA-Z0-9._-]", "_", f"ag-cli-{old_build['version']}-{new_build['version']}-{fam_key}")
+                cards.append(
+                    {
+                        "id": card_id,
+                        "category": "cli-diff",
+                        "scanner": "antigravity-cli",
+                        "header": f"ANTIGRAVITY CLI DIFF · {provider['name']}",
+                        "title": title,
+                        "subtitle": "Verified Antigravity CLI build comparison",
+                        "build_label": "CLI",
+                        "build_transition": transition,
+                        "old_version": old_build["version"],
+                        "new_version": new_build["version"],
+                        "models": [{"id": mid, "name": humanize_model_id(mid)} for mid in mids],
+                        "evidence": "cli_linux_x64.tar.gz (agy binary)",
+                        "source_text": "official public Antigravity CLI releases.",
+                        "disclaimer_1": "Verified differences between official Antigravity CLI builds.",
+                        "disclaimer_2": "Compiled-in model identifiers; does not confirm public rollout.",
+                        "provider_name": provider["name"],
+                        "provider_slug": provider["slug"],
+                        "accent_color": provider["color"],
+                        "links": [
+                            {"label": "CLI release feed", "url": new_build["feed_url"]},
+                            {"label": "Official CLI archive", "url": new_build["archive_url"]},
+                        ],
+                        "detected_at": pub_iso,
+                    }
+                )
+
+        if include_feature_rpcs:
+            old_rpcs = old_snap.get("feature_rpcs") or {}
+            new_rpcs = new_snap.get("feature_rpcs") or {}
+            for method in sorted(set(new_rpcs.keys()) - set(old_rpcs.keys())):
+                routes = new_rpcs[method]
+                readable = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", method)
+                card_id = re.sub(r"[^a-zA-Z0-9._-]", "_", f"ag-rpc-{method.lower()}")
+                cards.append(
+                    {
+                        "id": card_id,
+                        "category": "feature-rpc-diff",
+                        "scanner": "antigravity-cli",
+                        "header": "ANTIGRAVITY CLI FEATURE RPC · Google",
+                        "title": f"Antigravity {readable}",
+                        "subtitle": "New gRPC feature route in Antigravity CLI",
+                        "build_label": "CLI",
+                        "build_transition": transition,
+                        "old_version": old_build["version"],
+                        "new_version": new_build["version"],
+                        "models": [{"id": method, "name": readable}] + [{"id": r, "name": r} for r in routes],
+                        "evidence": "cli_linux_x64.tar.gz (agy binary)",
+                        "source_text": "official public Antigravity CLI releases.",
+                        "disclaimer_1": "Verified gRPC route difference between official Antigravity CLI builds.",
+                        "disclaimer_2": "Compiled-in RPC endpoint; does not confirm public rollout.",
+                        "provider_name": "Google",
+                        "provider_slug": "google",
+                        "accent_color": "#4285F4",
+                        "links": [
+                            {"label": "CLI release feed", "url": new_build["feed_url"]},
+                            {"label": "Official CLI archive", "url": new_build["archive_url"]},
+                        ],
+                        "detected_at": pub_iso,
+                    }
+                )
+        return cards
+
+    def scan(self, max_builds: int = 3) -> List[Dict[str, Any]]:
+        builds = self.list_available_builds(max_builds=max_builds)
+        if len(builds) < 2:
+            return []
+        all_cards: List[Dict[str, Any]] = []
+        for i in range(len(builds) - 1):
+            newer = builds[i]
+            older = builds[i + 1]
+            try:
+                all_cards.extend(self.diff_two_builds(older, newer, include_feature_rpcs=(i == 0)))
+            except Exception as exc:
+                print(f"[AntigravityCliScanner] Diff error ({older['version']} -> {newer['version']}): {exc}")
         return all_cards
 
 
