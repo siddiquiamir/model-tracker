@@ -4,6 +4,7 @@ Automated 24/7 archive of 100% verbatim release notes for **Google Antigravity**
 
 | Captured (UTC) | Product | Version | Items | Signals | Full Notes | Upstream |
 | :--- | :--- | :--- | ---: | :--- | :--- | :--- |
+| 2026-11-29 21:53 | OpenCode | `v2.4.3` | 35 | `skills`, `mcp`, `voice`, `auto-mode` | [Full notes](opencode/v2.4.3.md) | [Source](https://github.com/anomalyco/opencode/releases/tag/v2.4.3) |
 | 2026-11-28 18:21 | DeepSeek FlashMLA | `bfba1fd` | 0 | — | [Full notes](deepseek-flashmla/bfba1fd.md) | [Source](https://github.com/deepseek-ai/FlashMLA/commit/bfba1fdfafc28fd9eb9b8e91319033976339940c) |
 | 2026-11-28 10:24 | DeepSeek 3FS | `pr-468-e23f2af` | 14 | `hooks` | [Full notes](deepseek-3fs/pr-468-e23f2af.md) | [Source](https://github.com/deepseek-ai/3FS/pull/468) |
 | 2026-11-28 10:24 | DeepSeek FlashMLA | `e5f35c4` | 0 | — | [Full notes](deepseek-flashmla/e5f35c4.md) | [Source](https://github.com/deepseek-ai/FlashMLA/commit/e5f35c4fbdb4ce93cb6a1fa04e64efd1f31a7d26) |
