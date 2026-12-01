@@ -1,17 +1,77 @@
 {
-  "generated_at": "2026-12-01T00:18:32.219473+00:00",
-  "scan_completed_at": "2026-12-01T00:20:29.778056+00:00",
+  "generated_at": "2026-12-01T00:22:19.284832+00:00",
+  "scan_completed_at": "2026-12-01T00:24:21.625098+00:00",
   "github_user": "siddiquiamir",
   "stats": {
-    "stories": 395,
+    "stories": 396,
     "leaks": 34,
     "releases": 100,
-    "stories_24h": 51,
-    "sources_ok": 15,
-    "total_cards": 962,
-    "new_in_this_scan": 0
+    "stories_24h": 52,
+    "sources_ok": 14,
+    "total_cards": 963,
+    "new_in_this_scan": 1
   },
   "stories": [
+    {
+      "id": "story-kling-4",
+      "group": "kling-4",
+      "kind": "registry",
+      "open_weights": false,
+      "title": "Kling 4",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-12-01T00:23:35.857501+00:00",
+      "updated_at": "2026-12-01T00:23:35.857501+00:00",
+      "first_source": "LiteLLM commit-pinned registry",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "kling_4",
+          "name": "runwayml/kling_4"
+        }
+      ],
+      "sources": [
+        {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-12-01T00:23:35.857501+00:00",
+          "title": "kling_4",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/33ed295bd61a01abfb777eacdfc693a097c58d95/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "33ed295bd61a01abfb777eacdfc693a097c58d95",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/09ae8b8ab2adf566525d99bdd7bdaa0a8772ae174fabeca89a7a963e893a2498.json.gz"
+        }
+      ],
+      "source_count": 1,
+      "backfill": false,
+      "header": "REGISTRY UPDATE · UNATTRIBUTED",
+      "card_ids": [
+        "intel-12b4c744beaea5286cfc"
+      ],
+      "event_label": "Registry update",
+      "intelligence_only": true,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "runwayml/kling_4",
+          "family": "kling_4",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"runwayml/kling_4\": {\"litellm_provider\": \"runwayml\", \"metadata\": {\"comment\": \"15.7 credits per second (720p) and 23.5 (1080p) without input video @ $0.01 per credit = $0.157 and $0.235 per second. The with-input-video rate (9.4/14.1 credits per output second plus the same per second of the greater of input and output duration) and rounding up to the next credit are not modeled\"}, \"mode\": \"video_generation\", \"output_cost_per_second\": 0.157, \"output_cost_per_second_1080p\": 0.235, \"source\": \"https://docs.dev.runwayml.com/guides/pricing/\", \"supported_modalities\": [\"text\", \"image\", \"video\"], \"supported_output_modalities\": [\"video\"]}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "09ae8b8ab2adf566525d99bdd7bdaa0a8772ae174fabeca89a7a963e893a2498",
+          "method": "structured registry",
+          "build": "33ed295bd61a01abfb777eacdfc693a097c58d95",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/33ed295bd61a01abfb777eacdfc693a097c58d95/model_prices_and_context_window.json",
+          "first_seen": "2026-12-01T00:19:52+00:00"
+        }
+      ],
+      "x_post_text": "LiteLLM commit-pinned registry 33ed295bd61a: kling_4\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://raw.githubusercontent.com/BerriAI/litellm/33ed295bd61a01abfb777eacdfc693a097c58d95/model_prices_and_context_window.json"
+    },
     {
       "id": "story-google-gemini-carbon",
       "group": "google-gemini-carbon",
@@ -33338,6 +33398,90 @@
     }
   ],
   "cards": [
+    {
+      "id": "intel-12b4c744beaea5286cfc",
+      "scanner": "litellm-intelligence",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "kling_4",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in LiteLLM model registry; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "kling_4",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "runwayml/kling_4",
+          "name": "runwayml/kling_4",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-12-01T00:23:35.857501+00:00",
+      "first_seen": "2026-12-01T00:19:52+00:00",
+      "observed_at": "2026-12-01T00:23:35.857501+00:00",
+      "backfill": false,
+      "build_label": "LiteLLM model registry",
+      "build_transition": "6795443430bcf33ea0eb2a0a5e5b292a677f8b67 -> 33ed295bd61a01abfb777eacdfc693a097c58d95",
+      "build": "33ed295bd61a01abfb777eacdfc693a097c58d95",
+      "source_text": "https://raw.githubusercontent.com/BerriAI/litellm/33ed295bd61a01abfb777eacdfc693a097c58d95/model_prices_and_context_window.json",
+      "artifact_sha256": "09ae8b8ab2adf566525d99bdd7bdaa0a8772ae174fabeca89a7a963e893a2498",
+      "verification": "Commit-pinned upstream registry; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/litellm-intelligence/09ae8b8ab2adf566525d99bdd7bdaa0a8772ae174fabeca89a7a963e893a2498.json.gz",
+      "evidence_path": "data/intelligence/evidence/litellm-intelligence/09ae8b8ab2adf566525d99bdd7bdaa0a8772ae174fabeca89a7a963e893a2498.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "runwayml/kling_4",
+          "family": "kling_4",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"runwayml/kling_4\": {\"litellm_provider\": \"runwayml\", \"metadata\": {\"comment\": \"15.7 credits per second (720p) and 23.5 (1080p) without input video @ $0.01 per credit = $0.157 and $0.235 per second. The with-input-video rate (9.4/14.1 credits per output second plus the same per second of the greater of input and output duration) and rounding up to the next credit are not modeled\"}, \"mode\": \"video_generation\", \"output_cost_per_second\": 0.157, \"output_cost_per_second_1080p\": 0.235, \"source\": \"https://docs.dev.runwayml.com/guides/pricing/\", \"supported_modalities\": [\"text\", \"image\", \"video\"], \"supported_output_modalities\": [\"video\"]}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "09ae8b8ab2adf566525d99bdd7bdaa0a8772ae174fabeca89a7a963e893a2498",
+          "method": "structured registry",
+          "build": "33ed295bd61a01abfb777eacdfc693a097c58d95",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/33ed295bd61a01abfb777eacdfc693a097c58d95/model_prices_and_context_window.json",
+          "first_seen": "2026-12-01T00:19:52+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "LiteLLM model registry",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/33ed295bd61a01abfb777eacdfc693a097c58d95/model_prices_and_context_window.json"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/BerriAI/litellm/commit/33ed295bd61a01abfb777eacdfc693a097c58d95"
+        }
+      ],
+      "tracker_observed_at": "2026-12-01T00:23:40.620268+00:00",
+      "pricing": null,
+      "x_post_text": "LiteLLM model registry 33ed295bd61a: runwayml/kling_4\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://raw.githubusercontent.com/BerriAI/litellm/33ed295bd61a01abfb777eacdfc693a097c58d95/model_prices_and_context_window.json"
+    },
     {
       "id": "openrouter-model-_google_gemini-carbon-latest",
       "category": "cli-sdk-diff",
@@ -111880,12 +112024,12 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T00:19:38.882070+00:00",
+      "last_attempt": "2026-12-01T00:23:33.999458+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T00:19:39.324411+00:00",
+      "last_success": "2026-12-01T00:23:34.415592+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.443,
+      "duration_seconds": 0.416,
       "latest_build": "d27267e77ad2d974d93e6eb76f4bee1f84679e41eada6a01ad6f19603d4556dc",
       "builds_retained": 314,
       "identifiers": 10565
@@ -111893,14 +112037,14 @@
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-01T00:19:39.507872+00:00",
+      "last_attempt": "2026-12-01T00:23:34.598515+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T00:19:40.018731+00:00",
+      "last_success": "2026-12-01T00:23:40.620268+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.512,
-      "latest_build": "6795443430bcf33ea0eb2a0a5e5b292a677f8b67",
-      "builds_retained": 113,
+      "duration_seconds": 6.023,
+      "latest_build": "81782a4b03c5e5cae05e4e6e9f785f49f4c9eb48",
+      "builds_retained": 115,
       "identifiers": 7117
     },
     "models-dev-git": {
@@ -111919,11 +112063,11 @@
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": true,
-      "last_attempt": "2026-12-01T00:19:41.073881+00:00",
+      "last_attempt": "2026-12-01T00:23:40.805078+00:00",
       "status": "failed",
       "error_type": "ValueError",
-      "consecutive_failures": 6494,
-      "duration_seconds": 19.475
+      "consecutive_failures": 6495,
+      "duration_seconds": 20.084
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
@@ -111943,61 +112087,61 @@
     "npm": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T00:18:32.219546+00:00",
+      "last_attempt": "2026-12-01T00:22:19.284909+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T00:18:35.398024+00:00",
+      "last_success": "2026-12-01T00:22:22.355454+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 3.178
+      "duration_seconds": 3.071
     },
     "antigravity-acp": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T00:18:35.398090+00:00",
+      "last_attempt": "2026-12-01T00:22:22.355527+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T00:18:35.770346+00:00",
+      "last_success": "2026-12-01T00:22:22.618300+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.372
+      "duration_seconds": 0.263
     },
     "docs-registries": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T00:18:35.770390+00:00",
+      "last_attempt": "2026-12-01T00:22:22.618343+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T00:18:45.965268+00:00",
+      "last_success": "2026-12-01T00:22:34.863562+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 10.195
+      "duration_seconds": 12.245
     },
     "high-alpha": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T00:18:45.965343+00:00",
+      "last_attempt": "2026-12-01T00:22:34.863646+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T00:19:38.881984+00:00",
+      "last_success": "2026-12-01T00:23:33.999395+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 52.917,
+      "duration_seconds": 59.136,
       "subsources": {
         "cloud-billing": {
           "status": "failed",
-          "checked_at": "2026-12-01T00:18:46.466088+00:00",
+          "checked_at": "2026-12-01T00:22:35.404274+00:00",
           "reason": "HTTPError"
         },
         "cloud-billing-public": {
           "status": "ok",
-          "checked_at": "2026-12-01T00:18:57.980661+00:00",
+          "checked_at": "2026-12-01T00:22:46.773968+00:00",
           "reason": ""
         },
         "gemini-v1alpha": {
           "status": "disabled",
-          "checked_at": "2026-12-01T00:18:58.190081+00:00",
+          "checked_at": "2026-12-01T00:22:46.975777+00:00",
           "reason": "missing_credentials"
         },
         "gemini-v1beta": {
           "status": "disabled",
-          "checked_at": "2026-12-01T00:18:58.190102+00:00",
+          "checked_at": "2026-12-01T00:22:46.975798+00:00",
           "reason": "missing_credentials"
         }
       }
@@ -112005,12 +112149,12 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T00:19:38.882070+00:00",
+      "last_attempt": "2026-12-01T00:23:33.999458+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T00:19:39.324411+00:00",
+      "last_success": "2026-12-01T00:23:34.415592+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.443,
+      "duration_seconds": 0.416,
       "latest_build": "d27267e77ad2d974d93e6eb76f4bee1f84679e41eada6a01ad6f19603d4556dc",
       "builds_retained": 314,
       "identifiers": 10565
@@ -112018,14 +112162,14 @@
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-01T00:19:39.507872+00:00",
+      "last_attempt": "2026-12-01T00:23:34.598515+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T00:19:40.018731+00:00",
+      "last_success": "2026-12-01T00:23:40.620268+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.512,
-      "latest_build": "6795443430bcf33ea0eb2a0a5e5b292a677f8b67",
-      "builds_retained": 113,
+      "duration_seconds": 6.023,
+      "latest_build": "81782a4b03c5e5cae05e4e6e9f785f49f4c9eb48",
+      "builds_retained": 115,
       "identifiers": 7117
     },
     "models-dev-git": {
@@ -112044,11 +112188,11 @@
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": true,
-      "last_attempt": "2026-12-01T00:19:41.073881+00:00",
+      "last_attempt": "2026-12-01T00:23:40.805078+00:00",
       "status": "failed",
       "error_type": "ValueError",
-      "consecutive_failures": 6494,
-      "duration_seconds": 19.475
+      "consecutive_failures": 6495,
+      "duration_seconds": 20.084
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
@@ -112066,22 +112210,22 @@
     "antigravity": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T00:20:00.556245+00:00",
+      "last_attempt": "2026-12-01T00:24:00.897300+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T00:20:15.289118+00:00",
+      "last_success": "2026-12-01T00:24:15.597060+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 14.733
+      "duration_seconds": 14.7
     },
     "kimi-vllm-openrouter": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T00:20:15.289203+00:00",
+      "last_attempt": "2026-12-01T00:24:15.707791+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T00:20:17.339739+00:00",
+      "last_success": "2026-12-01T00:24:17.541837+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.051
+      "duration_seconds": 1.834
     },
     "arena": {
       "poll_interval_seconds": 600,
@@ -112096,32 +112240,32 @@
     "huggingface": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T00:20:27.498120+00:00",
+      "last_attempt": "2026-12-01T00:24:17.541905+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T00:20:28.967112+00:00",
+      "last_success": "2026-12-01T00:24:19.021584+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.469
+      "duration_seconds": 1.48
     },
     "openai-spec": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T00:20:28.967158+00:00",
+      "last_attempt": "2026-12-01T00:24:19.021638+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T00:20:29.104842+00:00",
+      "last_success": "2026-12-01T00:24:19.086636+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.138
+      "duration_seconds": 0.065
     },
     "antigravity-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-01T00:16:41.790366+00:00",
+      "last_attempt": "2026-12-01T00:24:15.597134+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T00:16:41.906585+00:00",
+      "last_success": "2026-12-01T00:24:15.707742+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.116
+      "duration_seconds": 0.111
     }
   },
   "identities": {
@@ -112132,8 +112276,8 @@
   "intelligence_metrics": {
     "window": "Retained non-backfill cards; not an all-time performance claim",
     "detection_lag": {
-      "samples": 564,
-      "seconds_mean": 4280.737762251773,
+      "samples": 565,
+      "seconds_mean": 4273.557443205309,
       "basis": "Observation minus first inspected build timestamp; upper-bound publication lag, not exact introduction time"
     },
     "missed_discoveries": {
@@ -112147,9 +112291,9 @@
       "rate": null
     },
     "evidence_completeness": {
-      "complete": 726,
-      "events": 728,
-      "rate": 0.9972527472527473
+      "complete": 727,
+      "events": 729,
+      "rate": 0.9972565157750343
     },
     "source_health": {
       "sources": 15,
