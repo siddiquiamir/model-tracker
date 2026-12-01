@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-01T22:37:20.112375+00:00",
-  "scan_completed_at": "2026-12-01T22:38:54.190004+00:00",
+  "generated_at": "2026-12-01T23:08:49.537322+00:00",
+  "scan_completed_at": "2026-12-01T23:10:24.296592+00:00",
   "github_user": "siddiquiamir",
   "stats": {
     "stories": 415,
     "leaks": 27,
     "releases": 106,
-    "stories_24h": 28,
-    "sources_ok": 14,
-    "total_cards": 1008,
-    "new_in_this_scan": 2
+    "stories_24h": 29,
+    "sources_ok": 13,
+    "total_cards": 1011,
+    "new_in_this_scan": 3
   },
   "stories": [
     {
@@ -11102,7 +11102,7 @@
       "provider_name": "OpenAI",
       "accent_color": "#0891b2",
       "detected_at": "2026-11-23T17:30:56.547719+00:00",
-      "updated_at": "2026-11-23T17:30:56.547719+00:00",
+      "updated_at": "2026-12-01T23:09:47.413989+00:00",
       "first_source": "Registry Update",
       "lead": "",
       "released_on": "",
@@ -11111,7 +11111,7 @@
       "models": [
         {
           "id": "gpt-6-cyber",
-          "name": "openai/gpt-6-cyber"
+          "name": "bedrock_mantle/openai.gpt-6-cyber"
         }
       ],
       "sources": [
@@ -11124,13 +11124,26 @@
           "backfill": false,
           "build": "dd18c49bceeb79aff6cd84c983e35d2d86a57a50",
           "evidence_path": "data/intelligence/evidence/models-dev-git/08d2e4fd605cedb6971a4e6a33a0fc22e7c063be9541b02ce863d51fefb9353d.json.gz"
+        },
+        {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-12-01T23:09:47.413989+00:00",
+          "title": "openai.gpt-6-cyber",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/560f9449300839bb81912eaafb693e5f2fcc2f24/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "560f9449300839bb81912eaafb693e5f2fcc2f24",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/86558dc72128df6f4bbdbdf1356ceb09cb79daf0ccad7d1edc8900a1ab29f437.json.gz"
         }
       ],
-      "source_count": 1,
+      "source_count": 2,
       "backfill": false,
       "header": "REGISTRY UPDATE · OPENAI",
       "card_ids": [
-        "intel-0b359876a481b02a91ca"
+        "intel-0b359876a481b02a91ca",
+        "intel-86f38c16e06d5151af79",
+        "intel-cb3a959fc7da027eda78",
+        "intel-6f37635795fff53d7481"
       ],
       "event_label": "Registry update",
       "intelligence_only": true,
@@ -11150,6 +11163,45 @@
           "build": "dd18c49bceeb79aff6cd84c983e35d2d86a57a50",
           "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/dd18c49bceeb79aff6cd84c983e35d2d86a57a50",
           "first_seen": "2026-11-23T17:25:06+00:00"
+        },
+        {
+          "id": "bedrock_mantle/openai.gpt-6-cyber",
+          "family": "openai.gpt-6-cyber",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"bedrock_mantle/openai.gpt-6-cyber\": {\"cache_creation_input_token_cost\": 2.75e-05, \"cache_creation_input_token_cost_above_272k_tokens\": 5.5e-05, \"cache_read_input_token_cost\": 2.2e-06, \"cache_read_input_token_cost_above_272k_tokens\": 4.4e-06, \"input_cost_per_token\": 2.2e-05, \"input_cost_per_token_above_272k_tokens\": 4.4e-05, \"litellm_provider\": \"bedrock_mantle\", \"max_input_tokens\": 922000, \"max_output_tokens\": 128000, \"mode\": \"responses\", \"output_cost_per_token\": 0.00011, \"output_cost_per_token_above_272k_tokens\": 0.000165, \"source\": \"https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-cyber.html\", \"supported_endpoints\": [\"/v1/chat/completions\", \"/v1/responses\"], \"supported_modalities\": [\"text\", \"image\"], \"supported_output_modalities\": [\"text\"], \"supports_function_calling\": true, \"supports_minimal_reasoning_effort\": false, \"supports_prompt_cache_breakpoint\": true, \"supports_prompt_caching\": true, \"supports_reasoning\": true, \"supports_response_schema\": true, \"supports_tool_choice\": true, \"supports_vision\": true, \"supports_xhigh_reasoning_effort\": true, \"use_openai_responses_path\": true}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "86558dc72128df6f4bbdbdf1356ceb09cb79daf0ccad7d1edc8900a1ab29f437",
+          "method": "structured registry",
+          "build": "560f9449300839bb81912eaafb693e5f2fcc2f24",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/560f9449300839bb81912eaafb693e5f2fcc2f24/model_prices_and_context_window.json",
+          "first_seen": "2026-12-01T23:09:05+00:00"
+        },
+        {
+          "id": "global.openai.gpt-6-cyber",
+          "family": "global.openai.gpt-6-cyber",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"global.openai.gpt-6-cyber\": {\"cache_creation_input_token_cost\": 2.5e-05, \"cache_creation_input_token_cost_above_272k_tokens\": 5e-05, \"cache_read_input_token_cost\": 2e-06, \"cache_read_input_token_cost_above_272k_tokens\": 4e-06, \"input_cost_per_token\": 2e-05, \"input_cost_per_token_above_272k_tokens\": 4e-05, \"litellm_provider\": \"bedrock_converse\", \"max_input_tokens\": 922000, \"max_output_tokens\": 128000, \"mode\": \"chat\", \"output_cost_per_token\": 0.0001, \"output_cost_per_token_above_272k_tokens\": 0.00015, \"source\": \"https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-cyber.html\", \"supported_endpoints\": [\"/v1/chat/completions\", \"/v1/responses\"], \"supported_modalities\": [\"text\", \"image\"], \"supported_output_modalities\": [\"text\"], \"supports_bedrock_converse_tool_result_images\": false, \"supports_bedrock_runtime_chat_completions_response_format\": true, \"supports_function_calling\": true, \"supports_minimal_reasoning_effort\": false, \"supports_openai_prompt_cache_breakpoint\": true, \"supports_reasoning\": true, \"supports_sampling_params\": false, \"supports_tool_choice\": true, \"supports_vision\": true, \"supports_xhigh_reasoning_effort\": true}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "86558dc72128df6f4bbdbdf1356ceb09cb79daf0ccad7d1edc8900a1ab29f437",
+          "method": "structured registry",
+          "build": "560f9449300839bb81912eaafb693e5f2fcc2f24",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/560f9449300839bb81912eaafb693e5f2fcc2f24/model_prices_and_context_window.json",
+          "first_seen": "2026-12-01T23:09:05+00:00"
+        },
+        {
+          "id": "us.openai.gpt-6-cyber",
+          "family": "us.openai.gpt-6-cyber",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"us.openai.gpt-6-cyber\": {\"cache_creation_input_token_cost\": 2.75e-05, \"cache_creation_input_token_cost_above_272k_tokens\": 5.5e-05, \"cache_read_input_token_cost\": 2.2e-06, \"cache_read_input_token_cost_above_272k_tokens\": 4.4e-06, \"input_cost_per_token\": 2.2e-05, \"input_cost_per_token_above_272k_tokens\": 4.4e-05, \"litellm_provider\": \"bedrock_converse\", \"max_input_tokens\": 922000, \"max_output_tokens\": 128000, \"mode\": \"chat\", \"output_cost_per_token\": 0.00011, \"output_cost_per_token_above_272k_tokens\": 0.000165, \"source\": \"https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-cyber.html\", \"supported_endpoints\": [\"/v1/chat/completions\", \"/v1/responses\"], \"supported_modalities\": [\"text\", \"image\"], \"supported_output_modalities\": [\"text\"], \"supports_bedrock_converse_tool_result_images\": false, \"supports_bedrock_runtime_chat_completions_response_format\": true, \"supports_function_calling\": true, \"supports_minimal_reasoning_effort\": false, \"supports_openai_prompt_cache_breakpoint\": true, \"supports_reasoning\": true, \"supports_sampling_params\": false, \"supports_tool_choice\": true, \"supports_vision\": true, \"supports_xhigh_reasoning_effort\": true}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "86558dc72128df6f4bbdbdf1356ceb09cb79daf0ccad7d1edc8900a1ab29f437",
+          "method": "structured registry",
+          "build": "560f9449300839bb81912eaafb693e5f2fcc2f24",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/560f9449300839bb81912eaafb693e5f2fcc2f24/model_prices_and_context_window.json",
+          "first_seen": "2026-12-01T23:09:05+00:00"
         }
       ],
       "x_post_text": "Registry Update dd18c49bceeb: gpt-6-cyber\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/dd18c49bceeb79aff6cd84c983e35d2d86a57a50"
@@ -35088,6 +35140,258 @@
     }
   ],
   "cards": [
+    {
+      "id": "intel-86f38c16e06d5151af79",
+      "scanner": "litellm-intelligence",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "openai.gpt-6-cyber",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in LiteLLM model registry; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "openai.gpt-6-cyber",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "bedrock_mantle/openai.gpt-6-cyber",
+          "name": "bedrock_mantle/openai.gpt-6-cyber",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-12-01T23:09:47.413989+00:00",
+      "first_seen": "2026-12-01T23:09:05+00:00",
+      "observed_at": "2026-12-01T23:09:47.413989+00:00",
+      "backfill": false,
+      "build_label": "LiteLLM model registry",
+      "build_transition": "3df2908b81eb067d102fac69f7d19a8bd87a0de1 -> 560f9449300839bb81912eaafb693e5f2fcc2f24",
+      "build": "560f9449300839bb81912eaafb693e5f2fcc2f24",
+      "source_text": "https://raw.githubusercontent.com/BerriAI/litellm/560f9449300839bb81912eaafb693e5f2fcc2f24/model_prices_and_context_window.json",
+      "artifact_sha256": "86558dc72128df6f4bbdbdf1356ceb09cb79daf0ccad7d1edc8900a1ab29f437",
+      "verification": "Commit-pinned upstream registry; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/litellm-intelligence/86558dc72128df6f4bbdbdf1356ceb09cb79daf0ccad7d1edc8900a1ab29f437.json.gz",
+      "evidence_path": "data/intelligence/evidence/litellm-intelligence/86558dc72128df6f4bbdbdf1356ceb09cb79daf0ccad7d1edc8900a1ab29f437.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "bedrock_mantle/openai.gpt-6-cyber",
+          "family": "openai.gpt-6-cyber",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"bedrock_mantle/openai.gpt-6-cyber\": {\"cache_creation_input_token_cost\": 2.75e-05, \"cache_creation_input_token_cost_above_272k_tokens\": 5.5e-05, \"cache_read_input_token_cost\": 2.2e-06, \"cache_read_input_token_cost_above_272k_tokens\": 4.4e-06, \"input_cost_per_token\": 2.2e-05, \"input_cost_per_token_above_272k_tokens\": 4.4e-05, \"litellm_provider\": \"bedrock_mantle\", \"max_input_tokens\": 922000, \"max_output_tokens\": 128000, \"mode\": \"responses\", \"output_cost_per_token\": 0.00011, \"output_cost_per_token_above_272k_tokens\": 0.000165, \"source\": \"https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-cyber.html\", \"supported_endpoints\": [\"/v1/chat/completions\", \"/v1/responses\"], \"supported_modalities\": [\"text\", \"image\"], \"supported_output_modalities\": [\"text\"], \"supports_function_calling\": true, \"supports_minimal_reasoning_effort\": false, \"supports_prompt_cache_breakpoint\": true, \"supports_prompt_caching\": true, \"supports_reasoning\": true, \"supports_response_schema\": true, \"supports_tool_choice\": true, \"supports_vision\": true, \"supports_xhigh_reasoning_effort\": true, \"use_openai_responses_path\": true}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "86558dc72128df6f4bbdbdf1356ceb09cb79daf0ccad7d1edc8900a1ab29f437",
+          "method": "structured registry",
+          "build": "560f9449300839bb81912eaafb693e5f2fcc2f24",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/560f9449300839bb81912eaafb693e5f2fcc2f24/model_prices_and_context_window.json",
+          "first_seen": "2026-12-01T23:09:05+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "LiteLLM model registry",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/560f9449300839bb81912eaafb693e5f2fcc2f24/model_prices_and_context_window.json"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/BerriAI/litellm/commit/560f9449300839bb81912eaafb693e5f2fcc2f24"
+        }
+      ],
+      "tracker_observed_at": "2026-12-01T23:09:49.415804+00:00",
+      "pricing": null,
+      "x_post_text": "registry evidence, not a launch: bedrock_mantle/openai.gpt-6-cyber\nhttps://raw.githubusercontent.com/BerriAI/litellm/560f9449300839bb81912eaafb693e5f2fcc2f24/model_prices_and_context_window.json"
+    },
+    {
+      "id": "intel-cb3a959fc7da027eda78",
+      "scanner": "litellm-intelligence",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "global.openai.gpt-6-cyber",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in LiteLLM model registry; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "global.openai.gpt-6-cyber",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "global.openai.gpt-6-cyber",
+          "name": "global.openai.gpt-6-cyber",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-12-01T23:09:47.413989+00:00",
+      "first_seen": "2026-12-01T23:09:05+00:00",
+      "observed_at": "2026-12-01T23:09:47.413989+00:00",
+      "backfill": false,
+      "build_label": "LiteLLM model registry",
+      "build_transition": "3df2908b81eb067d102fac69f7d19a8bd87a0de1 -> 560f9449300839bb81912eaafb693e5f2fcc2f24",
+      "build": "560f9449300839bb81912eaafb693e5f2fcc2f24",
+      "source_text": "https://raw.githubusercontent.com/BerriAI/litellm/560f9449300839bb81912eaafb693e5f2fcc2f24/model_prices_and_context_window.json",
+      "artifact_sha256": "86558dc72128df6f4bbdbdf1356ceb09cb79daf0ccad7d1edc8900a1ab29f437",
+      "verification": "Commit-pinned upstream registry; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/litellm-intelligence/86558dc72128df6f4bbdbdf1356ceb09cb79daf0ccad7d1edc8900a1ab29f437.json.gz",
+      "evidence_path": "data/intelligence/evidence/litellm-intelligence/86558dc72128df6f4bbdbdf1356ceb09cb79daf0ccad7d1edc8900a1ab29f437.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "global.openai.gpt-6-cyber",
+          "family": "global.openai.gpt-6-cyber",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"global.openai.gpt-6-cyber\": {\"cache_creation_input_token_cost\": 2.5e-05, \"cache_creation_input_token_cost_above_272k_tokens\": 5e-05, \"cache_read_input_token_cost\": 2e-06, \"cache_read_input_token_cost_above_272k_tokens\": 4e-06, \"input_cost_per_token\": 2e-05, \"input_cost_per_token_above_272k_tokens\": 4e-05, \"litellm_provider\": \"bedrock_converse\", \"max_input_tokens\": 922000, \"max_output_tokens\": 128000, \"mode\": \"chat\", \"output_cost_per_token\": 0.0001, \"output_cost_per_token_above_272k_tokens\": 0.00015, \"source\": \"https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-cyber.html\", \"supported_endpoints\": [\"/v1/chat/completions\", \"/v1/responses\"], \"supported_modalities\": [\"text\", \"image\"], \"supported_output_modalities\": [\"text\"], \"supports_bedrock_converse_tool_result_images\": false, \"supports_bedrock_runtime_chat_completions_response_format\": true, \"supports_function_calling\": true, \"supports_minimal_reasoning_effort\": false, \"supports_openai_prompt_cache_breakpoint\": true, \"supports_reasoning\": true, \"supports_sampling_params\": false, \"supports_tool_choice\": true, \"supports_vision\": true, \"supports_xhigh_reasoning_effort\": true}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "86558dc72128df6f4bbdbdf1356ceb09cb79daf0ccad7d1edc8900a1ab29f437",
+          "method": "structured registry",
+          "build": "560f9449300839bb81912eaafb693e5f2fcc2f24",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/560f9449300839bb81912eaafb693e5f2fcc2f24/model_prices_and_context_window.json",
+          "first_seen": "2026-12-01T23:09:05+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "LiteLLM model registry",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/560f9449300839bb81912eaafb693e5f2fcc2f24/model_prices_and_context_window.json"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/BerriAI/litellm/commit/560f9449300839bb81912eaafb693e5f2fcc2f24"
+        }
+      ],
+      "tracker_observed_at": "2026-12-01T23:09:49.415804+00:00",
+      "pricing": null,
+      "x_post_text": "registry evidence, not a launch: global.openai.gpt-6-cyber\nhttps://raw.githubusercontent.com/BerriAI/litellm/560f9449300839bb81912eaafb693e5f2fcc2f24/model_prices_and_context_window.json"
+    },
+    {
+      "id": "intel-6f37635795fff53d7481",
+      "scanner": "litellm-intelligence",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "us.openai.gpt-6-cyber",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in LiteLLM model registry; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "us.openai.gpt-6-cyber",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "us.openai.gpt-6-cyber",
+          "name": "us.openai.gpt-6-cyber",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-12-01T23:09:47.413989+00:00",
+      "first_seen": "2026-12-01T23:09:05+00:00",
+      "observed_at": "2026-12-01T23:09:47.413989+00:00",
+      "backfill": false,
+      "build_label": "LiteLLM model registry",
+      "build_transition": "3df2908b81eb067d102fac69f7d19a8bd87a0de1 -> 560f9449300839bb81912eaafb693e5f2fcc2f24",
+      "build": "560f9449300839bb81912eaafb693e5f2fcc2f24",
+      "source_text": "https://raw.githubusercontent.com/BerriAI/litellm/560f9449300839bb81912eaafb693e5f2fcc2f24/model_prices_and_context_window.json",
+      "artifact_sha256": "86558dc72128df6f4bbdbdf1356ceb09cb79daf0ccad7d1edc8900a1ab29f437",
+      "verification": "Commit-pinned upstream registry; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/litellm-intelligence/86558dc72128df6f4bbdbdf1356ceb09cb79daf0ccad7d1edc8900a1ab29f437.json.gz",
+      "evidence_path": "data/intelligence/evidence/litellm-intelligence/86558dc72128df6f4bbdbdf1356ceb09cb79daf0ccad7d1edc8900a1ab29f437.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "us.openai.gpt-6-cyber",
+          "family": "us.openai.gpt-6-cyber",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"us.openai.gpt-6-cyber\": {\"cache_creation_input_token_cost\": 2.75e-05, \"cache_creation_input_token_cost_above_272k_tokens\": 5.5e-05, \"cache_read_input_token_cost\": 2.2e-06, \"cache_read_input_token_cost_above_272k_tokens\": 4.4e-06, \"input_cost_per_token\": 2.2e-05, \"input_cost_per_token_above_272k_tokens\": 4.4e-05, \"litellm_provider\": \"bedrock_converse\", \"max_input_tokens\": 922000, \"max_output_tokens\": 128000, \"mode\": \"chat\", \"output_cost_per_token\": 0.00011, \"output_cost_per_token_above_272k_tokens\": 0.000165, \"source\": \"https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-cyber.html\", \"supported_endpoints\": [\"/v1/chat/completions\", \"/v1/responses\"], \"supported_modalities\": [\"text\", \"image\"], \"supported_output_modalities\": [\"text\"], \"supports_bedrock_converse_tool_result_images\": false, \"supports_bedrock_runtime_chat_completions_response_format\": true, \"supports_function_calling\": true, \"supports_minimal_reasoning_effort\": false, \"supports_openai_prompt_cache_breakpoint\": true, \"supports_reasoning\": true, \"supports_sampling_params\": false, \"supports_tool_choice\": true, \"supports_vision\": true, \"supports_xhigh_reasoning_effort\": true}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "86558dc72128df6f4bbdbdf1356ceb09cb79daf0ccad7d1edc8900a1ab29f437",
+          "method": "structured registry",
+          "build": "560f9449300839bb81912eaafb693e5f2fcc2f24",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/560f9449300839bb81912eaafb693e5f2fcc2f24/model_prices_and_context_window.json",
+          "first_seen": "2026-12-01T23:09:05+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "LiteLLM model registry",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/560f9449300839bb81912eaafb693e5f2fcc2f24/model_prices_and_context_window.json"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/BerriAI/litellm/commit/560f9449300839bb81912eaafb693e5f2fcc2f24"
+        }
+      ],
+      "tracker_observed_at": "2026-12-01T23:09:49.415804+00:00",
+      "pricing": null,
+      "x_post_text": "registry evidence, not a launch: us.openai.gpt-6-cyber\nhttps://raw.githubusercontent.com/BerriAI/litellm/560f9449300839bb81912eaafb693e5f2fcc2f24/model_prices_and_context_window.json"
+    },
     {
       "id": "intel-80ea1a72216e044c81b1",
       "scanner": "litellm-intelligence",
@@ -117692,12 +117996,12 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T22:38:13.485922+00:00",
+      "last_attempt": "2026-12-01T23:09:46.065702+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T22:38:14.065056+00:00",
+      "last_success": "2026-12-01T23:09:46.449356+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.58,
+      "duration_seconds": 0.384,
       "latest_build": "62fb726220801e169d46b3ee83266d6597fa8befd07342960f855a16e2764768",
       "builds_retained": 337,
       "identifiers": 10600
@@ -117705,25 +118009,25 @@
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-01T22:38:14.233303+00:00",
+      "last_attempt": "2026-12-01T23:09:46.615904+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T22:38:17.034078+00:00",
+      "last_success": "2026-12-01T23:09:49.415804+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.802,
-      "latest_build": "3df2908b81eb067d102fac69f7d19a8bd87a0de1",
-      "builds_retained": 127,
-      "identifiers": 7136
+      "duration_seconds": 2.801,
+      "latest_build": "560f9449300839bb81912eaafb693e5f2fcc2f24",
+      "builds_retained": 128,
+      "identifiers": 7139
     },
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-01T22:31:14.081767+00:00",
+      "last_attempt": "2026-12-01T23:02:47.397453+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T22:31:14.599386+00:00",
+      "last_success": "2026-12-01T23:02:47.979609+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.519,
+      "duration_seconds": 0.584,
       "latest_build": "5f43f76b75572ac85caf23aa0422af385c9fbd04",
       "builds_retained": 350,
       "identifiers": 11936
@@ -117731,21 +118035,21 @@
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": true,
-      "last_attempt": "2026-12-01T22:38:17.204250+00:00",
+      "last_attempt": "2026-12-01T23:09:49.586191+00:00",
       "status": "failed",
       "error_type": "ValueError",
-      "consecutive_failures": 6728,
-      "duration_seconds": 17.829
+      "consecutive_failures": 6737,
+      "duration_seconds": 17.774
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-01T22:31:32.617470+00:00",
+      "last_attempt": "2026-12-01T23:06:37.743814+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T22:31:32.854902+00:00",
+      "last_success": "2026-12-01T23:06:38.026361+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.238,
+      "duration_seconds": 0.283,
       "latest_build": "3.15.14",
       "builds_retained": 5,
       "identifiers": 3340
@@ -117755,61 +118059,61 @@
     "npm": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T22:37:20.112486+00:00",
+      "last_attempt": "2026-12-01T23:08:49.537415+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T22:37:22.345101+00:00",
+      "last_success": "2026-12-01T23:08:51.605718+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.233
+      "duration_seconds": 2.068
     },
     "antigravity-acp": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T22:37:22.345183+00:00",
+      "last_attempt": "2026-12-01T23:08:51.605801+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T22:37:22.472927+00:00",
+      "last_success": "2026-12-01T23:08:51.804005+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.128
+      "duration_seconds": 0.198
     },
     "docs-registries": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T22:37:22.473009+00:00",
+      "last_attempt": "2026-12-01T23:08:51.804060+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T22:37:29.094503+00:00",
+      "last_success": "2026-12-01T23:08:59.409976+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 6.622
+      "duration_seconds": 7.606
     },
     "high-alpha": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T22:37:29.094611+00:00",
+      "last_attempt": "2026-12-01T23:08:59.410074+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T22:38:13.485835+00:00",
+      "last_success": "2026-12-01T23:09:46.065615+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 44.391,
+      "duration_seconds": 46.656,
       "subsources": {
         "cloud-billing": {
           "status": "failed",
-          "checked_at": "2026-12-01T22:37:29.300572+00:00",
+          "checked_at": "2026-12-01T23:08:59.638646+00:00",
           "reason": "HTTPError"
         },
         "cloud-billing-public": {
           "status": "ok",
-          "checked_at": "2026-12-01T22:37:39.606909+00:00",
+          "checked_at": "2026-12-01T23:09:10.580087+00:00",
           "reason": ""
         },
         "gemini-v1alpha": {
           "status": "disabled",
-          "checked_at": "2026-12-01T22:37:39.767151+00:00",
+          "checked_at": "2026-12-01T23:09:10.762404+00:00",
           "reason": "missing_credentials"
         },
         "gemini-v1beta": {
           "status": "disabled",
-          "checked_at": "2026-12-01T22:37:39.767172+00:00",
+          "checked_at": "2026-12-01T23:09:10.762425+00:00",
           "reason": "missing_credentials"
         }
       }
@@ -117817,12 +118121,12 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T22:38:13.485922+00:00",
+      "last_attempt": "2026-12-01T23:09:46.065702+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T22:38:14.065056+00:00",
+      "last_success": "2026-12-01T23:09:46.449356+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.58,
+      "duration_seconds": 0.384,
       "latest_build": "62fb726220801e169d46b3ee83266d6597fa8befd07342960f855a16e2764768",
       "builds_retained": 337,
       "identifiers": 10600
@@ -117830,25 +118134,25 @@
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-01T22:38:14.233303+00:00",
+      "last_attempt": "2026-12-01T23:09:46.615904+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T22:38:17.034078+00:00",
+      "last_success": "2026-12-01T23:09:49.415804+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.802,
-      "latest_build": "3df2908b81eb067d102fac69f7d19a8bd87a0de1",
-      "builds_retained": 127,
-      "identifiers": 7136
+      "duration_seconds": 2.801,
+      "latest_build": "560f9449300839bb81912eaafb693e5f2fcc2f24",
+      "builds_retained": 128,
+      "identifiers": 7139
     },
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-01T22:31:14.081767+00:00",
+      "last_attempt": "2026-12-01T23:02:47.397453+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T22:31:14.599386+00:00",
+      "last_success": "2026-12-01T23:02:47.979609+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.519,
+      "duration_seconds": 0.584,
       "latest_build": "5f43f76b75572ac85caf23aa0422af385c9fbd04",
       "builds_retained": 350,
       "identifiers": 11936
@@ -117856,21 +118160,21 @@
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": true,
-      "last_attempt": "2026-12-01T22:38:17.204250+00:00",
+      "last_attempt": "2026-12-01T23:09:49.586191+00:00",
       "status": "failed",
       "error_type": "ValueError",
-      "consecutive_failures": 6728,
-      "duration_seconds": 17.829
+      "consecutive_failures": 6737,
+      "duration_seconds": 17.774
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-01T22:31:32.617470+00:00",
+      "last_attempt": "2026-12-01T23:06:37.743814+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T22:31:32.854902+00:00",
+      "last_success": "2026-12-01T23:06:38.026361+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.238,
+      "duration_seconds": 0.283,
       "latest_build": "3.15.14",
       "builds_retained": 5,
       "identifiers": 3340
@@ -117878,74 +118182,74 @@
     "antigravity": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T22:38:35.038189+00:00",
+      "last_attempt": "2026-12-01T23:10:07.363733+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T22:38:49.469176+00:00",
+      "last_success": "2026-12-01T23:10:21.754776+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 14.431
+      "duration_seconds": 14.391
     },
     "kimi-vllm-openrouter": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T22:38:49.554829+00:00",
+      "last_attempt": "2026-12-01T23:10:21.754853+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T22:38:52.904203+00:00",
+      "last_success": "2026-12-01T23:10:23.024514+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 3.349
+      "duration_seconds": 1.27
     },
     "arena": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-01T22:31:49.319600+00:00",
+      "last_attempt": "2026-12-01T23:03:21.659413+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T22:31:57.865282+00:00",
+      "last_success": "2026-12-01T23:03:29.464971+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 8.546
+      "duration_seconds": 7.806
     },
     "huggingface": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T22:38:52.904284+00:00",
+      "last_attempt": "2026-12-01T23:10:23.024595+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T22:38:53.497717+00:00",
+      "last_success": "2026-12-01T23:10:23.604367+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.593
+      "duration_seconds": 0.58
     },
     "openai-spec": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T22:38:53.497790+00:00",
+      "last_attempt": "2026-12-01T23:10:23.604440+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T22:38:53.590969+00:00",
+      "last_success": "2026-12-01T23:10:23.693424+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.093
+      "duration_seconds": 0.089
     },
     "antigravity-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-01T22:38:49.469239+00:00",
+      "last_attempt": "2026-12-01T23:06:52.755992+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T22:38:49.554770+00:00",
+      "last_success": "2026-12-01T23:06:52.843711+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.086
+      "duration_seconds": 0.088
     }
   },
   "identities": {
-    "identifiers": 33012,
+    "identifiers": 33015,
     "declared_aliases": 20085,
     "pending_candidates": 8
   },
   "intelligence_metrics": {
     "window": "Retained non-backfill cards; not an all-time performance claim",
     "detection_lag": {
-      "samples": 599,
-      "seconds_mean": 4113.438823255426,
+      "samples": 602,
+      "seconds_mean": 4093.1513240813956,
       "basis": "Observation minus first inspected build timestamp; upper-bound publication lag, not exact introduction time"
     },
     "missed_discoveries": {
@@ -117959,9 +118263,9 @@
       "rate": null
     },
     "evidence_completeness": {
-      "complete": 768,
-      "events": 773,
-      "rate": 0.9935316946959897
+      "complete": 771,
+      "events": 776,
+      "rate": 0.9935567010309279
     },
     "source_health": {
       "sources": 15,
