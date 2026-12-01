@@ -767,7 +767,19 @@
           shareImage(STATSWIRE_LOGO_URI)
         ]);
         const canvas = document.getElementById("share-canvas");
-        const W = 1200, H = 675, lx = 68, rx = W - 68, contentW = rx - lx;
+        const W = 1200, lx = 68, rx = W - 68, contentW = rx - lx;
+        const allIds = (story.models || []).map(model => {
+          const rawId = String(model.id || "").trim();
+          return (rawId.startsWith("org:") || rawId.includes(" · ")) ? String(model.name || rawId) : rawId;
+        }).filter(Boolean);
+        const useTwoCols = allIds.length >= 5;
+        const cols = useTwoCols ? 2 : 1;
+        const numRows = Math.max(1, Math.ceil(allIds.length / cols));
+        const pillH = useTwoCols ? (numRows >= 5 ? 44 : 50) : (allIds.length >= 4 ? 50 : 54);
+        const rowGap = useTwoCols ? (numRows >= 5 ? 12 : 15) : (allIds.length >= 4 ? 14 : 18);
+        const startY = useTwoCols ? (numRows >= 5 ? 276 : 284) : (allIds.length >= 4 ? 284 : 298);
+        const neededH = startY + numRows * pillH + Math.max(0, numRows - 1) * rowGap + 132;
+        const H = Math.max(675, neededH);
         canvas.width = W; canvas.height = H;
         const ctx = canvas.getContext("2d");
         const stage = stageOf(story);
@@ -804,7 +816,7 @@
         ctx.rotate(-0.22);
         ctx.fillStyle = "rgba(255,255,255,0.032)";
         ctx.font = '700 24px "Segoe UI", sans-serif';
-        for (let top = 120; top < 860; top += 175) {
+        for (let top = 120; top < H + 240; top += 175) {
           for (let left = -140; left < 1340; left += 330) ctx.fillText("@StatsWire", left, top);
         }
         ctx.restore();
@@ -871,52 +883,37 @@
         ctx.fillStyle = "#20252e";
         ctx.fillRect(lx, 256, contentW, 2);
 
-        // Stacked highlighted model ID pills (up to 4 rows, each on its own line)
-        const allIds = (story.models || []).map(model => {
-          const rawId = String(model.id || "").trim();
-          return (rawId.startsWith("org:") || rawId.includes(" · ")) ? String(model.name || rawId) : rawId;
-        }).filter(Boolean);
-        const maxRows = 4;
-        const shownIds = allIds.slice(0, maxRows);
-        const extraCount = allIds.length - shownIds.length;
-        const pillH = shownIds.length >= 4 ? 50 : 54;
-        const rowGap = shownIds.length >= 4 ? 14 : 18;
-        let py = shownIds.length >= 4 ? 284 : 298;
+        // Show ALL model ID pills cleanly (1 column for 1-4 models, crisp 2-column grid for 5+)
+        const colGap = 28;
+        const colW = useTwoCols ? Math.floor((contentW - colGap) / 2) : contentW;
+        const pillFont = useTwoCols
+          ? (numRows >= 5 ? '700 20px Consolas, "Courier New", monospace' : '700 22px Consolas, "Courier New", monospace')
+          : '700 24px Consolas, "Courier New", monospace';
 
-        shownIds.forEach((mid, i) => {
+        allIds.forEach((mid, i) => {
           const isFirst = i === 0;
+          const col = useTwoCols ? (i >= numRows ? 1 : 0) : 0;
+          const row = useTwoCols ? (i % numRows) : i;
+          const bx = lx + col * (colW + colGap);
+          const py = startY + row * (pillH + rowGap);
           const cy = py + pillH / 2;
+
           ctx.beginPath();
-          ctx.arc(lx + 6, cy, 6, 0, Math.PI * 2);
+          ctx.arc(bx + 6, cy, 6, 0, Math.PI * 2);
           ctx.fillStyle = isFirst ? accent : "#8e98a8";
           ctx.fill();
 
-          const isLastWithExtra = (i === shownIds.length - 1) && extraCount > 0;
-          const pillW = drawCanvasPill(ctx, lx + 28, py, mid, {
-            font: '700 24px Consolas, "Courier New", monospace',
+          drawCanvasPill(ctx, bx + 26, py, mid, {
+            font: pillFont,
             color: isFirst ? "#ffffff" : "#e2eaf4",
             bg: isFirst ? "#0d1f1c" : "#0e121b",
             border: isFirst ? accent : "#343c4a",
-            padX: 20,
+            padX: useTwoCols ? 16 : 20,
             height: pillH,
             radius: 12,
             borderWidth: 2,
-            maxWidth: isLastWithExtra ? contentW - 190 : contentW - 32,
+            maxWidth: colW - 30,
           });
-          if (isLastWithExtra) {
-            drawCanvasPill(ctx, lx + 28 + pillW + 14, py + Math.round((pillH - 38) / 2), `+${extraCount} more`, {
-              font: '700 18px "Segoe UI", sans-serif',
-              color: "#aab4c4",
-              bg: "#10141c",
-              border: "#343c4a",
-              padX: 14,
-              height: 38,
-              radius: 10,
-              borderWidth: 1.5,
-              maxWidth: 150,
-            });
-          }
-          py += pillH + rowGap;
         });
 
         // Bottom divider + clean @StatsWire footer + right-aligned UTC timestamp

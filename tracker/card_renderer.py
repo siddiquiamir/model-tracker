@@ -359,10 +359,18 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
     if not model_ids:
         model_ids = [title.lower().replace(" ", "-")]
 
+    use_two_cols = len(model_ids) >= 5
+    cols = 2 if use_two_cols else 1
+    num_rows = max(1, (len(model_ids) + cols - 1) // cols)
+    pill_h = (44 if num_rows >= 5 else 50) if use_two_cols else (50 if len(model_ids) >= 4 else 56)
+    row_gap = (12 if num_rows >= 5 else 15) if use_two_cols else (14 if len(model_ids) >= 4 else 18)
+    start_y = 296 if (use_two_cols and num_rows >= 5) else (304 if use_two_cols else (304 if len(model_ids) >= 4 else 318))
+    H = max(675, start_y + num_rows * pill_h + max(0, num_rows - 1) * row_gap + 132)
+
     f_eyebrow = _load_font(_SANS_BOLD_FONTS, 24)
     f_badge = _load_font(_SANS_BOLD_FONTS, 19)
     f_sub = _load_font(_SANS_REG_FONTS, 27)
-    f_pill = _load_font(_MONO_BOLD_FONTS, 26)
+    f_pill = _load_font(_MONO_BOLD_FONTS, (20 if num_rows >= 5 else 22) if use_two_cols else 25)
     f_foot_b = _load_font(_SANS_BOLD_FONTS, 24)
     f_date = _load_font(_SANS_REG_FONTS, 21)
     f_wm = _load_font(_SANS_BOLD_FONTS, 24)
@@ -423,45 +431,32 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
     y = 278
     draw.line([(lx, y), (rx, y)], fill=(32, 37, 46), width=2)
 
-    # Up to 3 clean model ID pills (large, spacious, 1-second scan)
-    y += 40
-    shown = model_ids[:3]
-    extra = len(model_ids) - len(shown)
-    pill_h = 56
-    for idx, mid in enumerate(shown):
-        cy_row = y + pill_h // 2
-        dot_col = accent_rgb if idx == 0 else (142, 152, 168)
-        draw.ellipse([lx, cy_row - 6, lx + 12, cy_row + 6], fill=dot_col)
+    # Show ALL model ID pills cleanly (1 column for 1-4 models, crisp 2-column grid for 5+)
+    col_gap = 28
+    col_w = (content_w - col_gap) // 2 if use_two_cols else content_w
+    for idx, mid in enumerate(model_ids):
+        col = (1 if idx >= num_rows else 0) if use_two_cols else 0
+        row = (idx % num_rows) if use_two_cols else idx
+        bx = lx + col * (col_w + col_gap)
+        py = start_y + row * (pill_h + row_gap)
+        cy_row = py + pill_h // 2
         is_first = idx == 0
-        w_p, _ = _draw_pill(
+        dot_col = accent_rgb if is_first else (142, 152, 168)
+        draw.ellipse([bx, cy_row - 6, bx + 12, cy_row + 6], fill=dot_col)
+        _draw_pill(
             draw,
-            lx + 30,
-            y,
+            bx + 26,
+            py,
             mid,
             f_pill,
             text_fill=(255, 255, 255) if is_first else (226, 234, 244),
             bg_fill=(16, 26, 44) if is_first else (13, 17, 25),
             border_fill=(*accent_rgb,) if is_first else (52, 60, 74),
-            pad_x=22,
-            radius=13,
+            pad_x=16 if use_two_cols else 22,
+            radius=12 if use_two_cols else 13,
             fixed_h=pill_h,
-            max_w=content_w - 180 if (idx == len(shown) - 1 and extra > 0) else content_w - 30,
+            max_w=col_w - 30,
         )
-        if idx == len(shown) - 1 and extra > 0:
-            _draw_pill(
-                draw,
-                lx + 30 + w_p + 14,
-                y + 8,
-                f"+{extra} more",
-                f_badge,
-                text_fill=(170, 180, 196),
-                bg_fill=(16, 20, 28),
-                border_fill=(52, 60, 74),
-                pad_x=14,
-                radius=10,
-                fixed_h=40,
-            )
-        y += 72
 
     # Clean footer
     draw.line([(lx, H - 110), (rx, H - 110)], fill=(32, 37, 46), width=2)
