@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-01T17:22:36.322486+00:00",
-  "scan_completed_at": "2026-12-01T17:24:31.660510+00:00",
+  "generated_at": "2026-12-01T17:52:55.875050+00:00",
+  "scan_completed_at": "2026-12-01T17:54:25.198385+00:00",
   "github_user": "siddiquiamir",
   "stats": {
     "stories": 402,
-    "leaks": 27,
-    "releases": 105,
-    "stories_24h": 30,
-    "sources_ok": 16,
-    "total_cards": 978,
-    "new_in_this_scan": 0
+    "leaks": 26,
+    "releases": 106,
+    "stories_24h": 25,
+    "sources_ok": 13,
+    "total_cards": 979,
+    "new_in_this_scan": 1
   },
   "stories": [
     {
@@ -109,23 +109,23 @@
     {
       "id": "story-ergo-1",
       "group": "ergo-1",
-      "kind": "leak",
+      "kind": "release",
       "open_weights": false,
-      "title": "Ergo 1 0",
-      "provider_slug": "amazon",
-      "provider_name": "Amazon",
+      "title": "Ergo 1.0",
+      "provider_slug": "unknown",
+      "provider_name": "amazon",
       "accent_color": "#0891b2",
       "detected_at": "2026-12-01T15:27:31.535547+00:00",
-      "updated_at": "2026-12-01T15:27:31.535547+00:00",
+      "updated_at": "2026-12-01T17:54:21.610691+00:00",
       "first_source": "AWS Bedrock Model Cards",
-      "lead": "",
+      "lead": "2 h before it went live on OpenRouter",
       "released_on": "",
       "pricing": "",
       "codenames": [],
       "models": [
         {
           "id": "ergo-1.0",
-          "name": "global.amazon.ergo-1.0"
+          "name": "Ergo 1.0"
         }
       ],
       "sources": [
@@ -148,17 +148,28 @@
           "backfill": false,
           "build": "9faa66cfad81dbf121a09c1fd18582dfed6fef4b",
           "evidence_path": "data/intelligence/evidence/litellm-intelligence/fb8d8c46c3d5435fa428100792b6269e5374cc418fea09100bebce8ab0e7b7f5.json.gz"
+        },
+        {
+          "label": "OpenRouter",
+          "scanner": "openrouter",
+          "detected_at": "2026-12-01T17:54:21.610691+00:00",
+          "title": "Amazon: Ergo 1.0",
+          "url": "https://openrouter.ai/amazon/ergo-1.0",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
         }
       ],
-      "source_count": 2,
+      "source_count": 3,
       "backfill": false,
-      "header": "LEAK · AMAZON",
+      "header": "NEW MODEL · AMAZON",
       "card_ids": [
         "pre-release-aws_bedrock_model_cards-c43290b1",
         "intel-b95512ea889601e954e5",
-        "intel-e36f3a7d04ec1d1f3fe9"
+        "intel-e36f3a7d04ec1d1f3fe9",
+        "openrouter-model-amazon_ergo-1.0"
       ],
-      "event_label": "Registry update",
+      "event_label": "Released",
       "intelligence_only": false,
       "candidate_only": false,
       "registry_evidence": [
@@ -189,8 +200,8 @@
           "first_seen": "2026-12-01T16:05:08+00:00"
         }
       ],
-      "discord_alerted_at": "2026-12-01T15:28:56.901457+00:00",
-      "x_post_text": "🟠 LEAK: Ergo 1 0 by Amazon\n\nFirst detected 01 Dec 15:27 UTC in AWS Bedrock Model Cards\nConfirmed by LiteLLM commit-pinned registry\n\nvia @StatsWire"
+      "discord_alerted_at": "2026-12-01T17:54:25.195333+00:00",
+      "x_post_text": "🟢 NEW MODEL: Ergo 1.0 by amazon\n\nFirst detected 01 Dec 15:27 UTC in AWS Bedrock Model Cards\n⏱ 2 h before it went live on OpenRouter\nConfirmed by LiteLLM commit-pinned registry, OpenRouter\n\nvia @StatsWire"
     },
     {
       "id": "story-toolcall",
@@ -33891,6 +33902,43 @@
     }
   ],
   "cards": [
+    {
+      "id": "openrouter-model-amazon_ergo-1.0",
+      "category": "cli-sdk-diff",
+      "scanner": "openrouter",
+      "header": "OPENROUTER LIVE REGISTRY · AMAZON",
+      "title": "Amazon: Ergo 1.0",
+      "subtitle": "Newly registered model endpoint on OpenRouter (/api/v1/models)",
+      "build_label": "Endpoint ID",
+      "build_transition": "amazon/ergo-1.0",
+      "models": [
+        {
+          "id": "amazon/ergo-1.0",
+          "name": "Amazon: Ergo 1.0 (1048k context window)"
+        }
+      ],
+      "evidence": "openrouter.ai/api/v1/models",
+      "source_text": "official public OpenRouter /api/v1/models JSON registry.",
+      "disclaimer_1": "New model IDs frequently appear in router registries hours before public announcements.",
+      "disclaimer_2": "Publicly listed API model identifier and context length specification.",
+      "provider_name": "AMAZON",
+      "provider_slug": "amazon",
+      "accent_color": "#f59e0b",
+      "links": [
+        {
+          "label": "OpenRouter Model Page",
+          "url": "https://openrouter.ai/amazon/ergo-1.0"
+        },
+        {
+          "label": "OpenRouter Models API",
+          "url": "https://openrouter.ai/api/v1/models"
+        }
+      ],
+      "detected_at": "2026-12-01T17:54:21.610691+00:00",
+      "tracker_observed_at": "2026-12-01T17:54:22.967778+00:00",
+      "pricing": null,
+      "x_post_text": "🚨 OPENROUTER LIVE REGISTRY · AMAZON\nAmazon: Ergo 1.0 spotted in Endpoint ID amazon/ergo-1.0!\n\n• Amazon: Ergo 1.0 (1048k context window) (amazon/ergo-1.0)\n\nEvidence: openrouter.ai/api/v1/models\nSource: official public OpenRouter /api/v1/models JSON registry.\n\nTracked by @StatsWire"
+    },
     {
       "id": "hf-google_cellgemma-e4b",
       "category": "open-source",
@@ -113751,25 +113799,25 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T17:23:41.435541+00:00",
+      "last_attempt": "2026-12-01T17:53:58.450731+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T17:23:44.328702+00:00",
+      "last_success": "2026-12-01T17:53:59.249559+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.894,
-      "latest_build": "24b4c1f280b0f0a2a0db745f6e9d01c2707b4a5029f8b7c215464ee89d1b5932",
-      "builds_retained": 342,
+      "duration_seconds": 0.799,
+      "latest_build": "fde3137e5597f4da2056992923f564eb206f3affef0ea207dda287bcd2ffe21e",
+      "builds_retained": 345,
       "identifiers": 10582
     },
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-01T17:23:44.437451+00:00",
+      "last_attempt": "2026-12-01T17:50:58.120942+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T17:23:45.099291+00:00",
+      "last_success": "2026-12-01T17:50:58.654257+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.663,
+      "duration_seconds": 0.534,
       "latest_build": "8a141e4b84cb59c05150b8fb152de58412144b60",
       "builds_retained": 121,
       "identifiers": 7121
@@ -113777,34 +113825,34 @@
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-01T17:23:45.213704+00:00",
+      "last_attempt": "2026-12-01T17:47:49.047728+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T17:23:57.093335+00:00",
+      "last_success": "2026-12-01T17:47:49.611569+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 11.881,
-      "latest_build": "e112bdc34e74f97b0f9dc8c757aab206300f8994",
-      "builds_retained": 351,
-      "identifiers": 11908
+      "duration_seconds": 0.565,
+      "latest_build": "a1165aa91f54daf24490ee7f7969a1eaed336d5e",
+      "builds_retained": 353,
+      "identifiers": 11909
     },
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": true,
-      "last_attempt": "2026-12-01T17:23:57.203907+00:00",
+      "last_attempt": "2026-12-01T17:53:59.360697+00:00",
       "status": "failed",
       "error_type": "ValueError",
-      "consecutive_failures": 6716,
-      "duration_seconds": 11.284
+      "consecutive_failures": 6726,
+      "duration_seconds": 11.534
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-01T17:14:48.365659+00:00",
+      "last_attempt": "2026-12-01T17:45:12.051175+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T17:14:48.623682+00:00",
+      "last_success": "2026-12-01T17:45:12.265230+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.258,
+      "duration_seconds": 0.214,
       "latest_build": "3.15.14",
       "builds_retained": 5,
       "identifiers": 3340
@@ -113814,61 +113862,61 @@
     "npm": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T17:22:36.322551+00:00",
+      "last_attempt": "2026-12-01T17:52:55.875150+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T17:22:39.361275+00:00",
+      "last_success": "2026-12-01T17:52:58.679899+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 3.039
+      "duration_seconds": 2.805
     },
     "antigravity-acp": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T17:22:39.361334+00:00",
+      "last_attempt": "2026-12-01T17:52:58.679981+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T17:22:39.713029+00:00",
+      "last_success": "2026-12-01T17:52:59.036256+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.352
+      "duration_seconds": 0.356
     },
     "docs-registries": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T17:22:39.713067+00:00",
+      "last_attempt": "2026-12-01T17:52:59.036299+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T17:22:53.548221+00:00",
+      "last_success": "2026-12-01T17:53:07.730941+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 13.835
+      "duration_seconds": 8.695
     },
     "high-alpha": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T17:22:53.548287+00:00",
+      "last_attempt": "2026-12-01T17:53:07.731026+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T17:23:41.435481+00:00",
+      "last_success": "2026-12-01T17:53:58.450646+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 47.887,
+      "duration_seconds": 50.72,
       "subsources": {
         "cloud-billing": {
           "status": "failed",
-          "checked_at": "2026-12-01T17:22:53.835161+00:00",
+          "checked_at": "2026-12-01T17:53:07.998296+00:00",
           "reason": "HTTPError"
         },
         "cloud-billing-public": {
           "status": "ok",
-          "checked_at": "2026-12-01T17:23:04.750009+00:00",
+          "checked_at": "2026-12-01T17:53:18.212707+00:00",
           "reason": ""
         },
         "gemini-v1alpha": {
           "status": "disabled",
-          "checked_at": "2026-12-01T17:23:05.048095+00:00",
+          "checked_at": "2026-12-01T17:53:18.376777+00:00",
           "reason": "missing_credentials"
         },
         "gemini-v1beta": {
           "status": "disabled",
-          "checked_at": "2026-12-01T17:23:05.048103+00:00",
+          "checked_at": "2026-12-01T17:53:18.376835+00:00",
           "reason": "missing_credentials"
         }
       }
@@ -113876,25 +113924,25 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T17:23:41.435541+00:00",
+      "last_attempt": "2026-12-01T17:53:58.450731+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T17:23:44.328702+00:00",
+      "last_success": "2026-12-01T17:53:59.249559+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.894,
-      "latest_build": "24b4c1f280b0f0a2a0db745f6e9d01c2707b4a5029f8b7c215464ee89d1b5932",
-      "builds_retained": 342,
+      "duration_seconds": 0.799,
+      "latest_build": "fde3137e5597f4da2056992923f564eb206f3affef0ea207dda287bcd2ffe21e",
+      "builds_retained": 345,
       "identifiers": 10582
     },
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-01T17:23:44.437451+00:00",
+      "last_attempt": "2026-12-01T17:50:58.120942+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T17:23:45.099291+00:00",
+      "last_success": "2026-12-01T17:50:58.654257+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.663,
+      "duration_seconds": 0.534,
       "latest_build": "8a141e4b84cb59c05150b8fb152de58412144b60",
       "builds_retained": 121,
       "identifiers": 7121
@@ -113902,34 +113950,34 @@
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-01T17:23:45.213704+00:00",
+      "last_attempt": "2026-12-01T17:47:49.047728+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T17:23:57.093335+00:00",
+      "last_success": "2026-12-01T17:47:49.611569+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 11.881,
-      "latest_build": "e112bdc34e74f97b0f9dc8c757aab206300f8994",
-      "builds_retained": 351,
-      "identifiers": 11908
+      "duration_seconds": 0.565,
+      "latest_build": "a1165aa91f54daf24490ee7f7969a1eaed336d5e",
+      "builds_retained": 353,
+      "identifiers": 11909
     },
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": true,
-      "last_attempt": "2026-12-01T17:23:57.203907+00:00",
+      "last_attempt": "2026-12-01T17:53:59.360697+00:00",
       "status": "failed",
       "error_type": "ValueError",
-      "consecutive_failures": 6716,
-      "duration_seconds": 11.284
+      "consecutive_failures": 6726,
+      "duration_seconds": 11.534
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-01T17:14:48.365659+00:00",
+      "last_attempt": "2026-12-01T17:45:12.051175+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T17:14:48.623682+00:00",
+      "last_success": "2026-12-01T17:45:12.265230+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.258,
+      "duration_seconds": 0.214,
       "latest_build": "3.15.14",
       "builds_retained": 5,
       "identifiers": 3340
@@ -113937,67 +113985,67 @@
     "antigravity": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T17:24:08.495082+00:00",
+      "last_attempt": "2026-12-01T17:54:10.903184+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T17:24:18.634810+00:00",
+      "last_success": "2026-12-01T17:54:21.488960+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 10.14
+      "duration_seconds": 10.586
     },
     "kimi-vllm-openrouter": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T17:24:18.803145+00:00",
+      "last_attempt": "2026-12-01T17:54:21.607344+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T17:24:20.801739+00:00",
+      "last_success": "2026-12-01T17:54:22.967778+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.999
+      "duration_seconds": 1.36
     },
     "arena": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-01T17:24:20.801819+00:00",
+      "last_attempt": "2026-12-01T17:48:13.857681+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T17:24:30.084604+00:00",
+      "last_success": "2026-12-01T17:48:23.763730+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 9.283
+      "duration_seconds": 9.906
     },
     "huggingface": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T17:24:30.084661+00:00",
+      "last_attempt": "2026-12-01T17:54:22.967857+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T17:24:31.154005+00:00",
+      "last_success": "2026-12-01T17:54:24.094973+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.069
+      "duration_seconds": 1.127
     },
     "openai-spec": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T17:24:31.154058+00:00",
+      "last_attempt": "2026-12-01T17:54:24.095036+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T17:24:31.245058+00:00",
+      "last_success": "2026-12-01T17:54:24.155833+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.091
+      "duration_seconds": 0.061
     },
     "antigravity-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-01T17:24:18.634877+00:00",
+      "last_attempt": "2026-12-01T17:54:21.489026+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T17:24:18.803095+00:00",
+      "last_success": "2026-12-01T17:54:21.607294+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.168
+      "duration_seconds": 0.118
     }
   },
   "identities": {
-    "identifiers": 32951,
-    "declared_aliases": 20051,
+    "identifiers": 32952,
+    "declared_aliases": 20052,
     "pending_candidates": 8
   },
   "intelligence_metrics": {
