@@ -4,6 +4,19 @@ Automated 24/7 archive of 100% verbatim release notes for **Google Antigravity**
 
 | Captured (UTC) | Product | Version | Items | Signals | Full Notes | Upstream |
 | :--- | :--- | :--- | ---: | :--- | :--- | :--- |
+| 2026-12-01 04:14 | xAI Grok Bot | `v1.3.0-title` | 104 | `skills`, `voice`, `hooks`, `worktrees` | [Full notes](grok-bot/v1.3.0-title.md) | [Source](https://x.ai/changelog/bot) |
+| 2026-12-01 04:14 | xAI Grok Bot | `v1.2.3-title` | 31 | `mcp`, `auto-mode`, `hooks` | [Full notes](grok-bot/v1.2.3-title.md) | [Source](https://x.ai/changelog/bot) |
+| 2026-12-01 04:14 | xAI Grok Bot | `v1.2.0-title` | 109 | `skills`, `mcp`, `auto-mode`, `hooks` | [Full notes](grok-bot/v1.2.0-title.md) | [Source](https://x.ai/changelog/bot) |
+| 2026-12-01 04:14 | xAI Grok Bot | `v1.1.0-title` | 73 | `skills`, `mcp`, `voice`, `auto-mode` | [Full notes](grok-bot/v1.1.0-title.md) | [Source](https://x.ai/changelog/bot) |
+| 2026-12-01 04:14 | xAI Grok Bot | `v1.0.3-title` | 27 | `mcp`, `auto-mode` | [Full notes](grok-bot/v1.0.3-title.md) | [Source](https://x.ai/changelog/bot) |
+| 2026-12-01 04:14 | xAI Grok Build | `v1.0.96-title` | 1 | `swarms` | [Full notes](grok-build/v1.0.96-title.md) | [Source](https://x.ai/changelog/build) |
+| 2026-12-01 04:14 | xAI Grok Build | `v1.0.95-title` | 9 | `auto-mode` | [Full notes](grok-build/v1.0.95-title.md) | [Source](https://x.ai/changelog/build) |
+| 2026-12-01 04:14 | xAI Grok Build | `v1.0.94-title` | 12 | `mcp`, `auto-mode`, `hooks` | [Full notes](grok-build/v1.0.94-title.md) | [Source](https://x.ai/changelog/build) |
+| 2026-12-01 04:14 | xAI Grok Build | `v1.0.93-title` | 6 | `hooks`, `swarms` | [Full notes](grok-build/v1.0.93-title.md) | [Source](https://x.ai/changelog/build) |
+| 2026-12-01 04:14 | xAI Grok Build | `v1.0.92-title` | 7 | `mcp`, `hooks`, `worktrees` | [Full notes](grok-build/v1.0.92-title.md) | [Source](https://x.ai/changelog/build) |
+| 2026-12-01 04:14 | Anthropic Claude Code | `v2.1.333` | 268 | `skills`, `mcp`, `voice`, `auto-mode` | [Full notes](claude-code/v2.1.333.md) | [Source](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21333) |
+| 2026-12-01 04:14 | OpenAI Codex Alpha Radar | `rust-v0.174.0-alpha.12` | 249 | `skills`, `mcp`, `voice`, `auto-mode` | [Full notes](codex-alpha-radar/rust-v0.174.0-alpha.12.md) | [Source](https://github.com/openai/codex/compare/rust-v0.172.0...rust-v0.174.0-alpha.12) |
+| 2026-12-01 04:14 | Google Antigravity App | `v2.37.0` | 11 | `mcp`, `hooks`, `swarms` | [Full notes](antigravity-app/v2.37.0.md) | [Source](https://antigravity.google/releases?tab=hub&version=2.37.0) |
 | 2026-11-29 21:53 | OpenCode | `v2.4.3` | 35 | `skills`, `mcp`, `voice`, `auto-mode` | [Full notes](opencode/v2.4.3.md) | [Source](https://github.com/anomalyco/opencode/releases/tag/v2.4.3) |
 | 2026-11-28 18:21 | DeepSeek FlashMLA | `bfba1fd` | 0 | — | [Full notes](deepseek-flashmla/bfba1fd.md) | [Source](https://github.com/deepseek-ai/FlashMLA/commit/bfba1fdfafc28fd9eb9b8e91319033976339940c) |
 | 2026-11-28 10:24 | DeepSeek 3FS | `pr-468-e23f2af` | 14 | `hooks` | [Full notes](deepseek-3fs/pr-468-e23f2af.md) | [Source](https://github.com/deepseek-ai/3FS/pull/468) |
