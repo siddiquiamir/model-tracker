@@ -233,6 +233,17 @@ class TestProviderAttributionAndCards(unittest.TestCase):
         self.assertIn("ClaimBankedQuotaReset", mids)
         self.assertTrue(all(c["scanner"] == "antigravity-cli" for c in cards))
 
+    def test_go_rodata_glued_prose_does_not_create_false_model_diff(self) -> None:
+        from tracker.extractor import extract_models_from_bytes
+
+        old_blob = b"orionfire;/aistudio/gemini-v4s-jarvis-scsummary store: reconcile func failed: %v"
+        new_blob = b"orionfire;/aistudio/gemini-v4s-jarvis-scgranular trajectory is not yet available"
+        old_models = extract_models_from_bytes(old_blob)
+        new_models = extract_models_from_bytes(new_blob)
+        self.assertEqual(old_models, {"gemini-v4s-jarvis-sc"})
+        self.assertEqual(new_models, {"gemini-v4s-jarvis-sc"})
+        self.assertEqual(new_models - old_models, set())
+
 
 if __name__ == "__main__":
     unittest.main()

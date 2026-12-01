@@ -243,6 +243,8 @@ def clean_go_model_id(raw: str, allow_unknown_tail: bool = False) -> str:
                 if len(vt) >= 3 and tok_l.startswith(vt) and len(tok_l) > len(vt):
                     matched_prefix = vt
                     break
+            if not matched_prefix and out and out[-1] == "jarvis" and tok_l.startswith("sc") and len(tok_l) > 2:
+                matched_prefix = "sc"
             if matched_prefix:
                 out.append(matched_prefix)
             elif (
@@ -362,7 +364,10 @@ def extract_models_from_bytes(data: bytes) -> Set[str]:
     models: Set[str] = set()
     for m in raw_pattern.finditer(segmented):
         nxt = segmented[m.end()] if m.end() < len(segmented) else "\n"
-        natural_end = not re.match(r"[a-z0-9._-]", nxt)
+        nxt2 = segmented[m.end() + 1] if m.end() + 1 < len(segmented) else ""
+        # A space followed by lowercase prose (e.g. "gemini-v4s-jarvis-scgranular trajectory is...")
+        # is Go .rodata string-table adjacency, not a real model-ID terminator.
+        natural_end = (not re.match(r"[a-z0-9._-]", nxt)) and not (nxt == " " and bool(re.match(r"[a-z]", nxt2)))
         cleaned = clean_go_model_id(m.group(1), allow_unknown_tail=natural_end)
         if cleaned:
             models.add(cleaned)
