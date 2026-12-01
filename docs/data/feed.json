@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-01T16:00:14.375242+00:00",
-  "scan_completed_at": "2026-12-01T16:01:51.258101+00:00",
+  "generated_at": "2026-12-01T16:06:03.915490+00:00",
+  "scan_completed_at": "2026-12-01T16:07:41.165220+00:00",
   "github_user": "siddiquiamir",
   "stats": {
     "stories": 401,
     "leaks": 27,
     "releases": 104,
-    "stories_24h": 49,
+    "stories_24h": 48,
     "sources_ok": 13,
-    "total_cards": 974,
-    "new_in_this_scan": 0
+    "total_cards": 976,
+    "new_in_this_scan": 2
   },
   "stories": [
     {
@@ -65,9 +65,9 @@
       "kind": "leak",
       "open_weights": false,
       "title": "Ergo 1 0",
-      "provider_slug": "openrouter",
-      "provider_name": "AWS / Multi-lab",
-      "accent_color": "#10b981",
+      "provider_slug": "amazon",
+      "provider_name": "Amazon",
+      "accent_color": "#0891b2",
       "detected_at": "2026-12-01T15:27:31.535547+00:00",
       "updated_at": "2026-12-01T15:27:31.535547+00:00",
       "first_source": "AWS Bedrock Model Cards",
@@ -77,8 +77,8 @@
       "codenames": [],
       "models": [
         {
-          "id": "ergo-1-0",
-          "name": "Ergo 1 0"
+          "id": "ergo-1.0",
+          "name": "global.amazon.ergo-1.0"
         }
       ],
       "sources": [
@@ -91,20 +91,59 @@
           "backfill": false,
           "build": "",
           "evidence_path": ""
+        },
+        {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-12-01T16:07:13.034437+00:00",
+          "title": "global.amazon.ergo-1.0",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/9faa66cfad81dbf121a09c1fd18582dfed6fef4b/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "9faa66cfad81dbf121a09c1fd18582dfed6fef4b",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/fb8d8c46c3d5435fa428100792b6269e5374cc418fea09100bebce8ab0e7b7f5.json.gz"
         }
       ],
-      "source_count": 1,
+      "source_count": 2,
       "backfill": false,
-      "header": "LEAK · AWS / MULTI-LAB",
+      "header": "LEAK · AMAZON",
       "card_ids": [
-        "pre-release-aws_bedrock_model_cards-c43290b1"
+        "pre-release-aws_bedrock_model_cards-c43290b1",
+        "intel-b95512ea889601e954e5",
+        "intel-e36f3a7d04ec1d1f3fe9"
       ],
-      "event_label": "",
+      "event_label": "Registry update",
       "intelligence_only": false,
       "candidate_only": false,
-      "registry_evidence": [],
+      "registry_evidence": [
+        {
+          "id": "global.amazon.ergo-1.0",
+          "family": "global.amazon.ergo-1.0",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"global.amazon.ergo-1.0\": {\"cache_creation_input_token_cost\": 1.25e-06, \"cache_read_input_token_cost\": 3e-08, \"input_cost_per_token\": 1e-06, \"litellm_provider\": \"bedrock_converse\", \"max_input_tokens\": 868928, \"max_output_tokens\": 131072, \"mode\": \"chat\", \"output_cost_per_token\": 3e-06, \"source\": \"https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html\", \"supports_audio_input\": false, \"supports_function_calling\": true, \"supports_native_structured_output\": true, \"supports_prompt_caching\": true, \"supports_reasoning\": true, \"supports_response_schema\": true, \"supports_system_messages\": true, \"supports_tool_choice\": true, \"supports_vision\": false}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "fb8d8c46c3d5435fa428100792b6269e5374cc418fea09100bebce8ab0e7b7f5",
+          "method": "structured registry",
+          "build": "9faa66cfad81dbf121a09c1fd18582dfed6fef4b",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/9faa66cfad81dbf121a09c1fd18582dfed6fef4b/model_prices_and_context_window.json",
+          "first_seen": "2026-12-01T16:05:08+00:00"
+        },
+        {
+          "id": "us.amazon.ergo-1.0",
+          "family": "us.amazon.ergo-1.0",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"us.amazon.ergo-1.0\": {\"cache_creation_input_token_cost\": 1.375e-06, \"cache_read_input_token_cost\": 3.3e-08, \"input_cost_per_token\": 1.1e-06, \"litellm_provider\": \"bedrock_converse\", \"max_input_tokens\": 868928, \"max_output_tokens\": 131072, \"mode\": \"chat\", \"output_cost_per_token\": 3.3e-06, \"source\": \"https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html\", \"supports_audio_input\": false, \"supports_function_calling\": true, \"supports_native_structured_output\": true, \"supports_prompt_caching\": true, \"supports_reasoning\": true, \"supports_response_schema\": true, \"supports_system_messages\": true, \"supports_tool_choice\": true, \"supports_vision\": false}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "fb8d8c46c3d5435fa428100792b6269e5374cc418fea09100bebce8ab0e7b7f5",
+          "method": "structured registry",
+          "build": "9faa66cfad81dbf121a09c1fd18582dfed6fef4b",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/9faa66cfad81dbf121a09c1fd18582dfed6fef4b/model_prices_and_context_window.json",
+          "first_seen": "2026-12-01T16:05:08+00:00"
+        }
+      ],
       "discord_alerted_at": "2026-12-01T15:28:56.901457+00:00",
-      "x_post_text": "🟠 LEAK: Ergo 1 0 by AWS / Multi-lab\n\nFirst detected 01 Dec 15:27 UTC in AWS Bedrock Model Cards\n\nvia @StatsWire"
+      "x_post_text": "🟠 LEAK: Ergo 1 0 by Amazon\n\nFirst detected 01 Dec 15:27 UTC in AWS Bedrock Model Cards\nConfirmed by LiteLLM commit-pinned registry\n\nvia @StatsWire"
     },
     {
       "id": "story-toolcall",
@@ -33800,6 +33839,174 @@
     }
   ],
   "cards": [
+    {
+      "id": "intel-b95512ea889601e954e5",
+      "scanner": "litellm-intelligence",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "global.amazon.ergo-1.0",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in LiteLLM model registry; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "global.amazon.ergo-1.0",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "global.amazon.ergo-1.0",
+          "name": "global.amazon.ergo-1.0",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-12-01T16:07:13.034437+00:00",
+      "first_seen": "2026-12-01T16:05:08+00:00",
+      "observed_at": "2026-12-01T16:07:13.034437+00:00",
+      "backfill": false,
+      "build_label": "LiteLLM model registry",
+      "build_transition": "5b59e4d801ae318e4547e2cf178b4df35d80b3b3 -> 9faa66cfad81dbf121a09c1fd18582dfed6fef4b",
+      "build": "9faa66cfad81dbf121a09c1fd18582dfed6fef4b",
+      "source_text": "https://raw.githubusercontent.com/BerriAI/litellm/9faa66cfad81dbf121a09c1fd18582dfed6fef4b/model_prices_and_context_window.json",
+      "artifact_sha256": "fb8d8c46c3d5435fa428100792b6269e5374cc418fea09100bebce8ab0e7b7f5",
+      "verification": "Commit-pinned upstream registry; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/litellm-intelligence/fb8d8c46c3d5435fa428100792b6269e5374cc418fea09100bebce8ab0e7b7f5.json.gz",
+      "evidence_path": "data/intelligence/evidence/litellm-intelligence/fb8d8c46c3d5435fa428100792b6269e5374cc418fea09100bebce8ab0e7b7f5.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "global.amazon.ergo-1.0",
+          "family": "global.amazon.ergo-1.0",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"global.amazon.ergo-1.0\": {\"cache_creation_input_token_cost\": 1.25e-06, \"cache_read_input_token_cost\": 3e-08, \"input_cost_per_token\": 1e-06, \"litellm_provider\": \"bedrock_converse\", \"max_input_tokens\": 868928, \"max_output_tokens\": 131072, \"mode\": \"chat\", \"output_cost_per_token\": 3e-06, \"source\": \"https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html\", \"supports_audio_input\": false, \"supports_function_calling\": true, \"supports_native_structured_output\": true, \"supports_prompt_caching\": true, \"supports_reasoning\": true, \"supports_response_schema\": true, \"supports_system_messages\": true, \"supports_tool_choice\": true, \"supports_vision\": false}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "fb8d8c46c3d5435fa428100792b6269e5374cc418fea09100bebce8ab0e7b7f5",
+          "method": "structured registry",
+          "build": "9faa66cfad81dbf121a09c1fd18582dfed6fef4b",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/9faa66cfad81dbf121a09c1fd18582dfed6fef4b/model_prices_and_context_window.json",
+          "first_seen": "2026-12-01T16:05:08+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "LiteLLM model registry",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/9faa66cfad81dbf121a09c1fd18582dfed6fef4b/model_prices_and_context_window.json"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/BerriAI/litellm/commit/9faa66cfad81dbf121a09c1fd18582dfed6fef4b"
+        }
+      ],
+      "tracker_observed_at": "2026-12-01T16:07:14.585318+00:00",
+      "pricing": null,
+      "x_post_text": "registry evidence, not a launch: global.amazon.ergo-1.0\nhttps://raw.githubusercontent.com/BerriAI/litellm/9faa66cfad81dbf121a09c1fd18582dfed6fef4b/model_prices_and_context_window.json"
+    },
+    {
+      "id": "intel-e36f3a7d04ec1d1f3fe9",
+      "scanner": "litellm-intelligence",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "us.amazon.ergo-1.0",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in LiteLLM model registry; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "us.amazon.ergo-1.0",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "us.amazon.ergo-1.0",
+          "name": "us.amazon.ergo-1.0",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-12-01T16:07:13.034437+00:00",
+      "first_seen": "2026-12-01T16:05:08+00:00",
+      "observed_at": "2026-12-01T16:07:13.034437+00:00",
+      "backfill": false,
+      "build_label": "LiteLLM model registry",
+      "build_transition": "5b59e4d801ae318e4547e2cf178b4df35d80b3b3 -> 9faa66cfad81dbf121a09c1fd18582dfed6fef4b",
+      "build": "9faa66cfad81dbf121a09c1fd18582dfed6fef4b",
+      "source_text": "https://raw.githubusercontent.com/BerriAI/litellm/9faa66cfad81dbf121a09c1fd18582dfed6fef4b/model_prices_and_context_window.json",
+      "artifact_sha256": "fb8d8c46c3d5435fa428100792b6269e5374cc418fea09100bebce8ab0e7b7f5",
+      "verification": "Commit-pinned upstream registry; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/litellm-intelligence/fb8d8c46c3d5435fa428100792b6269e5374cc418fea09100bebce8ab0e7b7f5.json.gz",
+      "evidence_path": "data/intelligence/evidence/litellm-intelligence/fb8d8c46c3d5435fa428100792b6269e5374cc418fea09100bebce8ab0e7b7f5.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "us.amazon.ergo-1.0",
+          "family": "us.amazon.ergo-1.0",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"us.amazon.ergo-1.0\": {\"cache_creation_input_token_cost\": 1.375e-06, \"cache_read_input_token_cost\": 3.3e-08, \"input_cost_per_token\": 1.1e-06, \"litellm_provider\": \"bedrock_converse\", \"max_input_tokens\": 868928, \"max_output_tokens\": 131072, \"mode\": \"chat\", \"output_cost_per_token\": 3.3e-06, \"source\": \"https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html\", \"supports_audio_input\": false, \"supports_function_calling\": true, \"supports_native_structured_output\": true, \"supports_prompt_caching\": true, \"supports_reasoning\": true, \"supports_response_schema\": true, \"supports_system_messages\": true, \"supports_tool_choice\": true, \"supports_vision\": false}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "fb8d8c46c3d5435fa428100792b6269e5374cc418fea09100bebce8ab0e7b7f5",
+          "method": "structured registry",
+          "build": "9faa66cfad81dbf121a09c1fd18582dfed6fef4b",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/9faa66cfad81dbf121a09c1fd18582dfed6fef4b/model_prices_and_context_window.json",
+          "first_seen": "2026-12-01T16:05:08+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "LiteLLM model registry",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/9faa66cfad81dbf121a09c1fd18582dfed6fef4b/model_prices_and_context_window.json"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/BerriAI/litellm/commit/9faa66cfad81dbf121a09c1fd18582dfed6fef4b"
+        }
+      ],
+      "tracker_observed_at": "2026-12-01T16:07:14.585318+00:00",
+      "pricing": null,
+      "x_post_text": "LiteLLM model registry 9faa66cfad81: us.amazon.ergo-1.0\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://raw.githubusercontent.com/BerriAI/litellm/9faa66cfad81dbf121a09c1fd18582dfed6fef4b/model_prices_and_context_window.json"
+    },
     {
       "id": "hf-allenai_DR-Tulu2-4B",
       "category": "open-source",
@@ -113418,12 +113625,12 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T16:01:24.130944+00:00",
+      "last_attempt": "2026-12-01T16:07:11.477569+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T16:01:24.638267+00:00",
+      "last_success": "2026-12-01T16:07:12.089143+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.508,
+      "duration_seconds": 0.612,
       "latest_build": "aecccea12e04146f5b589153fb928295034f7a5517bcdcca1b91e87e7f46cf89",
       "builds_retained": 331,
       "identifiers": 10575
@@ -113431,15 +113638,15 @@
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-01T16:01:24.744641+00:00",
+      "last_attempt": "2026-12-01T16:07:12.195993+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T16:01:25.246717+00:00",
+      "last_success": "2026-12-01T16:07:14.585318+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.503,
-      "latest_build": "5b59e4d801ae318e4547e2cf178b4df35d80b3b3",
-      "builds_retained": 119,
-      "identifiers": 7118
+      "duration_seconds": 2.39,
+      "latest_build": "9faa66cfad81dbf121a09c1fd18582dfed6fef4b",
+      "builds_retained": 120,
+      "identifiers": 7120
     },
     "models-dev-git": {
       "poll_interval_seconds": 600,
@@ -113457,11 +113664,11 @@
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": true,
-      "last_attempt": "2026-12-01T16:01:25.359680+00:00",
+      "last_attempt": "2026-12-01T16:07:14.692167+00:00",
       "status": "failed",
       "error_type": "ValueError",
-      "consecutive_failures": 6689,
-      "duration_seconds": 11.192
+      "consecutive_failures": 6691,
+      "duration_seconds": 11.165
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
@@ -113481,61 +113688,61 @@
     "npm": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T16:00:14.375305+00:00",
+      "last_attempt": "2026-12-01T16:06:03.915557+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T16:00:16.838733+00:00",
+      "last_success": "2026-12-01T16:06:06.369320+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.463
+      "duration_seconds": 2.454
     },
     "antigravity-acp": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T16:00:16.838787+00:00",
+      "last_attempt": "2026-12-01T16:06:06.369382+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T16:00:17.173932+00:00",
+      "last_success": "2026-12-01T16:06:06.718989+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.335
+      "duration_seconds": 0.35
     },
     "docs-registries": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T16:00:17.173966+00:00",
+      "last_attempt": "2026-12-01T16:06:06.719030+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T16:00:26.834143+00:00",
+      "last_success": "2026-12-01T16:06:18.353611+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 9.66
+      "duration_seconds": 11.635
     },
     "high-alpha": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T16:00:26.834211+00:00",
+      "last_attempt": "2026-12-01T16:06:18.353685+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T16:01:24.130890+00:00",
+      "last_success": "2026-12-01T16:07:11.477507+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 57.297,
+      "duration_seconds": 53.124,
       "subsources": {
         "cloud-billing": {
           "status": "failed",
-          "checked_at": "2026-12-01T16:00:27.150794+00:00",
+          "checked_at": "2026-12-01T16:06:18.739352+00:00",
           "reason": "HTTPError"
         },
         "cloud-billing-public": {
           "status": "ok",
-          "checked_at": "2026-12-01T16:00:38.297141+00:00",
+          "checked_at": "2026-12-01T16:06:29.593871+00:00",
           "reason": ""
         },
         "gemini-v1alpha": {
           "status": "disabled",
-          "checked_at": "2026-12-01T16:00:38.497468+00:00",
+          "checked_at": "2026-12-01T16:06:29.819114+00:00",
           "reason": "missing_credentials"
         },
         "gemini-v1beta": {
           "status": "disabled",
-          "checked_at": "2026-12-01T16:00:38.497487+00:00",
+          "checked_at": "2026-12-01T16:06:29.819135+00:00",
           "reason": "missing_credentials"
         }
       }
@@ -113543,12 +113750,12 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T16:01:24.130944+00:00",
+      "last_attempt": "2026-12-01T16:07:11.477569+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T16:01:24.638267+00:00",
+      "last_success": "2026-12-01T16:07:12.089143+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.508,
+      "duration_seconds": 0.612,
       "latest_build": "aecccea12e04146f5b589153fb928295034f7a5517bcdcca1b91e87e7f46cf89",
       "builds_retained": 331,
       "identifiers": 10575
@@ -113556,15 +113763,15 @@
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-01T16:01:24.744641+00:00",
+      "last_attempt": "2026-12-01T16:07:12.195993+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T16:01:25.246717+00:00",
+      "last_success": "2026-12-01T16:07:14.585318+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.503,
-      "latest_build": "5b59e4d801ae318e4547e2cf178b4df35d80b3b3",
-      "builds_retained": 119,
-      "identifiers": 7118
+      "duration_seconds": 2.39,
+      "latest_build": "9faa66cfad81dbf121a09c1fd18582dfed6fef4b",
+      "builds_retained": 120,
+      "identifiers": 7120
     },
     "models-dev-git": {
       "poll_interval_seconds": 600,
@@ -113582,11 +113789,11 @@
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": true,
-      "last_attempt": "2026-12-01T16:01:25.359680+00:00",
+      "last_attempt": "2026-12-01T16:07:14.692167+00:00",
       "status": "failed",
       "error_type": "ValueError",
-      "consecutive_failures": 6689,
-      "duration_seconds": 11.192
+      "consecutive_failures": 6691,
+      "duration_seconds": 11.165
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
@@ -113604,22 +113811,22 @@
     "antigravity": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T16:01:36.558063+00:00",
+      "last_attempt": "2026-12-01T16:07:25.864052+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T16:01:48.059932+00:00",
+      "last_success": "2026-12-01T16:07:36.334777+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 11.502
+      "duration_seconds": 10.471
     },
     "kimi-vllm-openrouter": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T16:01:48.059993+00:00",
+      "last_attempt": "2026-12-01T16:07:36.334852+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T16:01:49.778989+00:00",
+      "last_success": "2026-12-01T16:07:38.007896+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.719
+      "duration_seconds": 1.673
     },
     "arena": {
       "poll_interval_seconds": 600,
@@ -113634,44 +113841,44 @@
     "huggingface": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T16:01:49.779041+00:00",
+      "last_attempt": "2026-12-01T16:07:38.007953+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T16:01:50.844292+00:00",
+      "last_success": "2026-12-01T16:07:39.108715+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.065
+      "duration_seconds": 1.101
     },
     "openai-spec": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T16:01:50.844330+00:00",
+      "last_attempt": "2026-12-01T16:07:39.108755+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T16:01:50.885793+00:00",
+      "last_success": "2026-12-01T16:07:39.319343+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.041
+      "duration_seconds": 0.211
     },
     "antigravity-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-01T15:58:44.058919+00:00",
+      "last_attempt": "2026-12-01T16:04:42.966620+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T15:58:44.163083+00:00",
+      "last_success": "2026-12-01T16:04:43.100565+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.104
+      "duration_seconds": 0.134
     }
   },
   "identities": {
-    "identifiers": 32929,
+    "identifiers": 32931,
     "declared_aliases": 20032,
     "pending_candidates": 8
   },
   "intelligence_metrics": {
     "window": "Retained non-backfill cards; not an all-time performance claim",
     "detection_lag": {
-      "samples": 574,
-      "seconds_mean": 4244.6830756777,
+      "samples": 576,
+      "seconds_mean": 4230.378740126736,
       "basis": "Observation minus first inspected build timestamp; upper-bound publication lag, not exact introduction time"
     },
     "missed_discoveries": {
@@ -113685,9 +113892,9 @@
       "rate": null
     },
     "evidence_completeness": {
-      "complete": 738,
-      "events": 741,
-      "rate": 0.9959514170040485
+      "complete": 740,
+      "events": 743,
+      "rate": 0.9959623149394348
     },
     "source_health": {
       "sources": 15,
