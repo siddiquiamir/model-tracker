@@ -4,6 +4,11 @@ Automated 24/7 archive of 100% verbatim release notes for **Google Antigravity**
 
 | Captured (UTC) | Product | Version | Items | Signals | Full Notes | Upstream |
 | :--- | :--- | :--- | ---: | :--- | :--- | :--- |
+| 2026-12-01 22:44 | xAI Grok Bot | `v1.4.0-title` | 40 | `voice` | [Full notes](grok-bot/v1.4.0-title.md) | [Source](https://x.ai/changelog/bot) |
+| 2026-12-01 22:44 | xAI Grok Build | `v2.0.5-title` | 13 | `skills`, `mcp`, `auto-mode`, `hooks` | [Full notes](grok-build/v2.0.5-title.md) | [Source](https://x.ai/changelog/build) |
+| 2026-12-01 22:44 | Anthropic Claude Code | `v2.1.334` | 283 | `skills`, `mcp`, `voice`, `auto-mode` | [Full notes](claude-code/v2.1.334.md) | [Source](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21334) |
+| 2026-12-01 22:44 | OpenAI Codex Alpha Radar | `rust-v0.174.0-alpha.17` | 249 | `skills`, `mcp`, `voice`, `auto-mode` | [Full notes](codex-alpha-radar/rust-v0.174.0-alpha.17.md) | [Source](https://github.com/openai/codex/compare/rust-v0.172.0...rust-v0.174.0-alpha.17) |
+| 2026-12-01 22:44 | Google Antigravity IDE | `v2.9.0` | 25 | `skills`, `mcp`, `voice`, `auto-mode` | [Full notes](antigravity-ide/v2.9.0.md) | [Source](https://antigravity.google/releases?tab=ide&version=2.9.0) |
 | 2026-12-01 04:14 | xAI Grok Bot | `v1.3.0-title` | 104 | `skills`, `voice`, `hooks`, `worktrees` | [Full notes](grok-bot/v1.3.0-title.md) | [Source](https://x.ai/changelog/bot) |
 | 2026-12-01 04:14 | xAI Grok Bot | `v1.2.3-title` | 31 | `mcp`, `auto-mode`, `hooks` | [Full notes](grok-bot/v1.2.3-title.md) | [Source](https://x.ai/changelog/bot) |
 | 2026-12-01 04:14 | xAI Grok Bot | `v1.2.0-title` | 109 | `skills`, `mcp`, `auto-mode`, `hooks` | [Full notes](grok-bot/v1.2.0-title.md) | [Source](https://x.ai/changelog/bot) |
