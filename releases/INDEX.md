@@ -4,6 +4,12 @@ Automated 24/7 archive of 100% verbatim release notes for **Google Antigravity**
 
 | Captured (UTC) | Product | Version | Items | Signals | Full Notes | Upstream |
 | :--- | :--- | :--- | ---: | :--- | :--- | :--- |
+| 2026-12-02 17:53 | DeepSeek FlashMLA | `pr-258-98cea92` | 1 | `hooks` | [Full notes](deepseek-flashmla/pr-258-98cea92.md) | [Source](https://github.com/deepseek-ai/FlashMLA/pull/258) |
+| 2026-12-02 17:53 | xAI Grok Bot | `v1.6.0-title` | 26 | `voice` | [Full notes](grok-bot/v1.6.0-title.md) | [Source](https://x.ai/changelog/bot) |
+| 2026-12-02 17:53 | xAI Grok Build | `v2.0.6-title` | 15 | `auto-mode`, `swarms`, `worktrees` | [Full notes](grok-build/v2.0.6-title.md) | [Source](https://x.ai/changelog/build) |
+| 2026-12-02 17:53 | Google Gemini CLI | `v0.72.0` | 6 | `hooks` | [Full notes](gemini-cli/v0.72.0.md) | [Source](https://github.com/google-gemini/gemini-cli/releases/tag/v0.72.0) |
+| 2026-12-02 17:53 | OpenAI Codex Alpha Radar | `rust-v0.175.0-alpha.9` | 249 | `skills`, `mcp`, `voice`, `auto-mode` | [Full notes](codex-alpha-radar/rust-v0.175.0-alpha.9.md) | [Source](https://github.com/openai/codex/compare/rust-v0.173.0...rust-v0.175.0-alpha.9) |
+| 2026-12-02 17:53 | OpenAI Codex CLI | `rust-v0.173.0` | 99 | `mcp`, `auto-mode`, `hooks`, `swarms` | [Full notes](codex-cli/rust-v0.173.0.md) | [Source](https://github.com/openai/codex/releases/tag/rust-v0.173.0) |
 | 2026-12-01 22:44 | xAI Grok Bot | `v1.4.0-title` | 40 | `voice` | [Full notes](grok-bot/v1.4.0-title.md) | [Source](https://x.ai/changelog/bot) |
 | 2026-12-01 22:44 | xAI Grok Build | `v2.0.5-title` | 13 | `skills`, `mcp`, `auto-mode`, `hooks` | [Full notes](grok-build/v2.0.5-title.md) | [Source](https://x.ai/changelog/build) |
 | 2026-12-01 22:44 | Anthropic Claude Code | `v2.1.334` | 283 | `skills`, `mcp`, `voice`, `auto-mode` | [Full notes](claude-code/v2.1.334.md) | [Source](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21334) |
