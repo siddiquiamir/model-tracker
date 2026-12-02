@@ -2139,7 +2139,7 @@ class DocsAndGlobalRegistryScanner:
                     except Exception:
                         pass
                     for slug in re.findall(
-                        r"https://openai\.com/index/((?:introducing-gpt-[56789a-z]|introducing-o[56789]|previewing-gpt-[56789a-z]|gpt-[56789]|o[56789]-|unlocking-[a-z0-9-]*gpt-)[a-z0-9._-]*)/?</loc>",
+                        r"https://openai\.com/index/((?:introducing-gpt-[6789a-z]|introducing-o[56789]|previewing-gpt-[6789a-z]|gpt-[6789]|o[56789]-|unlocking-[a-z0-9-]*gpt-[6789])[a-z0-9._-]*)/?</loc>",
                         txt + "\n" + pub_extra,
                     ):
                         if not is_legacy_model_id(slug):
@@ -2424,7 +2424,10 @@ class LmArenaScanner:
         "https://arena.ai/?chat-modality=video",
         "https://arena.ai/?chat-modality=search",
         "https://arena.ai/leaderboard",
+        "https://arena.ai/leaderboard/code",
         "https://arena.ai/leaderboard/webdev",
+        "https://arena.ai/leaderboard/text",
+        "https://arena.ai/leaderboard/agent",
     ]
     HF_ARENA_CONFIGS = [
         ("text", "Text Arena"),
@@ -2432,8 +2435,12 @@ class LmArenaScanner:
         ("agent", "Agent Arena"),
         ("vision", "Vision Arena"),
         ("search", "Search Arena"),
+        ("document", "Document Arena"),
         ("text_to_image", "Text-to-Image"),
         ("image_edit", "Image Edit"),
+        ("text_to_video", "Text-to-Video"),
+        ("image_to_video", "Image-to-Video"),
+        ("video_edit", "Video Edit"),
     ]
 
     _NEXT_F_CHUNK_RE = re.compile(r'self\.__next_f\.push\(\[\s*\d+\s*,\s*("(?:[^"\\]|\\.)*")\s*\]\)')
@@ -3258,8 +3265,16 @@ class LmArenaScanner:
         # Top-200 window of every arena's "overall" table. The baseline only ever grows, so a released model drifting
         # back into the window is never re-reported; the engine's novelty filter drops anything already public.
         all_discovered: Dict[str, str] = {}
+        per_config_discovered: Dict[str, Set[str]] = {}
+        seeded_configs = set(
+            baselines.get(
+                "arena_leaderboard_seeded_configs",
+                ["text", "webdev", "agent", "vision", "search", "text_to_image", "image_edit"],
+            )
+        )
         for cfg, cfg_label in self.HF_ARENA_CONFIGS:
             try:
+                cfg_models: Set[str] = set()
                 for offset in (0, 100):
                     url = (
                         "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset"
@@ -3271,8 +3286,11 @@ class LmArenaScanner:
                         rn = str(r.get("model_name", ""))
                         if rn and r.get("category", "overall") == "overall":
                             all_discovered.setdefault(rn, cfg_label)
+                            cfg_models.add(rn)
                     if len(rows) < 100 or any(r.get("category", "overall") != "overall" for r in rows):
                         break
+                if cfg_models:
+                    per_config_discovered[cfg] = cfg_models
             except Exception as exc:
                 print(f"[LmArenaScanner] HF leaderboard warning ({cfg}): {exc}")
 
@@ -3280,8 +3298,20 @@ class LmArenaScanner:
             # v2 = never-forget union over the top-200 window (v1 was a top-85 snapshot); first sight seeds silently
             baselines.pop("arena_leaderboard_models", None)
             prev_lb = set(baselines.get("arena_leaderboard_models_v2", []))
+            # Silently seed any newly added HF arena configs on their first successful fetch
+            newly_seeded_models: Set[str] = set()
+            for cfg, cfg_models in per_config_discovered.items():
+                if cfg not in seeded_configs:
+                    newly_seeded_models.update(cfg_models)
+                    seeded_configs.add(cfg)
+                    changed = True
+            if changed or "arena_leaderboard_seeded_configs" not in baselines:
+                baselines["arena_leaderboard_seeded_configs"] = sorted(seeded_configs)
             curr_lb = sorted(prev_lb | set(all_discovered))
-            added_lb = [m for m in sorted(all_discovered) if m not in prev_lb] if prev_lb else []
+            added_lb = [
+                m for m in sorted(all_discovered)
+                if m not in prev_lb and m not in newly_seeded_models
+            ] if prev_lb else []
             released_canon = {_canonical_model_slug(x) for x in baselines.get("litellm_keys", [])}
             added_lb = [
                 m for m in added_lb

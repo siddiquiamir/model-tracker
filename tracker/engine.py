@@ -113,6 +113,8 @@ RETIRED_CARD_IDS: Set[str] = {
     "devin-cli-3000.13.4-3000.14.30821-openai",
     # Carried Antigravity ACP diff with truncated/legacy gemini-for & gemini-pro-agent strings
     "ag-acp-1.4.4-1.4.5-diff",
+    # Archival GPT-5 / GPT-5.5 system card sitemap re-index false flag
+    "pre-release-openai_sitemap_routes-b5f809a6",
 }
 
 # Scanners that re-emit their complete card set on every successful run (previous cards are replaced, not retained)
@@ -333,7 +335,7 @@ class TrackerEngine:
             ("antigravity", lambda: self.ag_scanner.scan(max_stable=8), 0, {"antigravity"}),
             ("antigravity-cli", lambda: self.ag_cli_scanner.scan(max_builds=3), 300, {"antigravity-cli"}),
             ("kimi-vllm-openrouter", self.kimi_router_scanner.scan, 0, {"kimi-code", "vllm-registry", "openrouter"}),
-            ("arena", self.arena_scanner.scan, 600, {"lmarena"}),
+            ("arena", self.arena_scanner.scan, 180, {"lmarena"}),
             ("huggingface", self.hf_scanner.scan, 0, {"huggingface"}),
             ("openai-spec", self.openai_spec_scanner.scan, 0, {"openai-spec"}),
         ]
