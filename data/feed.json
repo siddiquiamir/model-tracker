@@ -1,17 +1,79 @@
 {
-  "generated_at": "2026-12-01T23:55:34.542535+00:00",
-  "scan_completed_at": "2026-12-01T23:57:24.493228+00:00",
+  "generated_at": "2026-12-02T00:17:14.137290+00:00",
+  "scan_completed_at": "2026-12-02T00:19:14.040774+00:00",
   "github_user": "siddiquiamir",
   "stats": {
-    "stories": 415,
+    "stories": 416,
     "leaks": 27,
     "releases": 107,
-    "stories_24h": 29,
-    "sources_ok": 16,
-    "total_cards": 1018,
+    "stories_24h": 30,
+    "sources_ok": 17,
+    "total_cards": 1019,
     "new_in_this_scan": 1
   },
   "stories": [
+    {
+      "id": "story-glm-latest",
+      "group": "glm-latest",
+      "kind": "registry",
+      "open_weights": false,
+      "title": "GLM Latest",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-12-02T00:18:16.613676+00:00",
+      "updated_at": "2026-12-02T00:18:16.613676+00:00",
+      "first_source": "Registry Update",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "glm-latest",
+          "name": "privatemode-ai/glm-latest"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Registry Update",
+          "scanner": "models-dev-git",
+          "detected_at": "2026-12-02T00:18:16.613676+00:00",
+          "title": "glm-latest",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/1c47cfba8a33037c7f74b0aeec1c706e25f3d325",
+          "backfill": false,
+          "build": "1c47cfba8a33037c7f74b0aeec1c706e25f3d325",
+          "evidence_path": "data/intelligence/evidence/models-dev-git/341e8e24fcf11a054342333815b09d1e7ab35763194678fb606047a5018bd429.json.gz"
+        }
+      ],
+      "source_count": 1,
+      "backfill": false,
+      "header": "REGISTRY UPDATE · UNATTRIBUTED",
+      "card_ids": [
+        "intel-2739c9dbd682646d1092"
+      ],
+      "event_label": "Registry update",
+      "intelligence_only": true,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "privatemode-ai/glm-latest",
+          "family": "glm-latest",
+          "file_path": "providers/privatemode-ai/models/glm-latest.toml",
+          "file_sha256": "a83fdc8fced78bc36ad02cf216f6b3c4f70426005afaa5bf5d37c07e6a013f8b",
+          "excerpt": "{\"privatemode-ai/glm-latest\": {\"schema\": 2, \"base_model\": \"zhipuai/glm-5.3\", \"name\": \"GLM (latest)\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"low\", \"high\", \"max\"]}, \"structured_output\": true}, \"cost\": {\"text\": {\"input\": {\"price\": 1.791, \"cache\": {\"read\": 0.1733}}, \"output\": {\"price\": 6.6326}}}}}",
+          "canonical_id": "zhipuai/glm-5.3",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/1c47cfba8a33037c7f74b0aeec1c706e25f3d325/providers/privatemode-ai/models/glm-latest.toml",
+          "build": "1c47cfba8a33037c7f74b0aeec1c706e25f3d325",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/1c47cfba8a33037c7f74b0aeec1c706e25f3d325",
+          "first_seen": "2026-12-02T00:16:59+00:00"
+        }
+      ],
+      "x_post_text": "Registry Update 1c47cfba8a33: glm-latest\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/1c47cfba8a33037c7f74b0aeec1c706e25f3d325"
+    },
     {
       "id": "story-timbre-2-5",
       "group": "timbre-2-5",
@@ -35280,6 +35342,99 @@
     }
   ],
   "cards": [
+    {
+      "id": "intel-2739c9dbd682646d1092",
+      "scanner": "models-dev-git",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "glm-latest",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "glm-latest",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "privatemode-ai/glm-latest",
+          "name": "privatemode-ai/glm-latest",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-12-02T00:18:16.613676+00:00",
+      "first_seen": "2026-12-02T00:16:59+00:00",
+      "observed_at": "2026-12-02T00:18:16.613676+00:00",
+      "backfill": false,
+      "build_label": "models.dev source definitions",
+      "build_transition": "6509e648f01e1b9ff9e66f705ab76e4dc17c796f -> 1c47cfba8a33037c7f74b0aeec1c706e25f3d325",
+      "build": "1c47cfba8a33037c7f74b0aeec1c706e25f3d325",
+      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/1c47cfba8a33037c7f74b0aeec1c706e25f3d325",
+      "artifact_sha256": "341e8e24fcf11a054342333815b09d1e7ab35763194678fb606047a5018bd429",
+      "verification": "Commit-pinned source definitions; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-git/341e8e24fcf11a054342333815b09d1e7ab35763194678fb606047a5018bd429.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-git/341e8e24fcf11a054342333815b09d1e7ab35763194678fb606047a5018bd429.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "privatemode-ai/glm-latest",
+          "family": "glm-latest",
+          "file_path": "providers/privatemode-ai/models/glm-latest.toml",
+          "file_sha256": "a83fdc8fced78bc36ad02cf216f6b3c4f70426005afaa5bf5d37c07e6a013f8b",
+          "excerpt": "{\"privatemode-ai/glm-latest\": {\"schema\": 2, \"base_model\": \"zhipuai/glm-5.3\", \"name\": \"GLM (latest)\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"low\", \"high\", \"max\"]}, \"structured_output\": true}, \"cost\": {\"text\": {\"input\": {\"price\": 1.791, \"cache\": {\"read\": 0.1733}}, \"output\": {\"price\": 6.6326}}}}}",
+          "canonical_id": "zhipuai/glm-5.3",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/1c47cfba8a33037c7f74b0aeec1c706e25f3d325/providers/privatemode-ai/models/glm-latest.toml",
+          "build": "1c47cfba8a33037c7f74b0aeec1c706e25f3d325",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/1c47cfba8a33037c7f74b0aeec1c706e25f3d325",
+          "first_seen": "2026-12-02T00:16:59+00:00"
+        }
+      ],
+      "sightings": [
+        {
+          "source": "litellm-intelligence",
+          "identifier": "databricks/glm-latest",
+          "first_seen": "2026-11-18T06:03:29+00:00",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/0678195b1d66e0c893fb86c4023258c439037619004d71ec31d7282716d86f62.json.gz"
+        }
+      ],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev source definitions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/1c47cfba8a33037c7f74b0aeec1c706e25f3d325"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/anomalyco/models.dev/commit/1c47cfba8a33037c7f74b0aeec1c706e25f3d325"
+        }
+      ],
+      "tracker_observed_at": "2026-12-02T00:18:27.322766+00:00",
+      "pricing": null,
+      "x_post_text": "models.dev source definitions 1c47cfba8a33: privatemode-ai/glm-latest\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/1c47cfba8a33037c7f74b0aeec1c706e25f3d325"
+    },
     {
       "id": "intel-3b67b6f365d943adac29",
       "scanner": "models-dev-git",
@@ -118759,60 +118914,60 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T23:56:31.365244+00:00",
+      "last_attempt": "2026-12-02T00:18:10.738914+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T23:56:31.665207+00:00",
+      "last_success": "2026-12-02T00:18:11.181813+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.3,
-      "latest_build": "7b101d5c34a06443a610c7a850fade790ff00ff7fdf3e9b527a228d71a8facd4",
-      "builds_retained": 338,
+      "duration_seconds": 0.443,
+      "latest_build": "8ab9adb626fb23f2916a1c7028a07261c4717a84ab41c51e0d4c54cdb588fe6f",
+      "builds_retained": 339,
       "identifiers": 10602
     },
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-01T23:56:31.834228+00:00",
+      "last_attempt": "2026-12-02T00:18:11.349772+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T23:56:32.198883+00:00",
+      "last_success": "2026-12-02T00:18:11.754105+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.366,
-      "latest_build": "560f9449300839bb81912eaafb693e5f2fcc2f24",
-      "builds_retained": 128,
+      "duration_seconds": 0.405,
+      "latest_build": "5dc614df5a14be790afd011d8fa1b170bc071d05",
+      "builds_retained": 129,
       "identifiers": 7139
     },
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-01T23:56:32.380030+00:00",
+      "last_attempt": "2026-12-02T00:18:11.930222+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T23:56:40.296562+00:00",
+      "last_success": "2026-12-02T00:18:27.322766+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 7.918,
-      "latest_build": "6509e648f01e1b9ff9e66f705ab76e4dc17c796f",
-      "builds_retained": 352,
+      "duration_seconds": 15.394,
+      "latest_build": "750a07f57b80920a9b8e25c865d5ca01c56344f3",
+      "builds_retained": 354,
       "identifiers": 11939
     },
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": true,
-      "last_attempt": "2026-12-01T23:56:40.470598+00:00",
+      "last_attempt": "2026-12-02T00:18:27.495368+00:00",
       "status": "failed",
       "error_type": "ValueError",
-      "consecutive_failures": 6750,
-      "duration_seconds": 17.868
+      "consecutive_failures": 6756,
+      "duration_seconds": 18.092
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-01T23:42:05.815232+00:00",
+      "last_attempt": "2026-12-02T00:18:45.591055+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T23:42:05.980511+00:00",
+      "last_success": "2026-12-02T00:18:45.751401+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.165,
+      "duration_seconds": 0.16,
       "latest_build": "3.15.14",
       "builds_retained": 5,
       "identifiers": 3340
@@ -118822,61 +118977,61 @@
     "npm": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T23:55:34.542636+00:00",
+      "last_attempt": "2026-12-02T00:17:14.137382+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T23:55:36.722112+00:00",
+      "last_success": "2026-12-02T00:17:16.630828+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.18
+      "duration_seconds": 2.493
     },
     "antigravity-acp": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T23:55:36.722207+00:00",
+      "last_attempt": "2026-12-02T00:17:16.630918+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T23:55:36.961498+00:00",
+      "last_success": "2026-12-02T00:17:16.757666+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.239
+      "duration_seconds": 0.127
     },
     "docs-registries": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T23:55:36.961568+00:00",
+      "last_attempt": "2026-12-02T00:17:16.757728+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T23:55:46.518468+00:00",
+      "last_success": "2026-12-02T00:17:23.949388+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 9.557
+      "duration_seconds": 7.192
     },
     "high-alpha": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T23:55:46.518565+00:00",
+      "last_attempt": "2026-12-02T00:17:23.949487+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T23:56:31.365163+00:00",
+      "last_success": "2026-12-02T00:18:10.738826+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 44.847,
+      "duration_seconds": 46.789,
       "subsources": {
         "cloud-billing": {
           "status": "failed",
-          "checked_at": "2026-12-01T23:55:46.735352+00:00",
+          "checked_at": "2026-12-02T00:17:24.174926+00:00",
           "reason": "HTTPError"
         },
         "cloud-billing-public": {
           "status": "ok",
-          "checked_at": "2026-12-01T23:55:57.139497+00:00",
+          "checked_at": "2026-12-02T00:17:34.187377+00:00",
           "reason": ""
         },
         "gemini-v1alpha": {
           "status": "disabled",
-          "checked_at": "2026-12-01T23:55:57.289801+00:00",
+          "checked_at": "2026-12-02T00:17:34.354003+00:00",
           "reason": "missing_credentials"
         },
         "gemini-v1beta": {
           "status": "disabled",
-          "checked_at": "2026-12-01T23:55:57.289822+00:00",
+          "checked_at": "2026-12-02T00:17:34.354024+00:00",
           "reason": "missing_credentials"
         }
       }
@@ -118884,60 +119039,60 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T23:56:31.365244+00:00",
+      "last_attempt": "2026-12-02T00:18:10.738914+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T23:56:31.665207+00:00",
+      "last_success": "2026-12-02T00:18:11.181813+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.3,
-      "latest_build": "7b101d5c34a06443a610c7a850fade790ff00ff7fdf3e9b527a228d71a8facd4",
-      "builds_retained": 338,
+      "duration_seconds": 0.443,
+      "latest_build": "8ab9adb626fb23f2916a1c7028a07261c4717a84ab41c51e0d4c54cdb588fe6f",
+      "builds_retained": 339,
       "identifiers": 10602
     },
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-01T23:56:31.834228+00:00",
+      "last_attempt": "2026-12-02T00:18:11.349772+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T23:56:32.198883+00:00",
+      "last_success": "2026-12-02T00:18:11.754105+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.366,
-      "latest_build": "560f9449300839bb81912eaafb693e5f2fcc2f24",
-      "builds_retained": 128,
+      "duration_seconds": 0.405,
+      "latest_build": "5dc614df5a14be790afd011d8fa1b170bc071d05",
+      "builds_retained": 129,
       "identifiers": 7139
     },
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-01T23:56:32.380030+00:00",
+      "last_attempt": "2026-12-02T00:18:11.930222+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T23:56:40.296562+00:00",
+      "last_success": "2026-12-02T00:18:27.322766+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 7.918,
-      "latest_build": "6509e648f01e1b9ff9e66f705ab76e4dc17c796f",
-      "builds_retained": 352,
+      "duration_seconds": 15.394,
+      "latest_build": "750a07f57b80920a9b8e25c865d5ca01c56344f3",
+      "builds_retained": 354,
       "identifiers": 11939
     },
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": true,
-      "last_attempt": "2026-12-01T23:56:40.470598+00:00",
+      "last_attempt": "2026-12-02T00:18:27.495368+00:00",
       "status": "failed",
       "error_type": "ValueError",
-      "consecutive_failures": 6750,
-      "duration_seconds": 17.868
+      "consecutive_failures": 6756,
+      "duration_seconds": 18.092
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-01T23:42:05.815232+00:00",
+      "last_attempt": "2026-12-02T00:18:45.591055+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T23:42:05.980511+00:00",
+      "last_success": "2026-12-02T00:18:45.751401+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.165,
+      "duration_seconds": 0.16,
       "latest_build": "3.15.14",
       "builds_retained": 5,
       "identifiers": 3340
@@ -118945,74 +119100,74 @@
     "antigravity": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T23:56:58.343490+00:00",
+      "last_attempt": "2026-12-02T00:18:46.099856+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T23:57:12.736466+00:00",
+      "last_success": "2026-12-02T00:19:00.533596+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 14.393
+      "duration_seconds": 14.434
     },
     "kimi-vllm-openrouter": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T23:57:12.807186+00:00",
+      "last_attempt": "2026-12-02T00:19:00.665592+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T23:57:15.328472+00:00",
+      "last_success": "2026-12-02T00:19:02.159814+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.521
+      "duration_seconds": 1.494
     },
     "arena": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-01T23:57:15.328734+00:00",
+      "last_attempt": "2026-12-02T00:19:02.159893+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T23:57:23.138212+00:00",
+      "last_success": "2026-12-02T00:19:12.645012+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 7.81
+      "duration_seconds": 10.485
     },
     "huggingface": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T23:57:23.138297+00:00",
+      "last_attempt": "2026-12-02T00:19:12.645097+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T23:57:23.677676+00:00",
+      "last_success": "2026-12-02T00:19:13.194169+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.539
+      "duration_seconds": 0.549
     },
     "openai-spec": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-01T23:57:23.677753+00:00",
+      "last_attempt": "2026-12-02T00:19:13.194252+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T23:57:23.808085+00:00",
+      "last_success": "2026-12-02T00:19:13.531988+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.13
+      "duration_seconds": 0.338
     },
     "antigravity-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-01T23:57:12.736542+00:00",
+      "last_attempt": "2026-12-02T00:19:00.533662+00:00",
       "status": "ok",
-      "last_success": "2026-12-01T23:57:12.807131+00:00",
+      "last_success": "2026-12-02T00:19:00.665531+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.071
+      "duration_seconds": 0.132
     }
   },
   "identities": {
     "identifiers": 33020,
-    "declared_aliases": 20093,
+    "declared_aliases": 20103,
     "pending_candidates": 8
   },
   "intelligence_metrics": {
     "window": "Retained non-backfill cards; not an all-time performance claim",
     "detection_lag": {
-      "samples": 606,
-      "seconds_mean": 4068.152112681518,
+      "samples": 607,
+      "seconds_mean": 4061.5779142685333,
       "basis": "Observation minus first inspected build timestamp; upper-bound publication lag, not exact introduction time"
     },
     "missed_discoveries": {
@@ -119026,9 +119181,9 @@
       "rate": null
     },
     "evidence_completeness": {
-      "complete": 777,
-      "events": 782,
-      "rate": 0.9936061381074168
+      "complete": 778,
+      "events": 783,
+      "rate": 0.9936143039591315
     },
     "source_health": {
       "sources": 15,
