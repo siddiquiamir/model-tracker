@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-02T01:22:12.768912+00:00",
-  "scan_completed_at": "2026-12-02T01:24:01.977657+00:00",
+  "generated_at": "2026-12-02T01:25:49.209188+00:00",
+  "scan_completed_at": "2026-12-02T01:27:52.293612+00:00",
   "github_user": "siddiquiamir",
   "stats": {
     "stories": 418,
     "leaks": 28,
     "releases": 107,
     "stories_24h": 33,
-    "sources_ok": 13,
-    "total_cards": 1030,
+    "sources_ok": 16,
+    "total_cards": 1031,
     "new_in_this_scan": 1
   },
   "stories": [
@@ -22,7 +22,7 @@
       "provider_name": "Unattributed",
       "accent_color": "#0891b2",
       "detected_at": "2026-12-02T01:23:22.484086+00:00",
-      "updated_at": "2026-12-02T01:23:22.484086+00:00",
+      "updated_at": "2026-12-02T01:27:01.610564+00:00",
       "first_source": "Registry Update",
       "lead": "",
       "released_on": "2026-12-01",
@@ -51,7 +51,8 @@
       "backfill": false,
       "header": "REGISTRY UPDATE · UNATTRIBUTED",
       "card_ids": [
-        "intel-4164b554e53d71f56ad1"
+        "intel-4164b554e53d71f56ad1",
+        "intel-df2759bcb5d164f30e3e"
       ],
       "event_label": "Registry update",
       "intelligence_only": true,
@@ -70,6 +71,21 @@
           "build": "946a6dcaadab562ece946625d0a3591d74599b1c92e0e68c3faa1e2514978f1b",
           "source_url": "https://models.dev/api.json?type=all",
           "first_seen": "2026-12-02T01:23:22.123197+00:00"
+        },
+        {
+          "id": "morph/morph-ergo",
+          "family": "morph-ergo",
+          "file_path": "providers/morph/models/morph-ergo.toml",
+          "file_sha256": "955598e40e874a0a9e4cc068a008d83415c7a34b6dbe2e2a86f49deaca776dce",
+          "excerpt": "{\"morph/morph-ergo\": {\"schema\": 2, \"base_model\": \"amazon/ergo-1.0\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}, \"structured_output\": true, \"cache\": {\"implicit\": true}, \"temperature\": true}, \"api\": {\"chat-completions\": {\"compatibility\": {\"reasoning_field\": \"reasoning_content\"}}, \"messages\": {\"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 1, \"cache\": {\"read\": 0.03}}, \"output\": {\"price\": 3}}}}}",
+          "canonical_id": "amazon/ergo-1.0",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/7ed01e363f9967f62bf288524d3dafd51eb599cb/providers/morph/models/morph-ergo.toml",
+          "build": "7ed01e363f9967f62bf288524d3dafd51eb599cb",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7ed01e363f9967f62bf288524d3dafd51eb599cb",
+          "first_seen": "2026-12-02T01:17:37+00:00"
         }
       ],
       "x_post_text": "Registry Update 946a6dcaadab: morph-ergo\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
@@ -35628,6 +35644,93 @@
     }
   ],
   "cards": [
+    {
+      "id": "intel-df2759bcb5d164f30e3e",
+      "scanner": "models-dev-git",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "morph-ergo",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "morph-ergo",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "morph/morph-ergo",
+          "name": "morph/morph-ergo",
+          "registry_update": true,
+          "released_on": "2026-12-01"
+        }
+      ],
+      "detected_at": "2026-12-02T01:27:01.610564+00:00",
+      "first_seen": "2026-12-02T01:17:37+00:00",
+      "observed_at": "2026-12-02T01:27:01.610564+00:00",
+      "backfill": false,
+      "build_label": "models.dev source definitions",
+      "build_transition": "fa098701dcb8efdfb6b3bad4166ad3fb88960b98 -> 7ed01e363f9967f62bf288524d3dafd51eb599cb",
+      "build": "7ed01e363f9967f62bf288524d3dafd51eb599cb",
+      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/7ed01e363f9967f62bf288524d3dafd51eb599cb",
+      "artifact_sha256": "b474b006055a9ae4f318d6e209506430e84eab1f82d71c304f0487b8a93de0b1",
+      "verification": "Commit-pinned source definitions; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-git/b474b006055a9ae4f318d6e209506430e84eab1f82d71c304f0487b8a93de0b1.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-git/b474b006055a9ae4f318d6e209506430e84eab1f82d71c304f0487b8a93de0b1.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "morph/morph-ergo",
+          "family": "morph-ergo",
+          "file_path": "providers/morph/models/morph-ergo.toml",
+          "file_sha256": "955598e40e874a0a9e4cc068a008d83415c7a34b6dbe2e2a86f49deaca776dce",
+          "excerpt": "{\"morph/morph-ergo\": {\"schema\": 2, \"base_model\": \"amazon/ergo-1.0\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}, \"structured_output\": true, \"cache\": {\"implicit\": true}, \"temperature\": true}, \"api\": {\"chat-completions\": {\"compatibility\": {\"reasoning_field\": \"reasoning_content\"}}, \"messages\": {\"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 1, \"cache\": {\"read\": 0.03}}, \"output\": {\"price\": 3}}}}}",
+          "canonical_id": "amazon/ergo-1.0",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/7ed01e363f9967f62bf288524d3dafd51eb599cb/providers/morph/models/morph-ergo.toml",
+          "build": "7ed01e363f9967f62bf288524d3dafd51eb599cb",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7ed01e363f9967f62bf288524d3dafd51eb599cb",
+          "first_seen": "2026-12-02T01:17:37+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev source definitions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/7ed01e363f9967f62bf288524d3dafd51eb599cb"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/anomalyco/models.dev/commit/7ed01e363f9967f62bf288524d3dafd51eb599cb"
+        }
+      ],
+      "tracker_observed_at": "2026-12-02T01:27:04.529146+00:00",
+      "pricing": null,
+      "x_post_text": "models.dev source definitions 7ed01e363f99: morph/morph-ergo\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/7ed01e363f9967f62bf288524d3dafd51eb599cb"
+    },
     {
       "id": "intel-4164b554e53d71f56ad1",
       "scanner": "models-dev-api",
@@ -120125,12 +120228,12 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-02T01:23:21.736021+00:00",
+      "last_attempt": "2026-12-02T01:26:55.577588+00:00",
       "status": "ok",
-      "last_success": "2026-12-02T01:23:25.112312+00:00",
+      "last_success": "2026-12-02T01:26:55.972056+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 3.377,
+      "duration_seconds": 0.395,
       "latest_build": "946a6dcaadab562ece946625d0a3591d74599b1c92e0e68c3faa1e2514978f1b",
       "builds_retained": 353,
       "identifiers": 10727
@@ -120138,12 +120241,12 @@
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-02T01:23:25.283439+00:00",
+      "last_attempt": "2026-12-02T01:26:56.139430+00:00",
       "status": "ok",
-      "last_success": "2026-12-02T01:23:25.960888+00:00",
+      "last_success": "2026-12-02T01:26:56.671122+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.678,
+      "duration_seconds": 0.533,
       "latest_build": "68f48c96e2c5772a3acd868157154f021eaaf8e1",
       "builds_retained": 131,
       "identifiers": 7139
@@ -120151,24 +120254,24 @@
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-02T01:15:48.796328+00:00",
+      "last_attempt": "2026-12-02T01:26:56.849424+00:00",
       "status": "ok",
-      "last_success": "2026-12-02T01:16:03.369041+00:00",
+      "last_success": "2026-12-02T01:27:04.529146+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 14.574,
-      "latest_build": "fa098701dcb8efdfb6b3bad4166ad3fb88960b98",
-      "builds_retained": 364,
-      "identifiers": 12069
+      "duration_seconds": 7.681,
+      "latest_build": "7ed01e363f9967f62bf288524d3dafd51eb599cb",
+      "builds_retained": 365,
+      "identifiers": 12070
     },
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": true,
-      "last_attempt": "2026-12-02T01:23:26.137818+00:00",
+      "last_attempt": "2026-12-02T01:27:04.706128+00:00",
       "status": "failed",
       "error_type": "ValueError",
-      "consecutive_failures": 6773,
-      "duration_seconds": 17.583
+      "consecutive_failures": 6774,
+      "duration_seconds": 18.032
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
@@ -120188,61 +120291,61 @@
     "npm": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-02T01:22:12.768996+00:00",
+      "last_attempt": "2026-12-02T01:25:49.209279+00:00",
       "status": "ok",
-      "last_success": "2026-12-02T01:22:15.867801+00:00",
+      "last_success": "2026-12-02T01:25:52.233306+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 3.099
+      "duration_seconds": 3.024
     },
     "antigravity-acp": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-02T01:22:15.867878+00:00",
+      "last_attempt": "2026-12-02T01:25:52.233379+00:00",
       "status": "ok",
-      "last_success": "2026-12-02T01:22:16.252200+00:00",
+      "last_success": "2026-12-02T01:25:52.536212+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.384
+      "duration_seconds": 0.303
     },
     "docs-registries": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-02T01:22:16.252293+00:00",
+      "last_attempt": "2026-12-02T01:25:52.536294+00:00",
       "status": "ok",
-      "last_success": "2026-12-02T01:22:25.378350+00:00",
+      "last_success": "2026-12-02T01:26:05.156259+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 9.126
+      "duration_seconds": 12.62
     },
     "high-alpha": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-02T01:22:25.378434+00:00",
+      "last_attempt": "2026-12-02T01:26:05.156343+00:00",
       "status": "ok",
-      "last_success": "2026-12-02T01:23:21.735947+00:00",
+      "last_success": "2026-12-02T01:26:55.577520+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 56.358,
+      "duration_seconds": 50.421,
       "subsources": {
         "cloud-billing": {
           "status": "failed",
-          "checked_at": "2026-12-02T01:22:25.710953+00:00",
+          "checked_at": "2026-12-02T01:26:05.686657+00:00",
           "reason": "HTTPError"
         },
         "cloud-billing-public": {
           "status": "ok",
-          "checked_at": "2026-12-02T01:22:43.731188+00:00",
+          "checked_at": "2026-12-02T01:26:16.790756+00:00",
           "reason": ""
         },
         "gemini-v1alpha": {
           "status": "disabled",
-          "checked_at": "2026-12-02T01:22:43.928448+00:00",
+          "checked_at": "2026-12-02T01:26:16.994151+00:00",
           "reason": "missing_credentials"
         },
         "gemini-v1beta": {
           "status": "disabled",
-          "checked_at": "2026-12-02T01:22:43.928468+00:00",
+          "checked_at": "2026-12-02T01:26:16.994172+00:00",
           "reason": "missing_credentials"
         }
       }
@@ -120250,12 +120353,12 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-02T01:23:21.736021+00:00",
+      "last_attempt": "2026-12-02T01:26:55.577588+00:00",
       "status": "ok",
-      "last_success": "2026-12-02T01:23:25.112312+00:00",
+      "last_success": "2026-12-02T01:26:55.972056+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 3.377,
+      "duration_seconds": 0.395,
       "latest_build": "946a6dcaadab562ece946625d0a3591d74599b1c92e0e68c3faa1e2514978f1b",
       "builds_retained": 353,
       "identifiers": 10727
@@ -120263,12 +120366,12 @@
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-02T01:23:25.283439+00:00",
+      "last_attempt": "2026-12-02T01:26:56.139430+00:00",
       "status": "ok",
-      "last_success": "2026-12-02T01:23:25.960888+00:00",
+      "last_success": "2026-12-02T01:26:56.671122+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.678,
+      "duration_seconds": 0.533,
       "latest_build": "68f48c96e2c5772a3acd868157154f021eaaf8e1",
       "builds_retained": 131,
       "identifiers": 7139
@@ -120276,24 +120379,24 @@
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-02T01:15:48.796328+00:00",
+      "last_attempt": "2026-12-02T01:26:56.849424+00:00",
       "status": "ok",
-      "last_success": "2026-12-02T01:16:03.369041+00:00",
+      "last_success": "2026-12-02T01:27:04.529146+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 14.574,
-      "latest_build": "fa098701dcb8efdfb6b3bad4166ad3fb88960b98",
-      "builds_retained": 364,
-      "identifiers": 12069
+      "duration_seconds": 7.681,
+      "latest_build": "7ed01e363f9967f62bf288524d3dafd51eb599cb",
+      "builds_retained": 365,
+      "identifiers": 12070
     },
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": true,
-      "last_attempt": "2026-12-02T01:23:26.137818+00:00",
+      "last_attempt": "2026-12-02T01:27:04.706128+00:00",
       "status": "failed",
       "error_type": "ValueError",
-      "consecutive_failures": 6773,
-      "duration_seconds": 17.583
+      "consecutive_failures": 6774,
+      "duration_seconds": 18.032
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
@@ -120311,74 +120414,74 @@
     "antigravity": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-02T01:23:43.725274+00:00",
+      "last_attempt": "2026-12-02T01:27:22.742572+00:00",
       "status": "ok",
-      "last_success": "2026-12-02T01:23:58.031258+00:00",
+      "last_success": "2026-12-02T01:27:37.193986+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 14.306
+      "duration_seconds": 14.451
     },
     "kimi-vllm-openrouter": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-02T01:23:58.031331+00:00",
+      "last_attempt": "2026-12-02T01:27:37.308973+00:00",
       "status": "ok",
-      "last_success": "2026-12-02T01:23:59.755402+00:00",
+      "last_success": "2026-12-02T01:27:39.313556+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.724
+      "duration_seconds": 2.005
     },
     "arena": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-02T01:16:39.322555+00:00",
+      "last_attempt": "2026-12-02T01:27:39.313622+00:00",
       "status": "ok",
-      "last_success": "2026-12-02T01:16:50.565691+00:00",
+      "last_success": "2026-12-02T01:27:50.093977+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 11.243
+      "duration_seconds": 10.78
     },
     "huggingface": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-02T01:23:59.755466+00:00",
+      "last_attempt": "2026-12-02T01:27:50.094046+00:00",
       "status": "ok",
-      "last_success": "2026-12-02T01:24:01.248464+00:00",
+      "last_success": "2026-12-02T01:27:51.540863+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.493
+      "duration_seconds": 1.447
     },
     "openai-spec": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-02T01:24:01.248519+00:00",
+      "last_attempt": "2026-12-02T01:27:51.540923+00:00",
       "status": "ok",
-      "last_success": "2026-12-02T01:24:01.378653+00:00",
+      "last_success": "2026-12-02T01:27:51.606445+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.13
+      "duration_seconds": 0.066
     },
     "antigravity-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-02T01:20:19.171294+00:00",
+      "last_attempt": "2026-12-02T01:27:37.194053+00:00",
       "status": "ok",
-      "last_success": "2026-12-02T01:20:19.280874+00:00",
+      "last_success": "2026-12-02T01:27:37.308919+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.11
+      "duration_seconds": 0.115
     }
   },
   "identities": {
-    "identifiers": 33275,
-    "declared_aliases": 20397,
+    "identifiers": 33276,
+    "declared_aliases": 20398,
     "pending_candidates": 8
   },
   "intelligence_metrics": {
     "window": "Retained non-backfill cards; not an all-time performance claim",
     "detection_lag": {
-      "samples": 611,
-      "seconds_mean": 4038.61153882815,
+      "samples": 612,
+      "seconds_mean": 4032.935066647058,
       "basis": "Observation minus first inspected build timestamp; upper-bound publication lag, not exact introduction time"
     },
     "missed_discoveries": {
@@ -120392,9 +120495,9 @@
       "rate": null
     },
     "evidence_completeness": {
-      "complete": 787,
-      "events": 792,
-      "rate": 0.9936868686868687
+      "complete": 788,
+      "events": 793,
+      "rate": 0.9936948297604036
     },
     "source_health": {
       "sources": 15,
