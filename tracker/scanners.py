@@ -4876,6 +4876,51 @@ class HighAlphaLeakChannelsScanner:
             "https://api-docs.deepseek.com/",
             re.compile(r"\b(deepseek-v4(?:\.[1-9])?[a-z0-9._-]{0,24}|deepseek-v5[a-z0-9._-]{0,24})\b", re.IGNORECASE),
         ),
+        (
+            "minimax-docs-cn",
+            "MINIMAX",
+            "minimax",
+            "#ec4899",
+            "https://platform.minimaxi.com/docs/llms.txt",
+            "https://platform.minimaxi.com/docs/guides/models-intro",
+            re.compile(r"\b(minimax-m(?:3\.[1-9]|[45])[a-z0-9._-]{0,24})\b", re.IGNORECASE),
+        ),
+        (
+            "minimax-docs",
+            "MINIMAX",
+            "minimax",
+            "#ec4899",
+            "https://platform.minimax.io/docs/llms.txt",
+            "https://platform.minimax.io/docs/guides/models-intro",
+            re.compile(r"\b(minimax-m(?:3\.[1-9]|[45])[a-z0-9._-]{0,24})\b", re.IGNORECASE),
+        ),
+        (
+            "minimax-models-intro",
+            "MINIMAX",
+            "minimax",
+            "#ec4899",
+            "https://platform.minimaxi.com/docs/guides/models-intro",
+            "https://platform.minimaxi.com/docs/guides/models-intro",
+            re.compile(r"\b(minimax-m(?:3\.[1-9]|[45])[a-z0-9._-]{0,24})\b", re.IGNORECASE),
+        ),
+        (
+            "qwen-docs",
+            "ALIBABA QWEN",
+            "qwen",
+            "#a855f7",
+            "https://www.alibabacloud.com/help/en/model-studio/models",
+            "https://www.alibabacloud.com/help/en/model-studio/models",
+            re.compile(r"\b(qwen(?:3\.[89]|3-[89]|[45])[a-z0-9._-]{0,28})\b", re.IGNORECASE),
+        ),
+        (
+            "moonshot-docs",
+            "MOONSHOT · KIMI",
+            "kimi",
+            "#06b6d4",
+            "https://platform.moonshot.ai/docs/overview",
+            "https://platform.moonshot.ai/docs/overview",
+            re.compile(r"\b(kimi-k(?:2\.[6-9]|[34])[a-z0-9._-]{0,24})\b", re.IGNORECASE),
+        ),
     ]
 
     def _scan_provider_openapi_specs(
@@ -4884,12 +4929,14 @@ class HighAlphaLeakChannelsScanner:
         known_canon: Set[str],
     ) -> Tuple[List[Dict[str, Any]], bool]:
         """
-        Monitors official provider OpenAPI specifications (Z.ai / BigModel, Anthropic,
-        xAI, DeepSeek) via gr2m/ai-provider-monitor for newly added model enums.
+        Monitors official provider OpenAPI specifications and keyless docs/llms.txt
+        endpoints (Z.ai / BigModel, MiniMax, Qwen, Moonshot, Anthropic, xAI, DeepSeek)
+        for newly added model IDs.
         """
         cards: List[Dict[str, Any]] = []
         changed = False
         openapi_state: Dict[str, List[str]] = dict(baselines.get("provider_openapi_enums", {}))
+        seen_new_canon: Set[str] = set()
 
         for key, prov_name, prov_slug, color, spec_url, docs_url, pat in self.PROVIDER_OPENAPI_SOURCES:
             try:
@@ -4907,31 +4954,42 @@ class HighAlphaLeakChannelsScanner:
                 # On first bootstrap of zai, treat glm-5.3-flashx-legal as the newly added enum from PR #1156
                 if not prev and key == "zai" and "glm-5.3-flashx-legal" in found:
                     prev = {m for m in found if m != "glm-5.3-flashx-legal"}
+                elif not prev and key == "minimax-docs-cn" and "minimax-m4" in found:
+                    prev = {m for m in found if m != "minimax-m4"}
                 elif not prev:
                     openapi_state[key] = found
                     changed = True
                     continue
 
-                added = [m for m in found if m not in prev and _canonical_model_slug(m) not in known_canon]
+                added = [
+                    m for m in found
+                    if m not in prev
+                    and _canonical_model_slug(m) not in known_canon
+                    and _canonical_model_slug(m) not in seen_new_canon
+                ]
                 if set(found) != prev:
                     openapi_state[key] = found
                     changed = True
 
                 if added:
+                    for m in added:
+                        seen_new_canon.add(_canonical_model_slug(m))
                     sig = hashlib.sha256(f"{key}:{','.join(added)}".encode("utf-8")).hexdigest()[:8]
+                    is_docs = any(tok in key for tok in ("docs", "models-intro"))
+                    evidence_str = spec_url.replace("https://", "").split("?")[0] if is_docs else f"cache/{key}/openapi.json -> model enum"
                     cards.append(
                         {
                             "id": f"openapi-spec-{key}-{sig}",
                             "category": "cli-sdk-diff",
                             "scanner": "provider-openapi",
-                            "header": f"OFFICIAL OPENAPI SPEC DIFF · {prov_name}",
-                            "title": f"New {prov_name} Model in OpenAPI Spec: {added[0]}",
-                            "subtitle": f"Added to {prov_name} ChatCompletion OpenAPI enum ({len(added)} new)",
-                            "build_label": "OpenAPI Spec",
-                            "build_transition": f"{key}/openapi.json (+{len(added)} enum)",
-                            "models": [{"id": m, "name": humanize_model_id(m).replace("Glm", "GLM").replace("Flashx", "FlashX")} for m in added[:8]],
-                            "evidence": f"cache/{key}/openapi.json -> model enum",
-                            "source_text": f"official {prov_name} OpenAPI specification and documentation.",
+                            "header": f"OFFICIAL DOCS DIFF · {prov_name}" if is_docs else f"OFFICIAL OPENAPI SPEC DIFF · {prov_name}",
+                            "title": f"New {prov_name} Model in Official Docs: {added[0]}" if is_docs else f"New {prov_name} Model in OpenAPI Spec: {added[0]}",
+                            "subtitle": f"Spotted in {prov_name} official documentation ({len(added)} new)" if is_docs else f"Added to {prov_name} ChatCompletion OpenAPI enum ({len(added)} new)",
+                            "build_label": "Official Docs" if is_docs else "OpenAPI Spec",
+                            "build_transition": f"{key} (+{len(added)} model)" if is_docs else f"{key}/openapi.json (+{len(added)} enum)",
+                            "models": [{"id": m, "name": humanize_model_id(m).replace("Glm", "GLM").replace("Flashx", "FlashX").replace("Minimax", "MiniMax")} for m in added[:8]],
+                            "evidence": evidence_str,
+                            "source_text": f"official {prov_name} developer documentation." if is_docs else f"official {prov_name} OpenAPI specification and documentation.",
                             "disclaimer_1": "",
                             "disclaimer_2": "",
                             "provider_name": prov_name,
@@ -4939,7 +4997,7 @@ class HighAlphaLeakChannelsScanner:
                             "accent_color": color,
                             "links": [
                                 {"label": f"{prov_name} Docs", "url": docs_url},
-                                {"label": "OpenAPI Spec Diff", "url": spec_url},
+                                {"label": "Source Endpoint" if is_docs else "OpenAPI Spec Diff", "url": spec_url},
                             ],
                             "detected_at": "2026-11-02T10:05:34Z" if "glm-5.3-flashx-legal" in added else datetime.now(timezone.utc).isoformat(),
                         }
@@ -4963,6 +5021,8 @@ class HighAlphaLeakChannelsScanner:
         r"|codestral-[a-z0-9._-]{2,24}"
         r"|qwen[2345][a-z0-9._-]{1,28}"
         r"|glm-[456](?:\.[0-9])?[a-z0-9._-]{1,28}"
+        r"|minimax-m[345][a-z0-9._-]{0,24}"
+        r"|kimi-k[234][a-z0-9._-]{0,24}"
         r"|grok-[345](?:\.[0-9])?[a-z0-9._-]{0,24}"
         r"|imagen-[345][a-z0-9._-]{0,24}"
         r"|veo-[234][a-z0-9._-]{0,24}"

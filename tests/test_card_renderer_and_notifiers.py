@@ -244,6 +244,26 @@ class TestProviderAttributionAndCards(unittest.TestCase):
         self.assertEqual(new_models, {"gemini-v4s-jarvis-sc"})
         self.assertEqual(new_models - old_models, set())
 
+    def test_provider_docs_scanner_detects_minimax_m4_without_duplicates(self) -> None:
+        from tracker import scanners as sc_mod
+
+        def fake_get_text(url, timeout=12, **kwargs):
+            if "minimaxi.com/docs/llms.txt" in url or "models-intro" in url:
+                return "# Models\n- MiniMax-M3.1-Flash\n- MiniMax-M4\n"
+            return ""
+
+        scanner = sc_mod.HighAlphaLeakChannelsScanner()
+        baselines = {}
+        with patch.object(sc_mod, "_http_get_text", side_effect=fake_get_text):
+            cards, changed = scanner._scan_provider_openapi_specs(baselines, known_canon=set())
+
+        self.assertTrue(changed)
+        mm_cards = [c for c in cards if c.get("provider_slug") == "minimax"]
+        self.assertEqual(len(mm_cards), 1)
+        self.assertEqual(mm_cards[0]["models"][0]["id"], "minimax-m4")
+        self.assertEqual(mm_cards[0]["build_label"], "Official Docs")
+        self.assertIn("OFFICIAL DOCS DIFF", mm_cards[0]["header"])
+
 
 if __name__ == "__main__":
     unittest.main()
