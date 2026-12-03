@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-03T03:50:17.670948+00:00",
-  "scan_completed_at": "2026-12-03T03:52:28.496900+00:00",
+  "generated_at": "2026-12-03T04:22:41.922092+00:00",
+  "scan_completed_at": "2026-12-03T04:24:47.311546+00:00",
   "github_user": "siddiquiamir",
   "stats": {
     "stories": 383,
-    "leaks": 26,
-    "releases": 113,
+    "leaks": 25,
+    "releases": 111,
     "stories_24h": 49,
-    "sources_ok": 15,
-    "total_cards": 916,
-    "new_in_this_scan": 2
+    "sources_ok": 16,
+    "total_cards": 914,
+    "new_in_this_scan": 0
   },
   "stories": [
     {
@@ -27578,6 +27578,93 @@
       "x_post_text": "registry evidence, not a launch: virtual-try-on-001\nhttps://raw.githubusercontent.com/BerriAI/litellm/245c31763c0fa763e2b930f5aa704892539080e3/model_prices_and_context_window.json"
     },
     {
+      "id": "story-genie-4",
+      "group": "genie-4",
+      "kind": "registry",
+      "open_weights": false,
+      "title": "Genie 4",
+      "provider_slug": "google",
+      "provider_name": "Google",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-11-19T17:40:41.628298+00:00",
+      "updated_at": "2026-11-20T14:08:35.338507+00:00",
+      "first_source": "LiteLLM commit-pinned registry",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "genie-4",
+          "name": "google/genie-4"
+        }
+      ],
+      "sources": [
+        {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-11-19T17:40:41.628298+00:00",
+          "title": "genie-4",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/f1a1f6f0a1234a2a4f1031d83264af2e01883d9c/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "f1a1f6f0a1234a2a4f1031d83264af2e01883d9c",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/0aac78ec24853ec21dd4f690cc2cfd104624500dae29bfd37dd394ee6bc5b719.json.gz"
+        },
+        {
+          "label": "Registry Update",
+          "scanner": "models-dev-git",
+          "detected_at": "2026-11-20T14:08:35.338507+00:00",
+          "title": "genie-4",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/51bb51a3692670612b958b37d6dc24ad886ad71a",
+          "backfill": false,
+          "build": "51bb51a3692670612b958b37d6dc24ad886ad71a",
+          "evidence_path": "data/intelligence/evidence/models-dev-git/c4fd11db0bc42787d01ec12fa7ee61cd68b92841e99a7673ddc8b07e3922c98b.json.gz"
+        }
+      ],
+      "source_count": 2,
+      "backfill": false,
+      "header": "REGISTRY UPDATE · GOOGLE",
+      "card_ids": [
+        "intel-fccd1b781d043d35bc69",
+        "intel-5a794fb9f56e08dbf3ef"
+      ],
+      "event_label": "Registry update",
+      "intelligence_only": true,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "gemini/genie-4",
+          "family": "genie-4",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"gemini/genie-4\": {\"input_cost_per_image_token\": 1.5e-06, \"input_cost_per_token\": 1.5e-06, \"litellm_provider\": \"gemini\", \"max_input_tokens\": 1048576, \"max_output_tokens\": 65536, \"mode\": \"chat\", \"output_cost_per_token\": 9e-06, \"output_cost_per_video_token\": 1.75e-05, \"source\": \"https://ai.google.dev/gemini-api/docs/pricing\", \"supported_endpoints\": [\"/v1beta/interactions\"], \"supported_modalities\": [\"text\", \"image\"], \"supported_output_modalities\": [\"video\", \"audio\"], \"supports_audio_input\": false, \"supports_audio_output\": true, \"supports_function_calling\": false, \"supports_prompt_caching\": false, \"supports_reasoning\": false, \"supports_response_schema\": false, \"supports_system_messages\": false, \"supports_url_context\": false, \"supports_video_input\": false, \"supports_vision\": true, \"supports_web_search\": false}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "0aac78ec24853ec21dd4f690cc2cfd104624500dae29bfd37dd394ee6bc5b719",
+          "method": "structured registry",
+          "build": "f1a1f6f0a1234a2a4f1031d83264af2e01883d9c",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/f1a1f6f0a1234a2a4f1031d83264af2e01883d9c/model_prices_and_context_window.json",
+          "first_seen": "2026-11-19T17:38:57+00:00"
+        },
+        {
+          "id": "google/genie-4",
+          "family": "genie-4",
+          "file_path": "providers/google/models/genie-4.toml",
+          "file_sha256": "4566954c35692e80637faeebbffa61448babc7393e0090737277f320a62a03ed",
+          "excerpt": "{\"google/genie-4\": {\"schema\": 2, \"v2_only\": true, \"base_model\": \"google/genie-4\", \"limit\": {\"context\": 1048576, \"output\": 65536}, \"api\": {\"interactions\": {\"sdk\": {\"opencodeai\": \"none\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 1.5}, \"output\": {\"price\": 9}}, \"image\": {\"input\": {\"price\": 1.5}}, \"video\": {\"output\": {\"price\": 17.5}}}}}",
+          "canonical_id": "google/genie-4",
+          "provider": "google",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/51bb51a3692670612b958b37d6dc24ad886ad71a/providers/google/models/genie-4.toml",
+          "build": "51bb51a3692670612b958b37d6dc24ad886ad71a",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/51bb51a3692670612b958b37d6dc24ad886ad71a",
+          "first_seen": "2026-11-20T14:02:57+00:00"
+        }
+      ],
+      "discord_alerted_at": "2026-11-19T04:02:54.844845+00:00",
+      "x_post_text": "LiteLLM commit-pinned registry f1a1f6f0a123: genie-4\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://raw.githubusercontent.com/BerriAI/litellm/f1a1f6f0a1234a2a4f1031d83264af2e01883d9c/model_prices_and_context_window.json"
+    },
+    {
       "id": "story-codex-mini",
       "group": "codex-mini",
       "kind": "registry",
@@ -29511,589 +29598,6 @@
       "x_post_text": "Registry Update 6e5e11a78e26: MAI-Image-2.7-Flash\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/6e5e11a78e2667b7ea06c79590a64ada83066292"
     },
     {
-      "id": "story-microsoft-decision-1-1",
-      "group": "microsoft-decision-1-1",
-      "kind": "registry",
-      "open_weights": false,
-      "title": "azure_ai/eu/Microsoft-Decision-1.1",
-      "provider_slug": "unknown",
-      "provider_name": "Unattributed",
-      "accent_color": "#0891b2",
-      "detected_at": "2026-11-19T05:26:42.019012+00:00",
-      "updated_at": "2026-11-30T17:14:30.851072+00:00",
-      "first_source": "Registry Update",
-      "lead": "",
-      "released_on": "2026-11-17",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "Microsoft-Decision-1.1",
-          "name": "azure_ai/apac/Microsoft-Decision-1.1",
-          "released_on": "2026-11-17"
-        }
-      ],
-      "sources": [
-        {
-          "label": "Registry Update",
-          "scanner": "models-dev-api",
-          "detected_at": "2026-11-19T05:26:42.019012+00:00",
-          "title": "microsoft-decision-1.1",
-          "url": "https://models.dev/api.json?type=all",
-          "backfill": false,
-          "build": "55f5c4ae992844a08b3511689c8e7b46e26f689c1737a813cfac1affe17e7e83",
-          "evidence_path": "data/intelligence/evidence/models-dev-api/55f5c4ae992844a08b3511689c8e7b46e26f689c1737a813cfac1affe17e7e83.json.gz"
-        },
-        {
-          "label": "LiteLLM commit-pinned registry",
-          "scanner": "litellm-intelligence",
-          "detected_at": "2026-11-30T17:14:30.851072+00:00",
-          "title": "microsoft-decision-1.1",
-          "url": "https://raw.githubusercontent.com/BerriAI/litellm/7bd0c96916ff491d8b0eac247b77503709daaec4/model_prices_and_context_window.json",
-          "backfill": false,
-          "build": "7bd0c96916ff491d8b0eac247b77503709daaec4",
-          "evidence_path": "data/intelligence/evidence/litellm-intelligence/dd25a2cc3c41407a84a415e8547d1c539d1f574ed5e63fdf8fd6d91718fe3414.json.gz"
-        }
-      ],
-      "source_count": 2,
-      "backfill": false,
-      "header": "REGISTRY UPDATE · UNATTRIBUTED",
-      "card_ids": [
-        "intel-9ffa1d7e7eb041c8a673",
-        "intel-78493fde9a5155d2a105",
-        "intel-0e6b7ab99f7aaf96d944",
-        "intel-793e90e5d3557ae8265c"
-      ],
-      "event_label": "Registry update",
-      "intelligence_only": true,
-      "candidate_only": false,
-      "registry_evidence": [
-        {
-          "id": "openrouter/microsoft/microsoft-decision-1.1",
-          "family": "microsoft-decision-1.1",
-          "file_path": "api.json?type=all",
-          "file_sha256": "55f5c4ae992844a08b3511689c8e7b46e26f689c1737a813cfac1affe17e7e83",
-          "excerpt": "{\"openrouter/microsoft/microsoft-decision-1.1\": {\"id\": \"microsoft/microsoft-decision-1.1\", \"type\": \"decision\", \"name\": \"Microsoft-Decision-1.1\", \"description\": \"Decision model for typed evaluation of shared state\", \"attachment\": true, \"reasoning\": false, \"tool_call\": false, \"structured_output\": false, \"temperature\": false, \"release_date\": \"2026-11-17\", \"last_updated\": \"2026-11-17\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 32768, \"output\": 0}, \"provider\": {\"npm\": \"@ai-sdk/typesafe-ai\"}, \"cost\": {\"input\": 0.042, \"output\": 0}, \"canonical_model_id\": \"microsoft/microsoft-decision-1.1\"}}",
-          "canonical_id": "microsoft/microsoft-decision-1.1",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "build": "55f5c4ae992844a08b3511689c8e7b46e26f689c1737a813cfac1affe17e7e83",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-11-19T05:26:41.710617+00:00"
-        },
-        {
-          "id": "microsoft/microsoft-decision-1.1",
-          "family": "microsoft-decision-1.1",
-          "file_path": "models/microsoft/microsoft-decision-1.1.toml",
-          "file_sha256": "2429742d4eb155fbe8b9f1cedf9201165773acb68ef3658f3a0dac183822bcf3",
-          "excerpt": "{\"microsoft/microsoft-decision-1.1\": {\"schema\": 2, \"v2_only\": true, \"type\": \"decision\", \"name\": \"Microsoft-Decision-1.1\", \"description\": \"Microsoft decision model that returns calibrated probabilities for typed yes/no, choice and score questions about text, JSON and images\", \"open_weights\": false, \"release_date\": \"2026-11-17\", \"modalities\": {\"input\": [\"text\", \"image/png\"], \"output\": [\"decision\"]}, \"capabilities\": {\"tools\": {\"supported\": false}, \"reasoning\": {\"supported\": false}, \"temperature\": false, \"top_p\": false, \"top_k\": false}, \"limit\": {\"context\": 32768, \"output\": 0}, \"links\": [{\"label\": \"Announcement\", \"url\": \"https://commandline.microsoft.com/microsoft-decision-model-ga/\", \"type\": \"announcement\"}, {\"label\": \"Docs\", \"url\": \"https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/use-foundry-models-microsoft-decision\", \"type\": \"docs\"}]}}",
-          "canonical_id": "microsoft/microsoft-decision-1.1",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/6e5e11a78e2667b7ea06c79590a64ada83066292/models/microsoft/microsoft-decision-1.1.toml",
-          "build": "6e5e11a78e2667b7ea06c79590a64ada83066292",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/6e5e11a78e2667b7ea06c79590a64ada83066292",
-          "first_seen": "2026-11-19T05:24:24+00:00"
-        },
-        {
-          "id": "openrouter/microsoft/microsoft-decision-1.1",
-          "family": "microsoft-decision-1.1",
-          "file_path": "providers/openrouter/models/microsoft/microsoft-decision-1.1.toml",
-          "file_sha256": "2a7943190cafa7692cd04288421833e0532fd65431c8af938aace8cc929d07b8",
-          "excerpt": "{\"openrouter/microsoft/microsoft-decision-1.1\": {\"schema\": 2, \"base_model\": \"microsoft/microsoft-decision-1.1\", \"description\": \"Decision model for typed evaluation of shared state\", \"capabilities\": {\"structured_output\": false}, \"api\": {\"systemone\": {\"sdk\": {\"aisdk\": \"@ai-sdk/typesafe-ai\", \"opencodeai\": \"@opencode/ai/providers/openrouter/decisions\"}, \"compatibility\": {\"media_input\": \"state\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.042}, \"output\": {\"price\": 0}}}}}",
-          "canonical_id": "microsoft/microsoft-decision-1.1",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/6e5e11a78e2667b7ea06c79590a64ada83066292/providers/openrouter/models/microsoft/microsoft-decision-1.1.toml",
-          "build": "6e5e11a78e2667b7ea06c79590a64ada83066292",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/6e5e11a78e2667b7ea06c79590a64ada83066292",
-          "first_seen": "2026-11-19T05:24:24+00:00"
-        },
-        {
-          "id": "microsoft/microsoft-decision-1.1",
-          "family": "microsoft-decision-1.1",
-          "file_path": "models/microsoft/microsoft-decision-1.1.toml",
-          "file_sha256": "0f741fce956ea2c6042a2a9ccc5071fc450c0aed203e61beac251e6cb5fbb554",
-          "excerpt": "{\"microsoft/microsoft-decision-1.1\": {\"schema\": 2, \"v2_only\": true, \"type\": \"decision\", \"name\": \"Microsoft-Decision-1.1\", \"family\": \"microsoft-decision\", \"description\": \"Microsoft decision model that returns calibrated probabilities for typed yes/no, choice and score questions about text, JSON and images\", \"open_weights\": false, \"release_date\": \"2026-11-17\", \"modalities\": {\"input\": [\"text\", \"image/png\"], \"output\": [\"decision\"]}, \"capabilities\": {\"tools\": {\"supported\": false}, \"reasoning\": {\"supported\": false}, \"temperature\": false, \"top_p\": false, \"top_k\": false}, \"limit\": {\"context\": 32768, \"output\": 0}, \"links\": [{\"label\": \"Announcement\", \"url\": \"https://commandline.microsoft.com/microsoft-decision-model-ga/\", \"type\": \"announcement\"}, {\"label\": \"Docs\", \"url\": \"https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/use-foundry-models-microsoft-decision\", \"type\": \"docs\"}]}}",
-          "canonical_id": "microsoft/microsoft-decision-1.1",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/5dabe3083cc2b90d6913b05885d97afdfc76c61f/models/microsoft/microsoft-decision-1.1.toml",
-          "build": "5dabe3083cc2b90d6913b05885d97afdfc76c61f",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/5dabe3083cc2b90d6913b05885d97afdfc76c61f",
-          "first_seen": "2026-11-21T00:28:23+00:00"
-        },
-        {
-          "id": "azure_ai/apac/Microsoft-Decision-1.1",
-          "family": "microsoft-decision-1.1",
-          "file_path": "model_prices_and_context_window.json",
-          "excerpt": "{\"azure_ai/apac/Microsoft-Decision-1.1\": {\"input_cost_per_token\": 5e-08, \"litellm_provider\": \"azure_ai\", \"max_input_tokens\": 32768, \"mode\": \"decisions\", \"output_cost_per_token\": 0.0, \"source\": \"https://commandline.microsoft.com/microsoft-decision-model-ga/#pricing\"}}",
-          "provider": "unknown",
-          "provider_evidence": "Integration route is not lab ownership",
-          "file_sha256": "dd25a2cc3c41407a84a415e8547d1c539d1f574ed5e63fdf8fd6d91718fe3414",
-          "method": "structured registry",
-          "build": "7bd0c96916ff491d8b0eac247b77503709daaec4",
-          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/7bd0c96916ff491d8b0eac247b77503709daaec4/model_prices_and_context_window.json",
-          "first_seen": "2026-11-30T17:10:25+00:00"
-        },
-        {
-          "id": "azure_ai/eu/Microsoft-Decision-1.1",
-          "family": "microsoft-decision-1.1",
-          "file_path": "model_prices_and_context_window.json",
-          "excerpt": "{\"azure_ai/eu/Microsoft-Decision-1.1\": {\"input_cost_per_token\": 5e-08, \"litellm_provider\": \"azure_ai\", \"max_input_tokens\": 32768, \"mode\": \"decisions\", \"output_cost_per_token\": 0.0, \"source\": \"https://commandline.microsoft.com/microsoft-decision-model-ga/#pricing\"}}",
-          "provider": "unknown",
-          "provider_evidence": "Integration route is not lab ownership",
-          "file_sha256": "dd25a2cc3c41407a84a415e8547d1c539d1f574ed5e63fdf8fd6d91718fe3414",
-          "method": "structured registry",
-          "build": "7bd0c96916ff491d8b0eac247b77503709daaec4",
-          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/7bd0c96916ff491d8b0eac247b77503709daaec4/model_prices_and_context_window.json",
-          "first_seen": "2026-11-30T17:10:25+00:00"
-        },
-        {
-          "id": "azure_ai/us/Microsoft-Decision-1.1",
-          "family": "microsoft-decision-1.1",
-          "file_path": "model_prices_and_context_window.json",
-          "excerpt": "{\"azure_ai/us/Microsoft-Decision-1.1\": {\"input_cost_per_token\": 4.6e-08, \"litellm_provider\": \"azure_ai\", \"max_input_tokens\": 32768, \"mode\": \"decisions\", \"output_cost_per_token\": 0.0, \"source\": \"https://commandline.microsoft.com/microsoft-decision-model-ga/#pricing\"}}",
-          "provider": "unknown",
-          "provider_evidence": "Integration route is not lab ownership",
-          "file_sha256": "dd25a2cc3c41407a84a415e8547d1c539d1f574ed5e63fdf8fd6d91718fe3414",
-          "method": "structured registry",
-          "build": "7bd0c96916ff491d8b0eac247b77503709daaec4",
-          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/7bd0c96916ff491d8b0eac247b77503709daaec4/model_prices_and_context_window.json",
-          "first_seen": "2026-11-30T17:10:25+00:00"
-        }
-      ],
-      "x_post_text": "Registry Update 55f5c4ae9928: Microsoft-Decision-1.1\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
-    },
-    {
-      "id": "story-hy-4-flash",
-      "group": "hy-4-flash",
-      "kind": "release",
-      "open_weights": true,
-      "title": "Hy4 flash",
-      "provider_slug": "unknown",
-      "provider_name": "kenari",
-      "accent_color": "#0891b2",
-      "detected_at": "2026-11-19T05:26:42.019012+00:00",
-      "updated_at": "2026-11-21T00:48:46.964580+00:00",
-      "first_source": "Registry Update",
-      "lead": "",
-      "released_on": "2026-11-16",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "hy4-flash",
-          "name": "kenari/hy4-flash:free",
-          "released_on": "2026-11-16"
-        },
-        {
-          "id": "Hy4-flash-FP8",
-          "name": "Hy4-flash-FP8",
-          "released_on": "2026-11-17"
-        },
-        {
-          "id": "hy4-flash-free",
-          "name": "opencode-go/hy4-flash-free",
-          "released_on": "2026-11-16"
-        }
-      ],
-      "sources": [
-        {
-          "label": "Registry Update",
-          "scanner": "models-dev-api",
-          "detected_at": "2026-11-19T05:26:42.019012+00:00",
-          "title": "hy4-flash",
-          "url": "https://models.dev/api.json?type=all",
-          "backfill": false,
-          "build": "55f5c4ae992844a08b3511689c8e7b46e26f689c1737a813cfac1affe17e7e83",
-          "evidence_path": "data/intelligence/evidence/models-dev-api/55f5c4ae992844a08b3511689c8e7b46e26f689c1737a813cfac1affe17e7e83.json.gz"
-        },
-        {
-          "label": "vLLM pull request",
-          "scanner": "engine-pr-leak",
-          "detected_at": "2026-11-20T02:53:11Z",
-          "title": "tencent/Hy4-flash-FP8 (vLLM PR #68839)",
-          "url": "https://github.com/vllm-project/vllm/pull/68839",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        }
-      ],
-      "source_count": 2,
-      "backfill": false,
-      "header": "OPEN WEIGHTS · KENARI",
-      "card_ids": [
-        "intel-d76f4f01da57fc959f14",
-        "intel-166179520570c3f0f56b",
-        "intel-4e39821e4406625dbdcf",
-        "intel-42635e094c78310946f5",
-        "intel-e3b0d800751ba74fc262",
-        "intel-1a7bac926e235590c697",
-        "engine-pr-vllm-project_vllm-68839",
-        "intel-22ea72da2a96df3c9dff",
-        "intel-0563bd747a7ca2fc01f2",
-        "intel-bafee178e6f8912b205b",
-        "intel-d2f6cfd408d8ffae14ea",
-        "intel-764d4a9bd3d1cd9ac7b9",
-        "intel-b69cab887dcb0d88a24a"
-      ],
-      "event_label": "Released",
-      "intelligence_only": false,
-      "candidate_only": false,
-      "registry_evidence": [
-        {
-          "id": "vivgrid/hy4-flash",
-          "family": "hy4-flash",
-          "file_path": "api.json?type=all",
-          "file_sha256": "55f5c4ae992844a08b3511689c8e7b46e26f689c1737a813cfac1affe17e7e83",
-          "excerpt": "{\"vivgrid/hy4-flash\": {\"id\": \"hy4-flash\", \"name\": \"Hy4 flash\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"Hy\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"interleaved\": {\"field\": \"reasoning_content\"}, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"input\": 983040, \"output\": 65536}, \"provider\": {\"npm\": \"@ai-sdk/openai-compatible\"}, \"cost\": {\"input\": 0.07, \"output\": 0.281, \"cache_read\": 0.01}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
-          "canonical_id": "tencent/hy4-flash",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "build": "55f5c4ae992844a08b3511689c8e7b46e26f689c1737a813cfac1affe17e7e83",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-11-19T05:26:41.710617+00:00"
-        },
-        {
-          "id": "vivgrid/hy4-flash",
-          "family": "hy4-flash",
-          "file_path": "providers/vivgrid/models/hy4-flash.toml",
-          "file_sha256": "57c1a0dd8a6e02e7c90c402d6e828e31eecd0434d6dad812d165f729a8ad2787",
-          "excerpt": "{\"vivgrid/hy4-flash\": {\"schema\": 2, \"base_model\": \"tencent/hy4-flash\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"high\"]}, \"structured_output\": true}, \"api\": {\"chat-completions\": {\"sdk\": {\"aisdk\": \"@ai-sdk/openai-compatible\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible\"}, \"compatibility\": {\"reasoning_field\": \"reasoning_content\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.07, \"cache\": {\"read\": 0.01}}, \"output\": {\"price\": 0.281}}}}}",
-          "canonical_id": "tencent/hy4-flash",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/6e5e11a78e2667b7ea06c79590a64ada83066292/providers/vivgrid/models/hy4-flash.toml",
-          "build": "6e5e11a78e2667b7ea06c79590a64ada83066292",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/6e5e11a78e2667b7ea06c79590a64ada83066292",
-          "first_seen": "2026-11-19T05:24:24+00:00"
-        },
-        {
-          "id": "novita-ai/tencent/hy4-flash",
-          "family": "hy4-flash",
-          "file_path": "providers/novita-ai/models/tencent/hy4-flash.toml",
-          "file_sha256": "bc759e9d215ad65c262b300b7b2608c5fa6f55347813a3858768662620b25a67",
-          "excerpt": "{\"novita-ai/tencent/hy4-flash\": {\"schema\": 2, \"base_model\": \"tencent/hy4-flash\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"high\"]}, \"cache\": {\"implicit\": true}, \"structured_output\": true}, \"limit\": {\"context\": 1000000, \"output\": 64000}, \"api\": {\"chat-completions\": {\"compatibility\": {\"reasoning_field\": \"reasoning_content\"}, \"capabilities\": {\"system_updates\": true}}, \"messages\": {\"base_url\": \"https://api.novita.ai/anthropic/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}, \"responses\": {\"base_url\": \"https://api.novita.ai/openai/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.035, \"cache\": {\"read\": 0.0015}}, \"output\": {\"price\": 0.1405}}}}}",
-          "canonical_id": "tencent/hy4-flash",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/0fc56182f4c32d8575dce2ff285a77b2b28459d3/providers/novita-ai/models/tencent/hy4-flash.toml",
-          "build": "0fc56182f4c32d8575dce2ff285a77b2b28459d3",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/0fc56182f4c32d8575dce2ff285a77b2b28459d3",
-          "first_seen": "2026-11-19T06:34:40+00:00"
-        },
-        {
-          "id": "novita-ai/tencent/hy4-flash",
-          "family": "hy4-flash",
-          "file_path": "api.json?type=all",
-          "file_sha256": "d10786dac71e7ad08582d2e343c95d98dc8ac487d5724e12745c121c325ad00a",
-          "excerpt": "{\"novita-ai/tencent/hy4-flash\": {\"id\": \"tencent/hy4-flash\", \"name\": \"Hy4 flash\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"Hy\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"interleaved\": {\"field\": \"reasoning_content\"}, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1000000, \"input\": 983040, \"output\": 64000}, \"cost\": {\"input\": 0.035, \"output\": 0.1405, \"cache_read\": 0.0015}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
-          "canonical_id": "tencent/hy4-flash",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "build": "d10786dac71e7ad08582d2e343c95d98dc8ac487d5724e12745c121c325ad00a",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-11-19T06:37:10.885610+00:00"
-        },
-        {
-          "id": "nano-gpt/tencent/hy4-flash",
-          "family": "hy4-flash",
-          "file_path": "providers/nano-gpt/models/tencent/hy4-flash.toml",
-          "file_sha256": "74581a03b88b9d3246187e10e2c16fa7f5ef4828ef3f6163728486428011063f",
-          "excerpt": "{\"nano-gpt/tencent/hy4-flash\": {\"schema\": 2, \"base_model\": \"tencent/hy4-flash\", \"name\": \"Tencent Hy4 Flash\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"high\"]}, \"structured_output\": true}, \"limit\": {\"input\": 1048576}, \"cost\": {\"text\": {\"input\": {\"price\": 0.035, \"cache\": {\"read\": 0.0015}}, \"output\": {\"price\": 0.1405}}}}}",
-          "canonical_id": "tencent/hy4-flash",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/31b419f899b9d46afc2e2e7cabcfdcc8aed83c0e/providers/nano-gpt/models/tencent/hy4-flash.toml",
-          "build": "31b419f899b9d46afc2e2e7cabcfdcc8aed83c0e",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/31b419f899b9d46afc2e2e7cabcfdcc8aed83c0e",
-          "first_seen": "2026-11-19T21:10:32+00:00"
-        },
-        {
-          "id": "nano-gpt/tencent/hy4-flash",
-          "family": "hy4-flash",
-          "file_path": "api.json?type=all",
-          "file_sha256": "1feb2a7fbdde9293312664f8794642c9520a4fa7802c78137a30261cba5632b0",
-          "excerpt": "{\"nano-gpt/tencent/hy4-flash\": {\"id\": \"tencent/hy4-flash\", \"name\": \"Tencent Hy4 Flash\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"Hy\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"input\": 1048576, \"output\": 65536}, \"cost\": {\"input\": 0.035, \"output\": 0.1405, \"cache_read\": 0.0015}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
-          "canonical_id": "tencent/hy4-flash",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "build": "1feb2a7fbdde9293312664f8794642c9520a4fa7802c78137a30261cba5632b0",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-11-19T21:15:05.179889+00:00"
-        },
-        {
-          "id": "crossmodel/tencent/hy4-flash",
-          "family": "hy4-flash",
-          "file_path": "api.json?type=all",
-          "file_sha256": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
-          "excerpt": "{\"crossmodel/tencent/hy4-flash\": {\"id\": \"tencent/hy4-flash\", \"name\": \"Hy4 flash\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"input\": 983040, \"output\": 65536}, \"cost\": {\"input\": 0.08, \"output\": 0.32, \"cache_read\": 0.0032, \"cache_write\": 0.08}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
-          "canonical_id": "tencent/hy4-flash",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "build": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-11-21T00:23:46.537033+00:00"
-        },
-        {
-          "id": "huggingface/tencent/Hy4-flash",
-          "family": "hy4-flash",
-          "file_path": "api.json?type=all",
-          "file_sha256": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
-          "excerpt": "{\"huggingface/tencent/Hy4-flash\": {\"id\": \"tencent/Hy4-flash\", \"name\": \"Hy4 flash\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"input\": 983040, \"output\": 65536}, \"cost\": {\"input\": 0.035, \"output\": 0.1405}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
-          "canonical_id": "tencent/hy4-flash",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "build": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-11-21T00:23:46.537033+00:00"
-        },
-        {
-          "id": "kenari/hy4-flash",
-          "family": "hy4-flash",
-          "file_path": "api.json?type=all",
-          "file_sha256": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
-          "excerpt": "{\"kenari/hy4-flash\": {\"id\": \"hy4-flash\", \"name\": \"Hy4 flash\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"input\": 983040, \"output\": 65536}, \"cost\": {\"input\": 0.07142857, \"output\": 0.28571429, \"cache_read\": 0.00428571}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
-          "canonical_id": "tencent/hy4-flash",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "build": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-11-21T00:23:46.537033+00:00"
-        },
-        {
-          "id": "kilo/tencent/hy4-flash",
-          "family": "hy4-flash",
-          "file_path": "api.json?type=all",
-          "file_sha256": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
-          "excerpt": "{\"kilo/tencent/hy4-flash\": {\"id\": \"tencent/hy4-flash\", \"name\": \"Tencent: Hy4 flash\", \"description\": \"Tencent Hy4 Flash is a lower-cost model in the Hy4 family for coding, reasoning, and agentic workflows. It supports deep reasoning with preserved thinking, tool calling, structured outputs, prompt caching, and image understanding, with a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"output\": 65536}, \"cost\": {\"input\": 0.07, \"output\": 0.281, \"cache_read\": 0.003}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
-          "canonical_id": "tencent/hy4-flash",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "build": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-11-21T00:23:46.537033+00:00"
-        },
-        {
-          "id": "llmgateway-providers/tencent/hy4-flash",
-          "family": "hy4-flash",
-          "file_path": "api.json?type=all",
-          "file_sha256": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
-          "excerpt": "{\"llmgateway-providers/tencent/hy4-flash\": {\"id\": \"tencent/hy4-flash\", \"name\": \"Hy4 Flash (Tencent Cloud)\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"minimal\", \"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1000000, \"output\": 65536}, \"cost\": {\"input\": 0.07, \"output\": 0.281, \"cache_read\": 0.003}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
-          "canonical_id": "tencent/hy4-flash",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "build": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-11-21T00:23:46.537033+00:00"
-        },
-        {
-          "id": "llmgateway/hy4-flash",
-          "family": "hy4-flash",
-          "file_path": "api.json?type=all",
-          "file_sha256": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
-          "excerpt": "{\"llmgateway/hy4-flash\": {\"id\": \"hy4-flash\", \"name\": \"Hy4 Flash\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"minimal\", \"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}], \"tool_call\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1000000, \"output\": 65536}, \"cost\": {\"input\": 0.07, \"output\": 0.281, \"cache_read\": 0.003}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
-          "canonical_id": "tencent/hy4-flash",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "build": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-11-21T00:23:46.537033+00:00"
-        },
-        {
-          "id": "nano-gpt/tencent/hy4-flash",
-          "family": "hy4-flash",
-          "file_path": "api.json?type=all",
-          "file_sha256": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
-          "excerpt": "{\"nano-gpt/tencent/hy4-flash\": {\"id\": \"tencent/hy4-flash\", \"name\": \"Tencent Hy4 Flash\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"input\": 1048576, \"output\": 65536}, \"cost\": {\"input\": 0.035, \"output\": 0.1405, \"cache_read\": 0.0015}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
-          "canonical_id": "tencent/hy4-flash",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "build": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-11-21T00:23:46.537033+00:00"
-        },
-        {
-          "id": "novita-ai/tencent/hy4-flash",
-          "family": "hy4-flash",
-          "file_path": "api.json?type=all",
-          "file_sha256": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
-          "excerpt": "{\"novita-ai/tencent/hy4-flash\": {\"id\": \"tencent/hy4-flash\", \"name\": \"Hy4 flash\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"interleaved\": {\"field\": \"reasoning_content\"}, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1000000, \"input\": 983040, \"output\": 64000}, \"cost\": {\"input\": 0.035, \"output\": 0.1405, \"cache_read\": 0.0015}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
-          "canonical_id": "tencent/hy4-flash",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "build": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-11-21T00:23:46.537033+00:00"
-        },
-        {
-          "id": "openrouter/tencent/hy4-flash",
-          "family": "hy4-flash",
-          "file_path": "api.json?type=all",
-          "file_sha256": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
-          "excerpt": "{\"openrouter/tencent/hy4-flash\": {\"id\": \"tencent/hy4-flash\", \"name\": \"Hy4 flash\", \"description\": \"Tencent Hy reasoning model for coding, instruction following, and agent tasks\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"toggle\"}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"input\": 983040, \"output\": 65536}, \"cost\": {\"input\": 0.035, \"output\": 0.1405, \"cache_read\": 0.0015}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
-          "canonical_id": "tencent/hy4-flash",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "build": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-11-21T00:23:46.537033+00:00"
-        },
-        {
-          "id": "vercel/tencent/hy4-flash",
-          "family": "hy4-flash",
-          "file_path": "api.json?type=all",
-          "file_sha256": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
-          "excerpt": "{\"vercel/tencent/hy4-flash\": {\"id\": \"tencent/hy4-flash\", \"name\": \"Tencent Hy4 Flash\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1024000, \"output\": 64000}, \"cost\": {\"input\": 0.035, \"output\": 0.1405, \"cache_read\": 0.0015}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
-          "canonical_id": "tencent/hy4-flash",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "build": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-11-21T00:23:46.537033+00:00"
-        },
-        {
-          "id": "vivgrid/hy4-flash",
-          "family": "hy4-flash",
-          "file_path": "api.json?type=all",
-          "file_sha256": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
-          "excerpt": "{\"vivgrid/hy4-flash\": {\"id\": \"hy4-flash\", \"name\": \"Hy4 flash\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"interleaved\": {\"field\": \"reasoning_content\"}, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"input\": 983040, \"output\": 65536}, \"provider\": {\"npm\": \"@ai-sdk/openai-compatible\"}, \"cost\": {\"input\": 0.07, \"output\": 0.281, \"cache_read\": 0.01}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
-          "canonical_id": "tencent/hy4-flash",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "build": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-11-21T00:23:46.537033+00:00"
-        },
-        {
-          "id": "kenari/hy4-flash:free",
-          "family": "hy4-flash:free",
-          "file_path": "api.json?type=all",
-          "file_sha256": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
-          "excerpt": "{\"kenari/hy4-flash:free\": {\"id\": \"hy4-flash:free\", \"name\": \"Hy4 flash (Free)\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"input\": 983040, \"output\": 65536}, \"cost\": {\"input\": 0, \"output\": 0}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
-          "canonical_id": "tencent/hy4-flash",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "build": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-11-21T00:23:46.537033+00:00"
-        },
-        {
-          "id": "opencode-go/hy4-flash-free",
-          "family": "hy4-flash-free",
-          "file_path": "api.json?type=all",
-          "file_sha256": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
-          "excerpt": "{\"opencode-go/hy4-flash-free\": {\"id\": \"hy4-flash-free\", \"name\": \"Hy4 flash Free\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"input\": 983040, \"output\": 65536}, \"provider\": {\"api\": \"https://opencode.ai/inference/go/openai/v1\"}, \"cost\": {\"input\": 0, \"output\": 0, \"cache_read\": 0}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
-          "canonical_id": "tencent/hy4-flash",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "build": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-11-21T00:23:46.537033+00:00"
-        },
-        {
-          "id": "opencode/hy4-flash-free",
-          "family": "hy4-flash-free",
-          "file_path": "api.json?type=all",
-          "file_sha256": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
-          "excerpt": "{\"opencode/hy4-flash-free\": {\"id\": \"hy4-flash-free\", \"name\": \"Hy4 flash Free\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"input\": 983040, \"output\": 65536}, \"provider\": {\"api\": \"https://opencode.ai/inference/openai/v1\"}, \"cost\": {\"input\": 0, \"output\": 0, \"cache_read\": 0}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
-          "canonical_id": "tencent/hy4-flash",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "build": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-11-21T00:23:46.537033+00:00"
-        },
-        {
-          "id": "tencent/hy4-flash",
-          "family": "hy4-flash",
-          "file_path": "models/tencent/hy4-flash.toml",
-          "file_sha256": "53c2dec7d3393957e3386b81b282c697fbaf288238400c1d0e74713b93e0bc34",
-          "excerpt": "{\"tencent/hy4-flash\": {\"schema\": 2, \"name\": \"Hy4 flash\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"hy-flash\", \"open_weights\": false, \"release_date\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image/jpeg\", \"image/png\", \"image/webp\", \"image/gif\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": true}, \"reasoning\": {\"supported\": true}, \"temperature\": true, \"top_p\": true, \"top_k\": true}, \"limit\": {\"context\": 1048576, \"input\": 983040, \"output\": 65536}}}",
-          "canonical_id": "tencent/hy4-flash",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/b4d067ac4bb708774ee2a6c159d7548728f7c9d6/models/tencent/hy4-flash.toml",
-          "build": "b4d067ac4bb708774ee2a6c159d7548728f7c9d6",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/b4d067ac4bb708774ee2a6c159d7548728f7c9d6",
-          "first_seen": "2026-11-21T00:19:10+00:00"
-        },
-        {
-          "id": "kenari/hy4-flash:free",
-          "family": "hy4-flash:free",
-          "file_path": "providers/kenari/models/hy4-flash:free.toml",
-          "file_sha256": "4f65c0638e2f90e3334429536183cbaea78ddcf1698ad86ad81c185610e8b989",
-          "excerpt": "{\"kenari/hy4-flash:free\": {\"schema\": 2, \"base_model\": \"tencent/hy4-flash\", \"family\": \"hy-flash-free\", \"name\": \"Hy4 flash (Free)\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"high\"]}}, \"cost\": {\"text\": {\"input\": {\"price\": 0}, \"output\": {\"price\": 0}}}}}",
-          "canonical_id": "tencent/hy4-flash",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/e8c4cb641a1ecdf0b7ec268ff415f7aa599bfa6c/providers/kenari/models/hy4-flash:free.toml",
-          "build": "e8c4cb641a1ecdf0b7ec268ff415f7aa599bfa6c",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/e8c4cb641a1ecdf0b7ec268ff415f7aa599bfa6c",
-          "first_seen": "2026-11-21T00:45:00+00:00"
-        },
-        {
-          "id": "opencode-go/hy4-flash-free",
-          "family": "hy4-flash-free",
-          "file_path": "providers/opencode-go/models/hy4-flash-free.toml",
-          "file_sha256": "f079df3b2bd75426423287ad8a8ab3c10a27a034f1a5070f70cfe4ad8c01f55b",
-          "excerpt": "{\"opencode-go/hy4-flash-free\": {\"schema\": 2, \"base_model\": \"tencent/hy4-flash\", \"family\": \"hy-flash-free\", \"name\": \"Hy4 flash Free\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"high\"]}}, \"api\": {\"chat-completions\": {\"base_url\": \"https://opencode.ai/inference/go/openai/v1\"}}, \"cost\": {\"text\": {\"input\": {\"price\": 0, \"cache\": {\"read\": 0}}, \"output\": {\"price\": 0}}}}}",
-          "canonical_id": "tencent/hy4-flash",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/e8c4cb641a1ecdf0b7ec268ff415f7aa599bfa6c/providers/opencode-go/models/hy4-flash-free.toml",
-          "build": "e8c4cb641a1ecdf0b7ec268ff415f7aa599bfa6c",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/e8c4cb641a1ecdf0b7ec268ff415f7aa599bfa6c",
-          "first_seen": "2026-11-21T00:45:00+00:00"
-        },
-        {
-          "id": "opencode/hy4-flash-free",
-          "family": "hy4-flash-free",
-          "file_path": "providers/opencode/models/hy4-flash-free.toml",
-          "file_sha256": "19296bc7e7507455d37634157db5078a4b48af1cfc6a99c9b955ef1a95ef3ebc",
-          "excerpt": "{\"opencode/hy4-flash-free\": {\"schema\": 2, \"base_model\": \"tencent/hy4-flash\", \"family\": \"hy-flash-free\", \"name\": \"Hy4 flash Free\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"high\"]}}, \"api\": {\"chat-completions\": {\"base_url\": \"https://opencode.ai/inference/openai/v1\"}}, \"cost\": {\"text\": {\"input\": {\"price\": 0, \"cache\": {\"read\": 0}}, \"output\": {\"price\": 0}}}}}",
-          "canonical_id": "tencent/hy4-flash",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/e8c4cb641a1ecdf0b7ec268ff415f7aa599bfa6c/providers/opencode/models/hy4-flash-free.toml",
-          "build": "e8c4cb641a1ecdf0b7ec268ff415f7aa599bfa6c",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/e8c4cb641a1ecdf0b7ec268ff415f7aa599bfa6c",
-          "first_seen": "2026-11-21T00:45:00+00:00"
-        }
-      ],
-      "discord_alerted_at": "2026-11-20T02:54:16.102804+00:00",
-      "x_post_text": "🟢 NEW MODEL: Hy4 flash by kenari\n\nFirst detected 19 Nov 05:26 UTC in Registry Update\n📅 First released: 2026-11-16\nConfirmed by vLLM pull request\nIDs: hy4-flash, Hy4-flash-FP8, hy4-flash-free\n\nvia @StatsWire"
-    },
-    {
       "id": "story-gemini-4-neon",
       "group": "gemini-4-neon",
       "kind": "release",
@@ -30102,9 +29606,9 @@
       "provider_slug": "google",
       "provider_name": "Google",
       "accent_color": "#38bdf8",
-      "detected_at": "2026-11-19T04:04:20.000Z",
+      "detected_at": "2026-11-19T05:30:40.224716+00:00",
       "updated_at": "2026-12-03T01:23:55.604202+00:00",
-      "first_source": "LMArena",
+      "first_source": "Registry Update",
       "lead": "5 days before it went live on Vercel AI Gateway Catalog",
       "released_on": "2026-11-18",
       "pricing": "",
@@ -30151,16 +29655,6 @@
       ],
       "sources": [
         {
-          "label": "LMArena",
-          "scanner": "lmarena",
-          "detected_at": "2026-11-19T04:04:20.000Z",
-          "title": "New Model(s) Added to Arena (GPT-6.2 Astra (Max))",
-          "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        },
-        {
           "label": "Registry Update",
           "scanner": "models-dev-api",
           "detected_at": "2026-11-19T05:30:40.224716+00:00",
@@ -30201,6 +29695,16 @@
           "evidence_path": "data/intelligence/evidence/litellm-intelligence/6cfdb6a682b13c1d64b7163829160370a74de10536b22378a644c93d599bc0a6.json.gz"
         },
         {
+          "label": "LMArena",
+          "scanner": "lmarena",
+          "detected_at": "2026-11-24T04:02:13.000Z",
+          "title": "New Model(s) Added to Arena (Gemini 4 Neon (xHigh))",
+          "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        },
+        {
           "label": "Vercel AI Gateway Catalog",
           "scanner": "gateway-radar",
           "detected_at": "2026-11-24T17:04:28.750847+00:00",
@@ -30235,7 +29739,6 @@
       "backfill": false,
       "header": "NEW MODEL · GOOGLE",
       "card_ids": [
-        "lmarena-lb-diff-7e9a2868",
         "intel-df128bc4e900683c69fc",
         "intel-e222c9d7c403029294c0",
         "intel-f9e42c90bb380346d59a",
@@ -30861,20 +30364,603 @@
         }
       ],
       "discord_alerted_at": "2026-12-03T01:25:37.185166+00:00",
-      "x_post_text": "🟢 NEW MODEL: Gemini 4 Neon by Google\n\nFirst detected 19 Nov 04:04 UTC in LMArena\n📅 First released: 2026-11-18\n⏱ 5 days before it went live on Vercel AI Gateway Catalog\nConfirmed by Registry Update, Antigravity ACP config, Antigravity desktop build +4\n\nvia @StatsWire"
+      "x_post_text": "🟢 NEW MODEL: Gemini 4 Neon by Google\n\nFirst detected 19 Nov 05:30 UTC in Registry Update\n📅 First released: 2026-11-18\n⏱ 5 days before it went live on Vercel AI Gateway Catalog\n\nvia @StatsWire"
+    },
+    {
+      "id": "story-microsoft-decision-1-1",
+      "group": "microsoft-decision-1-1",
+      "kind": "registry",
+      "open_weights": false,
+      "title": "azure_ai/eu/Microsoft-Decision-1.1",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-11-19T05:26:42.019012+00:00",
+      "updated_at": "2026-11-30T17:14:30.851072+00:00",
+      "first_source": "Registry Update",
+      "lead": "",
+      "released_on": "2026-11-17",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "Microsoft-Decision-1.1",
+          "name": "azure_ai/apac/Microsoft-Decision-1.1",
+          "released_on": "2026-11-17"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Registry Update",
+          "scanner": "models-dev-api",
+          "detected_at": "2026-11-19T05:26:42.019012+00:00",
+          "title": "microsoft-decision-1.1",
+          "url": "https://models.dev/api.json?type=all",
+          "backfill": false,
+          "build": "55f5c4ae992844a08b3511689c8e7b46e26f689c1737a813cfac1affe17e7e83",
+          "evidence_path": "data/intelligence/evidence/models-dev-api/55f5c4ae992844a08b3511689c8e7b46e26f689c1737a813cfac1affe17e7e83.json.gz"
+        },
+        {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-11-30T17:14:30.851072+00:00",
+          "title": "microsoft-decision-1.1",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/7bd0c96916ff491d8b0eac247b77503709daaec4/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "7bd0c96916ff491d8b0eac247b77503709daaec4",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/dd25a2cc3c41407a84a415e8547d1c539d1f574ed5e63fdf8fd6d91718fe3414.json.gz"
+        }
+      ],
+      "source_count": 2,
+      "backfill": false,
+      "header": "REGISTRY UPDATE · UNATTRIBUTED",
+      "card_ids": [
+        "intel-9ffa1d7e7eb041c8a673",
+        "intel-78493fde9a5155d2a105",
+        "intel-0e6b7ab99f7aaf96d944",
+        "intel-793e90e5d3557ae8265c"
+      ],
+      "event_label": "Registry update",
+      "intelligence_only": true,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "openrouter/microsoft/microsoft-decision-1.1",
+          "family": "microsoft-decision-1.1",
+          "file_path": "api.json?type=all",
+          "file_sha256": "55f5c4ae992844a08b3511689c8e7b46e26f689c1737a813cfac1affe17e7e83",
+          "excerpt": "{\"openrouter/microsoft/microsoft-decision-1.1\": {\"id\": \"microsoft/microsoft-decision-1.1\", \"type\": \"decision\", \"name\": \"Microsoft-Decision-1.1\", \"description\": \"Decision model for typed evaluation of shared state\", \"attachment\": true, \"reasoning\": false, \"tool_call\": false, \"structured_output\": false, \"temperature\": false, \"release_date\": \"2026-11-17\", \"last_updated\": \"2026-11-17\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 32768, \"output\": 0}, \"provider\": {\"npm\": \"@ai-sdk/typesafe-ai\"}, \"cost\": {\"input\": 0.042, \"output\": 0}, \"canonical_model_id\": \"microsoft/microsoft-decision-1.1\"}}",
+          "canonical_id": "microsoft/microsoft-decision-1.1",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "55f5c4ae992844a08b3511689c8e7b46e26f689c1737a813cfac1affe17e7e83",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-11-19T05:26:41.710617+00:00"
+        },
+        {
+          "id": "microsoft/microsoft-decision-1.1",
+          "family": "microsoft-decision-1.1",
+          "file_path": "models/microsoft/microsoft-decision-1.1.toml",
+          "file_sha256": "2429742d4eb155fbe8b9f1cedf9201165773acb68ef3658f3a0dac183822bcf3",
+          "excerpt": "{\"microsoft/microsoft-decision-1.1\": {\"schema\": 2, \"v2_only\": true, \"type\": \"decision\", \"name\": \"Microsoft-Decision-1.1\", \"description\": \"Microsoft decision model that returns calibrated probabilities for typed yes/no, choice and score questions about text, JSON and images\", \"open_weights\": false, \"release_date\": \"2026-11-17\", \"modalities\": {\"input\": [\"text\", \"image/png\"], \"output\": [\"decision\"]}, \"capabilities\": {\"tools\": {\"supported\": false}, \"reasoning\": {\"supported\": false}, \"temperature\": false, \"top_p\": false, \"top_k\": false}, \"limit\": {\"context\": 32768, \"output\": 0}, \"links\": [{\"label\": \"Announcement\", \"url\": \"https://commandline.microsoft.com/microsoft-decision-model-ga/\", \"type\": \"announcement\"}, {\"label\": \"Docs\", \"url\": \"https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/use-foundry-models-microsoft-decision\", \"type\": \"docs\"}]}}",
+          "canonical_id": "microsoft/microsoft-decision-1.1",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/6e5e11a78e2667b7ea06c79590a64ada83066292/models/microsoft/microsoft-decision-1.1.toml",
+          "build": "6e5e11a78e2667b7ea06c79590a64ada83066292",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/6e5e11a78e2667b7ea06c79590a64ada83066292",
+          "first_seen": "2026-11-19T05:24:24+00:00"
+        },
+        {
+          "id": "openrouter/microsoft/microsoft-decision-1.1",
+          "family": "microsoft-decision-1.1",
+          "file_path": "providers/openrouter/models/microsoft/microsoft-decision-1.1.toml",
+          "file_sha256": "2a7943190cafa7692cd04288421833e0532fd65431c8af938aace8cc929d07b8",
+          "excerpt": "{\"openrouter/microsoft/microsoft-decision-1.1\": {\"schema\": 2, \"base_model\": \"microsoft/microsoft-decision-1.1\", \"description\": \"Decision model for typed evaluation of shared state\", \"capabilities\": {\"structured_output\": false}, \"api\": {\"systemone\": {\"sdk\": {\"aisdk\": \"@ai-sdk/typesafe-ai\", \"opencodeai\": \"@opencode/ai/providers/openrouter/decisions\"}, \"compatibility\": {\"media_input\": \"state\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.042}, \"output\": {\"price\": 0}}}}}",
+          "canonical_id": "microsoft/microsoft-decision-1.1",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/6e5e11a78e2667b7ea06c79590a64ada83066292/providers/openrouter/models/microsoft/microsoft-decision-1.1.toml",
+          "build": "6e5e11a78e2667b7ea06c79590a64ada83066292",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/6e5e11a78e2667b7ea06c79590a64ada83066292",
+          "first_seen": "2026-11-19T05:24:24+00:00"
+        },
+        {
+          "id": "microsoft/microsoft-decision-1.1",
+          "family": "microsoft-decision-1.1",
+          "file_path": "models/microsoft/microsoft-decision-1.1.toml",
+          "file_sha256": "0f741fce956ea2c6042a2a9ccc5071fc450c0aed203e61beac251e6cb5fbb554",
+          "excerpt": "{\"microsoft/microsoft-decision-1.1\": {\"schema\": 2, \"v2_only\": true, \"type\": \"decision\", \"name\": \"Microsoft-Decision-1.1\", \"family\": \"microsoft-decision\", \"description\": \"Microsoft decision model that returns calibrated probabilities for typed yes/no, choice and score questions about text, JSON and images\", \"open_weights\": false, \"release_date\": \"2026-11-17\", \"modalities\": {\"input\": [\"text\", \"image/png\"], \"output\": [\"decision\"]}, \"capabilities\": {\"tools\": {\"supported\": false}, \"reasoning\": {\"supported\": false}, \"temperature\": false, \"top_p\": false, \"top_k\": false}, \"limit\": {\"context\": 32768, \"output\": 0}, \"links\": [{\"label\": \"Announcement\", \"url\": \"https://commandline.microsoft.com/microsoft-decision-model-ga/\", \"type\": \"announcement\"}, {\"label\": \"Docs\", \"url\": \"https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/use-foundry-models-microsoft-decision\", \"type\": \"docs\"}]}}",
+          "canonical_id": "microsoft/microsoft-decision-1.1",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/5dabe3083cc2b90d6913b05885d97afdfc76c61f/models/microsoft/microsoft-decision-1.1.toml",
+          "build": "5dabe3083cc2b90d6913b05885d97afdfc76c61f",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/5dabe3083cc2b90d6913b05885d97afdfc76c61f",
+          "first_seen": "2026-11-21T00:28:23+00:00"
+        },
+        {
+          "id": "azure_ai/apac/Microsoft-Decision-1.1",
+          "family": "microsoft-decision-1.1",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"azure_ai/apac/Microsoft-Decision-1.1\": {\"input_cost_per_token\": 5e-08, \"litellm_provider\": \"azure_ai\", \"max_input_tokens\": 32768, \"mode\": \"decisions\", \"output_cost_per_token\": 0.0, \"source\": \"https://commandline.microsoft.com/microsoft-decision-model-ga/#pricing\"}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "dd25a2cc3c41407a84a415e8547d1c539d1f574ed5e63fdf8fd6d91718fe3414",
+          "method": "structured registry",
+          "build": "7bd0c96916ff491d8b0eac247b77503709daaec4",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/7bd0c96916ff491d8b0eac247b77503709daaec4/model_prices_and_context_window.json",
+          "first_seen": "2026-11-30T17:10:25+00:00"
+        },
+        {
+          "id": "azure_ai/eu/Microsoft-Decision-1.1",
+          "family": "microsoft-decision-1.1",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"azure_ai/eu/Microsoft-Decision-1.1\": {\"input_cost_per_token\": 5e-08, \"litellm_provider\": \"azure_ai\", \"max_input_tokens\": 32768, \"mode\": \"decisions\", \"output_cost_per_token\": 0.0, \"source\": \"https://commandline.microsoft.com/microsoft-decision-model-ga/#pricing\"}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "dd25a2cc3c41407a84a415e8547d1c539d1f574ed5e63fdf8fd6d91718fe3414",
+          "method": "structured registry",
+          "build": "7bd0c96916ff491d8b0eac247b77503709daaec4",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/7bd0c96916ff491d8b0eac247b77503709daaec4/model_prices_and_context_window.json",
+          "first_seen": "2026-11-30T17:10:25+00:00"
+        },
+        {
+          "id": "azure_ai/us/Microsoft-Decision-1.1",
+          "family": "microsoft-decision-1.1",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"azure_ai/us/Microsoft-Decision-1.1\": {\"input_cost_per_token\": 4.6e-08, \"litellm_provider\": \"azure_ai\", \"max_input_tokens\": 32768, \"mode\": \"decisions\", \"output_cost_per_token\": 0.0, \"source\": \"https://commandline.microsoft.com/microsoft-decision-model-ga/#pricing\"}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "dd25a2cc3c41407a84a415e8547d1c539d1f574ed5e63fdf8fd6d91718fe3414",
+          "method": "structured registry",
+          "build": "7bd0c96916ff491d8b0eac247b77503709daaec4",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/7bd0c96916ff491d8b0eac247b77503709daaec4/model_prices_and_context_window.json",
+          "first_seen": "2026-11-30T17:10:25+00:00"
+        }
+      ],
+      "x_post_text": "Registry Update 55f5c4ae9928: Microsoft-Decision-1.1\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
+    },
+    {
+      "id": "story-hy-4-flash",
+      "group": "hy-4-flash",
+      "kind": "release",
+      "open_weights": true,
+      "title": "Hy4 flash",
+      "provider_slug": "unknown",
+      "provider_name": "kenari",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-11-19T05:26:42.019012+00:00",
+      "updated_at": "2026-11-21T00:48:46.964580+00:00",
+      "first_source": "Registry Update",
+      "lead": "",
+      "released_on": "2026-11-16",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "hy4-flash",
+          "name": "kenari/hy4-flash:free",
+          "released_on": "2026-11-16"
+        },
+        {
+          "id": "Hy4-flash-FP8",
+          "name": "Hy4-flash-FP8",
+          "released_on": "2026-11-17"
+        },
+        {
+          "id": "hy4-flash-free",
+          "name": "opencode-go/hy4-flash-free",
+          "released_on": "2026-11-16"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Registry Update",
+          "scanner": "models-dev-api",
+          "detected_at": "2026-11-19T05:26:42.019012+00:00",
+          "title": "hy4-flash",
+          "url": "https://models.dev/api.json?type=all",
+          "backfill": false,
+          "build": "55f5c4ae992844a08b3511689c8e7b46e26f689c1737a813cfac1affe17e7e83",
+          "evidence_path": "data/intelligence/evidence/models-dev-api/55f5c4ae992844a08b3511689c8e7b46e26f689c1737a813cfac1affe17e7e83.json.gz"
+        },
+        {
+          "label": "vLLM pull request",
+          "scanner": "engine-pr-leak",
+          "detected_at": "2026-11-20T02:53:11Z",
+          "title": "tencent/Hy4-flash-FP8 (vLLM PR #68839)",
+          "url": "https://github.com/vllm-project/vllm/pull/68839",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        }
+      ],
+      "source_count": 2,
+      "backfill": false,
+      "header": "OPEN WEIGHTS · KENARI",
+      "card_ids": [
+        "intel-d76f4f01da57fc959f14",
+        "intel-166179520570c3f0f56b",
+        "intel-4e39821e4406625dbdcf",
+        "intel-42635e094c78310946f5",
+        "intel-e3b0d800751ba74fc262",
+        "intel-1a7bac926e235590c697",
+        "engine-pr-vllm-project_vllm-68839",
+        "intel-22ea72da2a96df3c9dff",
+        "intel-0563bd747a7ca2fc01f2",
+        "intel-bafee178e6f8912b205b",
+        "intel-d2f6cfd408d8ffae14ea",
+        "intel-764d4a9bd3d1cd9ac7b9",
+        "intel-b69cab887dcb0d88a24a"
+      ],
+      "event_label": "Released",
+      "intelligence_only": false,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "vivgrid/hy4-flash",
+          "family": "hy4-flash",
+          "file_path": "api.json?type=all",
+          "file_sha256": "55f5c4ae992844a08b3511689c8e7b46e26f689c1737a813cfac1affe17e7e83",
+          "excerpt": "{\"vivgrid/hy4-flash\": {\"id\": \"hy4-flash\", \"name\": \"Hy4 flash\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"Hy\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"interleaved\": {\"field\": \"reasoning_content\"}, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"input\": 983040, \"output\": 65536}, \"provider\": {\"npm\": \"@ai-sdk/openai-compatible\"}, \"cost\": {\"input\": 0.07, \"output\": 0.281, \"cache_read\": 0.01}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
+          "canonical_id": "tencent/hy4-flash",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "55f5c4ae992844a08b3511689c8e7b46e26f689c1737a813cfac1affe17e7e83",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-11-19T05:26:41.710617+00:00"
+        },
+        {
+          "id": "vivgrid/hy4-flash",
+          "family": "hy4-flash",
+          "file_path": "providers/vivgrid/models/hy4-flash.toml",
+          "file_sha256": "57c1a0dd8a6e02e7c90c402d6e828e31eecd0434d6dad812d165f729a8ad2787",
+          "excerpt": "{\"vivgrid/hy4-flash\": {\"schema\": 2, \"base_model\": \"tencent/hy4-flash\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"high\"]}, \"structured_output\": true}, \"api\": {\"chat-completions\": {\"sdk\": {\"aisdk\": \"@ai-sdk/openai-compatible\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible\"}, \"compatibility\": {\"reasoning_field\": \"reasoning_content\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.07, \"cache\": {\"read\": 0.01}}, \"output\": {\"price\": 0.281}}}}}",
+          "canonical_id": "tencent/hy4-flash",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/6e5e11a78e2667b7ea06c79590a64ada83066292/providers/vivgrid/models/hy4-flash.toml",
+          "build": "6e5e11a78e2667b7ea06c79590a64ada83066292",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/6e5e11a78e2667b7ea06c79590a64ada83066292",
+          "first_seen": "2026-11-19T05:24:24+00:00"
+        },
+        {
+          "id": "novita-ai/tencent/hy4-flash",
+          "family": "hy4-flash",
+          "file_path": "providers/novita-ai/models/tencent/hy4-flash.toml",
+          "file_sha256": "bc759e9d215ad65c262b300b7b2608c5fa6f55347813a3858768662620b25a67",
+          "excerpt": "{\"novita-ai/tencent/hy4-flash\": {\"schema\": 2, \"base_model\": \"tencent/hy4-flash\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"high\"]}, \"cache\": {\"implicit\": true}, \"structured_output\": true}, \"limit\": {\"context\": 1000000, \"output\": 64000}, \"api\": {\"chat-completions\": {\"compatibility\": {\"reasoning_field\": \"reasoning_content\"}, \"capabilities\": {\"system_updates\": true}}, \"messages\": {\"base_url\": \"https://api.novita.ai/anthropic/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}, \"responses\": {\"base_url\": \"https://api.novita.ai/openai/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.035, \"cache\": {\"read\": 0.0015}}, \"output\": {\"price\": 0.1405}}}}}",
+          "canonical_id": "tencent/hy4-flash",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/0fc56182f4c32d8575dce2ff285a77b2b28459d3/providers/novita-ai/models/tencent/hy4-flash.toml",
+          "build": "0fc56182f4c32d8575dce2ff285a77b2b28459d3",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/0fc56182f4c32d8575dce2ff285a77b2b28459d3",
+          "first_seen": "2026-11-19T06:34:40+00:00"
+        },
+        {
+          "id": "novita-ai/tencent/hy4-flash",
+          "family": "hy4-flash",
+          "file_path": "api.json?type=all",
+          "file_sha256": "d10786dac71e7ad08582d2e343c95d98dc8ac487d5724e12745c121c325ad00a",
+          "excerpt": "{\"novita-ai/tencent/hy4-flash\": {\"id\": \"tencent/hy4-flash\", \"name\": \"Hy4 flash\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"Hy\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"interleaved\": {\"field\": \"reasoning_content\"}, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1000000, \"input\": 983040, \"output\": 64000}, \"cost\": {\"input\": 0.035, \"output\": 0.1405, \"cache_read\": 0.0015}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
+          "canonical_id": "tencent/hy4-flash",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "d10786dac71e7ad08582d2e343c95d98dc8ac487d5724e12745c121c325ad00a",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-11-19T06:37:10.885610+00:00"
+        },
+        {
+          "id": "nano-gpt/tencent/hy4-flash",
+          "family": "hy4-flash",
+          "file_path": "providers/nano-gpt/models/tencent/hy4-flash.toml",
+          "file_sha256": "74581a03b88b9d3246187e10e2c16fa7f5ef4828ef3f6163728486428011063f",
+          "excerpt": "{\"nano-gpt/tencent/hy4-flash\": {\"schema\": 2, \"base_model\": \"tencent/hy4-flash\", \"name\": \"Tencent Hy4 Flash\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"high\"]}, \"structured_output\": true}, \"limit\": {\"input\": 1048576}, \"cost\": {\"text\": {\"input\": {\"price\": 0.035, \"cache\": {\"read\": 0.0015}}, \"output\": {\"price\": 0.1405}}}}}",
+          "canonical_id": "tencent/hy4-flash",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/31b419f899b9d46afc2e2e7cabcfdcc8aed83c0e/providers/nano-gpt/models/tencent/hy4-flash.toml",
+          "build": "31b419f899b9d46afc2e2e7cabcfdcc8aed83c0e",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/31b419f899b9d46afc2e2e7cabcfdcc8aed83c0e",
+          "first_seen": "2026-11-19T21:10:32+00:00"
+        },
+        {
+          "id": "nano-gpt/tencent/hy4-flash",
+          "family": "hy4-flash",
+          "file_path": "api.json?type=all",
+          "file_sha256": "1feb2a7fbdde9293312664f8794642c9520a4fa7802c78137a30261cba5632b0",
+          "excerpt": "{\"nano-gpt/tencent/hy4-flash\": {\"id\": \"tencent/hy4-flash\", \"name\": \"Tencent Hy4 Flash\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"Hy\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"input\": 1048576, \"output\": 65536}, \"cost\": {\"input\": 0.035, \"output\": 0.1405, \"cache_read\": 0.0015}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
+          "canonical_id": "tencent/hy4-flash",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "1feb2a7fbdde9293312664f8794642c9520a4fa7802c78137a30261cba5632b0",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-11-19T21:15:05.179889+00:00"
+        },
+        {
+          "id": "crossmodel/tencent/hy4-flash",
+          "family": "hy4-flash",
+          "file_path": "api.json?type=all",
+          "file_sha256": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
+          "excerpt": "{\"crossmodel/tencent/hy4-flash\": {\"id\": \"tencent/hy4-flash\", \"name\": \"Hy4 flash\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"input\": 983040, \"output\": 65536}, \"cost\": {\"input\": 0.08, \"output\": 0.32, \"cache_read\": 0.0032, \"cache_write\": 0.08}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
+          "canonical_id": "tencent/hy4-flash",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-11-21T00:23:46.537033+00:00"
+        },
+        {
+          "id": "huggingface/tencent/Hy4-flash",
+          "family": "hy4-flash",
+          "file_path": "api.json?type=all",
+          "file_sha256": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
+          "excerpt": "{\"huggingface/tencent/Hy4-flash\": {\"id\": \"tencent/Hy4-flash\", \"name\": \"Hy4 flash\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"input\": 983040, \"output\": 65536}, \"cost\": {\"input\": 0.035, \"output\": 0.1405}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
+          "canonical_id": "tencent/hy4-flash",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-11-21T00:23:46.537033+00:00"
+        },
+        {
+          "id": "kenari/hy4-flash",
+          "family": "hy4-flash",
+          "file_path": "api.json?type=all",
+          "file_sha256": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
+          "excerpt": "{\"kenari/hy4-flash\": {\"id\": \"hy4-flash\", \"name\": \"Hy4 flash\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"input\": 983040, \"output\": 65536}, \"cost\": {\"input\": 0.07142857, \"output\": 0.28571429, \"cache_read\": 0.00428571}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
+          "canonical_id": "tencent/hy4-flash",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-11-21T00:23:46.537033+00:00"
+        },
+        {
+          "id": "kilo/tencent/hy4-flash",
+          "family": "hy4-flash",
+          "file_path": "api.json?type=all",
+          "file_sha256": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
+          "excerpt": "{\"kilo/tencent/hy4-flash\": {\"id\": \"tencent/hy4-flash\", \"name\": \"Tencent: Hy4 flash\", \"description\": \"Tencent Hy4 Flash is a lower-cost model in the Hy4 family for coding, reasoning, and agentic workflows. It supports deep reasoning with preserved thinking, tool calling, structured outputs, prompt caching, and image understanding, with a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"output\": 65536}, \"cost\": {\"input\": 0.07, \"output\": 0.281, \"cache_read\": 0.003}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
+          "canonical_id": "tencent/hy4-flash",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-11-21T00:23:46.537033+00:00"
+        },
+        {
+          "id": "llmgateway-providers/tencent/hy4-flash",
+          "family": "hy4-flash",
+          "file_path": "api.json?type=all",
+          "file_sha256": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
+          "excerpt": "{\"llmgateway-providers/tencent/hy4-flash\": {\"id\": \"tencent/hy4-flash\", \"name\": \"Hy4 Flash (Tencent Cloud)\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"minimal\", \"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1000000, \"output\": 65536}, \"cost\": {\"input\": 0.07, \"output\": 0.281, \"cache_read\": 0.003}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
+          "canonical_id": "tencent/hy4-flash",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-11-21T00:23:46.537033+00:00"
+        },
+        {
+          "id": "llmgateway/hy4-flash",
+          "family": "hy4-flash",
+          "file_path": "api.json?type=all",
+          "file_sha256": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
+          "excerpt": "{\"llmgateway/hy4-flash\": {\"id\": \"hy4-flash\", \"name\": \"Hy4 Flash\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"minimal\", \"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}], \"tool_call\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1000000, \"output\": 65536}, \"cost\": {\"input\": 0.07, \"output\": 0.281, \"cache_read\": 0.003}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
+          "canonical_id": "tencent/hy4-flash",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-11-21T00:23:46.537033+00:00"
+        },
+        {
+          "id": "nano-gpt/tencent/hy4-flash",
+          "family": "hy4-flash",
+          "file_path": "api.json?type=all",
+          "file_sha256": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
+          "excerpt": "{\"nano-gpt/tencent/hy4-flash\": {\"id\": \"tencent/hy4-flash\", \"name\": \"Tencent Hy4 Flash\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"input\": 1048576, \"output\": 65536}, \"cost\": {\"input\": 0.035, \"output\": 0.1405, \"cache_read\": 0.0015}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
+          "canonical_id": "tencent/hy4-flash",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-11-21T00:23:46.537033+00:00"
+        },
+        {
+          "id": "novita-ai/tencent/hy4-flash",
+          "family": "hy4-flash",
+          "file_path": "api.json?type=all",
+          "file_sha256": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
+          "excerpt": "{\"novita-ai/tencent/hy4-flash\": {\"id\": \"tencent/hy4-flash\", \"name\": \"Hy4 flash\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"interleaved\": {\"field\": \"reasoning_content\"}, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1000000, \"input\": 983040, \"output\": 64000}, \"cost\": {\"input\": 0.035, \"output\": 0.1405, \"cache_read\": 0.0015}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
+          "canonical_id": "tencent/hy4-flash",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-11-21T00:23:46.537033+00:00"
+        },
+        {
+          "id": "openrouter/tencent/hy4-flash",
+          "family": "hy4-flash",
+          "file_path": "api.json?type=all",
+          "file_sha256": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
+          "excerpt": "{\"openrouter/tencent/hy4-flash\": {\"id\": \"tencent/hy4-flash\", \"name\": \"Hy4 flash\", \"description\": \"Tencent Hy reasoning model for coding, instruction following, and agent tasks\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"toggle\"}], \"tool_call\": true, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"input\": 983040, \"output\": 65536}, \"cost\": {\"input\": 0.035, \"output\": 0.1405, \"cache_read\": 0.0015}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
+          "canonical_id": "tencent/hy4-flash",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-11-21T00:23:46.537033+00:00"
+        },
+        {
+          "id": "vercel/tencent/hy4-flash",
+          "family": "hy4-flash",
+          "file_path": "api.json?type=all",
+          "file_sha256": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
+          "excerpt": "{\"vercel/tencent/hy4-flash\": {\"id\": \"tencent/hy4-flash\", \"name\": \"Tencent Hy4 Flash\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1024000, \"output\": 64000}, \"cost\": {\"input\": 0.035, \"output\": 0.1405, \"cache_read\": 0.0015}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
+          "canonical_id": "tencent/hy4-flash",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-11-21T00:23:46.537033+00:00"
+        },
+        {
+          "id": "vivgrid/hy4-flash",
+          "family": "hy4-flash",
+          "file_path": "api.json?type=all",
+          "file_sha256": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
+          "excerpt": "{\"vivgrid/hy4-flash\": {\"id\": \"hy4-flash\", \"name\": \"Hy4 flash\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"interleaved\": {\"field\": \"reasoning_content\"}, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"input\": 983040, \"output\": 65536}, \"provider\": {\"npm\": \"@ai-sdk/openai-compatible\"}, \"cost\": {\"input\": 0.07, \"output\": 0.281, \"cache_read\": 0.01}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
+          "canonical_id": "tencent/hy4-flash",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-11-21T00:23:46.537033+00:00"
+        },
+        {
+          "id": "kenari/hy4-flash:free",
+          "family": "hy4-flash:free",
+          "file_path": "api.json?type=all",
+          "file_sha256": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
+          "excerpt": "{\"kenari/hy4-flash:free\": {\"id\": \"hy4-flash:free\", \"name\": \"Hy4 flash (Free)\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"input\": 983040, \"output\": 65536}, \"cost\": {\"input\": 0, \"output\": 0}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
+          "canonical_id": "tencent/hy4-flash",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-11-21T00:23:46.537033+00:00"
+        },
+        {
+          "id": "opencode-go/hy4-flash-free",
+          "family": "hy4-flash-free",
+          "file_path": "api.json?type=all",
+          "file_sha256": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
+          "excerpt": "{\"opencode-go/hy4-flash-free\": {\"id\": \"hy4-flash-free\", \"name\": \"Hy4 flash Free\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"input\": 983040, \"output\": 65536}, \"provider\": {\"api\": \"https://opencode.ai/inference/go/openai/v1\"}, \"cost\": {\"input\": 0, \"output\": 0, \"cache_read\": 0}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
+          "canonical_id": "tencent/hy4-flash",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-11-21T00:23:46.537033+00:00"
+        },
+        {
+          "id": "opencode/hy4-flash-free",
+          "family": "hy4-flash-free",
+          "file_path": "api.json?type=all",
+          "file_sha256": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
+          "excerpt": "{\"opencode/hy4-flash-free\": {\"id\": \"hy4-flash-free\", \"name\": \"Hy4 flash Free\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"hy-flash\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"high\"]}], \"tool_call\": true, \"temperature\": true, \"release_date\": \"2026-11-16\", \"last_updated\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1048576, \"input\": 983040, \"output\": 65536}, \"provider\": {\"api\": \"https://opencode.ai/inference/openai/v1\"}, \"cost\": {\"input\": 0, \"output\": 0, \"cache_read\": 0}, \"canonical_model_id\": \"tencent/hy4-flash\"}}",
+          "canonical_id": "tencent/hy4-flash",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "14b05bfb568231e19da0e6c75e7abfb52721642386e84e353bf5af8611437585",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-11-21T00:23:46.537033+00:00"
+        },
+        {
+          "id": "tencent/hy4-flash",
+          "family": "hy4-flash",
+          "file_path": "models/tencent/hy4-flash.toml",
+          "file_sha256": "53c2dec7d3393957e3386b81b282c697fbaf288238400c1d0e74713b93e0bc34",
+          "excerpt": "{\"tencent/hy4-flash\": {\"schema\": 2, \"name\": \"Hy4 flash\", \"description\": \"Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.\", \"family\": \"hy-flash\", \"open_weights\": false, \"release_date\": \"2026-11-16\", \"modalities\": {\"input\": [\"text\", \"image/jpeg\", \"image/png\", \"image/webp\", \"image/gif\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": true}, \"reasoning\": {\"supported\": true}, \"temperature\": true, \"top_p\": true, \"top_k\": true}, \"limit\": {\"context\": 1048576, \"input\": 983040, \"output\": 65536}}}",
+          "canonical_id": "tencent/hy4-flash",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/b4d067ac4bb708774ee2a6c159d7548728f7c9d6/models/tencent/hy4-flash.toml",
+          "build": "b4d067ac4bb708774ee2a6c159d7548728f7c9d6",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/b4d067ac4bb708774ee2a6c159d7548728f7c9d6",
+          "first_seen": "2026-11-21T00:19:10+00:00"
+        },
+        {
+          "id": "kenari/hy4-flash:free",
+          "family": "hy4-flash:free",
+          "file_path": "providers/kenari/models/hy4-flash:free.toml",
+          "file_sha256": "4f65c0638e2f90e3334429536183cbaea78ddcf1698ad86ad81c185610e8b989",
+          "excerpt": "{\"kenari/hy4-flash:free\": {\"schema\": 2, \"base_model\": \"tencent/hy4-flash\", \"family\": \"hy-flash-free\", \"name\": \"Hy4 flash (Free)\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"high\"]}}, \"cost\": {\"text\": {\"input\": {\"price\": 0}, \"output\": {\"price\": 0}}}}}",
+          "canonical_id": "tencent/hy4-flash",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/e8c4cb641a1ecdf0b7ec268ff415f7aa599bfa6c/providers/kenari/models/hy4-flash:free.toml",
+          "build": "e8c4cb641a1ecdf0b7ec268ff415f7aa599bfa6c",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/e8c4cb641a1ecdf0b7ec268ff415f7aa599bfa6c",
+          "first_seen": "2026-11-21T00:45:00+00:00"
+        },
+        {
+          "id": "opencode-go/hy4-flash-free",
+          "family": "hy4-flash-free",
+          "file_path": "providers/opencode-go/models/hy4-flash-free.toml",
+          "file_sha256": "f079df3b2bd75426423287ad8a8ab3c10a27a034f1a5070f70cfe4ad8c01f55b",
+          "excerpt": "{\"opencode-go/hy4-flash-free\": {\"schema\": 2, \"base_model\": \"tencent/hy4-flash\", \"family\": \"hy-flash-free\", \"name\": \"Hy4 flash Free\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"high\"]}}, \"api\": {\"chat-completions\": {\"base_url\": \"https://opencode.ai/inference/go/openai/v1\"}}, \"cost\": {\"text\": {\"input\": {\"price\": 0, \"cache\": {\"read\": 0}}, \"output\": {\"price\": 0}}}}}",
+          "canonical_id": "tencent/hy4-flash",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/e8c4cb641a1ecdf0b7ec268ff415f7aa599bfa6c/providers/opencode-go/models/hy4-flash-free.toml",
+          "build": "e8c4cb641a1ecdf0b7ec268ff415f7aa599bfa6c",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/e8c4cb641a1ecdf0b7ec268ff415f7aa599bfa6c",
+          "first_seen": "2026-11-21T00:45:00+00:00"
+        },
+        {
+          "id": "opencode/hy4-flash-free",
+          "family": "hy4-flash-free",
+          "file_path": "providers/opencode/models/hy4-flash-free.toml",
+          "file_sha256": "19296bc7e7507455d37634157db5078a4b48af1cfc6a99c9b955ef1a95ef3ebc",
+          "excerpt": "{\"opencode/hy4-flash-free\": {\"schema\": 2, \"base_model\": \"tencent/hy4-flash\", \"family\": \"hy-flash-free\", \"name\": \"Hy4 flash Free\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"high\"]}}, \"api\": {\"chat-completions\": {\"base_url\": \"https://opencode.ai/inference/openai/v1\"}}, \"cost\": {\"text\": {\"input\": {\"price\": 0, \"cache\": {\"read\": 0}}, \"output\": {\"price\": 0}}}}}",
+          "canonical_id": "tencent/hy4-flash",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/e8c4cb641a1ecdf0b7ec268ff415f7aa599bfa6c/providers/opencode/models/hy4-flash-free.toml",
+          "build": "e8c4cb641a1ecdf0b7ec268ff415f7aa599bfa6c",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/e8c4cb641a1ecdf0b7ec268ff415f7aa599bfa6c",
+          "first_seen": "2026-11-21T00:45:00+00:00"
+        }
+      ],
+      "discord_alerted_at": "2026-11-20T02:54:16.102804+00:00",
+      "x_post_text": "🟢 NEW MODEL: Hy4 flash by kenari\n\nFirst detected 19 Nov 05:26 UTC in Registry Update\n📅 First released: 2026-11-16\nConfirmed by vLLM pull request\nIDs: hy4-flash, Hy4-flash-FP8, hy4-flash-free\n\nvia @StatsWire"
     },
     {
       "id": "story-gpt-6-2-astra",
       "group": "gpt-6-2-astra",
-      "kind": "release",
+      "kind": "registry",
       "open_weights": false,
       "title": "GPT-6.2 Astra",
-      "provider_slug": "unknown",
-      "provider_name": "kilo",
-      "accent_color": "#10b981",
-      "detected_at": "2026-11-19T04:04:20.000Z",
+      "provider_slug": "openai",
+      "provider_name": "OpenAI",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-11-19T04:22:32.389168+00:00",
       "updated_at": "2026-11-24T18:40:33.111593+00:00",
-      "first_source": "LMArena",
+      "first_source": "LiteLLM commit-pinned registry",
       "lead": "",
       "released_on": "2026-11-17",
       "pricing": "",
@@ -30898,16 +30984,6 @@
       ],
       "sources": [
         {
-          "label": "LMArena",
-          "scanner": "lmarena",
-          "detected_at": "2026-11-19T04:04:20.000Z",
-          "title": "New Model(s) Added to Arena (GPT-6.2 Astra (Max))",
-          "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        },
-        {
           "label": "LiteLLM commit-pinned registry",
           "scanner": "litellm-intelligence",
           "detected_at": "2026-11-19T04:22:32.389168+00:00",
@@ -30928,11 +31004,10 @@
           "evidence_path": "data/intelligence/evidence/models-dev-api/55f5c4ae992844a08b3511689c8e7b46e26f689c1737a813cfac1affe17e7e83.json.gz"
         }
       ],
-      "source_count": 3,
+      "source_count": 2,
       "backfill": false,
-      "header": "NEW MODEL · KILO",
+      "header": "REGISTRY UPDATE · OPENAI",
       "card_ids": [
-        "lmarena-lb-diff-7e9a2868",
         "intel-fe87917e32b5b6eb64c5",
         "intel-fe1737707f01487333b9",
         "intel-74ee8b658c7e4c844d5f",
@@ -30967,8 +31042,8 @@
         "intel-3cc66acde37221ddcafb",
         "intel-f3595c6518b115be549b"
       ],
-      "event_label": "Released",
-      "intelligence_only": false,
+      "event_label": "Registry update",
+      "intelligence_only": true,
       "candidate_only": false,
       "registry_evidence": [
         {
@@ -31540,20 +31615,20 @@
         }
       ],
       "discord_alerted_at": "2026-11-19T05:31:35.527382+00:00",
-      "x_post_text": "🟢 NEW MODEL: GPT-6.2 Astra by kilo\n\nFirst detected 19 Nov 04:04 UTC in LMArena\n📅 First released: 2026-11-17\nConfirmed by LiteLLM commit-pinned registry, Registry Update\nIDs: gpt-6.2-astra, gpt-6.2-astra-pro, gpt-6.2-astra-fast\n\nvia @StatsWire"
+      "x_post_text": "registry evidence, not a launch: gpt-6.2-astra\nhttps://raw.githubusercontent.com/BerriAI/litellm/274911986e64f29c2713b6f1a2ee4f5009546d21/model_prices_and_context_window.json"
     },
     {
       "id": "story-gpt-6-2-sol",
       "group": "gpt-6-2-sol",
-      "kind": "release",
+      "kind": "registry",
       "open_weights": false,
       "title": "GPT-6.2 Sol",
-      "provider_slug": "unknown",
-      "provider_name": "kilo",
-      "accent_color": "#10b981",
-      "detected_at": "2026-11-19T04:04:20.000Z",
+      "provider_slug": "openai",
+      "provider_name": "OpenAI",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-11-19T04:22:32.389168+00:00",
       "updated_at": "2026-11-24T18:40:33.111593+00:00",
-      "first_source": "LMArena",
+      "first_source": "LiteLLM commit-pinned registry",
       "lead": "",
       "released_on": "2026-11-17",
       "pricing": "",
@@ -31577,16 +31652,6 @@
       ],
       "sources": [
         {
-          "label": "LMArena",
-          "scanner": "lmarena",
-          "detected_at": "2026-11-19T04:04:20.000Z",
-          "title": "New Model(s) Added to Arena (GPT-6.2 Astra (Max))",
-          "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        },
-        {
           "label": "LiteLLM commit-pinned registry",
           "scanner": "litellm-intelligence",
           "detected_at": "2026-11-19T04:22:32.389168+00:00",
@@ -31607,11 +31672,10 @@
           "evidence_path": "data/intelligence/evidence/models-dev-api/55f5c4ae992844a08b3511689c8e7b46e26f689c1737a813cfac1affe17e7e83.json.gz"
         }
       ],
-      "source_count": 3,
+      "source_count": 2,
       "backfill": false,
-      "header": "NEW MODEL · KILO",
+      "header": "REGISTRY UPDATE · OPENAI",
       "card_ids": [
-        "lmarena-lb-diff-7e9a2868",
         "intel-5ad3a5887cdefd9b7658",
         "intel-64e3becbb420f9dd3afe",
         "intel-be0c1492d14e6fc2518b",
@@ -31646,8 +31710,8 @@
         "intel-29cc46005dc613b28866",
         "intel-117fe0e0ca9fa1970acf"
       ],
-      "event_label": "Released",
-      "intelligence_only": false,
+      "event_label": "Registry update",
+      "intelligence_only": true,
       "candidate_only": false,
       "registry_evidence": [
         {
@@ -32218,109 +32282,7 @@
         }
       ],
       "discord_alerted_at": "2026-11-24T17:20:02.864190+00:00",
-      "x_post_text": "🟢 NEW MODEL: GPT-6.2 Sol by kilo\n\nFirst detected 19 Nov 04:04 UTC in LMArena\n📅 First released: 2026-11-17\nConfirmed by LiteLLM commit-pinned registry, Registry Update\nIDs: gpt-6.2-sol, gpt-6.2-sol-pro, gpt-6.2-sol-fast\n\nvia @StatsWire"
-    },
-    {
-      "id": "story-genie-4",
-      "group": "genie-4",
-      "kind": "leak",
-      "open_weights": false,
-      "title": "Genie 4",
-      "provider_slug": "google",
-      "provider_name": "Google",
-      "accent_color": "#38bdf8",
-      "detected_at": "2026-11-19T04:02:03.849033+00:00",
-      "updated_at": "2026-11-19T04:02:03.849033+00:00",
-      "first_source": "Vertex AI Quotas registry",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "genie-4",
-          "name": "google/genie-4"
-        },
-        {
-          "id": "lyria-realtime",
-          "name": "base_model:lyria-realtime"
-        }
-      ],
-      "sources": [
-        {
-          "label": "Vertex AI Quotas registry",
-          "scanner": "vertex-ai-quotas",
-          "detected_at": "2026-11-19T04:02:03.849033+00:00",
-          "title": "New GOOGLE Model(s) on Google Gemini API: genie-4, lyria-realtime",
-          "url": "https://console.cloud.google.com/iam-admin/quotas",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        },
-        {
-          "label": "LiteLLM commit-pinned registry",
-          "scanner": "litellm-intelligence",
-          "detected_at": "2026-11-19T17:40:41.628298+00:00",
-          "title": "genie-4",
-          "url": "https://raw.githubusercontent.com/BerriAI/litellm/f1a1f6f0a1234a2a4f1031d83264af2e01883d9c/model_prices_and_context_window.json",
-          "backfill": false,
-          "build": "f1a1f6f0a1234a2a4f1031d83264af2e01883d9c",
-          "evidence_path": "data/intelligence/evidence/litellm-intelligence/0aac78ec24853ec21dd4f690cc2cfd104624500dae29bfd37dd394ee6bc5b719.json.gz"
-        },
-        {
-          "label": "Registry Update",
-          "scanner": "models-dev-git",
-          "detected_at": "2026-11-20T14:08:35.338507+00:00",
-          "title": "genie-4",
-          "url": "https://codeload.github.com/anomalyco/models.dev/zip/51bb51a3692670612b958b37d6dc24ad886ad71a",
-          "backfill": false,
-          "build": "51bb51a3692670612b958b37d6dc24ad886ad71a",
-          "evidence_path": "data/intelligence/evidence/models-dev-git/c4fd11db0bc42787d01ec12fa7ee61cd68b92841e99a7673ddc8b07e3922c98b.json.gz"
-        }
-      ],
-      "source_count": 3,
-      "backfill": false,
-      "header": "LEAK · GOOGLE",
-      "card_ids": [
-        "vertex-quota-google-8ee555ac",
-        "intel-fccd1b781d043d35bc69",
-        "intel-5a794fb9f56e08dbf3ef"
-      ],
-      "event_label": "Registry update",
-      "intelligence_only": false,
-      "candidate_only": false,
-      "registry_evidence": [
-        {
-          "id": "gemini/genie-4",
-          "family": "genie-4",
-          "file_path": "model_prices_and_context_window.json",
-          "excerpt": "{\"gemini/genie-4\": {\"input_cost_per_image_token\": 1.5e-06, \"input_cost_per_token\": 1.5e-06, \"litellm_provider\": \"gemini\", \"max_input_tokens\": 1048576, \"max_output_tokens\": 65536, \"mode\": \"chat\", \"output_cost_per_token\": 9e-06, \"output_cost_per_video_token\": 1.75e-05, \"source\": \"https://ai.google.dev/gemini-api/docs/pricing\", \"supported_endpoints\": [\"/v1beta/interactions\"], \"supported_modalities\": [\"text\", \"image\"], \"supported_output_modalities\": [\"video\", \"audio\"], \"supports_audio_input\": false, \"supports_audio_output\": true, \"supports_function_calling\": false, \"supports_prompt_caching\": false, \"supports_reasoning\": false, \"supports_response_schema\": false, \"supports_system_messages\": false, \"supports_url_context\": false, \"supports_video_input\": false, \"supports_vision\": true, \"supports_web_search\": false}}",
-          "provider": "unknown",
-          "provider_evidence": "Integration route is not lab ownership",
-          "file_sha256": "0aac78ec24853ec21dd4f690cc2cfd104624500dae29bfd37dd394ee6bc5b719",
-          "method": "structured registry",
-          "build": "f1a1f6f0a1234a2a4f1031d83264af2e01883d9c",
-          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/f1a1f6f0a1234a2a4f1031d83264af2e01883d9c/model_prices_and_context_window.json",
-          "first_seen": "2026-11-19T17:38:57+00:00"
-        },
-        {
-          "id": "google/genie-4",
-          "family": "genie-4",
-          "file_path": "providers/google/models/genie-4.toml",
-          "file_sha256": "4566954c35692e80637faeebbffa61448babc7393e0090737277f320a62a03ed",
-          "excerpt": "{\"google/genie-4\": {\"schema\": 2, \"v2_only\": true, \"base_model\": \"google/genie-4\", \"limit\": {\"context\": 1048576, \"output\": 65536}, \"api\": {\"interactions\": {\"sdk\": {\"opencodeai\": \"none\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 1.5}, \"output\": {\"price\": 9}}, \"image\": {\"input\": {\"price\": 1.5}}, \"video\": {\"output\": {\"price\": 17.5}}}}}",
-          "canonical_id": "google/genie-4",
-          "provider": "google",
-          "provider_evidence": "Explicit canonical catalog mapping",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/51bb51a3692670612b958b37d6dc24ad886ad71a/providers/google/models/genie-4.toml",
-          "build": "51bb51a3692670612b958b37d6dc24ad886ad71a",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/51bb51a3692670612b958b37d6dc24ad886ad71a",
-          "first_seen": "2026-11-20T14:02:57+00:00"
-        }
-      ],
-      "discord_alerted_at": "2026-11-19T04:02:54.844845+00:00",
-      "x_post_text": "🟠 LEAK: Genie 4 by Google\n\nFirst detected 19 Nov 04:02 UTC in Vertex AI Quotas registry\nConfirmed by LiteLLM commit-pinned registry, Registry Update\nIDs: genie-4, lyria-realtime\n\nvia @StatsWire"
+      "x_post_text": "LiteLLM commit-pinned registry 274911986e64: gpt-6.2-sol\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://raw.githubusercontent.com/BerriAI/litellm/274911986e64f29c2713b6f1a2ee4f5009546d21/model_prices_and_context_window.json"
     }
   ],
   "cards": [
@@ -105072,91 +105034,6 @@
       "x_post_text": "registry evidence, not a launch: databricks/system.ai.gpt-6-2-sol\nhttps://raw.githubusercontent.com/BerriAI/litellm/274911986e64f29c2713b6f1a2ee4f5009546d21/model_prices_and_context_window.json"
     },
     {
-      "id": "lmarena-lb-diff-7e9a2868",
-      "category": "cli-sdk-diff",
-      "scanner": "lmarena",
-      "header": "ARENA.AI NEW MODEL DIFF · LMARENA",
-      "title": "New Model(s) Added to Arena (GPT-6.2 Astra (Max))",
-      "subtitle": "Newly added models in official lmarena-ai/leaderboard-dataset",
-      "build_label": "Arena Diff",
-      "build_transition": "+3 new Arena models",
-      "models": [
-        {
-          "id": "GPT-6.2 Astra (Max)",
-          "name": "GPT-6.2 Astra (Max) (WebDev Arena)",
-          "released_on": "2026-11-17"
-        },
-        {
-          "id": "GPT-6.2 Sol (Max)",
-          "name": "GPT-6.2 Sol (Max) (WebDev Arena)",
-          "released_on": "2026-11-17"
-        },
-        {
-          "id": "Gemini 4 Neon (High)",
-          "name": "Gemini 4 Neon (High) (Text Arena)",
-          "released_on": "2026-11-18"
-        }
-      ],
-      "evidence": "huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
-      "source_text": "official LMArena (arena.ai) Hugging Face dataset.",
-      "disclaimer_1": "",
-      "disclaimer_2": "",
-      "provider_name": "ARENA.AI",
-      "provider_slug": "modelsdev",
-      "accent_color": "#10b981",
-      "links": [
-        {
-          "label": "LMArena Dataset",
-          "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
-        }
-      ],
-      "detected_at": "2026-11-19T04:04:20.000Z",
-      "tracker_observed_at": "2026-11-19T04:27:07.624152+00:00",
-      "pricing": null,
-      "x_post_text": "🚨 ARENA.AI NEW MODEL DIFF · LMARENA\nNew Model(s) Added to Arena (GPT-6.2 Astra (Max)) spotted in Arena Diff +3 new Arena models!\n\n• GPT-6.2 Astra (Max) (WebDev Arena) (GPT-6.2 Astra (Max))\n• GPT-6.2 Sol (Max) (WebDev Arena) (GPT-6.2 Sol (Max))\n• Gemini 4 Neon (High) (Text Arena) (Gemini 4 Neon (High))\n\nEvidence: huggingface.co/datasets/lmarena-ai/leaderboard-dataset\nSource: official LMArena (arena.ai) Hugging Face dataset.\n\nTracked by @StatsWire"
-    },
-    {
-      "id": "vertex-quota-google-8ee555ac",
-      "category": "cli-sdk-diff",
-      "scanner": "vertex-ai-quotas",
-      "header": "GOOGLE CLOUD QUOTA REGISTRY · GOOGLE",
-      "title": "New GOOGLE Model(s) on Google Gemini API: genie-4, lyria-realtime",
-      "subtitle": "Detected in `generativelanguage.googleapis.com` quota dimensions (2 new; not confirmation of public rollout)",
-      "build_label": "Gemini API Quotas",
-      "build_transition": "generativelanguage.googleapis.com (+2 model quota)",
-      "models": [
-        {
-          "id": "genie-4",
-          "name": "base_model:genie-4"
-        },
-        {
-          "id": "lyria-realtime",
-          "name": "base_model:lyria-realtime"
-        }
-      ],
-      "evidence": "console.cloud.google.com/iam-admin/quotas (generativelanguage.googleapis.com)",
-      "source_text": "Google Gemini API `generativelanguage.googleapis.com` quota dimension registry.",
-      "disclaimer_1": "",
-      "disclaimer_2": "",
-      "provider_name": "GOOGLE",
-      "provider_slug": "google",
-      "accent_color": "#38bdf8",
-      "links": [
-        {
-          "label": "GCP Quotas",
-          "url": "https://console.cloud.google.com/iam-admin/quotas"
-        },
-        {
-          "label": "Vertex AI Models",
-          "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/models"
-        }
-      ],
-      "detected_at": "2026-11-19T04:02:03.849033+00:00",
-      "tracker_observed_at": "2026-11-19T04:02:26.903940+00:00",
-      "pricing": null,
-      "x_post_text": "🚨 GOOGLE CLOUD QUOTA REGISTRY · GOOGLE\nNew GOOGLE Model(s) on Google Gemini API: genie-4, lyria-realtime spotted in Gemini API Quotas generativelanguage.googleapis.com (+2 model quota)!\n\n• base_model:genie-4 (genie-4)\n• base_model:lyria-realtime (lyria-realtime)\n\nEvidence: console.cloud.google.com/iam-admin/quotas (generativelanguage.googleapis.com)\nSource: Google Gemini API `generativelanguage.googleapis.com` quota dimension registry.\n\nTracked by @StatsWire"
-    },
-    {
       "id": "ag-acp-1.4.5-1.5.0-diff",
       "category": "desktop-diff",
       "scanner": "antigravity-acp",
@@ -105359,12 +105236,12 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-03T03:51:13.450232+00:00",
+      "last_attempt": "2026-12-03T04:23:36.179668+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T03:51:13.695263+00:00",
+      "last_success": "2026-12-03T04:23:36.439516+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.245,
+      "duration_seconds": 0.26,
       "latest_build": "09e7e58fddf706d8c11e47da9355181383234feb2f47324de383d87a00e6f8ff",
       "builds_retained": 390,
       "identifiers": 10761
@@ -105372,12 +105249,12 @@
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-03T03:51:13.837396+00:00",
+      "last_attempt": "2026-12-03T04:23:36.581045+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T03:51:14.281679+00:00",
+      "last_success": "2026-12-03T04:23:36.945154+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.445,
+      "duration_seconds": 0.365,
       "latest_build": "8b384e443c24941570d01b5879a42a490cd90523",
       "builds_retained": 155,
       "identifiers": 7165
@@ -105385,12 +105262,12 @@
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-03T03:51:14.430038+00:00",
+      "last_attempt": "2026-12-03T04:23:37.092366+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T03:51:14.976794+00:00",
+      "last_success": "2026-12-03T04:23:37.601716+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.548,
+      "duration_seconds": 0.51,
       "latest_build": "d2b43f775b6944634fa407ae6dc10e28fd450abb",
       "builds_retained": 406,
       "identifiers": 12135
@@ -105398,21 +105275,21 @@
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": true,
-      "last_attempt": "2026-12-03T03:51:15.125337+00:00",
+      "last_attempt": "2026-12-03T04:23:37.748562+00:00",
       "status": "failed",
       "error_type": "ValueError",
-      "consecutive_failures": 7103,
-      "duration_seconds": 16.188
+      "consecutive_failures": 7112,
+      "duration_seconds": 15.635
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
       "stale": true,
-      "last_attempt": "2026-12-03T03:51:31.320341+00:00",
+      "last_attempt": "2026-12-03T04:23:53.390448+00:00",
       "status": "failed",
       "last_success": "2026-12-02T05:05:51.302676+00:00",
       "error_type": "ValueError",
-      "consecutive_failures": 266,
-      "duration_seconds": 29.699,
+      "consecutive_failures": 275,
+      "duration_seconds": 29.928,
       "latest_build": "3.15.14",
       "builds_retained": 5,
       "identifiers": 3340
@@ -105422,61 +105299,61 @@
     "npm": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-03T03:50:17.671016+00:00",
+      "last_attempt": "2026-12-03T04:22:41.922162+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T03:50:19.970116+00:00",
+      "last_success": "2026-12-03T04:22:43.751441+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.299
+      "duration_seconds": 1.829
     },
     "antigravity-acp": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-03T03:50:19.970176+00:00",
+      "last_attempt": "2026-12-03T04:22:43.751500+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T03:50:20.162639+00:00",
+      "last_success": "2026-12-03T04:22:43.907901+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.192
+      "duration_seconds": 0.156
     },
     "docs-registries": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-03T03:50:20.162678+00:00",
+      "last_attempt": "2026-12-03T04:22:43.907941+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T03:50:26.360418+00:00",
+      "last_success": "2026-12-03T04:22:52.246484+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 6.198
+      "duration_seconds": 8.339
     },
     "high-alpha": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-03T03:50:26.360485+00:00",
+      "last_attempt": "2026-12-03T04:22:52.246556+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T03:51:13.450182+00:00",
+      "last_success": "2026-12-03T04:23:36.179617+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 47.09,
+      "duration_seconds": 43.933,
       "subsources": {
         "cloud-billing": {
           "status": "failed",
-          "checked_at": "2026-12-03T03:50:26.562530+00:00",
+          "checked_at": "2026-12-03T04:22:52.439177+00:00",
           "reason": "HTTPError"
         },
         "cloud-billing-public": {
           "status": "ok",
-          "checked_at": "2026-12-03T03:50:40.115192+00:00",
+          "checked_at": "2026-12-03T04:23:03.936670+00:00",
           "reason": ""
         },
         "gemini-v1alpha": {
           "status": "disabled",
-          "checked_at": "2026-12-03T03:50:40.271456+00:00",
+          "checked_at": "2026-12-03T04:23:04.096862+00:00",
           "reason": "missing_credentials"
         },
         "gemini-v1beta": {
           "status": "disabled",
-          "checked_at": "2026-12-03T03:50:40.271474+00:00",
+          "checked_at": "2026-12-03T04:23:04.096879+00:00",
           "reason": "missing_credentials"
         }
       }
@@ -105484,12 +105361,12 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-03T03:51:13.450232+00:00",
+      "last_attempt": "2026-12-03T04:23:36.179668+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T03:51:13.695263+00:00",
+      "last_success": "2026-12-03T04:23:36.439516+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.245,
+      "duration_seconds": 0.26,
       "latest_build": "09e7e58fddf706d8c11e47da9355181383234feb2f47324de383d87a00e6f8ff",
       "builds_retained": 390,
       "identifiers": 10761
@@ -105497,12 +105374,12 @@
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-03T03:51:13.837396+00:00",
+      "last_attempt": "2026-12-03T04:23:36.581045+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T03:51:14.281679+00:00",
+      "last_success": "2026-12-03T04:23:36.945154+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.445,
+      "duration_seconds": 0.365,
       "latest_build": "8b384e443c24941570d01b5879a42a490cd90523",
       "builds_retained": 155,
       "identifiers": 7165
@@ -105510,12 +105387,12 @@
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-03T03:51:14.430038+00:00",
+      "last_attempt": "2026-12-03T04:23:37.092366+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T03:51:14.976794+00:00",
+      "last_success": "2026-12-03T04:23:37.601716+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.548,
+      "duration_seconds": 0.51,
       "latest_build": "d2b43f775b6944634fa407ae6dc10e28fd450abb",
       "builds_retained": 406,
       "identifiers": 12135
@@ -105523,21 +105400,21 @@
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": true,
-      "last_attempt": "2026-12-03T03:51:15.125337+00:00",
+      "last_attempt": "2026-12-03T04:23:37.748562+00:00",
       "status": "failed",
       "error_type": "ValueError",
-      "consecutive_failures": 7103,
-      "duration_seconds": 16.188
+      "consecutive_failures": 7112,
+      "duration_seconds": 15.635
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
       "stale": true,
-      "last_attempt": "2026-12-03T03:51:31.320341+00:00",
+      "last_attempt": "2026-12-03T04:23:53.390448+00:00",
       "status": "failed",
       "last_success": "2026-12-02T05:05:51.302676+00:00",
       "error_type": "ValueError",
-      "consecutive_failures": 266,
-      "duration_seconds": 29.699,
+      "consecutive_failures": 275,
+      "duration_seconds": 29.928,
       "latest_build": "3.15.14",
       "builds_retained": 5,
       "identifiers": 3340
@@ -105545,62 +105422,62 @@
     "antigravity": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-03T03:52:01.060921+00:00",
+      "last_attempt": "2026-12-03T04:24:23.359005+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T03:52:14.121102+00:00",
+      "last_success": "2026-12-03T04:24:36.347225+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 13.06
+      "duration_seconds": 12.988
     },
     "kimi-vllm-openrouter": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-03T03:52:14.121163+00:00",
+      "last_attempt": "2026-12-03T04:24:36.429399+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T03:52:15.628095+00:00",
+      "last_success": "2026-12-03T04:24:37.676455+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.507
+      "duration_seconds": 1.247
     },
     "arena": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-03T03:52:15.628144+00:00",
+      "last_attempt": "2026-12-03T04:24:37.676503+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T03:52:27.407057+00:00",
+      "last_success": "2026-12-03T04:24:46.248284+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 11.779
+      "duration_seconds": 8.572
     },
     "huggingface": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-03T03:52:27.407109+00:00",
+      "last_attempt": "2026-12-03T04:24:46.248329+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T03:52:27.966272+00:00",
+      "last_success": "2026-12-03T04:24:46.783182+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.559
+      "duration_seconds": 0.535
     },
     "openai-spec": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-03T03:52:27.966331+00:00",
+      "last_attempt": "2026-12-03T04:24:46.783220+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T03:52:27.997464+00:00",
+      "last_success": "2026-12-03T04:24:46.818389+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.031
+      "duration_seconds": 0.035
     },
     "antigravity-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-03T03:48:35.452772+00:00",
+      "last_attempt": "2026-12-03T04:24:36.347291+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T03:48:35.519138+00:00",
+      "last_success": "2026-12-03T04:24:36.429356+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.066
+      "duration_seconds": 0.082
     }
   },
   "identities": {
