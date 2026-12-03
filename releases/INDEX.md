@@ -4,6 +4,10 @@ Automated 24/7 archive of 100% verbatim release notes for **Google Antigravity**
 
 | Captured (UTC) | Product | Version | Items | Signals | Full Notes | Upstream |
 | :--- | :--- | :--- | ---: | :--- | :--- | :--- |
+| 2026-12-03 19:18 | xAI Grok Build | `v2.0.7-title` | 9 | `mcp`, `remote` | [Full notes](grok-build/v2.0.7-title.md) | [Source](https://x.ai/changelog/build) |
+| 2026-12-03 19:18 | OpenCode | `v2.4.4` | 32 | `skills`, `mcp`, `auto-mode`, `hooks` | [Full notes](opencode/v2.4.4.md) | [Source](https://github.com/anomalyco/opencode/releases/tag/v2.4.4) |
+| 2026-12-03 19:18 | Anthropic Claude Code | `v2.1.335` | 125 | `skills`, `mcp`, `voice`, `auto-mode` | [Full notes](claude-code/v2.1.335.md) | [Source](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21335) |
+| 2026-12-03 19:18 | OpenAI Codex Alpha Radar | `rust-v0.175.0-alpha.25` | 249 | `skills`, `mcp`, `voice`, `auto-mode` | [Full notes](codex-alpha-radar/rust-v0.175.0-alpha.25.md) | [Source](https://github.com/openai/codex/compare/rust-v0.173.0...rust-v0.175.0-alpha.25) |
 | 2026-12-02 17:53 | DeepSeek FlashMLA | `pr-258-98cea92` | 1 | `hooks` | [Full notes](deepseek-flashmla/pr-258-98cea92.md) | [Source](https://github.com/deepseek-ai/FlashMLA/pull/258) |
 | 2026-12-02 17:53 | xAI Grok Bot | `v1.6.0-title` | 26 | `voice` | [Full notes](grok-bot/v1.6.0-title.md) | [Source](https://x.ai/changelog/bot) |
 | 2026-12-02 17:53 | xAI Grok Build | `v2.0.6-title` | 15 | `auto-mode`, `swarms`, `worktrees` | [Full notes](grok-build/v2.0.6-title.md) | [Source](https://x.ai/changelog/build) |
