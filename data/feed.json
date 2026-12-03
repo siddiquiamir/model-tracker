@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-03T19:22:23.175867+00:00",
-  "scan_completed_at": "2026-12-03T19:25:36.391268+00:00",
+  "generated_at": "2026-12-03T19:50:14.760661+00:00",
+  "scan_completed_at": "2026-12-03T19:53:06.093362+00:00",
   "github_user": "siddiquiamir",
   "stats": {
     "stories": 406,
-    "leaks": 25,
+    "leaks": 26,
     "releases": 126,
     "stories_24h": 57,
-    "sources_ok": 16,
-    "total_cards": 933,
+    "sources_ok": 15,
+    "total_cards": 934,
     "new_in_this_scan": 1
   },
   "stories": [
@@ -56,8 +56,8 @@
       "intelligence_only": false,
       "candidate_only": false,
       "registry_evidence": [],
-      "x_post_text": "⚪ UNVERIFIED: FLUX 3.1 Image by bfl\n\nFirst detected 03 Dec 19:23 UTC in Vercel AI Gateway Catalog\n\nvia @StatsWire",
-      "discord_alerted_at": "2026-12-03T19:25:36.387255+00:00"
+      "discord_alerted_at": "2026-12-03T19:25:36.387255+00:00",
+      "x_post_text": "⚪ UNVERIFIED: FLUX 3.1 Image by bfl\n\nFirst detected 03 Dec 19:23 UTC in Vercel AI Gateway Catalog\n\nvia @StatsWire"
     },
     {
       "id": "story-mistral-medium",
@@ -4180,14 +4180,14 @@
     {
       "id": "story-ergo",
       "group": "ergo",
-      "kind": "registry",
+      "kind": "leak",
       "open_weights": false,
       "title": "huggingface/Amazon-FMR/Ergo",
       "provider_slug": "unknown",
-      "provider_name": "Unattributed",
+      "provider_name": "aiand",
       "accent_color": "#0891b2",
       "detected_at": "2026-12-02T04:15:43.723291+00:00",
-      "updated_at": "2026-12-02T15:28:10.464150+00:00",
+      "updated_at": "2026-12-03T04:03:59.000Z",
       "first_source": "Registry Update",
       "lead": "",
       "released_on": "2026-12-01",
@@ -4195,8 +4195,8 @@
       "codenames": [],
       "models": [
         {
-          "id": "ergo",
-          "name": "aiand/amazon-fmr/ergo",
+          "id": "Ergo",
+          "name": "Ergo",
           "released_on": "2026-12-01"
         }
       ],
@@ -4210,19 +4210,30 @@
           "backfill": false,
           "build": "dccdbdcaabeb3609ecfce3538b8ed3af5d758386249d04e931170ed5dea2f247",
           "evidence_path": "data/intelligence/evidence/models-dev-api/dccdbdcaabeb3609ecfce3538b8ed3af5d758386249d04e931170ed5dea2f247.json.gz"
+        },
+        {
+          "label": "LMArena",
+          "scanner": "lmarena",
+          "detected_at": "2026-12-03T04:03:59.000Z",
+          "title": "New Model(s) Added to Arena (Ergo)",
+          "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
         }
       ],
-      "source_count": 1,
+      "source_count": 2,
       "backfill": false,
-      "header": "REGISTRY UPDATE · UNATTRIBUTED",
+      "header": "LEAK · AIAND",
       "card_ids": [
         "intel-a735de0753771e63cc20",
         "intel-1c5e9d74702e012359dd",
         "intel-51ef5180172f7c5ba642",
-        "intel-e41e757f43ea726d846c"
+        "intel-e41e757f43ea726d846c",
+        "lmarena-lb-diff-084a1eb2"
       ],
       "event_label": "Registry update",
-      "intelligence_only": true,
+      "intelligence_only": false,
       "candidate_only": false,
       "registry_evidence": [
         {
@@ -4284,7 +4295,7 @@
           "first_seen": "2026-12-02T15:28:10.033219+00:00"
         }
       ],
-      "x_post_text": "Registry Update dccdbdcaabeb: ergo\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
+      "x_post_text": "🟠 LEAK: huggingface/Amazon-FMR/Ergo by aiand\n\nFirst detected 02 Dec 04:15 UTC in Registry Update\n📅 First released: 2026-12-01\nConfirmed by LMArena\n\nvia @StatsWire"
     },
     {
       "id": "story-ming-image-0-2-design-layer",
@@ -36600,6 +36611,40 @@
       "tracker_observed_at": "2026-12-03T04:49:51.391571+00:00",
       "pricing": null,
       "x_post_text": "🚨 HUGGING FACE NEW REPO · NVIDIA\nAlpamayo2 Edge Robotics spotted in Repo Created 2026-11-30 (robotics)!\n\n• Alpamayo2-Edge-Robotics (robotics) (nvidia/Alpamayo2-Edge-Robotics)\n\nEvidence: huggingface.co/api/models\nSource: official nvidia Hugging Face organization feed.\n\nTracked by @StatsWire"
+    },
+    {
+      "id": "lmarena-lb-diff-084a1eb2",
+      "category": "cli-sdk-diff",
+      "scanner": "lmarena",
+      "header": "ARENA.AI NEW MODEL DIFF · LMARENA",
+      "title": "New Model(s) Added to Arena (Ergo)",
+      "subtitle": "Newly added models in official lmarena-ai/leaderboard-dataset",
+      "build_label": "Arena Diff",
+      "build_transition": "+2 new Arena models",
+      "models": [
+        {
+          "id": "Ergo",
+          "name": "Ergo (WebDev Arena)"
+        }
+      ],
+      "evidence": "huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+      "source_text": "official LMArena (arena.ai) Hugging Face dataset.",
+      "disclaimer_1": "",
+      "disclaimer_2": "",
+      "provider_name": "ARENA.AI",
+      "provider_slug": "modelsdev",
+      "accent_color": "#10b981",
+      "links": [
+        {
+          "label": "LMArena Dataset",
+          "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
+        }
+      ],
+      "detected_at": "2026-12-03T04:03:59.000Z",
+      "tracker_observed_at": "2026-12-03T19:53:03.928657+00:00",
+      "filtered_released": 1,
+      "pricing": null,
+      "x_post_text": "🚨 ARENA.AI NEW MODEL DIFF · LMARENA\nNew Model(s) Added to Arena (Ergo) spotted in Arena Diff +2 new Arena models!\n\n• Ergo (WebDev Arena) (Ergo)\n\nEvidence: huggingface.co/datasets/lmarena-ai/leaderboard-dataset\nSource: official LMArena (arena.ai) Hugging Face dataset.\n\nTracked by @StatsWire"
     },
     {
       "id": "intel-cce63fac31232c250f52",
@@ -106453,12 +106498,12 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-03T19:23:58.314367+00:00",
+      "last_attempt": "2026-12-03T19:51:29.302080+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T19:23:58.740825+00:00",
+      "last_success": "2026-12-03T19:51:29.824613+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.427,
+      "duration_seconds": 0.523,
       "latest_build": "ace1d685550bffc4474d25ebd71a461f8008df92f003d5d06f86325268938e98",
       "builds_retained": 395,
       "identifiers": 10772
@@ -106466,12 +106511,12 @@
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-03T19:23:58.940093+00:00",
+      "last_attempt": "2026-12-03T19:51:30.017697+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T19:23:59.490637+00:00",
+      "last_success": "2026-12-03T19:51:30.544302+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.551,
+      "duration_seconds": 0.527,
       "latest_build": "5646fd823ebf48771280307508559852581e66cd",
       "builds_retained": 160,
       "identifiers": 7172
@@ -106479,12 +106524,12 @@
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-03T19:23:59.695650+00:00",
+      "last_attempt": "2026-12-03T19:51:30.747195+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T19:24:00.404553+00:00",
+      "last_success": "2026-12-03T19:51:31.450808+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.71,
+      "duration_seconds": 0.705,
       "latest_build": "847dc3702516ad664084bc476850f2c4f07218b8",
       "builds_retained": 413,
       "identifiers": 12148
@@ -106492,21 +106537,21 @@
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": true,
-      "last_attempt": "2026-12-03T19:24:00.607982+00:00",
+      "last_attempt": "2026-12-03T19:51:31.656233+00:00",
       "status": "failed",
       "error_type": "ValueError",
-      "consecutive_failures": 7275,
-      "duration_seconds": 22.055
+      "consecutive_failures": 7280,
+      "duration_seconds": 22.266
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
       "stale": true,
-      "last_attempt": "2026-12-03T19:24:22.671090+00:00",
+      "last_attempt": "2026-12-03T19:51:53.930438+00:00",
       "status": "failed",
       "last_success": "2026-12-02T05:05:51.302676+00:00",
       "error_type": "ValueError",
-      "consecutive_failures": 438,
-      "duration_seconds": 40.037,
+      "consecutive_failures": 443,
+      "duration_seconds": 39.953,
       "latest_build": "3.15.14",
       "builds_retained": 5,
       "identifiers": 3340
@@ -106516,61 +106561,61 @@
     "npm": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-03T19:22:23.175941+00:00",
+      "last_attempt": "2026-12-03T19:50:14.760731+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T19:22:26.067178+00:00",
+      "last_success": "2026-12-03T19:50:17.508350+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.891
+      "duration_seconds": 2.748
     },
     "antigravity-acp": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-03T19:22:26.067251+00:00",
+      "last_attempt": "2026-12-03T19:50:17.508408+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T19:22:26.327976+00:00",
+      "last_success": "2026-12-03T19:50:17.763070+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.261
+      "duration_seconds": 0.255
     },
     "docs-registries": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-03T19:22:26.328015+00:00",
+      "last_attempt": "2026-12-03T19:50:17.763138+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T19:22:43.383540+00:00",
+      "last_success": "2026-12-03T19:50:25.236357+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 17.056
+      "duration_seconds": 7.473
     },
     "high-alpha": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-03T19:22:43.383606+00:00",
+      "last_attempt": "2026-12-03T19:50:25.236429+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T19:23:58.314303+00:00",
+      "last_success": "2026-12-03T19:51:29.302027+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 74.931,
+      "duration_seconds": 64.066,
       "subsources": {
         "cloud-billing": {
           "status": "failed",
-          "checked_at": "2026-12-03T19:22:43.657683+00:00",
+          "checked_at": "2026-12-03T19:50:25.490509+00:00",
           "reason": "HTTPError"
         },
         "cloud-billing-public": {
           "status": "ok",
-          "checked_at": "2026-12-03T19:22:55.730925+00:00",
+          "checked_at": "2026-12-03T19:50:37.107437+00:00",
           "reason": ""
         },
         "gemini-v1alpha": {
           "status": "disabled",
-          "checked_at": "2026-12-03T19:22:56.018066+00:00",
+          "checked_at": "2026-12-03T19:50:37.291019+00:00",
           "reason": "missing_credentials"
         },
         "gemini-v1beta": {
           "status": "disabled",
-          "checked_at": "2026-12-03T19:22:56.018085+00:00",
+          "checked_at": "2026-12-03T19:50:37.291036+00:00",
           "reason": "missing_credentials"
         }
       }
@@ -106578,12 +106623,12 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-03T19:23:58.314367+00:00",
+      "last_attempt": "2026-12-03T19:51:29.302080+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T19:23:58.740825+00:00",
+      "last_success": "2026-12-03T19:51:29.824613+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.427,
+      "duration_seconds": 0.523,
       "latest_build": "ace1d685550bffc4474d25ebd71a461f8008df92f003d5d06f86325268938e98",
       "builds_retained": 395,
       "identifiers": 10772
@@ -106591,12 +106636,12 @@
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-03T19:23:58.940093+00:00",
+      "last_attempt": "2026-12-03T19:51:30.017697+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T19:23:59.490637+00:00",
+      "last_success": "2026-12-03T19:51:30.544302+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.551,
+      "duration_seconds": 0.527,
       "latest_build": "5646fd823ebf48771280307508559852581e66cd",
       "builds_retained": 160,
       "identifiers": 7172
@@ -106604,12 +106649,12 @@
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-03T19:23:59.695650+00:00",
+      "last_attempt": "2026-12-03T19:51:30.747195+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T19:24:00.404553+00:00",
+      "last_success": "2026-12-03T19:51:31.450808+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.71,
+      "duration_seconds": 0.705,
       "latest_build": "847dc3702516ad664084bc476850f2c4f07218b8",
       "builds_retained": 413,
       "identifiers": 12148
@@ -106617,21 +106662,21 @@
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": true,
-      "last_attempt": "2026-12-03T19:24:00.607982+00:00",
+      "last_attempt": "2026-12-03T19:51:31.656233+00:00",
       "status": "failed",
       "error_type": "ValueError",
-      "consecutive_failures": 7275,
-      "duration_seconds": 22.055
+      "consecutive_failures": 7280,
+      "duration_seconds": 22.266
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
       "stale": true,
-      "last_attempt": "2026-12-03T19:24:22.671090+00:00",
+      "last_attempt": "2026-12-03T19:51:53.930438+00:00",
       "status": "failed",
       "last_success": "2026-12-02T05:05:51.302676+00:00",
       "error_type": "ValueError",
-      "consecutive_failures": 438,
-      "duration_seconds": 40.037,
+      "consecutive_failures": 443,
+      "duration_seconds": 39.953,
       "latest_build": "3.15.14",
       "builds_retained": 5,
       "identifiers": 3340
@@ -106639,62 +106684,62 @@
     "antigravity": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-03T19:25:02.756590+00:00",
+      "last_attempt": "2026-12-03T19:52:33.932591+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T19:25:18.322173+00:00",
+      "last_success": "2026-12-03T19:52:49.508709+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 15.566
+      "duration_seconds": 15.576
     },
     "kimi-vllm-openrouter": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-03T19:25:18.451837+00:00",
+      "last_attempt": "2026-12-03T19:52:49.508767+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T19:25:21.090316+00:00",
+      "last_success": "2026-12-03T19:52:51.580651+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.638
+      "duration_seconds": 2.072
     },
     "arena": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-03T19:25:21.090364+00:00",
+      "last_attempt": "2026-12-03T19:52:51.580704+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T19:25:33.434220+00:00",
+      "last_success": "2026-12-03T19:53:03.928657+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 12.344
+      "duration_seconds": 12.348
     },
     "huggingface": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-03T19:25:33.434268+00:00",
+      "last_attempt": "2026-12-03T19:53:03.928712+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T19:25:34.681847+00:00",
+      "last_success": "2026-12-03T19:53:05.178804+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.248
+      "duration_seconds": 1.25
     },
     "openai-spec": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-03T19:25:34.681889+00:00",
+      "last_attempt": "2026-12-03T19:53:05.178842+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T19:25:34.729122+00:00",
+      "last_success": "2026-12-03T19:53:05.380615+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.047
+      "duration_seconds": 0.202
     },
     "antigravity-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-03T19:25:18.322226+00:00",
+      "last_attempt": "2026-12-03T19:48:20.900190+00:00",
       "status": "ok",
-      "last_success": "2026-12-03T19:25:18.451795+00:00",
+      "last_success": "2026-12-03T19:48:20.993195+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.13
+      "duration_seconds": 0.093
     }
   },
   "identities": {
