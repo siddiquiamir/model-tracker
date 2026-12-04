@@ -800,7 +800,7 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
 
     hx = embed_x0
     hy = outer_pad_y + 13
-    hx += _draw_vcenter_text(draw, hx, hy, "ModelPulse Tracker", f_bot, (242, 243, 245)) + 10
+    hx += _draw_vcenter_text(draw, hx, hy, "Stats Wire Model Tracker", f_bot, (242, 243, 245)) + 10
     w_app, _ = _draw_pill(
         draw, hx, hy - 11, "APP", f_app,
         text_fill=(255, 255, 255), bg_fill=DISCORD_BLURPLE,
@@ -1012,7 +1012,7 @@ def render_release_card_png(
 
     hx = embed_x0
     hy = outer_pad_y + 13
-    hx += _draw_vcenter_text(draw, hx, hy, "ModelPulse Tracker", f_bot, (242, 243, 245)) + 10
+    hx += _draw_vcenter_text(draw, hx, hy, "Stats Wire Model Tracker", f_bot, (242, 243, 245)) + 10
     w_app, _ = _draw_pill(draw, hx, hy - 11, "APP", f_app, text_fill=(255, 255, 255), bg_fill=DISCORD_BLURPLE, pad_x=7, radius=5, fixed_h=22)
     hx += w_app + 12
     _draw_vcenter_text(draw, hx, hy, ts_short, f_time, (148, 155, 164))

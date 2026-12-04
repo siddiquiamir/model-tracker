@@ -411,7 +411,7 @@ def send_discord_webhook(
                 embed = dict(embed)
                 embed["image"] = {"url": f"attachment://{fname}"}
                 payload = {
-                    "username": "ModelPulse Tracker",
+                    "username": "Stats Wire Model Tracker",
                     "embeds": [embed],
                     "attachments": [{"id": 0, "filename": fname}],
                 }
@@ -419,7 +419,7 @@ def send_discord_webhook(
                 if not _post_discord_request(url, body, content_type):
                     all_ok = False
             else:
-                payload = {"username": "ModelPulse Tracker", "embeds": [embed]}
+                payload = {"username": "Stats Wire Model Tracker", "embeds": [embed]}
                 if not _post_discord_request(url, json.dumps(payload).encode("utf-8"), "application/json"):
                     all_ok = False
             if idx + 1 < len(cards):
@@ -430,7 +430,7 @@ def send_discord_webhook(
     for i in range(0, len(cards), 10):
         batch = cards[i : i + 10]
         payload = {
-            "username": "ModelPulse Tracker",
+            "username": "Stats Wire Model Tracker",
             "embeds": [embed_builder(c, github_user=github_user) for c in batch],
         }
         if not _post_discord_request(url, json.dumps(payload).encode("utf-8"), "application/json"):

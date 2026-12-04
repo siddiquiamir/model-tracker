@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ModelPulse Tracker · Live AI Model Drop Feed</title>
+  <title>Stats Wire Model Tracker · Live AI Model Drop Feed</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -411,7 +411,7 @@
     <div class="bar-inner">
       <div class="channel-id">
         <span class="channel-hash">#</span>
-        <span class="channel-name">model-drops</span>
+        <span class="channel-name">Stats Wire Model Tracker</span>
         <span class="app-tag">APP</span>
         <span class="live-pill" id="status"><span class="live-dot" id="status-dot"></span><span id="status-text">Connecting…</span></span>
       </div>
@@ -750,10 +750,10 @@
 
       return `
         <article class="alert-msg${isUnread ? " unread" : ""}">
-          <div class="bot-avatar"><img src="${STATSWIRE_LOGO_URI}" alt="ModelPulse" /></div>
+          <div class="bot-avatar"><img src="${STATSWIRE_LOGO_URI}" alt="Stats Wire Model Tracker" /></div>
           <div class="alert-col">
             <div class="bot-head">
-              <span class="bot-name">ModelPulse Tracker</span>
+              <span class="bot-name">Stats Wire Model Tracker</span>
               <span class="app-tag">APP</span>
               <span class="bot-time" title="${escapeHtml(tsStr)}">${escapeHtml(fmtTimeOnly(s.updated_at || s.detected_at))} · ${escapeHtml(relAgo)}</span>
               ${isUnread ? '<span class="unread-dot" title="Unread alert"></span>' : ""}
@@ -1092,8 +1092,8 @@
         ctx.textBaseline = "middle";
         ctx.font = '700 22px Inter, "Segoe UI", sans-serif';
         ctx.fillStyle = "#f2f3f5";
-        ctx.fillText("ModelPulse Tracker", hx, hy);
-        hx += ctx.measureText("ModelPulse Tracker").width + 10;
+        ctx.fillText("Stats Wire Model Tracker", hx, hy);
+        hx += ctx.measureText("Stats Wire Model Tracker").width + 10;
         hx += drawPill(ctx, hx, hy - 11, "APP", {
           font: '800 13px Inter, "Segoe UI", sans-serif',
           color: "#ffffff", bg: "#5865f2", padX: 7, height: 22, radius: 5,
