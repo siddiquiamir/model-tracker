@@ -222,58 +222,95 @@ def build_intelligence_embed(card: Dict[str, Any], github_user: str = "siddiquia
     return {"title": f"{card.get('event_label', 'New identifier')}: {card.get('family', '')}"[:256], "description": "\n".join(lines)[:4000], "url": card.get("source_text", ""), "color": 0x0891B2, "timestamp": card.get("observed_at"), "fields": [{"name": "X draft (manual only)", "value": build_x_post_text(card)[:1024]}]}
 
 
+PROVIDER_DISCORD_COLORS: Dict[str, int] = {
+    "google": 0xEAB308,
+    "openai": 0x10B981,
+    "anthropic": 0xF97316,
+    "xai": 0xE2E8F0,
+    "meta": 0x3B82F6,
+    "deepseek": 0x38BDF8,
+    "mistral": 0xFA520F,
+    "qwen": 0xA855F7,
+    "kimi": 0x6366F1,
+    "nvidia": 0x84CC16,
+    "microsoft": 0x38BDF8,
+    "azure": 0x38BDF8,
+    "amazon": 0xF59E0B,
+    "zai": 0x22E55E,
+    "minimax": 0xF43F5E,
+    "openrouter": 0xA3E635,
+    "opensource": 0x34D399,
+}
+
+
 def build_story_embed(story: Dict[str, Any], github_user: str = "siddiquiamir") -> Dict[str, Any]:
-    """One Discord embed per model story: amber for leaks, green for releases."""
+    """Authentic live-drop tracker Discord embed: bold New <Provider> Model + raw bullets + relative timestamp."""
     ckpt_items = [v for v in story.get("models", [])[:6] if v.get("uuid")]
+    slug = str(story.get("provider_slug") or "opensource").lower().strip()
+    prov_name = str(story.get("provider_name") or slug.title() or "AI").strip()
+    models = story.get("models") or []
+    ep = _epoch(story.get("detected_at", ""))
+
     lines: List[str] = []
+    if ep > 0:
+        src_lbl = str(story.get("first_source") or "").strip()
+        src_suffix = f" · `{src_lbl}`" if src_lbl else ""
+        lines.append(f"**Discovered:** <t:{ep}:F> (<t:{ep}:R>){src_suffix}")
+        lines.append("")
+
     if ckpt_items:
         slot_label = ckpt_items[0].get("host_slot") or story.get("title", "")
         if slot_label:
-            lines.extend([f"**{slot_label}**", ""])
-        lines.extend(_format_checkpoint_blockquote(ckpt_items, story.get("provider_name", "")))
-        lines.append("")
-    lines.append(f"**First spotted:** <t:{_epoch(story['detected_at'])}:f> in {story.get('first_source', '')}")
+            lines.append(f"**{slot_label}**")
+        lines.extend(_format_checkpoint_blockquote(ckpt_items, prov_name))
+    else:
+        for v in models[:12]:
+            mid = str(v.get("id") or v.get("name") or "").strip()
+            if mid:
+                lines.append(f"• **`{mid}`**")
+        if len(models) > 12:
+            lines.append(f"*+{len(models) - 12} more*")
+
+    meta_bits: List[str] = []
     if story.get("pricing"):
-        lines.append(f"**Pricing:** `{story['pricing']}`")
-    if story.get("lead"):
-        lines.append(f"**Lead time:** {story['lead']}")
+        meta_bits.append(f"Pricing: `{story['pricing']}`")
     if story.get("codenames"):
-        lines.append(f"**Codename:** {', '.join(story['codenames'])}")
-    if story.get("event_label"):
-        lines.append(f"**Classification:** {story['event_label']}")
+        meta_bits.append(f"Codename: `{', '.join(story['codenames'])}`")
+    if story.get("lead"):
+        meta_bits.append(f"Lead time: {story['lead']}")
+    if meta_bits:
+        lines.extend(["", " · ".join(meta_bits)])
+
     if story.get("registry_evidence"):
         record = story["registry_evidence"][0]
-        lines.append(f"**Registry evidence:** build `{record.get('build', '')}`, file `{record.get('file_path', '')}`")
-        lines.append("```text\n" + str(record.get("excerpt", "")).replace("```", "'''")[:600] + "\n```")
-    ids = [f"`{v['id']}`" for v in story.get("models", [])[:10]]
-    if ids and not ckpt_items:
-        lines.append(f"**Identifiers:** {' '.join(ids)}")
+        lines.append(f"**Evidence:** `{record.get('file_path', '')}` (`{str(record.get('build', ''))[:12]}`)")
+
     srcs = []
-    for s in story.get("sources", [])[:8]:
+    for s in story.get("sources", [])[:6]:
         label = f"[{s['label']}]({s['url']})" if s.get("url") else s["label"]
-        srcs.append(f"• <t:{_epoch(s['detected_at'])}:t> {label}")
+        srcs.append(label)
     if srcs:
-        lines += ["", "**Sources**", *srcs]
-    lines += ["", f"[Live tracker](https://{github_user}.github.io/model-tracker/) · [@StatsWire](https://x.com/StatsWire)"]
-    embed_title = (
-        "🚨 NEW CHECKPOINT DETECTED:"
-        if ckpt_items
-        else story.get("title", "New model")
-    )[:256]
+        lines.extend(["", f"**Source:** {' · '.join(srcs)}"])
+
+    lines.extend(["", f"Developed by [@StatsWire](https://x.com/StatsWire) on X · [Live Tracker](https://{github_user}.github.io/model-tracker/)"])
+
+    if ckpt_items:
+        embed_title = f"New {prov_name} Checkpoint"
+    else:
+        noun = "Models" if len(models) > 1 else "Model"
+        embed_title = f"New {prov_name} {noun}"
+
+    color = PROVIDER_DISCORD_COLORS.get(slug, hex_to_discord_color(str(story.get("accent_color") or "#38bdf8")))
     embed: Dict[str, Any] = {
-        "author": {"name": story.get("header", "")},
-        "title": embed_title,
+        "title": embed_title[:256],
         "description": "\n".join(lines)[:4000],
-        "color": 0xF59E0B if story.get("kind") == "leak" else 0x22C55E,
-        "thumbnail": {"url": PROVIDER_LOGOS.get(story.get("provider_slug", ""), PROVIDER_LOGOS["opensource"])},
+        "color": color,
+        "thumbnail": {"url": PROVIDER_LOGOS.get(slug, PROVIDER_LOGOS["opensource"])},
         "timestamp": story.get("detected_at"),
     }
     first_url = next((s["url"] for s in story.get("sources", []) if s.get("url")), "")
     if first_url:
         embed["url"] = first_url
-    x_copy = str(story.get("x_post_text") or "").strip()
-    if x_copy:
-        embed["fields"] = [{"name": "Ready X Post Copy", "value": x_copy[:1024]}]
     return embed
 
 

@@ -3,263 +3,445 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ModelPulse · AI model leaks & launches, first</title>
+  <title>ModelPulse Tracker · Live AI Model Drop Feed</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0e1014;
-      --card: #181B20;
-      --card-2: #292D34;
-      --line: #414750;
-      --line-2: #525965;
-      --text: #FFFFFF;
-      --text-2: #F4F6FA;
-      --muted: #A4ADB9;
-      --blue: #B9D5F5;
-      --leak: #fce081;
-      --release: #22c55e;
-      --open: #a78bfa;
+      --bg-chat: #1a1b1e;
+      --bg-bar: #111214;
+      --bg-panel: #1e1f22;
+      --bg-embed: #232428;
+      --bg-embed-hover: #27292e;
+      --bg-pill: #18191c;
+      --border: #2f3136;
+      --border-strong: #3f424a;
+      --text: #f2f3f5;
+      --text-2: #dbdee1;
+      --muted: #949ba4;
+      --link: #7aa2f7;
+      --link-hover: #9bb8ff;
+      --blurple: #5865f2;
+      --blurple-hover: #4752c4;
+      --green: #23a55a;
+      --amber: #f0b232;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: var(--bg);
+      background: var(--bg-chat);
       color: var(--text);
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      line-height: 1.5;
+      font-family: "Inter", "gg sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
       min-height: 100vh;
-      padding-bottom: 60px;
+      padding-bottom: 64px;
+      -webkit-font-smoothing: antialiased;
     }
-    /* Full-screen tiled @StatsWire watermark overlay */
-    body::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 40;
-      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='125'><text x='14' y='72' transform='rotate(-22 110 62)' font-family='Inter,Segoe UI,Arial,sans-serif' font-size='15' font-weight='700' fill='%23ffffff' fill-opacity='0.025'>@StatsWire</text></svg>");
-      background-repeat: repeat;
-    }
-    a { color: var(--blue); text-decoration: none; }
+    a { color: var(--link); text-decoration: none; }
     a:hover { text-decoration: underline; }
     .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 
-    .navbar {
+    /* Top Discord-style Channel Bar */
+    .channel-bar {
       position: sticky; top: 0; z-index: 50;
-      background: rgba(11, 13, 17, 0.9); backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line); padding: 12px 24px;
+      background: rgba(17, 18, 20, 0.94);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 11px 22px;
     }
-    .nav-inner, .container { max-width: 1180px; margin: 0 auto; }
-    .nav-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-title { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em; }
-    .brand-tag { font-size: 0.85rem; color: var(--muted); }
-    .status {
-      display: inline-flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--text-2);
-      border: 1px solid var(--line-2); border-radius: 999px; padding: 4px 11px;
+    .bar-inner, .shell { max-width: 1080px; margin: 0 auto; }
+    .bar-inner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--release); box-shadow: 0 0 8px var(--release); }
-    .dot.stale { background: var(--leak); box-shadow: 0 0 8px var(--leak); }
-    .nav-actions { display: flex; gap: 8px; align-items: center; }
+    .channel-id {
+      display: flex; align-items: center; gap: 10px; min-width: 0;
+    }
+    .channel-hash {
+      color: var(--muted); font-size: 1.35rem; font-weight: 700; line-height: 1;
+    }
+    .channel-name {
+      font-size: 1.05rem; font-weight: 800; letter-spacing: -0.02em; color: #fff;
+    }
+    .app-tag {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--blurple); color: #fff;
+      font-size: 10px; font-weight: 800; letter-spacing: 0.04em;
+      padding: 2px 6px; border-radius: 4px; line-height: 1.2;
+      text-transform: uppercase;
+    }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 0.78rem; font-weight: 600; color: var(--text-2);
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: 999px; padding: 4px 11px;
+    }
+    .live-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--green); box-shadow: 0 0 8px var(--green);
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+    .live-dot.stale { background: var(--amber); box-shadow: 0 0 8px var(--amber); animation: none; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.88); }
+    }
+    .nav-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
     .btn {
-      display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 600;
-      padding: 7px 13px; border-radius: 8px; border: 1px solid var(--line-2);
-      background: var(--card); color: var(--text); cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.8rem; font-weight: 600;
+      padding: 6px 12px; border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-embed); color: var(--text-2);
+      cursor: pointer; text-decoration: none; transition: background 0.12s, border-color 0.12s, color 0.12s;
     }
-    .btn:hover { background: var(--card-2); text-decoration: none; }
-    .btn-primary { background: #2563eb; border-color: #3b82f6; color: #fff; }
-    .btn-primary:hover { background: #1d4ed8; }
-    .btn-sm { font-size: 0.76rem; padding: 5px 10px; border-radius: 6px; }
+    .btn:hover { background: #313338; border-color: #4e5058; color: #fff; text-decoration: none; }
+    .btn-blurple { background: var(--blurple); border-color: var(--blurple); color: #fff; }
+    .btn-blurple:hover { background: var(--blurple-hover); border-color: var(--blurple-hover); }
+    .btn-sm { font-size: 0.75rem; padding: 5px 10px; border-radius: 5px; }
 
-    .container { margin-top: 22px; padding: 0 24px; }
-    .summary { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
-    .summary b { color: var(--text); }
+    /* Main Shell */
+    .shell { margin-top: 18px; padding: 0 22px; }
 
-    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 20px; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-    .tab {
-      font-size: 0.84rem; font-weight: 600; padding: 6px 13px; border-radius: 999px;
-      border: 1px solid var(--line); background: var(--card); color: var(--text-2); cursor: pointer;
+    /* Compact Live Telemetry Banner */
+    .channel-meta {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px;
+      font-size: 0.83rem; color: var(--muted);
     }
-    .tab:hover { color: #fff; border-color: var(--line-2); }
-    .tab.active { background: var(--text); color: #0b0d11; border-color: var(--text); }
-    .tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    select, input[type="search"] {
-      background: var(--bg); color: var(--text); border: 1px solid var(--line-2);
-      border-radius: 8px; padding: 7px 11px; font-size: 0.85rem; outline: none;
+    .channel-meta b { color: var(--text); font-weight: 700; }
+    .source-health { margin-bottom: 14px; font-size: 0.8rem; color: var(--muted); }
+    .source-health summary { cursor: pointer; user-select: none; }
+    .source-health ul {
+      margin-top: 8px; padding: 10px 14px; list-style: none;
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 16px;
     }
-    input[type="search"] { min-width: 240px; }
-    select:focus, input:focus { border-color: var(--blue); }
 
-    .feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); gap: 20px; align-items: start; }
-    @media (max-width: 620px) { .feed { grid-template-columns: 1fr; } input[type="search"] { min-width: 0; width: 100%; } }
-
-    .story {
-      position: relative;
-      background: #000000;
-      border: 1px solid #282c34;
-      border-left: 5px solid #ffffff;
-      border-radius: 14px;
-      padding: 20px 22px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      box-shadow: 0 14px 32px -8px rgba(0, 0, 0, 0.65);
-      transition: border-color 0.15s ease, transform 0.15s ease;
+    /* Provider @Mention Ping Strip */
+    .ping-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      margin-bottom: 12px;
     }
-    .story:hover {
-      border-color: #525866;
-      border-left-color: #ffffff;
-    }
-    /* Tiled credit so screenshots of a card always carry it */
-    .story::before {
-      content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='210' height='118'><text x='14' y='68' transform='rotate(-22 105 59)' font-family='Inter,Segoe UI,Arial,sans-serif' font-size='15' font-weight='700' fill='%23ffffff' fill-opacity='0.028'>@StatsWire</text></svg>");
-    }
-    .story > * { position: relative; }
-    .site-foot { max-width: 1180px; margin: 36px auto 28px; padding: 18px 24px 0; border-top: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 0.86rem; color: var(--muted); }
-    .site-foot a { color: var(--text); font-weight: 700; text-decoration: none; }
-    .embed-body {
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 18px;
-    }
-    .embed-main {
-      flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 11px;
-    }
-    .embed-author {
-      display: flex; align-items: center; gap: 9px;
-      font-size: 18px; font-weight: 600; color: #FFFFFF; line-height: 1.3;
-    }
-    .embed-author a { color: #FFFFFF; text-decoration: none; }
-    .embed-author a:hover { color: #B9D5F5; text-decoration: underline; }
-    .story-title { font-size: 1.27rem; margin: 0; line-height: 1.25; overflow-wrap: anywhere; }
-    .story-timing { color: var(--muted); font-size: .79rem; overflow-wrap: anywhere; }
-    .source-health { margin: 0 0 12px; color: var(--muted); font-size: .82rem; }
-    .source-health summary { cursor: pointer; }
-    .source-health ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 5px 16px; padding: 0; list-style: none; }
-    .source-health li { overflow-wrap: anywhere; }
-    .author-icon {
-      width: 24px; height: 24px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
-      display: inline-flex; align-items: center; justify-content: center;
-    }
-    .author-icon svg { width: 24px; height: 24px; display: block; }
-    .embed-counts {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-      font-size: 15px; font-weight: 600; color: #FFFFFF;
-    }
-    .new-badge {
-      display: inline-flex; align-items: center; justify-content: center;
-      background: #5865f2; color: #ffffff; font-size: 10px; font-weight: 800;
-      padding: 2px 6px; border-radius: 4px; letter-spacing: 0.04em;
-    }
-    .new-badge.registry { background: #0284c7; }
-    .new-badge.unverified { background: #64748b; }
-    .stage-pill {
-      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 5px;
-      background: rgba(252, 224, 129, 0.16); color: #fce081; border: 1px solid rgba(252, 224, 129, 0.35);
-    }
-    .stage-pill.release {
-      background: rgba(34, 197, 94, 0.16); color: #86efac; border-color: rgba(34, 197, 94, 0.35);
-    }
-    .stage-pill.registry {
-      background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35);
-    }
-    .stage-pill.unverified {
-      background: rgba(148, 163, 184, 0.18); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.38);
-    }
-    .section-head {
-      font-size: 15px; font-weight: 700; color: #FFFFFF; margin-top: 2px;
-    }
-    .embed-list {
-      list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px;
-    }
-    .embed-list li {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 6px; row-gap: 4px;
-      font-size: 13px; color: #dbdee1; line-height: 1.5;
-    }
-    .embed-list .dot-bullet {
-      color: #FFFFFF; font-weight: 800; margin-right: 1px;
-    }
-    .chip, .chip.price {
-      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 13.5px; font-weight: 500; background: #0a0b0e;
-      border: 1px solid #2d313a; color: #F4F6FA;
-      padding: 3px 9px; border-radius: 6px;
-      white-space: nowrap;
-    }
-    .ts-inline {
+    .ping-chip {
       display: inline-flex; align-items: center; gap: 5px;
-      font-size: 11.5px; color: #A4ADB9; white-space: nowrap;
+      font-size: 0.8rem; font-weight: 700;
+      padding: 4px 10px; border-radius: 6px;
+      border: 1px solid transparent;
+      background: var(--bg-panel); color: var(--text-2);
+      cursor: pointer; transition: all 0.12s ease;
     }
-    .chip.ts {
-      font-size: 11.5px; padding: 2px 7px; color: #cfd6e0;
+    .ping-chip:hover { background: #2b2d31; color: #fff; }
+    .ping-chip.active {
+      background: rgba(88, 101, 242, 0.24);
+      border-color: rgba(122, 162, 247, 0.55);
+      color: #c9d8ff;
     }
-    .chip.uuid {
-      font-size: 11.5px; padding: 2px 8px; letter-spacing: -0.01em;
+    .ping-chip .cnt {
+      font-size: 0.72rem; font-weight: 600; opacity: 0.72;
     }
-    .story { min-width: 0; }
-    details summary { cursor: pointer; font-size: 12px; color: #A4ADB9; margin-top: 4px; }
-    .foot {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 12px; flex-wrap: wrap; padding-top: 4px;
-    }
-    .credit-line {
-      display: inline-flex; align-items: center; gap: 8px;
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 13px; font-weight: 600; color: #FFFFFF;
-    }
-    .sw-badge {
-      width: 26px; height: 26px; border-radius: 6px; border: 1px solid #3c414c;
-      display: inline-block; flex-shrink: 0; background: #000000;
-    }
-    .foot-right { display: flex; align-items: center; gap: 10px; margin-left: auto; }
-    .watermark-link {
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 13px; font-weight: 600; color: #B9D5F5; text-decoration: none;
-    }
-    .watermark-link:hover { text-decoration: underline; }
-    .actions { display: flex; gap: 6px; }
-    .empty { grid-column: 1/-1; text-align: center; padding: 48px; color: var(--muted); }
 
-    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: center; justify-content: center; z-index: 90; padding: 20px; }
+    /* Filter Toolbar */
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 12px; margin-bottom: 20px;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tab {
+      font-size: 0.8rem; font-weight: 600; padding: 5px 11px; border-radius: 6px;
+      border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer;
+    }
+    .tab:hover { background: #2b2d31; color: var(--text); }
+    .tab.active { background: #383a40; color: #fff; border-color: #4e5058; }
+
+    .tools { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+    select, input[type="search"] {
+      background: var(--bg-pill); color: var(--text); border: 1px solid var(--border-strong);
+      border-radius: 6px; padding: 6px 10px; font-size: 0.82rem; outline: none;
+    }
+    input[type="search"] { min-width: 210px; }
+    select:focus, input:focus { border-color: var(--link); }
+
+    /* Live Alert Feed (Stream default + Grid toggle) */
+    .feed {
+      display: flex; flex-direction: column; gap: 18px;
+      max-width: 900px; margin: 0 auto;
+    }
+    .feed.grid-mode {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(490px, 1fr));
+      gap: 18px; max-width: 100%; align-items: start;
+    }
+    .feed.grid-mode .day-divider { grid-column: 1 / -1; }
+
+    /* Discord-style Day Divider */
+    .day-divider {
+      display: flex; align-items: center; gap: 14px;
+      color: var(--muted); font-size: 0.76rem; font-weight: 700;
+      letter-spacing: 0.02em; margin: 6px 0 -4px;
+      user-select: none;
+    }
+    .day-divider::before, .day-divider::after {
+      content: ""; flex: 1; height: 1px; background: var(--border);
+    }
+
+    /* Single Bot Alert Message */
+    .alert-msg {
+      display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px;
+      align-items: start;
+    }
+    .alert-msg.unread .bot-avatar {
+      box-shadow: 0 0 0 2px var(--blurple);
+    }
+    .bot-avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      overflow: hidden; background: #0d0e11; border: 1px solid var(--border-strong);
+      flex-shrink: 0; margin-top: 2px;
+    }
+    .bot-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .alert-col { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+
+    /* Bot Header Row + @Provider Ping */
+    .bot-head {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 7px;
+      line-height: 1.25;
+    }
+    .bot-name { font-size: 0.96rem; font-weight: 700; color: #fff; }
+    .bot-time { font-size: 0.77rem; color: var(--muted); }
+    .unread-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--blurple);
+      display: inline-block;
+    }
+    .ping-line {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+      font-size: 0.88rem; color: var(--text-2);
+    }
+    .mention-pill {
+      display: inline-flex; align-items: center;
+      font-size: 0.84rem; font-weight: 700;
+      padding: 1px 7px; border-radius: 4px;
+      cursor: pointer; border: none;
+    }
+    .mention-pill:hover { filter: brightness(1.15); }
+    .ping-dash { color: var(--muted); }
+
+    /* Authentic Left-Striped Discord Embed Card */
+    .embed-card {
+      position: relative;
+      background: var(--bg-embed);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent, #5865f2);
+      border-radius: 10px;
+      padding: 16px 20px 14px 20px;
+      display: flex; flex-direction: column; gap: 12px;
+      overflow: hidden;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .embed-card:hover {
+      background: var(--bg-embed-hover);
+      border-color: var(--border-strong);
+      border-left-color: var(--accent, #5865f2);
+    }
+    .embed-card::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='118'><text x='14' y='66' transform='rotate(-20 110 59)' font-family='Inter,Segoe UI,Arial,sans-serif' font-size='14' font-weight='700' fill='%23ffffff' fill-opacity='0.025'>@StatsWire</text></svg>");
+    }
+    .embed-card > * { position: relative; }
+
+    .embed-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 18px;
+    }
+    .embed-left {
+      flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 9px;
+    }
+    .embed-headline {
+      font-size: 1.48rem; font-weight: 800; letter-spacing: -0.02em;
+      color: #fff; line-height: 1.2;
+    }
+    .embed-headline a { color: #fff; text-decoration: none; }
+    .embed-headline a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    /* Discovered Timestamp + Source Row */
+    .disc-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      font-size: 0.8rem; color: var(--text-2);
+    }
+    .disc-label { font-weight: 700; color: var(--text-2); }
+    .ts-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--bg-pill); border: 1px solid #35373d;
+      color: var(--text-2); font-size: 0.76rem; font-weight: 500;
+      padding: 2px 8px; border-radius: 5px;
+    }
+    .src-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--bg-pill); border: 1px solid #35373d;
+      color: #b5bac1; font-size: 0.75rem; font-weight: 600;
+      padding: 2px 8px; border-radius: 5px;
+      text-decoration: none;
+    }
+    .src-pill:hover { border-color: var(--link); color: #fff; text-decoration: none; }
+    .kind-tag {
+      font-size: 0.69rem; font-weight: 800; letter-spacing: 0.04em;
+      padding: 2px 7px; border-radius: 4px; text-transform: uppercase;
+    }
+    .kind-tag.leak { background: rgba(240, 178, 50, 0.16); color: #facc15; }
+    .kind-tag.release { background: rgba(35, 165, 90, 0.18); color: #4ade80; }
+    .kind-tag.open { background: rgba(45, 212, 191, 0.16); color: #2dd4bf; }
+    .kind-tag.unverified { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+
+    /* Crisp Raw Model Bullet List */
+    .model-list {
+      list-style: none; padding: 0; margin: 2px 0 0;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .model-list.two-col {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 18px;
+    }
+    .model-list li {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+      min-width: 0; line-height: 1.35;
+    }
+    .m-dot {
+      color: #dbdee1; font-weight: 800; font-size: 1rem; flex-shrink: 0;
+    }
+    .m-id {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 1.05rem; font-weight: 700; color: var(--link);
+      cursor: pointer; word-break: break-word;
+    }
+    .m-id:hover { color: var(--link-hover); text-decoration: underline; }
+    .m-meta {
+      font-size: 0.74rem; color: var(--muted);
+    }
+
+    /* Arena Checkpoint Blockquote */
+    .ckpt-quote {
+      border-left: 3px solid #4e5058; padding: 4px 0 4px 12px;
+      display: flex; flex-direction: column; gap: 5px;
+      font-size: 0.84rem; color: var(--text-2);
+    }
+    .ckpt-quote b { color: #fff; }
+    .ckpt-code {
+      font-family: "JetBrains Mono", monospace; font-size: 0.76rem;
+      background: var(--bg-pill); border: 1px solid #35373d;
+      padding: 1px 6px; border-radius: 4px; color: #e2e8f0;
+    }
+
+    /* Floating Provider Logo on Right (no box!) */
+    .embed-logo {
+      width: 84px; height: 84px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .embed-logo svg { width: 84px; height: 84px; display: block; }
+
+    /* Optional terse context / pricing line */
+    .embed-note {
+      font-size: 0.82rem; color: #b5bac1; line-height: 1.4;
+    }
+    details.more-models summary {
+      cursor: pointer; font-size: 0.78rem; color: var(--muted); margin-top: 4px; font-weight: 600;
+    }
+    details.more-models summary:hover { color: var(--text); }
+
+    /* Embed Footer */
+    .embed-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px;
+      padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .credit {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 0.8rem; font-weight: 600; color: #b5bac1;
+    }
+    .credit img {
+      width: 20px; height: 20px; border-radius: 50%; display: block;
+    }
+    .credit a { color: var(--link); font-weight: 700; }
+    .card-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .empty {
+      text-align: center; padding: 52px 24px; color: var(--muted);
+      background: var(--bg-panel); border: 1px dashed var(--border-strong); border-radius: 12px;
+    }
+
+    .site-foot {
+      max-width: 1080px; margin: 40px auto 24px; padding: 18px 22px 0;
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      font-size: 0.82rem; color: var(--muted);
+    }
+    .site-foot a { color: var(--link); font-weight: 700; }
+
+    /* Share Card Modal */
+    .modal {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
+      display: none; align-items: center; justify-content: center; z-index: 90; padding: 20px;
+    }
     .modal.open { display: flex; }
-    .modal-box { background: var(--card); border: 1px solid var(--line-2); border-radius: 12px; padding: 16px; max-width: 980px; width: 100%; max-height: calc(100dvh - 40px); overflow-y: auto; }
-    .modal-box canvas { width: 100%; height: auto; border-radius: 8px; display: block; }
+    .modal-box {
+      background: var(--bg-panel); border: 1px solid var(--border-strong); border-radius: 12px;
+      padding: 16px; max-width: 960px; width: 100%; max-height: calc(100dvh - 40px); overflow-y: auto;
+    }
+    .modal-box canvas { width: 100%; height: auto; border-radius: 10px; display: block; }
     .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
 
     .toast {
-      position: fixed; bottom: 24px; right: 24px; background: #22c55e; color: #052e16; font-weight: 700;
-      padding: 11px 18px; border-radius: 8px; display: none; z-index: 100;
+      position: fixed; bottom: 22px; right: 22px;
+      background: var(--green); color: #fff; font-weight: 700; font-size: 0.84rem;
+      padding: 10px 16px; border-radius: 8px; display: none; z-index: 100;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+
+    @media (max-width: 680px) {
+      .channel-bar { padding: 10px 14px; }
+      .shell { padding: 0 12px; }
+      .alert-msg { grid-template-columns: 36px minmax(0, 1fr); gap: 10px; }
+      .bot-avatar { width: 36px; height: 36px; }
+      .embed-top { flex-direction: column-reverse; align-items: flex-start; gap: 10px; }
+      .embed-logo, .embed-logo svg { width: 56px; height: 56px; }
+      .model-list.two-col { grid-template-columns: 1fr; }
+      .feed.grid-mode { grid-template-columns: 1fr; }
+      input[type="search"] { min-width: 0; width: 100%; }
     }
   </style>
 </head>
 <body>
-  <nav class="navbar">
-    <div class="nav-inner">
-      <div class="brand">
-        <span class="brand-title">ModelPulse</span>
-        <span class="brand-tag">AI model leaks &amp; launches, first</span>
-        <span class="status" id="status"><span class="dot" id="status-dot"></span><span id="status-text">Loading…</span></span>
+  <header class="channel-bar">
+    <div class="bar-inner">
+      <div class="channel-id">
+        <span class="channel-hash">#</span>
+        <span class="channel-name">model-drops</span>
+        <span class="app-tag">APP</span>
+        <span class="live-pill" id="status"><span class="live-dot" id="status-dot"></span><span id="status-text">Connecting…</span></span>
       </div>
       <div class="nav-actions">
         <a class="btn" href="releases.html">⚡ Release Radar</a>
+        <button class="btn" onclick="toggleLayout()" id="layout-btn" title="Switch between live stream and 2-column grid">▤ Stream</button>
         <button class="btn" onclick="refreshFeed()" id="refresh-btn">↻ Refresh</button>
-        <a class="btn" href="https://x.com/StatsWire" target="_blank" rel="noopener">Developed by @StatsWire on X</a>
+        <a class="btn btn-blurple" href="https://x.com/StatsWire" target="_blank" rel="noopener">@StatsWire on X</a>
       </div>
     </div>
-  </nav>
+  </header>
 
-  <main class="container">
-    <div class="summary" id="summary"></div>
-    <details class="source-health" id="source-health" hidden><summary id="source-health-summary">Source health</summary><ul id="source-health-list"></ul></details>
+  <main class="shell">
+    <div class="channel-meta">
+      <div id="summary">Loading live drops…</div>
+    </div>
+    <details class="source-health" id="source-health" hidden>
+      <summary id="source-health-summary">Source health</summary>
+      <ul id="source-health-list"></ul>
+    </details>
+
+    <div class="ping-bar" id="ping-bar" aria-label="Filter by provider mention"></div>
+
     <section class="toolbar">
       <div class="tabs" id="tabs">
-        <button class="tab active" data-tab="all">All</button>
-        <button class="tab" data-tab="leak">🟠 Leaks</button>
-        <button class="tab" data-tab="release">🟢 New Models</button>
-        <button class="tab" data-tab="unverified">⚪ Unverified</button>
-        <button class="tab" data-tab="open">Open weights</button>
+        <button class="tab active" data-tab="all">All Drops</button>
+        <button class="tab" data-tab="leak">Leaks</button>
+        <button class="tab" data-tab="release">New Models</button>
+        <button class="tab" data-tab="open">Open Weights</button>
+        <button class="tab" data-tab="unverified">Early Signals</button>
         <button class="tab" data-tab="unread" id="tab-unread">Unread</button>
       </div>
       <div class="tools">
@@ -269,25 +451,27 @@
           <option value="168" selected>Last 7 days</option>
           <option value="all">All history</option>
         </select>
-        <input type="search" id="search" placeholder="Search model, ID or codename…" />
+        <input type="search" id="search" placeholder="Filter model ID, codename, UUID…" />
         <button class="btn btn-sm" onclick="markAllRead()">✓ Mark read</button>
       </div>
     </section>
+
     <section class="feed" id="feed"></section>
   </main>
+
   <footer class="site-foot">
     <span>Developed by <a href="https://x.com/StatsWire" target="_blank" rel="noopener">@StatsWire</a> on X</span>
-    <span>Sharing a card? Please credit <a href="https://x.com/StatsWire" target="_blank" rel="noopener">@StatsWire</a></span>
+    <span>Live AI model drop radar · Credit <a href="https://x.com/StatsWire" target="_blank" rel="noopener">@StatsWire</a> when sharing cards</span>
   </footer>
 
   <div class="modal" id="modal" onclick="if (event.target === this) closeShare()">
     <div class="modal-box">
-      <canvas id="share-canvas" width="1600" height="900"></canvas>
+      <canvas id="share-canvas" width="960" height="420"></canvas>
       <div class="modal-actions">
         <button class="btn" onclick="closeShare()">Close</button>
         <button class="btn" onclick="copyText(SHARE_STORY)">Copy X text</button>
         <button class="btn" onclick="downloadShare()">Download PNG</button>
-        <button class="btn btn-primary" onclick="copyShareImage()">Copy image</button>
+        <button class="btn btn-blurple" onclick="copyShareImage()">Copy image</button>
       </div>
     </div>
   </div>
@@ -296,30 +480,78 @@
   <script>
     let FEED = { stories: [], cards: [] };
     let STORIES = [];
+    let STORIES_VIEW = [];
     let TAB = "all";
     let SHARE_STORY = null;
+    let GRID_MODE = false;
     const SEEN_KEY = "modelpulse_seen_story_ids_v1";
-    const SITE = "siddiquiamir.github.io/model-tracker";
-    const STATSWIRE_LOGO_URI = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAaDUlEQVR42u1deVRU1/3/vGVmmJFhE0UEg5oSMRjjgbogIFZFm1jTuushilqj1ZM2iXWpHsyiaW1zbFKXpmlrlxgTG082tUncC0rdjSZUcSEpyCYqssMs783398cv9555DFvSOES933PmiDP33fvevZ9773e538+TABCE3LMiiy4QABAiACBEAECIAIAQAQAhAgBCBACECAAIEQAQIgAgRABAiACAEAEAIQIAQgQAhAgACBEAECIAIEQAQIgAgBABACECAEIEAIQIAAgRABAiACBEAECIAIAQAQAhAgBC7gRRvw03IUkSJEkCABARiARlgd/6vrMIImRZhizLICLoum5EpaqCiODxeAQY7jYAsEH3Htjw8HAEBgaCiHDr1i3U1dW1WV7IHbYFsOVdkiR4PB4AwJAhQ/CjH/0ISUlJcLlcuH79OiRJgt1uh9vtRk5ODnbu3ImrV692GFis7s5YzTqr7W9C6HZ/JEkiWZYJAPXp04e2bdtGHo+H6uvracWKFRQZGUmBgYFkt9spKiqKli9fTjU1NVRZWUnr16+n8PBwkiSJJElqsW72vaIo5I/naem5/N32N/jxT0cBoIEDB9LVq1eJiKihoYHGjRvX6jUTJkwgTdOIiOixxx4jAKSqqk85NgBr1qyhlJQUw3e3+2MymQgALVq0iGbNmuXXtu8YAMiyTJIkkd1up9OnTxMRkaZptHv3bgJAZrPZMLNlWeYdu2PHDtJ1nVJTU1sEAPv/U089RUREw4cP99tsZPf46KOPktPppPnz59+pK8HtbYB1yLx584iIqKmpiYiINmzYQLIstzqrJUmiQYMGkcPhoLS0NENdkiTxAZg+fTq5XC5qbGykxMREkiSJVFVtcbtovnQrikKqqpKqqqQoCm+3vdXMbDYTAEpOTqaqqioiIpo2bVqH21YUxaft9tq9XZ/brgQy7T0tLQ1ExBXCkJAQeDweyLKvL4p9f+7cOWzZsgVms9mnTrfbjalTp+Kvf/0rTCYTGhoa4HK5QETQNK1VZVRRFGia1qZVoShKqyYoEcHlciElJQVvv/02fw6n09lm2+w5PR6Pj9nb3B/iT4XytgPA4/FAkiRERUXxAQCAxMRE2O121NfXQ1EUn05hYFm5cqWhg+x2O3r16oXZs2fj6aefhslkgsfjgaIoiIiIQEVFBSwWCzRNw40bN/iASJLEB8hqtaJ///4YOnQoIiMjERgYiKKiIuTn5+PUqVOoqqpqcQCtViu6deuGKVOmYOXKlQgLC4OmaVBVFaGhoejWrRssFgt0XcetW7fgdDp9rITevXvje9/7Hnr16oXAwEA4HA5cvnwZR44cQVFREX9uf5m9CoDn/WECZmRk4P777+egiIiIgKqq2L9/P4gIqqoaVgwmLpcLLpcLANCvXz/Mnz8fU6dOxcKFC7nDiM0uu92OIUOGYNy4cRg6dCjOnDnDAebxeGC32/HUU09h06ZNyMrKgqqqOHbsGEJDQ7FixQr8+Mc/xowZM0BE+OSTTwzA6d69OxYuXIhJkybhySefRFBQEAceEcFsNiMhIQGjR4/GqFGjUFBQgOvXr/O2Y2Ji8Morr2Dz5s2w2+24cOECrly5ArvdjieeeAJr167FwIEDcenSJVRUVHD/xx1vBjKt+M9//jN5PB6u2eu6TkREf/zjH6lr164Gxc57P/Q286xWK4WEhJDVaqWCggJDfdeuXaMBAwaQyWQim81GAQEBfK+XJImioqLo0KFDxOTy5ctks9l4O4sWLSJv2bx5s0EfMZvNFB4eTqqq0scff0wej4fcbjdXakeNGkUmk4msVisFBAQY9vXExEQqLCwkIqKXXnrJp49CQkLo008/JSKiZcuW+VuZvM1KxpdKXkZGBhER7zRvEBQUFNDPf/5z6t27t0F5bE0xstlsvEO9AdCvXz8fU4z9/Yc//IGIiOrr60nXddq+fTsHlaIoFB8fT1VVVaTrOrlcLiIiGjt2bIuDsX//fsOz6LrOFVXWHgNuUFAQnT17loiIqqqq6L777uOWjizLZLFYCACNGjWKGhsbKTMz068AkP2lA3zwwQc4efIkVFWF2+3me6Ou67j//vuxfv165OTk4JVXXkFsbCx0XTcs76w821JaU7SYIuWtUAUEBGDUqFHQdR0mkwkAUFxcDEmSoGkadF1HbW0tKisrDa7n6dOnG/QRRVFabb9522xrGD9+PAYNGgS32w2r1Yrg4GCuDxARnE4nVFVFdnY2Dhw4gK5du95d4WD2sA0NDZg/fz5KSkpgMpngdrv5HurxeKBpGu677z48/fTTOHnyJNasWQO73W6wFNjAtLY3ev/uXYYpf4qiwGw2Q5ZlnDhxwlDO4XBwXYMN5sCBA/n9edffEgiat83q/e53v8t/t1gseOGFFxAWFga3280BzupbtWoVcnNzDf12V7iCvZe0uLg4ysnJ4duAy+Uij8fDl1LvLeLw4cMUGxvboi7Q0hYQFxfX6hYwceJE+uKLL6i2tpZefvllMpvN3BcgyzL16NGD8vPzDUv7559/zvUEb7fvgQMHfLaAkSNHGtpjz7tp0yauq7DnzMvLowULFlB4ePi94QpuPhgBAQH03HPPUUlJCR9sTdO4TuDxePg+nJeXRz179uQOlK8KAO9PWFgYRUVFtVjGarVSXl6eYWALCwspMDDwawGA6T4//elPOdC99R4iotLSUtq+fTvNnTuXYmJi+PV+dif7F3Heys13vvMdevHFF6m4uNhHMSQicjqd3FLwvvbrAKAlL5/ZbKaEhASaM2cOrVu3jiorKw11FhUVfW0AsH979+5NZWVlPuW9n5OBLSsry6BE3hVKYHPRdR2SJEFVVRQUFCArKwsJCQlYtmwZrl69anCamEwmEBGmTZuG6OjoVj1oX8Ur2bVrV0yaNAmvvfYaLl26hPXr16N3794oKipCbW3tN6r7yLKMwsJCLFiwAHV1dVBVlXsY2YEXXdfhdrsRExODtWvXYuvWrbBarYZTUneFDtDarPReEXr37k179+41zEK2b7KIoCRJX3kFYP/PyMjg9jYR0ZIlS8hqtXLTsvkW8L+sAM1XvOTkZMrOzjbMfG8/hqZpfJtYsGBBq9HPO34LaC/AEh4ezu1mphd4PB5uH39VALC/165da1hyV61axTtZUZQWlcBvAgDeIJBlmdLT02njxo105swZfj0DOVMUs7OzOxSY+tZvAWwJCwoKwuOPP96qHc8CLGazGTdv3sTrr7/uU09TU1OHA0/NgzpTp05FVlYWdF2HruuoqanBtm3buHnJvu+o6/WrLM0szsH8Avv378fPfvYzpKWlYfTo0fjHP/7B3c1s2e/Tpw/sdnurJucddyxc0zSsWrUKiYmJvFPa0g8KCwsN9rjL5cL58+fb9QV4d5b3HpqZmcnrVxQFlZWVqKqq4vuwd5CqpYBUe0Br6TsW28jMzMTYsWO5TiDLMlRVRX19PQ4fPoyZM2di3bp1higgc07dNXkBHo8HYWFhmDNnTruoliSJz0xN0yBJErKzs5Gfn28IqbYV8mUfVsZmsxm8iqGhobDZbJAkiSua1dXVPp3u8Xjg8XigqqoBUMxh1Frbsizztnv27IkXX3yRA4TdO2tbkiRs3LgRlZWVHIRffPEFGhoa/BIV9AsArFYrXC4XZs+ejYcffhiapsFsNkNRFD4rFEXhS3ZSUhJ0XYcsy3A6nVizZg2fqWxgi4qKDBp1cHAwXzZ1XYfH40F8fDwAoKCggM8wIkJoaCgyMzN5HN9isWD58uWIjY01eB5DQkJgs9mgaRpvHwBKS0v5wLD77Nmzp6HtuLg4mEwm1NTUYPDgwZgyZQp0XYfFYuErG5sMdXV1qK+v53X+7W9/83GD35FWAFNiunfvTjdv3iQiorNnz1KPHj1avWb48OFUXV3Nzw0y5a+5h23x4sXcweJ0OknXdXrnnXcoIiKCQkJCaOPGjVzRS01N5Rq2y+Uil8tFDQ0NtGXLFlqzZg2dO3eONm/eTNu2bSMiIofDQW63mzweD+3du5fWrVtHQ4cO5c/z/e9/nytvDoeDNE2jEydO0AMPPEABAQG0YsUKevXVV0lVVVq2bBlXUuPj41t85szMTK6crl+/nkwmkz9PCfnHBJw4cSJ9+OGHdOvWLaqoqKCsrCwaMWIExcXF0QMPPECpqan03HPPka7r5HQ66aOPPqJhw4b5OI+YSzggIIC2bNlCzaWpqYmKiopo3bp1BjNz7ty53CHjLQ6Hg1544QUCQDExMXThwgWfMufOnaP4+HiDN/LZZ5/lx9u8zbqysjLaunUrhYaGEgB66KGHaMeOHXTjxg2qqamhpUuX0siRIykpKYnGjx9Pr732GmmaRnl5efSTn/zEr04gAOT3xJC4uDgkJCQgOTkZNpsNTqcTiqIgNDQURISjR48iNzcXp06dMmjRzfdatlyOGTMGY8aMQUREBJxOJ4qLi7Fnzx6cOXPGoBgSEWJjY/HYY4/hwQcfBBHhv//9L95//31cuHCB1xkZGYmJEyciLi4Obrcbp0+fxvvvvw+Hw2HQXYgIw4YNw6OPPoqoqCi+NeTm5mLfvn0+9xkbG4u0tDQMGzaMWx1WqxUVFRU4cuQIjh49iqqqKsP94m7KDGJmkHeUS5IkWCwWrul7D7S3wteWKdZaRzUHTktAav5bW0pX89/aSgbxDikzpbB52y1dr6pqq8rtXZEa5q0lt5QT6J0v2JG8QG+LgZVlwGhpsL2Vr9bKsnvwVvpauxemtXe07ebP7W1+fhU/xF2RHCoEgh9AiACAEAEAIQIAQgQAhAgACBEAECIAIEQAAH6mphMAuMeExSWY69Vfcfd7miaO+cLRxqmh5sGRtnLx2ooXND/i5V03iwVYrVaEhobi+vXr/ITOvUpF5zeSqG+q3Ne9B1Z/ZmYmnT9/nqqqqujIkSOcXKqzaFo683NbVwA2q0JCQrB8+XJER0ejqanJJ64eGBiIsrIybNiwASUlJQCAvn374he/+AXMZjOcTqfhGrPZDF3X8cYbbyAnJ8fnAGdGRgbGjh2LpqYmBAYG4vLly9iwYQOqq6uRkpKC7OxswwpRUlKCxMREzlV4r60Et332K4pCCQkJLZ62ISLKycmhxMREMplMfKaaTCaaNm0aORwOn/LXrl2jCRMmkNVq9SGTkGWZgoKC6KWXXiIioq1bt1Lfvn05qdTSpUv5US7vs/2jR4++U2ne7owjYQAoPT2dZ8C43W5qamoiTdMoPT3d5+gXu+bZZ58lXdepqamJn79744032iWkGD58OBUWFnKAsO8nT57MB57lHjocDkMW8r0EAL+ov2x5PnPmDK5duwaTyQRFUaCqKhRFQVJSko+yx5TGAwcO8NO07LqRI0ciLCys1SQNSZKQlpaGo0ePgogMJ34++ugj/P3vf4csyzCbzairq8Pq1atx5cqVr8XL83VMyW+bCUr+VAQZTax3OviePXt8qGDZ/wMDA+n48eOG1CkiovHjx7dIpcLq2LdvH82bN49z93n/JssyjRw5kmbNmkVDhgzp0ArW/JQuq5f91h6lizctjPf1nckRCH/mBrJBmDNnjs9gVlZW8rx9785g1/zpT3/ipExsz/7d737nk0DJro2IiKDz58+3yBmkKArXBzpC5oh2Utzbs2JaGmCWb9iROu94osjmVDHHjh3DzZs3ER4ezr8LCwvD4MGDUVpayg9QSpIEXdcRHByMIUOGGM4SAkBKSgrnGWSaO7s2PT0d5eXlKCgo8Dl8yU7kyrKMqKgojB8/HvHx8Vi9ejWqq6t5XezcnslkQkJCAh5//HEcOnQIO3fuhK7r6NGjBxYtWoTU1FQ4nU785S9/wTvvvGOwIrwPg6akpGDSpEm47777OF9QdXU19uzZg507d6KpqanNg6t3xRbAqGFZdq2maXxG//a3vzXMaDYjxo0bRxUVFVRUVMQzcRnT+ODBgw1l2bWvv/46/eY3v/FZIQIDA2nAgAH0xBNP0HvvvccJIdxuN/Xq1YuvFt26daPU1FR6/vnn6fTp09xi2Lp1KwGgsWPH0ueff26wTDRN4+TXjHYGXxJk79y5k4iIzp8/T2PGjKHw8HAaNmwYHTt2jIiITpw4QcnJyZ1lhfhxuflyMFavXs07jaV35+bmksVi4Xs/G9QtW7bQxo0baeXKlXywGGieeeYZwzIrSRLZbDY6fvy4waxjnbpgwQKqqKjwSeaoqKignj178nt8/vnneSaRd5r61q1bKTU1lQOisbGRNE0jh8NBHo+HXn31Vc48AoB++MMf0o0bN4iI6ObNm9S/f39Df0RHR3Ou4draWhozZkxngMD/HEHDhg3jqVdMEbxx4wbvIFbOYrFQeXk5jR07lhITE/lAMNB8/PHHBoUKXxIxXLhwwUDuxEBis9lo+vTp1NDQQG6329A2S1dTVZVsNhstXryYm6ts1fnss8/o8OHDtHDhQnrzzTf5isQA8etf/5o/a2pqKtXW1vIyu3btMhBhenMNsPsoLCykbt263b0rAPtYLBbOxuE9oNOnTzdQyP/gBz+ggoICCg0NpZCQELp8+bKBFKK2tpaTKzHFbsWKFfT222+3ShTRp08fniLmTS7BGLsYkB5++GFqbGzkqwQbpIyMDAJAXbp0oe3bt3NF9uLFi/Tggw8SAAoODubPx8CRlZVlACojgGDpbSzNbMmSJf5kB/E/R5CiKHA6ncjOzvZ5S1hycrLBhTxz5kycPXsWVVVVqK6u5hx6LBBkt9uRlpZmSM545JFHsGfPnlajfCw711vcbrdPRo7ZbOZ1MgXz8uXL2LFjBxRFQUNDA2bOnIn09HRkZGRg1KhRuHDhAgBg1qxZGDBggIGY0vvVN94JLQ0NDYZnTk9P9+sraOTOiMMDwIEDB3zSwEaMGAGLxQKXy4XQ0FAkJibigw8+4OX++c9/+tC5jxs3DsD/cwn06NEDEREROH78eKtpZS2RS7QVVfQGV2NjI7cQWJbRwYMH8dZbb6GsrIzzCEyYMMGHVPLWrVuGCCbLBGoee4iKiuJsov5wFvkdAGxQTp06haKiIkNQpn///ujfvz+ICCNGjED37t35oANAdnY2ysvLDSQQQ4YMQc+ePQEA48aNQ3l5OS5evHhb2La975UNsDe3gaZpiIyMRN++ffksZ7wELpcLXbp0QXBwMP8EBgYiMjLSkCNps9n4+xH8AQC1MwCgKArKyspw6tQpxMTEcFCYzWYkJSXh3LlzmDZtGg4cOICamho+mLdu3cL+/fsxe/ZsPgB9+vTBoEGDUFZWhvT0dHz66afc/ftNJ1q2BCh272wVCw4ORlBQkGEAZVnGkiVLMGPGDL61MKKLqKgo5OfnQ9d1BAQEIC8vj28L/ohKqp11HAsA/vWvf2HKlCl8z5NlGQkJCVAUBY888ggWLVrkQxmzZ88ezJ49mzuKVFVFSkoKDh48iPj4eCxdutTvXLvNVwm277OB9ng8+P3vf4/c3Fyf/d3hcBheauFNf3PXAoB5uw4dOgSHw4GAgABDHv3EiRNRVVWFf//733y/ZKA5duwYysvLERkZyTtq+PDhSEpKgtVqxYkTJzoVAC6XCw6Hw4cwUpblFt9EgnvxTCAb7EuXLuHkyZOG3/r164df/epXOHnyJEpKSgzn9xRFQWFhIY4ePYrmpBNLlizhbwjpzDN+lZWVqK6u9nnWmJgYzpDa2t7eGVHCTusp9roXZg2wjoqIiEBsbCx27drVKmXb3r17Dftu165dMWHCBOzevbvTDnky3aayshL5+fk+ZxYTEhIMZmVHSCjuiVPB2dnZcLlchr3x2rVrHBjeSzn7e9++fairq+PXqKqK8vJynD59+mst/19l1nWk7LvvvmtQAIkIo0ePRnR0NDRNg8lkMrxggrGlMTo9fwK40wDA9ID//Oc//DAGO5178OBB3Lhxw2dGMNu4qKgIubm5hte05eXlobCwsF0nSktspd6KZluzsT1gsf3+3XffRU5OjoEcOjo6Gr/85S+548mb4o5Ry02fPh2LFi3yK0VcpwGAvSmsqqoKx44d48zZRIQPP/ywVUZR9t3u3bu5JeDxeJCTkwNN09rtuKamJrjdbh4W1nUdmqYZFDdWjt2TdwiZve6mLd3G6XTiySefREVFBVRVha7rnCfxvffew4gRI9CjRw+Ehoaie/fueOihh7Bp0yasWLECb775pl9JotCZ59FYxG/atGk88nb9+nX+8qjWGMbxJf1aQ0MDv27EiBFtRtIURSGz2UwzZ85s8WBqeno6f5tnQEAAPfPMMy2Wmzx5MgUGBrbpq2fPlZiYSJ999pkhqsj+vXjxIp0/f56KioqosbGRTpw40eZz37YxwG1+b2BH5ObNm0hOTobD4cCuXbvw1ltvtevJq66uRmxsLKxWKz755BO8/PLLrc5Oti3MmDED8+bNQ0VFBa5evYrS0lIUFxejpKQECQkJuHLlCoqLi7F48WJMnjwZZWVluHr1KkpKSlBcXIzS0lIMGjQI/fr1w8WLF1FTU9Mql7CiKCgtLcX27dvR2NiIkJAQhISE8P0/PDwc3bp1Q2lpKTZs2IC5c+eiurra76+i/9aQRAUFBcFms6GmpqZDzOAA0KVLF9jtdjQ0NKCurq7d8mFhYXA4HHA6nYatwuPxwGazAQDq6+vRtWtXNDQ0wO12++QwyLKMkJAQ1NTU8DeDtscUDvz/Sy3j4uIQHR3NA2JlZWXIz89HY2Nju9RzdzUA/G3+dJQBvK20tK/SVntuaaYn3NM0ccwkauu1cP/rNR0x4TrK0f91jo83t0A6yocoeAKFiPRwIQIAQgQAhAgACBEAECIAIEQAQIgAgBABACECAEIEAIQIAAgRABAiACBEAECIAIAQAQAhAgBCBACECAAIEQAQIgAgRABAiACAEAEAIUb5P7q2McAxM0/sAAAAAElFTkSuQmCC";
+    const STATSWIRE_LOGO_URI = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAnc0lEQVR42u19d3QVZf7+M3NLKiWEkEYHCT2EUAKEoiChCQIicLAcigdxWXRx3VVWFtYjICh4Vsmx0mQFsUAoAeTQIk0imICUUBICBAhJSEi/uXfufL5//PZ9fzO3pSBrrr7POXNyc8s778x8nrd8qgSAICDwB4UsboGAIICAgCCAgIAggICAIICAgCCAgIAggICAIICAgCCAgIAggICAIICAgCCAgIAggICAIICAgCCAgIAggICAIICAgCCAgIAggICAIICAgCCAgIAggICAIICAgCCAgIAggICAIICAgCCAgIAggICAIICAgCCAgIAggICAIICAgCCAgIAggICAIICAgCCAgIAggICAIICAgCCAgIAggICAIICAgCCAgIAggICAIICAgCCAgIAggICAIICAgCCAgIAggICAFkZv7rwkSZAkib92BBHxQ0DApQwB8DrpkGUZkiTBbrfX6PsGgwEAoKqqIIOA984AsixzQWaCHRoaijZt2iAqKgr+/v6QJAmqqiI3NxdnzpxBTk4OLBaLjgyCCAL1ngBsScME1WAw8BG/R48emDJlCgYPHoyYmBiYzWZcv34d2dnZqKysRGBgIFq2bIlmzZqhsLAQKSkpSE5Oxvfff4979+498JKLEdAbl4ve2PeHDaqPhyzLJEkSASCDwUAAqF27drRp0yayWq3EkJSURAMHDiRZlnW/N5vNNGDAAEpKSuLfzc7OpsWLF1OTJk0IAG//93pIksSP3/N1PuBRvzvIBHvatGlUUFBAREQ2m41sNhstWLBA912DwcAP7fuLFi0iVVU5EY4dO0b+/v41Fg5JkkiWZTIYDNSvXz+vesDs/gUHB1N0dPQfgvi/GwIwQZ46dSoXXovFQkRE//nPf3RC7/hQmcAyAdi9ezepqkqKotDNmzcpICCgRsIgSRLvx3vvvUdnzpzRCVZ9nwFkWSaTyUSHDx+mzz77THdfxVGPCcAELDY2lkpLS8lut5OiKKSqKlmtVoqOjiZZlsloNNaIRD179iSr1UqqqtKZM2d4++4IwN5n7b/00ktERHT48GGvIICWuJ988gkRES1evFgQwJsIIEkS7dq1i4iICz8R0bVr12o8gmsf+GeffUZERKmpqTUSICb8Tz31FFVVVZGqqpScnFzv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";
 
-    const LOGOS = {
-      google: `<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#292D34"/><g transform="translate(8,8) scale(0.6667)"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></g></svg>`,
-      anthropic: `<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#d97757"/><path d="M27.8 13h5.1l8.6 22h-5.3l-1.8-4.8h-8.5l-1.8 4.8H19l8.8-22zm-4.1 13.2h5.9L26.7 18l-3 8.2zM14.2 13h5.2l8.6 22h-5.3l-5.9-15.6L10.9 35H5.6l8.6-22z" fill="#141413"/></svg>`,
-      openai: `<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#10a37f"/><g transform="translate(8,8) scale(1.3333)" fill="#ffffff"><path d="M22.282 9.821a5.985 5.985 0 0 0-.516-4.91 6.046 6.046 0 0 0-6.51-2.9A6.065 6.065 0 0 0 4.981 4.18a5.985 5.985 0 0 0-3.998 2.9 6.046 6.046 0 0 0 .743 7.097 5.98 5.98 0 0 0 .51 4.911 6.051 6.051 0 0 0 6.515 2.9A5.985 5.985 0 0 0 13.26 24a6.056 6.056 0 0 0 5.772-4.206 5.99 5.99 0 0 0 3.997-2.9 6.056 6.056 0 0 0-.747-7.073zM13.26 22.43a4.476 4.476 0 0 1-2.876-1.04l.141-.081 4.779-2.758a.795.795 0 0 0 .392-.681v-6.737l2.02 1.168a.071.071 0 0 1 .038.052v5.583a4.504 4.504 0 0 1-4.494 4.494zM3.6 18.304a4.47 4.47 0 0 1-.535-3.014l.142.085 4.783 2.759a.771.771 0 0 0 .78 0l5.843-3.369v2.332a.08.08 0 0 1-.033.062L9.74 19.95a4.5 4.5 0 0 1-6.14-1.646zM2.34 7.896a4.485 4.485 0 0 1 2.366-1.973V11.6a.766.766 0 0 0 .388.676l5.815 3.355-2.02 1.168a.076.076 0 0 1-.071 0l-4.83-2.786A4.504 4.504 0 0 1 2.34 7.872zm16.597 3.855l-5.833-3.387L15.119 7.2a.076.076 0 0 1 .071 0l4.83 2.791a4.494 4.494 0 0 1-.676 8.105v-5.678a.79.79 0 0 0-.407-.667zm2.01-3.023l-.141-.085-4.774-2.782a.776.776 0 0 0-.785 0L9.409 9.23V6.897a.066.066 0 0 1 .028-.061l4.83-2.787a4.5 4.5 0 0 1 6.68 4.66zm-12.64 4.135l-2.02-1.164a.08.08 0 0 1-.038-.057V6.075a4.5 4.5 0 0 1 7.375-3.453l-.142.08L8.704 5.46a.795.795 0 0 0-.393.681zm1.097-2.365l2.602-1.5 2.607 1.5v2.999l-2.597 1.5-2.607-1.5z"/></g></svg>`,
-      microsoft: `<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#292D34"/><rect x="11" y="11" width="12" height="12" fill="#F25022"/><rect x="25" y="11" width="12" height="12" fill="#7FBA00"/><rect x="11" y="25" width="12" height="12" fill="#00A4EF"/><rect x="25" y="25" width="12" height="12" fill="#FFB900"/></svg>`,
+    const PROVIDER_META = {
+      google:     { color: "#eab308", name: "Google",      mention: "@Google" },
+      openai:     { color: "#10b981", name: "OpenAI",      mention: "@OpenAI" },
+      anthropic:  { color: "#f97316", name: "Anthropic",   mention: "@Anthropic" },
+      qwen:       { color: "#a855f7", name: "Qwen",        mention: "@Qwen" },
+      minimax:    { color: "#f43f5e", name: "MiniMax",     mention: "@MiniMax" },
+      zai:        { color: "#22e55e", name: "Z.ai",        mention: "@Z.ai" },
+      deepseek:   { color: "#38bdf8", name: "DeepSeek",    mention: "@DeepSeek" },
+      xai:        { color: "#e2e8f0", name: "xAI",         mention: "@xAI" },
+      meta:       { color: "#3b82f6", name: "Meta",        mention: "@Meta" },
+      mistral:    { color: "#fa520f", name: "Mistral",     mention: "@Mistral" },
+      nvidia:     { color: "#84cc16", name: "NVIDIA",      mention: "@NVIDIA" },
+      microsoft:  { color: "#38bdf8", name: "Microsoft",   mention: "@Microsoft" },
+      azure:      { color: "#38bdf8", name: "Azure",       mention: "@Azure" },
+      kimi:       { color: "#6366f1", name: "Moonshot",    mention: "@Kimi" },
+      amazon:     { color: "#f59e0b", name: "Amazon",      mention: "@Amazon" },
+      openrouter: { color: "#a3e635", name: "OpenRouter",  mention: "@OpenRouter" },
+      cohere:     { color: "#34d399", name: "Cohere",      mention: "@Cohere" },
+      perplexity: { color: "#38bdf8", name: "Perplexity",  mention: "@Perplexity" },
+      opensource: { color: "#34d399", name: "Open-Weight", mention: "@OpenSource" },
     };
-    const BADGES = {
-      kimi: ["#06b6d4", "K"], minimax: ["#ec4899", "MM"], zai: ["#6366f1", "GLM"], nvidia: ["#76b900", "NV"],
-      xai: ["#18181b", "xAI"], qwen: ["#7c3aed", "QW"], deepseek: ["#0284c7", "DS"], meta: ["#0668E1", "∞"],
-      mistral: ["#FA520F", "M"], cursor: ["#2563eb", "CU"], perplexity: ["#0ea5e9", "PX"],
-      thinkingmachines: ["#8b5cf6", "TML"], microsoft: ["#0078d4", "MS"], azure: ["#0078d4", "AZ"],
-      multi: ["#6366f1", "AI"],
+
+    const FLOATING_LOGOS = {
+      google_spark: `<svg viewBox="0 0 64 64" fill="none"><defs><radialGradient id="gs1" cx="72%" cy="48%" r="65%"><stop offset="0%" stop-color="#4285F4"/><stop offset="55%" stop-color="#34A853"/><stop offset="100%" stop-color="#FBBC05"/></radialGradient><linearGradient id="gs2" x1="50%" y1="0%" x2="50%" y2="100%"><stop offset="0%" stop-color="#EA4335"/><stop offset="45%" stop-color="#4285F4" stop-opacity="0.3"/><stop offset="100%" stop-color="#34A853"/></linearGradient></defs><path d="M32 3 C34 21 43 30 61 32 C43 34 34 43 32 61 C30 43 21 34 3 32 C21 30 30 21 32 3 Z" fill="url(#gs1)"/><path d="M32 3 C34 21 43 30 61 32 C43 34 34 43 32 61 C30 43 21 34 3 32 C21 30 30 21 32 3 Z" fill="url(#gs2)" opacity="0.65"/></svg>`,
+      google: `<svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`,
+      openai: `<svg viewBox="0 0 24 24" fill="#ffffff"><path d="M22.282 9.821a5.985 5.985 0 0 0-.516-4.91 6.046 6.046 0 0 0-6.51-2.9A6.065 6.065 0 0 0 4.981 4.18a5.985 5.985 0 0 0-3.998 2.9 6.046 6.046 0 0 0 .743 7.097 5.98 5.98 0 0 0 .51 4.911 6.051 6.051 0 0 0 6.515 2.9A5.985 5.985 0 0 0 13.26 24a6.056 6.056 0 0 0 5.772-4.206 5.99 5.99 0 0 0 3.997-2.9 6.056 6.056 0 0 0-.747-7.073zM13.26 22.43a4.476 4.476 0 0 1-2.876-1.04l.141-.081 4.779-2.758a.795.795 0 0 0 .392-.681v-6.737l2.02 1.168a.071.071 0 0 1 .038.052v5.583a4.504 4.504 0 0 1-4.494 4.494zM3.6 18.304a4.47 4.47 0 0 1-.535-3.014l.142.085 4.783 2.759a.771.771 0 0 0 .78 0l5.843-3.369v2.332a.08.08 0 0 1-.033.062L9.74 19.95a4.5 4.5 0 0 1-6.14-1.646zM2.34 7.896a4.485 4.485 0 0 1 2.366-1.973V11.6a.766.766 0 0 0 .388.676l5.815 3.355-2.02 1.168a.076.076 0 0 1-.071 0l-4.83-2.786A4.504 4.504 0 0 1 2.34 7.872zm16.597 3.855l-5.833-3.387L15.119 7.2a.076.076 0 0 1 .071 0l4.83 2.791a4.494 4.494 0 0 1-.676 8.105v-5.678a.79.79 0 0 0-.407-.667zm2.01-3.023l-.141-.085-4.774-2.782a.776.776 0 0 0-.785 0L9.409 9.23V6.897a.066.066 0 0 1 .028-.061l4.83-2.787a4.5 4.5 0 0 1 6.68 4.66zm-12.64 4.135l-2.02-1.164a.08.08 0 0 1-.038-.057V6.075a4.5 4.5 0 0 1 7.375-3.453l-.142.08L8.704 5.46a.795.795 0 0 0-.393.681zm1.097-2.365l2.602-1.5 2.607 1.5v2.999l-2.597 1.5-2.607-1.5z"/></svg>`,
+      minimax: `<svg viewBox="0 0 64 64" fill="none"><defs><linearGradient id="mmg" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#ec2486"/><stop offset="50%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#f9732a"/></linearGradient></defs><path d="M7 31 V40 A5 5 0 0 0 17 40 V22 A5 5 0 0 1 27 22 V46 A5 5 0 0 0 37 46 V15 A5 5 0 0 1 47 15 V43 A5 5 0 0 0 57 43 V25" stroke="url(#mmg)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      anthropic: `<svg viewBox="0 0 48 48"><path d="M27.8 11h5.3l9.2 26h-5.6l-1.9-5.6h-9l-1.9 5.6h-5.5l9.4-26zm-4.4 15.6h6.4L26.6 17l-3.2 9.6zM13.6 11h5.5l9.2 26h-5.6l-6.3-18.4L10 37H4.4l9.2-26z" fill="#e57e56"/></svg>`,
+      qwen: `<svg viewBox="0 0 64 64"><g fill="#a855f7"><polygon points="32,4 38,20 26,20"/><polygon points="56,18 44,29 38,19" fill="#7c5cff"/><polygon points="56,46 38,45 44,35"/><polygon points="32,60 26,44 38,44" fill="#7c5cff"/><polygon points="8,46 20,35 26,45"/><polygon points="8,18 26,19 20,29" fill="#7c5cff"/></g></svg>`,
+      zai: `<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#0a0b0e" stroke="#3c4048" stroke-width="2"/><path d="M11 12h25l-3 6H11v-6zm19 5h7L18 36h-7l19-19zm-15 13h22v6H12l3-6z" fill="#ffffff"/></svg>`,
+      mistral: `<svg viewBox="0 0 56 44"><rect x="0" y="0" width="8" height="8" fill="#ffd800"/><rect x="8" y="0" width="8" height="8" fill="#ffd800"/><rect x="40" y="0" width="8" height="8" fill="#ffd800"/><rect x="48" y="0" width="8" height="8" fill="#ffd800"/><rect x="0" y="9" width="24" height="8" fill="#ffaf00"/><rect x="32" y="9" width="24" height="8" fill="#ffaf00"/><rect x="0" y="18" width="56" height="8" fill="#ff8205"/><rect x="0" y="27" width="16" height="8" fill="#fa520f"/><rect x="24" y="27" width="8" height="8" fill="#fa520f"/><rect x="40" y="27" width="16" height="8" fill="#fa520f"/><rect x="0" y="36" width="16" height="8" fill="#e10500"/><rect x="40" y="36" width="16" height="8" fill="#e10500"/></svg>`,
+      microsoft: `<svg viewBox="0 0 48 48"><rect x="4" y="4" width="19" height="19" fill="#F25022"/><rect x="25" y="4" width="19" height="19" fill="#7FBA00"/><rect x="4" y="25" width="19" height="19" fill="#00A4EF"/><rect x="25" y="25" width="19" height="19" fill="#FFB900"/></svg>`,
+      azure: `<svg viewBox="0 0 48 48"><rect x="4" y="4" width="19" height="19" fill="#F25022"/><rect x="25" y="4" width="19" height="19" fill="#7FBA00"/><rect x="4" y="25" width="19" height="19" fill="#00A4EF"/><rect x="25" y="25" width="19" height="19" fill="#FFB900"/></svg>`,
+      xai: `<svg viewBox="0 0 48 48"><polygon points="8,8 17,8 40,40 31,40" fill="#ffffff"/><polygon points="34,8 41,8 27,25 21,25" fill="#ffffff"/><polygon points="20,26 26,26 14,40 8,40" fill="#cbd5e1"/></svg>`,
+      meta: `<svg viewBox="0 0 64 44" fill="none"><path d="M16 34 C7 34 5 24 9 16 C13 9 21 9 28 19 L36 30 C42 38 51 37 55 29 C59 21 57 10 48 10 C41 10 35 17 32 22 C28 28 23 34 16 34 Z" stroke="#3b82f6" stroke-width="6.5" stroke-linecap="round"/></svg>`,
     };
-    function logoSvg(slug, name) {
-      if (LOGOS[slug]) return LOGOS[slug];
-      const [bg, txt] = BADGES[slug] || ["#3b82f6", (name || "AI").replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase() || "AI"];
-      const fs = txt.length > 2 ? 15 : 19;
-      return `<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="${bg}"/><text x="24" y="31" text-anchor="middle" fill="#ffffff" font-size="${fs}" font-weight="800" font-family="Inter, Segoe UI, Arial, sans-serif">${escapeHtml(txt)}</text></svg>`;
+
+    function providerColor(slug, fallback) {
+      return PROVIDER_META[slug]?.color || fallback || "#5865f2";
+    }
+    function providerDisplay(slug, rawName) {
+      if (PROVIDER_META[slug]) return PROVIDER_META[slug].name;
+      return String(rawName || slug || "AI").replace(/\s*·.*/, "").trim() || "AI";
+    }
+    function providerMention(slug, rawName) {
+      if (PROVIDER_META[slug]) return PROVIDER_META[slug].mention;
+      const clean = providerDisplay(slug, rawName).replace(/[^A-Za-z0-9._-]/g, "");
+      return "@" + (clean || "Models");
+    }
+    function hexToRgba(hex, alpha) {
+      const c = String(hex || "#5865f2").replace("#", "");
+      if (c.length !== 6) return `rgba(88, 101, 242, ${alpha})`;
+      const r = parseInt(c.slice(0, 2), 16), g = parseInt(c.slice(2, 4), 16), b = parseInt(c.slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+    function logoSvgForStory(slug, name, title, models) {
+      const s = String(slug || "").toLowerCase();
+      if (s === "google") {
+        const hay = `${title || ""} ${(models || []).map(m => m.id || "").join(" ")}`.toLowerCase();
+        return hay.includes("gemini") || hay.includes("live") ? FLOATING_LOGOS.google_spark : FLOATING_LOGOS.google;
+      }
+      if (FLOATING_LOGOS[s]) return FLOATING_LOGOS[s];
+      const col = providerColor(s, "#5865f2");
+      const txt = (name || s || "AI").replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase() || "AI";
+      return `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="${hexToRgba(col, 0.14)}" stroke="${col}" stroke-width="3.5"/><text x="32" y="39" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="800" font-family="Inter, Segoe UI, Arial, sans-serif">${escapeHtml(txt)}</text></svg>`;
     }
 
     function escapeHtml(s) {
@@ -329,20 +561,36 @@
     function toast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg; t.style.display = "block";
-      clearTimeout(toast._t); toast._t = setTimeout(() => { t.style.display = "none"; }, 2600);
+      clearTimeout(toast._t); toast._t = setTimeout(() => { t.style.display = "none"; }, 2400);
     }
+    function copyModelId(id) {
+      navigator.clipboard.writeText(id).then(() => toast(`Copied ${id}`), () => toast("Clipboard blocked"));
+    }
+
     const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     function fmtUTC(iso, withYear) {
       const d = new Date(iso);
       if (isNaN(d)) return "";
       const p = n => String(n).padStart(2, "0");
       return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}${withYear ? " " + d.getUTCFullYear() : ""} · ${p(d.getUTCHours())}:${p(d.getUTCMinutes())} UTC`;
     }
+    function fmtTimeOnly(iso) {
+      const d = new Date(iso);
+      if (isNaN(d)) return "";
+      const p = n => String(n).padStart(2, "0");
+      return `${p(d.getUTCHours())}:${p(d.getUTCMinutes())} UTC`;
+    }
+    function fmtDayHeading(tsMs) {
+      const d = new Date(tsMs);
+      if (isNaN(d)) return "";
+      return `${d.getUTCDate()} ${MONTHS_LONG[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+    }
     function ago(iso) {
       const m = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000));
-      if (m < 60) return m <= 1 ? "just now" : `${m} min ago`;
-      if (m < 48 * 60) return `${Math.round(m / 60)} h ago`;
-      return `${Math.round(m / 1440)} d ago`;
+      if (m < 60) return m <= 1 ? "just now" : `${m}m ago`;
+      if (m < 48 * 60) return `${Math.round(m / 60)}h ago`;
+      return `${Math.round(m / 1440)}d ago`;
     }
     function activityTime(s) {
       const detected = Date.parse(s.detected_at) || 0;
@@ -362,11 +610,10 @@
       leak: "LEAK",
       release: "NEW MODEL",
       open: "OPEN WEIGHTS",
-      registry: "REGISTRY UPDATE",
-      unverified: "UNVERIFIED",
+      registry: "REGISTRY",
+      unverified: "EARLY SIGNAL",
     };
 
-    // Older feeds (before story grouping) only have cards: show one story per card
     function storiesFromFeed(feed) {
       if (Array.isArray(feed.stories)) return feed.stories.filter(s => {
         if (String(s.id || "").startsWith("story-ct-")) return false;
@@ -378,7 +625,7 @@
       });
       return (feed.cards || []).filter(c => c.scanner !== "cert-transparency" && c.scanner !== "cert-transparency-snapshot" && c.category !== "subdomain-ct").map(c => ({
         id: "story-" + c.id, kind: "leak", open_weights: c.category === "open-source", title: c.title,
-        provider_slug: c.provider_slug, provider_name: "", detected_at: c.detected_at, updated_at: c.detected_at,
+        provider_slug: c.provider_slug, provider_name: c.provider_name || "", detected_at: c.detected_at, updated_at: c.detected_at,
         first_source: (c.header || "").split(" · ")[0], lead: "", codenames: c.codenames || [],
         models: (c.models || []).map(m => ({ id: m.id, name: m.name })), source_count: 1,
         sources: [{ label: (c.header || "").split(" · ")[0], detected_at: c.detected_at, url: (c.links || [])[0]?.url || "" }],
@@ -390,22 +637,24 @@
       try { const raw = localStorage.getItem(SEEN_KEY); return raw ? new Set(JSON.parse(raw)) : null; } catch { return null; }
     }
     function saveSeen(set) { try { localStorage.setItem(SEEN_KEY, JSON.stringify([...set])); } catch {} }
-    function markAllRead() { saveSeen(new Set(STORIES.map(s => s.id))); render(); toast("All stories marked as read"); }
+    function markAllRead() { saveSeen(new Set(STORIES.map(s => s.id))); render(); toast("All alerts marked read"); }
+
+    function toggleLayout() {
+      GRID_MODE = !GRID_MODE;
+      document.getElementById("feed").classList.toggle("grid-mode", GRID_MODE);
+      document.getElementById("layout-btn").textContent = GRID_MODE ? "⊞ Grid" : "▤ Stream";
+    }
+
+    function filterProvider(provName) {
+      const sel = document.getElementById("provider");
+      sel.value = sel.value === provName ? "" : provName;
+      renderPingBar();
+      render();
+    }
 
     function evidenceFor(s) {
       const cardIds = new Set(s.card_ids || [s.id.replace(/^story-/, "")]);
       return (FEED.cards || []).filter(card => cardIds.has(card.id));
-    }
-    function timingFor(story) {
-      const evidence = evidenceFor(story);
-      const first = read => evidence.map(card => Date.parse(read(card))).filter(Number.isFinite).sort((a, b) => a - b)[0];
-      const published = first(card => card.intelligence ? card.first_seen : card.source_published_at);
-      const modified = first(card => card.artifact_modified_at);
-      const observed = first(card => card.observed_at || card.tracker_observed_at);
-      const delivered = Date.parse(story.discord_alerted_at) || first(card => card.discord_alerted_at);
-      return [
-        ["Source build", published], ["Artifact modified", modified], ["Observed", observed], ["Discord delivered", delivered],
-      ].filter(([, value]) => Number.isFinite(value)).map(([label, value]) => `${label} ${fmtUTC(value, true)}`);
     }
     function modelsFor(s) {
       const originals = evidenceFor(s).flatMap(card => card.models || []);
@@ -414,14 +663,6 @@
         return labeled || model;
       });
     }
-    function formatPricingText(raw) {
-      return "";
-    }
-    function fmtIsoShort(iso) {
-      const d = new Date(iso);
-      if (isNaN(d)) return "";
-      return d.toISOString().replace(/\.\d+Z$/, "Z");
-    }
     function extractMintedTs(s) {
       for (const c of evidenceFor(s)) {
         const m = String(c.build_transition || "").match(/DB minted\s+([0-9-]+ [0-9:]+ UTC)/i);
@@ -429,39 +670,21 @@
       }
       return "";
     }
-    function modelBulletRows(models, story) {
-      const sp = formatPricingText(story.pricing);
-      const minted = extractMintedTs(story);
-      const tsLabel = minted ? "minted" : (story.kind === "registry" ? "detected" : "spotted");
-      const tsVal = minted || fmtIsoShort(story.detected_at);
-      const isCkpt = models.some(m => m && m.uuid);
-      if (isCkpt) {
-        const rows = [];
-        const first = models[0] || {};
-        if (first.org || first.arena_provider) {
-          const orgStr = first.org || "unknown";
-          const provStr = first.arena_provider || "unknown";
-          rows.push(`<li><span class="dot-bullet">•</span><span class="ts-inline">org <code class="chip mono">${escapeHtml(orgStr)}</code> · provider <code class="chip ts mono">${escapeHtml(provStr)}</code></span></li>`);
-        }
-        models.forEach((m, idx) => {
-          if (!m.uuid) return;
-          const lbl = models.length > 1 ? `ckpt ${String.fromCharCode(65 + idx)} ` : "new uuid ";
-          const mintChip = m.minted_at ? `<span class="ts-inline">· minted <code class="chip ts mono">${escapeHtml(m.minted_at)}</code></span>` : "";
-          rows.push(`<li><span class="dot-bullet">•</span><span class="ts-inline">${lbl}<code class="chip uuid mono">${escapeHtml(m.uuid)}</code></span>${mintChip}</li>`);
-        });
-        if (first.prev_uuid) {
-          const prevMint = first.prev_minted_at ? `<span class="ts-inline">· minted <code class="chip ts mono">${escapeHtml(first.prev_minted_at)}</code></span>` : "";
-          rows.push(`<li><span class="dot-bullet">•</span><span class="ts-inline">prev uuid <code class="chip ts uuid mono">${escapeHtml(first.prev_uuid)}</code></span>${prevMint}</li>`);
-        }
-        return rows.join("");
-      }
-      return models.map((model, i) => {
-        const rawId = String(model.id || "");
-        const id = (rawId.startsWith("org:") || rawId.includes(" · ")) ? String(model.name || rawId) : rawId.replace(/^(?:chatgpt|openai|anthropic|google|vertex_ai|bedrock|azure|dashscope)\//i, "");
-        const relDate = String(model.released_on || "").trim();
-        const relChip = relDate ? `<span class="ts-inline">· released <code class="chip ts mono">${escapeHtml(relDate)}</code></span>` : "";
-        const tsChip = i === 0 && tsVal ? `<span class="ts-inline">· ${tsLabel} <code class="chip ts mono">${escapeHtml(tsVal)}</code></span>` : "";
-        return `<li><span class="dot-bullet">•</span><code class="chip mono">${escapeHtml(id)}</code>${relChip}${tsChip}</li>`;
+    function dropHeadline(s, models, isCkpt) {
+      const disp = providerDisplay(s.provider_slug, s.provider_name);
+      if (isCkpt) return `New ${disp} Checkpoint`;
+      const noun = models.length > 1 ? "Models" : "Model";
+      return `New ${disp} ${noun}`;
+    }
+
+    function modelRowsHtml(models) {
+      return models.map(m => {
+        const rawId = String(m.id || "");
+        const displayId = (rawId.startsWith("org:") || rawId.includes(" · "))
+          ? String(m.name || rawId)
+          : rawId.replace(/^(?:chatgpt|openai|anthropic|google|vertex_ai|bedrock|azure|dashscope)\//i, "");
+        const rel = m.released_on ? `<span class="m-meta">· ${escapeHtml(m.released_on)}</span>` : "";
+        return `<li><span class="m-dot">•</span><span class="m-id" title="Click to copy model ID" onclick="copyModelId(${escapeHtml(JSON.stringify(displayId))})">${escapeHtml(displayId)}</span>${rel}</li>`;
       }).join("");
     }
 
@@ -469,75 +692,137 @@
       const stage = stageOf(s);
       const models = modelsFor(s);
       const isCkpt = models.some(m => m && m.uuid);
-      const ids = `<ul class="embed-list">${modelBulletRows(models.slice(0, 6), s)}</ul>`;
-      const moreIds = models.length > 6 ? `<details><summary>+${models.length - 6} more models</summary><ul class="embed-list">${modelBulletRows(models.slice(6), s)}</ul></details>` : "";
+      const slug = String(s.provider_slug || "opensource").toLowerCase();
+      const accent = providerColor(slug, s.accent_color);
+      const mention = providerMention(slug, s.provider_name);
+      const headline = dropHeadline(s, models, isCkpt);
+      const isUnread = seen ? !seen.has(s.id) : false;
+
       const srcs = s.sources || [];
       const primaryUrl = safeUrl((srcs[0] && srcs[0].url) || ((evidenceFor(s)[0]?.links || [])[0]?.url) || "");
-      const headerLabel = (s.kind === "registry" || !s.provider_name)
-        ? [s.title, s.first_source].filter(Boolean).join(" · ")
-        : (s.provider_name === "AI Model Identifiers" || s.provider_slug === "multi")
-          ? [s.provider_name, s.first_source].filter(Boolean).join(" · ")
-          : [`${s.provider_name} models`, s.first_source].filter(Boolean).join(" · ");
-      const headerEl = primaryUrl
-        ? `<a href="${escapeHtml(primaryUrl)}" target="_blank" rel="noopener">${escapeHtml(headerLabel)}</a>`
-        : `<span>${escapeHtml(headerLabel)}</span>`;
-      const logo = logoSvg(s.provider_slug, s.provider_name);
-      const timing = timingFor(s);
-      const badgeWord = stage === "registry" ? "UPDATE" : (stage === "unverified" ? "ALERT" : (isCkpt ? "CHECKPOINT" : "NEW"));
-      const badgeClass = stage === "registry" ? "new-badge registry" : (stage === "unverified" ? "new-badge unverified" : "new-badge");
-      const countText = isCkpt
-        ? `${models.length || 1} ${(models.length || 1) === 1 ? "checkpoint" : "checkpoints"}`
-        : (stage === "registry"
-          ? `${models.length || 1} ${(models.length || 1) === 1 ? "entry" : "entries"} detected`
-          : (stage === "unverified" ? `${models.length || 1} unverified` : `${models.length || 1} new`));
-      const pillClass = stage === "leak" ? "leak" : (stage === "registry" ? "registry" : (stage === "unverified" ? "unverified" : "release"));
-      const ckptSlot = isCkpt ? (models[0]?.host_slot || s.title || "") : "";
-      const sectionHead = isCkpt
-        ? `New checkpoint detected${ckptSlot ? ": " + escapeHtml(ckptSlot) : ""}`
-        : (stage === "registry"
-          ? "Existing models newly added to LiteLLM"
-          : (stage === "unverified" ? "Unverified model identifiers" : "New models"));
-      const relSummary = (stage === "registry" && s.released_on)
-        ? `<span>·</span><span class="ts-inline">First released <code class="chip ts mono">${escapeHtml(s.released_on)}</code></span>`
-        : "";
+      const headlineEl = primaryUrl
+        ? `<a href="${escapeHtml(primaryUrl)}" target="_blank" rel="noopener">${escapeHtml(headline)}</a>`
+        : escapeHtml(headline);
+
+      const srcLabel = s.first_source || srcs[0]?.label || "Live Tracker";
+      const srcEl = primaryUrl
+        ? `<a class="src-pill" href="${escapeHtml(primaryUrl)}" target="_blank" rel="noopener">${escapeHtml(srcLabel)} ↗</a>`
+        : `<span class="src-pill">${escapeHtml(srcLabel)}</span>`;
+
+      const minted = extractMintedTs(s);
+      const tsStr = fmtUTC(s.updated_at || s.detected_at, true);
+      const relAgo = ago(s.updated_at || s.detected_at);
+
+      let bodyHtml = "";
+      if (isCkpt) {
+        const first = models[0] || {};
+        const lines = [];
+        if (first.host_slot || s.title) lines.push(`<div><b>${escapeHtml(first.host_slot || s.title)}</b></div>`);
+        if (first.org) lines.push(`<div>Organization: <b>${escapeHtml(first.org)}</b>${first.arena_provider ? ` · Provider: <span class="ckpt-code">${escapeHtml(first.arena_provider)}</span>` : ""}</div>`);
+        models.forEach((m, i) => {
+          if (!m.uuid) return;
+          const lbl = models.length > 1 ? `Checkpoint ${String.fromCharCode(65 + i)} UUID` : "Model UUID";
+          lines.push(`<div>${lbl}: <span class="ckpt-code">${escapeHtml(m.uuid)}</span>${m.minted_at ? ` · Minted <span class="ckpt-code">${escapeHtml(m.minted_at)}</span>` : ""}</div>`);
+        });
+        if (first.prev_uuid) lines.push(`<div>Previous UUID: <span class="ckpt-code">${escapeHtml(first.prev_uuid)}</span></div>`);
+        bodyHtml = `<div class="ckpt-quote">${lines.join("")}</div>`;
+      } else {
+        const shown = models.slice(0, 8);
+        const rest = models.slice(8);
+        const cls = shown.length >= 5 ? "model-list two-col" : "model-list";
+        bodyHtml = `<ul class="${cls}">${modelRowsHtml(shown)}</ul>`;
+        if (rest.length) {
+          bodyHtml += `<details class="more-models"><summary>+${rest.length} more model IDs</summary><ul class="model-list two-col" style="margin-top:6px;">${modelRowsHtml(rest)}</ul></details>`;
+        }
+      }
+
+      const noteParts = [];
+      if (s.title && !models.some(m => String(m.id || "").toLowerCase() === s.title.toLowerCase()) && !headline.toLowerCase().includes(s.title.toLowerCase())) {
+        noteParts.push(s.title);
+      }
+      if (s.pricing) noteParts.push(`Pricing: ${s.pricing}`);
+      if (minted && !isCkpt) noteParts.push(`DB minted ${minted}`);
+      if ((s.codenames || []).length) noteParts.push(`Codename: ${s.codenames.join(", ")}`);
+      const noteHtml = noteParts.length ? `<div class="embed-note">${escapeHtml(noteParts.join(" · "))}</div>` : "";
+
+      const logo = logoSvgForStory(slug, s.provider_name, s.title, models);
+      const provFilterName = s.provider_name || "Other";
+
       return `
-        <article class="story ${stage}">
-          <div class="embed-body">
-            <div class="embed-main">
-              <div class="embed-author">
-                <span class="author-icon">${logo}</span>
-                ${headerEl}
-              </div>
-              ${s.title && !headerLabel.startsWith(s.title) ? `<h2 class="story-title">${escapeHtml(s.title)}</h2>` : ""}
-              <div class="embed-counts">
-                <span class="${badgeClass}">${badgeWord}</span>
-                <span>${countText}</span>
-                <span>·</span>
-                <span class="stage-pill ${pillClass}">${STAGE_LABEL[stage]}</span>
-                ${relSummary}
-              </div>
-              <div class="section-head">${sectionHead}</div>
-              ${ids}${moreIds}
-              ${timing.length ? `<div class="story-timing">${escapeHtml(timing.join(" | "))}</div>` : ""}
+        <article class="alert-msg${isUnread ? " unread" : ""}">
+          <div class="bot-avatar"><img src="${STATSWIRE_LOGO_URI}" alt="ModelPulse" /></div>
+          <div class="alert-col">
+            <div class="bot-head">
+              <span class="bot-name">ModelPulse Tracker</span>
+              <span class="app-tag">APP</span>
+              <span class="bot-time" title="${escapeHtml(tsStr)}">${escapeHtml(fmtTimeOnly(s.updated_at || s.detected_at))} · ${escapeHtml(relAgo)}</span>
+              ${isUnread ? '<span class="unread-dot" title="Unread alert"></span>' : ""}
             </div>
-          </div>
-          <div class="foot">
-            <div class="credit-line"><img class="sw-badge" src="${STATSWIRE_LOGO_URI}" alt="StatsWire" /><span>Developed by <a class="watermark-link" href="https://x.com/StatsWire" target="_blank" rel="noopener">@StatsWire</a> on X</span></div>
-            <div class="foot-right">
-              <div class="actions">
-                <button class="btn btn-sm" onclick="copyText(STORIES_VIEW[${idx}])">Copy X text</button>
-                <button class="btn btn-sm btn-primary" onclick="openShare(${idx})">Share image</button>
+            <div class="ping-line">
+              <button class="mention-pill" style="background:${hexToRgba(accent, 0.18)};color:${accent};" onclick="filterProvider(${escapeHtml(JSON.stringify(provFilterName))})">${escapeHtml(mention)}</button>
+              <span class="ping-dash">—</span>
+              <span>${escapeHtml(headline)}</span>
+            </div>
+            <div class="embed-card" style="--accent:${accent};">
+              <div class="embed-top">
+                <div class="embed-left">
+                  <h2 class="embed-headline">${headlineEl}</h2>
+                  <div class="disc-row">
+                    <span class="disc-label">Discovered:</span>
+                    <span class="ts-pill">${escapeHtml(tsStr)}</span>
+                    ${srcEl}
+                    <span class="kind-tag ${stage}">${STAGE_LABEL[stage] || "NEW"}</span>
+                  </div>
+                  ${bodyHtml}
+                  ${noteHtml}
+                </div>
+                <div class="embed-logo">${logo}</div>
+              </div>
+              <div class="embed-foot">
+                <div class="credit">
+                  <img src="${STATSWIRE_LOGO_URI}" alt="StatsWire" />
+                  <span>Developed by <a href="https://x.com/StatsWire" target="_blank" rel="noopener">@StatsWire</a> on X</span>
+                </div>
+                <div class="card-actions">
+                  <button class="btn btn-sm" onclick="copyText(STORIES_VIEW[${idx}])">Copy X text</button>
+                  <button class="btn btn-sm btn-blurple" onclick="openShare(${idx})">Share alert card</button>
+                </div>
               </div>
             </div>
           </div>
         </article>`;
     }
 
-    let STORIES_VIEW = [];
+    function renderPingBar() {
+      const counts = {};
+      const slugs = {};
+      STORIES.forEach(s => {
+        const p = s.provider_name || "Other";
+        counts[p] = (counts[p] || 0) + 1;
+        if (!slugs[p]) slugs[p] = String(s.provider_slug || "").toLowerCase();
+      });
+      const activeProv = document.getElementById("provider").value;
+      const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 10);
+      const chips = [
+        `<button class="ping-chip${!activeProv ? " active" : ""}" onclick="filterProvider('')">@All <span class="cnt">${STORIES.length}</span></button>`,
+        ...top.map(([p, n]) => {
+          const slug = slugs[p];
+          const col = providerColor(slug);
+          const mention = providerMention(slug, p);
+          const isAct = activeProv === p;
+          const sty = isAct
+            ? `background:${hexToRgba(col, 0.24)};border-color:${hexToRgba(col, 0.65)};color:${col};`
+            : `color:${col};`;
+          return `<button class="ping-chip${isAct ? " active" : ""}" style="${sty}" onclick="filterProvider(${escapeHtml(JSON.stringify(p))})">${escapeHtml(mention)} <span class="cnt">${n}</span></button>`;
+        }),
+      ];
+      document.getElementById("ping-bar").innerHTML = chips.join("");
+    }
+
     function render() {
       const now = Date.now();
       let seen = getSeen();
-      if (!seen && STORIES.length) {  // first visit: only the last 24h counts as unread
+      if (!seen && STORIES.length) {
         seen = new Set(STORIES.filter(s => !isRecent(s, 24, now)).map(s => s.id));
         saveSeen(seen);
       }
@@ -550,31 +835,41 @@
         if (TAB === "all" && !showAllDates && s.kind === "registry") return false;
         if (TAB === "leak" && s.kind !== "leak") return false;
         if (TAB === "release" && s.kind !== "release") return false;
-        if (TAB === "registry" && s.kind !== "registry") return false;
         if (TAB === "unverified" && s.kind !== "unverified") return false;
         if (TAB === "open" && !s.open_weights) return false;
         if (TAB === "unread" && (!seen || seen.has(s.id))) return false;
         if (prov && (s.provider_name || "Other") !== prov) return false;
         if (!q) return true;
-        const hay = [s.title, s.provider_name, s.first_source, s.pricing, ...(s.codenames || []), ...modelsFor(s).flatMap(model => [model.id, model.name, model.pricing, model.uuid, model.prev_uuid, model.host_slot]), ...evidenceFor(s).map(card => card.build_transition), ...(s.sources || []).map(x => x.label)].join(" ").toLowerCase();
+        const hay = [s.title, s.provider_name, s.first_source, s.pricing, ...(s.codenames || []), ...modelsFor(s).flatMap(m => [m.id, m.name, m.uuid, m.prev_uuid, m.host_slot]), ...evidenceFor(s).map(c => c.build_transition), ...(s.sources || []).map(x => x.label)].join(" ").toLowerCase();
         return hay.includes(q);
       });
       const unread = seen ? STORIES.filter(s => !seen.has(s.id) && (showAllDates || isRecent(s, Number(range), now))).length : 0;
       document.getElementById("tab-unread").textContent = `Unread (${unread})`;
       const feedEl = document.getElementById("feed");
-      feedEl.innerHTML = STORIES_VIEW.length
-        ? STORIES_VIEW.map((s, i) => storyHtml(s, i, seen)).join("")
-        : `<div class="empty">${showAllDates ? "No matching alerts." : "No matching alerts in this date range."}</div>`;
+      if (!STORIES_VIEW.length) {
+        feedEl.innerHTML = `<div class="empty">${showAllDates ? "No matching model drops." : "No matching drops in this time range — try Last 7 days or All history."}</div>`;
+        return;
+      }
+      let lastDay = "";
+      const out = [];
+      STORIES_VIEW.forEach((s, i) => {
+        const day = fmtDayHeading(activityTime(s));
+        if (day && day !== lastDay) {
+          out.push(`<div class="day-divider">${escapeHtml(day)}</div>`);
+          lastDay = day;
+        }
+        out.push(storyHtml(s, i, seen));
+      });
+      feedEl.innerHTML = out.join("");
     }
 
     function renderChrome() {
       const leaks = STORIES.filter(s => s.kind === "leak").length;
       const releases = STORIES.filter(s => s.kind === "release").length;
-      const unverified = STORIES.filter(s => s.kind === "unverified").length;
       const day = STORIES.filter(s => isRecent(s, 24)).length;
-      const srcCount = STORIES.reduce((n, s) => n + (s.sources || []).length, 0);
       document.getElementById("summary").innerHTML =
-        `<b>${STORIES.length}</b> alerts tracked (last 21 days) · <b>${leaks}</b> leaks · <b>${releases}</b> new models · <b>${unverified}</b> unverified · <b>${day}</b> recent (24h) · ${srcCount} source sightings merged`;
+        `<b>${STORIES.length}</b> drops tracked · <b>${day}</b> in last 24h · <b>${leaks}</b> leaks · <b>${releases}</b> new models`;
+
       const counts = {};
       STORIES.forEach(s => { const p = s.provider_name || "Other"; counts[p] = (counts[p] || 0) + 1; });
       const sel = document.getElementById("provider");
@@ -582,6 +877,7 @@
       sel.innerHTML = `<option value="">All providers</option>` + Object.entries(counts).sort((a, b) => b[1] - a[1])
         .map(([p, n]) => `<option value="${escapeHtml(p)}">${escapeHtml(p)} (${n})</option>`).join("");
       sel.value = counts[cur] ? cur : "";
+
       const health = Object.entries(FEED.source_health || {}).flatMap(([name, state]) => [
         [name, state], ...Object.entries(state.subsources || {}),
       ]);
@@ -591,8 +887,9 @@
       document.getElementById("source-health-list").innerHTML = health.map(([name, state]) => {
         const status = state.stale && state.status === "ok" ? "stale" : state.status || "pending";
         const checked = state.last_success || (state.status === "ok" && state.checked_at);
-        return `<li><b>${escapeHtml(name)}</b> · ${escapeHtml(status)}${checked ? ` · ${escapeHtml(fmtUTC(checked))}` : ""}${state.reason ? ` · ${escapeHtml(state.reason.replaceAll("_", " "))}` : ""}</li>`;
+        return `<li><b>${escapeHtml(name)}</b> · ${escapeHtml(status)}${checked ? ` · ${escapeHtml(fmtUTC(checked))}` : ""}</li>`;
       }).join("");
+      renderPingBar();
       renderStatus();
     }
 
@@ -601,9 +898,9 @@
       try {
         const r = await fetch("https://raw.githubusercontent.com/siddiquiamir/model-tracker/status/status.json?t=" + Date.now(), { cache: "no-store" });
         if (!r.ok) return false;
-        const heartbeat = await r.json();
-        if (!Number.isFinite(Date.parse(heartbeat.last_scan))) return false;
-        if (!HEARTBEAT || Date.parse(heartbeat.last_scan) >= Date.parse(HEARTBEAT.last_scan)) HEARTBEAT = heartbeat;
+        const hb = await r.json();
+        if (!Number.isFinite(Date.parse(hb.last_scan))) return false;
+        if (!HEARTBEAT || Date.parse(hb.last_scan) >= Date.parse(HEARTBEAT.last_scan)) HEARTBEAT = hb;
         return true;
       } catch {
         return false;
@@ -620,10 +917,10 @@
       const last = hb ? hb.last_scan : feedScan;
       if (!last) return;
       const mins = (Date.now() - new Date(last)) / 60000;
-      document.getElementById("status-dot").className = "dot" + (mins > 15 ? " stale" : "");
+      document.getElementById("status-dot").className = "live-dot" + (mins > 15 ? " stale" : "");
       const n = hb ? hb.sources_ok : FEED.stats?.sources_ok;
-      document.getElementById("status-text").textContent = `Last scan ${ago(last)}${n ? ` · ${n} sources ok` : ""}`;
-      document.getElementById("status-text").title = `Recorded scan time: ${fmtUTC(last, true)}. Refresh checks for updates; it does not start a scan.`;
+      document.getElementById("status-text").textContent = `LIVE · ${ago(last)}${n ? ` · ${n} sources` : ""}`;
+      document.getElementById("status-text").title = `Last scan: ${fmtUTC(last, true)}`;
     }
 
     async function loadFeed() {
@@ -636,7 +933,6 @@
       const results = await Promise.allSettled(urls.map(u => fetch(u, { cache: "no-store" }).then(r => r.ok ? r.json() : null)));
       const feeds = results.filter(r => r.status === "fulfilled" && r.value && (Array.isArray(r.value.stories) || Array.isArray(r.value.cards))).map(r => r.value);
       if (!feeds.length) return false;
-      // Prefer a story-format feed, then the freshest one
       feeds.sort((a, b) => (!!b.stories - !!a.stories) || (new Date(b.generated_at || 0) - new Date(a.generated_at || 0)));
       FEED = feeds[0];
       STORIES = storiesFromFeed(FEED).sort((a, b) => activityTime(b) - activityTime(a));
@@ -649,45 +945,30 @@
       const previousScan = latestScanTime();
       btn.disabled = true;
       try {
-        const [loaded, heartbeatLoaded] = await Promise.all([loadFeed(), loadHeartbeat()]);
-        if (!loaded) toast("Refresh failed; showing the previous feed");
-        else if (!heartbeatLoaded) toast("Feed refreshed; scan status unavailable");
-        else toast(latestScanTime() > previousScan ? "Feed refreshed; newer scan found" : "Latest data checked; no newer scan yet");
+        const [loaded, hbLoaded] = await Promise.all([loadFeed(), loadHeartbeat()]);
+        if (!loaded) toast("Refresh failed; showing cached feed");
+        else if (!hbLoaded) toast("Feed refreshed");
+        else toast(latestScanTime() > previousScan ? "Newer scan loaded!" : "Up to date");
       } catch {
-        toast("Refresh failed; showing the previous feed");
+        toast("Refresh failed");
       } finally {
         btn.disabled = false;
       }
     }
 
     function shareText(s) {
-      const weight = text => Array.from(text).reduce((total, char) => total + (char.codePointAt(0) > 127 ? 2 : 1), 0);
-      const tagMap = { leak: "LEAK", release: "NEW MODEL", registry: "REGISTRY UPDATE", unverified: "UNVERIFIED" };
-      const tag = tagMap[s.kind] || "LEAK";
-      const bySuffix = (s.provider_name && s.kind !== "registry") ? " by " + s.provider_name : "";
-      let headline = `${tag}: ${s.title}${bySuffix}`;
-      if (weight(headline) > 130) {
-        const chars = Array.from(headline);
-        while (weight(chars.join("")) > 127) chars.pop();
-        headline = chars.join("") + "...";
-      }
-      const lines = [headline, `First detected ${fmtUTC(s.detected_at)}`];
-      const credit = "Developed by @StatsWire on X";
-      const sourceCount = (s.sources || []).length;
-      const ckpts = (s.models || []).filter(m => m && m.uuid);
-      const extras = [
-        ckpts.length === 1 ? "New UUID: " + ckpts[0].uuid : (ckpts.length > 1 ? "UUIDs: " + ckpts.map(m => m.uuid.slice(0, 8)).join(", ") : ""),
-        ckpts[0]?.prev_uuid ? "Prev UUID: " + ckpts[0].prev_uuid.slice(0, 8) : "",
-        s.released_on ? "First released: " + s.released_on : "",
-        s.first_source ? "Source: " + s.first_source : "",
-        (s.codenames || []).length ? "Codename: " + s.codenames.join(", ") : "",
-        `${sourceCount} source sighting${sourceCount === 1 ? "" : "s"}`,
-        (!ckpts.length && (s.models || []).length) ? "IDs: " + s.models.map(model => model.id).join(", ") : "",
-      ];
-      for (const extra of extras.filter(Boolean)) {
-        if (weight([...lines, extra, credit].join("\n")) <= 280) lines.push(extra);
-      }
-      return [...lines, credit].join("\n");
+      const models = modelsFor(s);
+      const isCkpt = models.some(m => m && m.uuid);
+      const headline = dropHeadline(s, models, isCkpt);
+      const lines = [headline, ""];
+      models.slice(0, 6).forEach(m => {
+        const id = String(m.id || m.name || "").trim();
+        if (id) lines.push(`• ${id}`);
+      });
+      if (models.length > 6) lines.push(`• +${models.length - 6} more`);
+      lines.push("", `Spotted: ${s.first_source || "Live Tracker"} (${fmtUTC(s.updated_at || s.detected_at, true)})`);
+      lines.push("Tracked by @StatsWire");
+      return lines.join("\n");
     }
     function copyText(s) {
       if (!s) return;
@@ -695,27 +976,13 @@
     }
 
     let sharePending = false;
-    function shareImage(uri) {
+    function loadImg(uri) {
       return new Promise((resolve, reject) => {
-        const image = new Image();
-        image.onload = () => resolve(image);
-        image.onerror = reject;
-        image.src = uri;
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = uri;
       });
-    }
-    function drawShareText(ctx, text, left, top, maxWidth, lineHeight, maxLines) {
-      let remaining = String(text || "").trim();
-      for (let line = 0; line < maxLines && remaining; line++) {
-        let length = remaining.length;
-        while (length > 1 && ctx.measureText(remaining.slice(0, length) + (line === maxLines - 1 && length < remaining.length ? "…" : "")).width > maxWidth) length--;
-        if (length < remaining.length && line < maxLines - 1) {
-          const space = remaining.lastIndexOf(" ", length);
-          if (space > length / 2) length = space;
-        }
-        const clipped = length < remaining.length && line === maxLines - 1;
-        ctx.fillText(remaining.slice(0, length).trimEnd() + (clipped ? "…" : ""), left, top + line * lineHeight);
-        remaining = remaining.slice(length).trimStart();
-      }
     }
     function roundRectPath(ctx, x, y, w, h, r) {
       const rr = Math.min(r, w / 2, h / 2);
@@ -733,27 +1000,26 @@
       while (s.length > 4 && ctx.measureText(s + "…").width > maxWidth) s = s.slice(0, -1);
       return s.replace(/[ .,\-_/]+$/, "") + "…";
     }
-    function drawCanvasPill(ctx, x, y, text, opts) {
-      const padX = opts.padX ?? 20;
-      const h = opts.height ?? 50;
-      const radius = opts.radius ?? 12;
-      const maxW = opts.maxWidth ?? 900;
+    function drawPill(ctx, x, y, text, opts) {
+      const padX = opts.padX ?? 10, h = opts.height ?? 28, r = opts.radius ?? 6, maxW = opts.maxWidth ?? 600;
       ctx.font = opts.font;
-      const label = truncateCanvasText(ctx, text, Math.max(40, maxW - padX * 2));
-      const tw = ctx.measureText(label).width;
-      const w = Math.round(tw + padX * 2);
-      roundRectPath(ctx, x, y, w, h, radius);
+      const lbl = truncateCanvasText(ctx, text, Math.max(40, maxW - padX * 2));
+      const w = Math.round(ctx.measureText(lbl).width + padX * 2);
+      roundRectPath(ctx, x, y, w, h, r);
       ctx.fillStyle = opts.bg;
       ctx.fill();
-      ctx.lineWidth = opts.borderWidth ?? 2;
-      ctx.strokeStyle = opts.border;
-      ctx.stroke();
+      if (opts.border) {
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = opts.border;
+        ctx.stroke();
+      }
       ctx.fillStyle = opts.color;
       ctx.textBaseline = "middle";
-      ctx.fillText(label, x + padX, y + h / 2 + 1);
+      ctx.fillText(lbl, x + padX, y + h / 2 + 0.5);
       ctx.textBaseline = "alphabetic";
       return w;
     }
+
     async function openShare(idx) {
       if (sharePending) return;
       const story = STORIES_VIEW[idx];
@@ -761,202 +1027,203 @@
       sharePending = true;
       try {
         await document.fonts.ready;
-        const svg = logoSvg(story.provider_slug, story.provider_name).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ');
-        const [provider, statsWire] = await Promise.all([
-          shareImage("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg)),
-          shareImage(STATSWIRE_LOGO_URI)
+        const slug = String(story.provider_slug || "opensource").toLowerCase();
+        const models = modelsFor(story);
+        const isCkpt = models.some(m => m && m.uuid);
+        const accent = providerColor(slug, story.accent_color);
+        const mention = providerMention(slug, story.provider_name);
+        const headline = dropHeadline(story, models, isCkpt);
+        const svg = logoSvgForStory(slug, story.provider_name, story.title, models).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ');
+        const [providerImg, swImg] = await Promise.all([
+          loadImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg)),
+          loadImg(STATSWIRE_LOGO_URI),
         ]);
-        const canvas = document.getElementById("share-canvas");
-        const W = 1200, lx = 68, rx = W - 68, contentW = rx - lx;
-        const allIds = (story.models || []).map(model => {
-          const rawId = String(model.id || "").trim();
-          return (rawId.startsWith("org:") || rawId.includes(" · ")) ? String(model.name || rawId) : rawId;
+
+        const allIds = models.map(m => {
+          const rawId = String(m.id || "").trim();
+          return (rawId.startsWith("org:") || rawId.includes(" · ")) ? String(m.name || rawId) : rawId;
         }).filter(Boolean);
-        const useTwoCols = allIds.length >= 5;
-        const cols = useTwoCols ? 2 : 1;
+        if (!allIds.length) allIds.push(story.title || "new-model");
+
+        const W = 960;
+        const padX = 28, padY = 24, avSz = 50;
+        const ex0 = padX + avSz + 16, ex1 = W - padX;
+        const ey0 = padY + 68;
+        const lx = ex0 + 30;
+        const logoSz = 124;
+        const logoX = ex1 - 30 - logoSz;
+        const leftW = (logoX - 24) - lx;
+
+        const twoCols = allIds.length >= 5;
+        const cols = twoCols ? 2 : 1;
         const numRows = Math.max(1, Math.ceil(allIds.length / cols));
-        const pillH = useTwoCols ? (numRows >= 5 ? 44 : 50) : (allIds.length >= 4 ? 50 : 54);
-        const rowGap = useTwoCols ? (numRows >= 5 ? 12 : 15) : (allIds.length >= 4 ? 14 : 18);
-        const startY = useTwoCols ? (numRows >= 5 ? 276 : 284) : (allIds.length >= 4 ? 284 : 298);
-        const neededH = startY + numRows * pillH + Math.max(0, numRows - 1) * rowGap + 132;
-        const H = Math.max(675, neededH);
+        const rowH = twoCols ? 36 : 40;
+
+        const yHead = ey0 + 26;
+        const yDisc = yHead + 50;
+        const yModels = yDisc + 48;
+        const notes = [];
+        if (story.pricing) notes.push(`Pricing: ${story.pricing}`);
+        const minted = extractMintedTs(story);
+        if (minted) notes.push(`DB minted ${minted}`);
+
+        let yCur = yModels + numRows * rowH + 10;
+        const yNotes = yCur;
+        if (notes.length) yCur += 8 + notes.length * 28 + 6;
+        const yFoot = Math.max(yCur + 10, ey0 + 26 + logoSz + 16);
+        const ey1 = yFoot + 46;
+        const H = ey1 + padY;
+
+        const canvas = document.getElementById("share-canvas");
         canvas.width = W; canvas.height = H;
         const ctx = canvas.getContext("2d");
-        const stage = stageOf(story);
-        const stageStyle = {
-          leak: { accent: "#f6ce77", fg: "#f5c860", bg: "#221b0d", bd: "#705824" },
-          release: { accent: "#34d399", fg: "#4ade80", bg: "#0d2216", bd: "#286c42" },
-          open: { accent: "#2dd4bf", fg: "#2dd4bf", bg: "#0c2020", bd: "#266864" },
-          registry: { accent: "#7dd3fc", fg: "#7dd3fc", bg: "#0e1c2c", bd: "#306090" },
-          unverified: { accent: "#bac4d4", fg: "#bac4d4", bg: "#141822", bd: "#424c5e" },
-        }[stage] || { accent: "#34d399", fg: "#4ade80", bg: "#0d2216", bd: "#286c42" };
-        const accent = story.accent_color || stageStyle.accent;
 
-        // Outer black frame + rounded dark card
-        ctx.fillStyle = "#000000";
+        ctx.fillStyle = "#1a1b1e";
         ctx.fillRect(0, 0, W, H);
-        roundRectPath(ctx, 8, 8, W - 16, H - 16, 32);
-        ctx.fillStyle = "#07090e";
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(padX + avSz / 2, padY + 2 + avSz / 2, avSz / 2, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(swImg, padX, padY + 2, avSz, avSz);
+        ctx.restore();
+
+        let hx = ex0, hy = padY + 13;
+        ctx.textBaseline = "middle";
+        ctx.font = '700 22px Inter, "Segoe UI", sans-serif';
+        ctx.fillStyle = "#f2f3f5";
+        ctx.fillText("ModelPulse Tracker", hx, hy);
+        hx += ctx.measureText("ModelPulse Tracker").width + 10;
+        hx += drawPill(ctx, hx, hy - 11, "APP", {
+          font: '800 13px Inter, "Segoe UI", sans-serif',
+          color: "#ffffff", bg: "#5865f2", padX: 7, height: 22, radius: 5,
+        }) + 12;
+        ctx.textBaseline = "middle";
+        ctx.font = '400 17px Inter, "Segoe UI", sans-serif';
+        ctx.fillStyle = "#949ba4";
+        ctx.fillText(fmtTimeOnly(story.updated_at || story.detected_at), hx, hy);
+
+        let mx = ex0, my = padY + 34;
+        mx += drawPill(ctx, mx, my, mention, {
+          font: '700 19px Inter, "Segoe UI", sans-serif',
+          color: accent, bg: hexToRgba(accent, 0.2), padX: 9, height: 28, radius: 6,
+        }) + 10;
+        ctx.textBaseline = "middle";
+        ctx.font = '500 19px Inter, "Segoe UI", sans-serif';
+        ctx.fillStyle = "#dbdee1";
+        ctx.fillText(`—  ${headline}`, mx, my + 14);
+        ctx.textBaseline = "alphabetic";
+
+        roundRectPath(ctx, ex0, ey0, ex1 - ex0, ey1 - ey0, 14);
+        ctx.fillStyle = "#232428";
         ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = "#2c323e";
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = "#313338";
         ctx.stroke();
 
-        // Top accent bar clipped inside card
         ctx.save();
-        roundRectPath(ctx, 9, 9, W - 18, H - 18, 31);
+        roundRectPath(ctx, ex0, ey0, ex1 - ex0, ey1 - ey0, 14);
         ctx.clip();
         ctx.fillStyle = accent;
-        ctx.globalAlpha = 0.85;
-        ctx.fillRect(8, 8, W - 16, 5);
-        ctx.globalAlpha = 1;
-
-        // Subtle diagonal @StatsWire watermark
+        ctx.fillRect(ex0, ey0, 7, ey1 - ey0);
         ctx.save();
-        ctx.rotate(-0.22);
-        ctx.fillStyle = "rgba(255,255,255,0.032)";
-        ctx.font = '700 24px "Segoe UI", sans-serif';
-        for (let top = 120; top < H + 240; top += 175) {
-          for (let left = -140; left < 1340; left += 330) ctx.fillText("@StatsWire", left, top);
+        ctx.rotate(-0.24);
+        ctx.fillStyle = "rgba(255,255,255,0.028)";
+        ctx.font = '700 20px Inter, "Segoe UI", sans-serif';
+        for (let ty = ey0 - 40; ty < ey1 + 260; ty += 150) {
+          for (let tx = -120; tx < W + 160; tx += 280) ctx.fillText("@StatsWire", tx, ty);
         }
         ctx.restore();
         ctx.restore();
 
-        // Provider icon top-right
-        ctx.drawImage(provider, rx - 120, 56, 120, 120);
+        const logoY = ey0 + Math.max(24, Math.floor(((ey1 - ey0) - logoSz) / 2));
+        ctx.drawImage(providerImg, logoX, logoY, logoSz, logoSz);
 
-        const maxLeftW = contentW - 156;
-
-        // Eyebrow: provider dot + provider name + stage pill
-        const eyebrowY = 66;
-        ctx.beginPath();
-        ctx.arc(lx + 8, eyebrowY + 15, 8, 0, Math.PI * 2);
-        ctx.fillStyle = accent;
-        ctx.fill();
-        const provLabel = String(story.provider_name || story.provider_slug || "AI MODEL").toUpperCase();
-        ctx.font = '700 24px "Segoe UI", sans-serif';
-        ctx.fillStyle = accent;
-        ctx.textBaseline = "middle";
-        const provTrunc = truncateCanvasText(ctx, provLabel, maxLeftW - 210);
-        ctx.fillText(provTrunc, lx + 28, eyebrowY + 16);
-        const provW = ctx.measureText(provTrunc).width;
-        ctx.textBaseline = "alphabetic";
-        drawCanvasPill(ctx, lx + 28 + provW + 18, eyebrowY - 1, STAGE_LABEL[stage] || "NEW MODEL", {
-          font: '700 18px "Segoe UI", sans-serif',
-          color: stageStyle.fg,
-          bg: stageStyle.bg,
-          border: stageStyle.bd,
-          padX: 15,
-          height: 34,
-          radius: 10,
-          borderWidth: 1.5,
-          maxWidth: 210,
-        });
-
-        // Big crisp title (auto-scaled)
-        let titleText = String(story.title || "New Model Detected").trim();
-        let titleSize = 62;
-        for (const sz of [62, 54, 46, 38]) {
-          ctx.font = `700 ${sz}px "Segoe UI", sans-serif`;
-          if (ctx.measureText(titleText).width <= maxLeftW) {
-            titleSize = sz;
-            break;
-          }
-          titleSize = sz;
-        }
-        ctx.font = `700 ${titleSize}px "Segoe UI", sans-serif`;
-        titleText = truncateCanvasText(ctx, titleText, maxLeftW);
+        ctx.font = '800 38px Inter, "Segoe UI", sans-serif';
         ctx.fillStyle = "#ffffff";
-        ctx.fillText(titleText, lx, 176);
+        ctx.fillText(truncateCanvasText(ctx, headline, leftW), lx, yHead + 32);
 
-        // One crisp subtitle line
-        ctx.fillStyle = "#aebaca";
-        ctx.font = '500 26px "Segoe UI", sans-serif';
-        const source = story.sources?.[0];
-        const proof = evidenceFor(story).find(card => card.scanner === source?.scanner);
-        const transition = String(proof?.build_transition || "");
-        const build = source?.build || (transition.includes("->") ? transition.replace(/\s*->\s*/g, " → ") : "");
-        const mintedAt = (story.models || []).find(m => m && m.minted_at)?.minted_at || extractMintedTs(story);
-        const mintedTag = mintedAt ? `Minted ${mintedAt}` : "";
-        const sourceLine = [story.first_source || source?.label, build, mintedTag].filter(Boolean).join(" · ");
-        ctx.fillText(truncateCanvasText(ctx, sourceLine, maxLeftW), lx, 224);
-
-        // Horizontal divider
-        ctx.fillStyle = "#20252e";
-        ctx.fillRect(lx, 256, contentW, 2);
-
-        // Show ALL model ID pills cleanly (1 column for 1-4 models, crisp 2-column grid for 5+)
-        const colGap = 28;
-        const colW = useTwoCols ? Math.floor((contentW - colGap) / 2) : contentW;
-        const pillFont = useTwoCols
-          ? (numRows >= 5 ? '700 20px Consolas, "Courier New", monospace' : '700 22px Consolas, "Courier New", monospace')
-          : '700 24px Consolas, "Courier New", monospace';
-
-        allIds.forEach((mid, i) => {
-          const isFirst = i === 0;
-          const col = useTwoCols ? (i >= numRows ? 1 : 0) : 0;
-          const row = useTwoCols ? (i % numRows) : i;
-          const bx = lx + col * (colW + colGap);
-          const py = startY + row * (pillH + rowGap);
-          const cy = py + pillH / 2;
-
-          ctx.beginPath();
-          ctx.arc(bx + 6, cy, 6, 0, Math.PI * 2);
-          ctx.fillStyle = isFirst ? accent : "#8e98a8";
-          ctx.fill();
-
-          drawCanvasPill(ctx, bx + 26, py, mid, {
-            font: pillFont,
-            color: isFirst ? "#ffffff" : "#e2eaf4",
-            bg: isFirst ? "#0d1f1c" : "#0e121b",
-            border: isFirst ? accent : "#343c4a",
-            padX: useTwoCols ? 16 : 20,
-            height: pillH,
-            radius: 12,
-            borderWidth: 2,
-            maxWidth: colW - 30,
+        let dx = lx;
+        ctx.textBaseline = "middle";
+        ctx.font = '700 18px Inter, "Segoe UI", sans-serif';
+        ctx.fillStyle = "#dbdee1";
+        ctx.fillText("Discovered:", dx, yDisc + 15);
+        dx += ctx.measureText("Discovered:").width + 9;
+        dx += drawPill(ctx, dx, yDisc + 1, fmtUTC(story.updated_at || story.detected_at, true), {
+          font: '500 17px Inter, "Segoe UI", sans-serif',
+          color: "#dbdee1", bg: "#18191c", border: "#363940", padX: 10, height: 28, radius: 6, maxWidth: 270,
+        }) + 8;
+        const srcLbl = story.first_source || story.sources?.[0]?.label || "";
+        if (srcLbl && (logoX - 20 - dx) >= 95) {
+          drawPill(ctx, dx, yDisc + 1, srcLbl, {
+            font: '500 17px Inter, "Segoe UI", sans-serif',
+            color: "#b5bac1", bg: "#18191c", border: "#363940", padX: 10, height: 28, radius: 6, maxWidth: logoX - 20 - dx,
           });
+        }
+
+        const mFont = twoCols ? '700 21px Inter, "Segoe UI", sans-serif' : '700 25px Inter, "Segoe UI", sans-serif';
+        const fullW = (ex1 - 28) - lx;
+        allIds.forEach((mid, i) => {
+          const col = twoCols ? (i >= numRows ? 1 : 0) : 0;
+          const row = twoCols ? (i % numRows) : i;
+          const py = yModels + row * rowH;
+          const cy = py + rowH / 2;
+          const rowW = py < (logoY + logoSz + 8) ? leftW : fullW;
+          const colW = twoCols ? Math.floor((rowW - 20) / 2) : rowW;
+          const bx = lx + col * (colW + 20);
+          ctx.beginPath();
+          ctx.arc(bx + 4, cy, 4, 0, Math.PI * 2);
+          ctx.fillStyle = "#dbdee1";
+          ctx.fill();
+          ctx.font = mFont;
+          ctx.fillStyle = (twoCols && i > 0) ? "#ebedf0" : "#7aa2f7";
+          ctx.textBaseline = "middle";
+          ctx.fillText(truncateCanvasText(ctx, mid, Math.max(80, colW - 22)), bx + 18, cy);
         });
 
-        // Bottom divider + clean @StatsWire footer + right-aligned UTC timestamp
-        ctx.fillStyle = "#20252e";
-        ctx.fillRect(lx, H - 108, contentW, 2);
-        const fy = H - 82;
-        ctx.drawImage(statsWire, lx, fy, 42, 42);
-        ctx.textBaseline = "middle";
-        ctx.font = '700 24px "Segoe UI", sans-serif';
-        let fx = lx + 56;
-        ctx.fillStyle = "#ffffff";
-        ctx.fillText("Developed by ", fx, fy + 22);
-        fx += ctx.measureText("Developed by ").width;
-        ctx.fillStyle = "#8ab4f8";
-        ctx.fillText("@StatsWire", fx, fy + 22);
-        fx += ctx.measureText("@StatsWire").width;
-        ctx.fillStyle = "#ffffff";
-        ctx.fillText(" on X", fx, fy + 22);
-
-        const tsRaw = story.updated_at || story.detected_at || "";
-        const tsLabel = tsRaw ? fmtUTC(tsRaw, true) : "";
-        if (tsLabel) {
-          ctx.font = '400 21px "Segoe UI", sans-serif';
-          ctx.fillStyle = "#8c96a6";
-          const tw = ctx.measureText(tsLabel).width;
-          ctx.fillText(tsLabel, rx - tw, fy + 22);
+        if (notes.length) {
+          ctx.font = '500 18px Inter, "Segoe UI", sans-serif';
+          ctx.fillStyle = "#b5bac1";
+          ctx.textBaseline = "top";
+          notes.forEach((n, i) => {
+            const ny = yNotes + 4 + i * 28;
+            const availW = ny < (logoY + logoSz + 8) ? leftW : fullW;
+            ctx.fillText(truncateCanvasText(ctx, n, availW), lx, ny);
+          });
         }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(lx + 13, yFoot + 17, 13, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(swImg, lx, yFoot + 4, 26, 26);
+        ctx.restore();
+
+        ctx.textBaseline = "middle";
+        ctx.font = '700 20px Inter, "Segoe UI", sans-serif';
+        let fx = lx + 36;
+        ctx.fillStyle = "#b5bac1";
+        ctx.fillText("Developed by ", fx, yFoot + 17);
+        fx += ctx.measureText("Developed by ").width;
+        ctx.fillStyle = "#7aa2f7";
+        ctx.fillText("@StatsWire", fx, yFoot + 17);
+        fx += ctx.measureText("@StatsWire").width;
+        ctx.fillStyle = "#b5bac1";
+        ctx.fillText(" on X", fx, yFoot + 17);
         ctx.textBaseline = "alphabetic";
 
-        canvas.style.maxWidth = "800px";
+        canvas.style.maxWidth = "860px";
         canvas.style.margin = "0 auto";
         SHARE_STORY = story;
         document.getElementById("modal").classList.add("open");
       } catch {
-        toast("Could not render this card. Please try again.");
+        toast("Could not render alert card.");
       } finally {
         sharePending = false;
       }
     }
     function closeShare() { document.getElementById("modal").classList.remove("open"); }
-    function shareFileName() { return `ModelPulse-${String(SHARE_STORY?.title || "model").replace(/[^a-zA-Z0-9._-]+/g, "-")}.png`; }
+    function shareFileName() { return `StatsWire-${String(SHARE_STORY?.title || "drop").replace(/[^a-zA-Z0-9._-]+/g, "-")}.png`; }
     function downloadShare() {
       const a = document.createElement("a");
       a.download = shareFileName();
@@ -967,9 +1234,9 @@
       try {
         const blob = await new Promise(r => document.getElementById("share-canvas").toBlob(r, "image/png"));
         await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-        toast("Image copied: paste it into X");
-      } catch (e) {
-        toast("Clipboard image not supported here: use Download PNG");
+        toast("Alert card copied — paste straight into X!");
+      } catch {
+        toast("Clipboard blocked — use Download PNG");
       }
     }
 
@@ -980,7 +1247,7 @@
       document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === btn));
       render();
     });
-    document.getElementById("provider").addEventListener("change", render);
+    document.getElementById("provider").addEventListener("change", () => { renderPingBar(); render(); });
     document.getElementById("search").addEventListener("input", render);
     document.addEventListener("keydown", e => { if (e.key === "Escape") closeShare(); });
     setInterval(renderStatus, 30000);
