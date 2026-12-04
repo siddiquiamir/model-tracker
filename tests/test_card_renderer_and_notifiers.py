@@ -271,6 +271,145 @@ class TestProviderAttributionAndCards(unittest.TestCase):
         self.assertEqual(mm_cards[0]["build_label"], "Official Docs")
         self.assertIn("OFFICIAL DOCS DIFF", mm_cards[0]["header"])
 
+    def test_openrouter_all_modalities_metadata_propagates_to_story_discord_and_png(self) -> None:
+        from tracker import scanners as sc_mod
+
+        now_ts = int(__import__("time").time())
+        base_models = [{"id": f"vendor/model-{i}", "name": f"Model {i}", "created": now_ts - 86400 * 30} for i in range(55)]
+        new_model = {
+            "id": "minimax/minimax-m4",
+            "name": "MiniMax: MiniMax M4",
+            "created": now_ts,
+            "context_length": 1000000,
+            "architecture": {
+                "input_modalities": ["text", "image", "video"],
+                "output_modalities": ["text"],
+            },
+            "pricing": {"prompt": "0.0000008", "completion": "0.0000031"},
+        }
+        seen_urls = []
+
+        def fake_get_json(url, timeout=12, **kwargs):
+            seen_urls.append(url)
+            if "api/v1/models" in url:
+                return {"data": [*base_models, new_model]}
+            return {"data": []}
+
+        baselines = {
+            "openrouter_models_v2": [m["id"] for m in base_models],
+            "openrouter_all_modalities_seeded": True,
+        }
+        scanner = sc_mod.KimiCodeAndRouterScanner()
+        with patch.object(sc_mod, "_http_get_json", side_effect=fake_get_json):
+            cards = scanner._scan_openrouter(baselines, "2026-12-04T08:00:00+00:00")
+
+        self.assertTrue(any("output_modalities=all" in u for u in seen_urls))
+        self.assertEqual(len(cards), 1)
+        c = cards[0]
+        self.assertEqual(c["context_length"], 1000000)
+        self.assertEqual(c["input_modalities"], ["text", "image", "video"])
+        self.assertEqual(c["output_modalities"], ["text"])
+        self.assertEqual(c["pricing"], "$0.80 / $3.10 per 1M")
+
+        stories = build_stories(cards, pricing_catalog=PricingCatalog({}))
+        self.assertEqual(len(stories), 1)
+        st = stories[0]
+        self.assertEqual(st["context_length"], 1000000)
+        self.assertEqual(st["input_modalities"], ["text", "image", "video"])
+        self.assertEqual(st["output_modalities"], ["text"])
+
+        embed = build_story_embed(st)
+        self.assertIn("Context: **1,000,000**", embed["description"])
+        self.assertIn("✍️ 🖼️ 🎬", embed["description"])
+        png = render_alert_card_png(st)
+        self.assertIsNotNone(png)
+        assert png is not None
+        self.assertEqual(int.from_bytes(png[16:20], "big"), 1200)
+
+    def test_live_provider_api_zai_account_visible_and_transient_pull_detection(self) -> None:
+        from tracker import scanners as sc_mod
+
+        scanner = sc_mod.HighAlphaLeakChannelsScanner()
+        baselines = {
+            "live_provider_api_models": {
+                "zai": ["glm-5.3", "glm-5.3-flash", "glm-4.5"],
+                "openai": ["gpt-5.2", "gpt-5.3", "gpt-5.4", "rc-ada-or-vm"],
+            },
+            "live_provider_api_current": {
+                "zai": ["glm-5.3", "glm-5.3-flash", "glm-4.5"],
+                "openai": ["gpt-5.2", "gpt-5.3", "gpt-5.4", "rc-ada-or-vm"],
+            },
+        }
+
+        def fake_get_json(url, timeout=12, **kwargs):
+            if "api.z.ai" in url:
+                return {"data": [{"id": "glm-5.3"}, {"id": "glm-5.3-flash"}, {"id": "glm-4.5"}, {"id": "glm-5.4"}]}
+            if "api.openai.com" in url:
+                # rc-ada-or-vm was silently pulled!
+                return {"data": [{"id": "gpt-5.2"}, {"id": "gpt-5.3"}, {"id": "gpt-5.4"}]}
+            return {"data": []}
+
+        env = {"ZAI_API_KEY": "test-zai-key", "OPENAI_API_KEY": "test-openai-key"}
+        with patch.dict("os.environ", env, clear=False), \
+             patch.object(sc_mod, "_http_get_json", side_effect=fake_get_json):
+            cards, changed = scanner._scan_live_provider_apis(baselines)
+
+        self.assertTrue(changed)
+        zai_cards = [c for c in cards if c.get("provider_slug") == "zai"]
+        self.assertEqual(len(zai_cards), 1)
+        self.assertTrue(zai_cards[0].get("account_visible"))
+        self.assertEqual(zai_cards[0]["models"][0]["id"], "glm-5.4")
+
+        pull_cards = [c for c in cards if c.get("pulled_from_api")]
+        self.assertEqual(len(pull_cards), 1)
+        self.assertEqual(pull_cards[0]["provider_slug"], "openai")
+        self.assertEqual(pull_cards[0]["models"][0]["id"], "rc-ada-or-vm")
+
+        # Second scan with same snapshot must NOT re-fire the pull alert
+        with patch.dict("os.environ", env, clear=False), \
+             patch.object(sc_mod, "_http_get_json", side_effect=fake_get_json):
+            cards2, _ = scanner._scan_live_provider_apis(baselines)
+        self.assertEqual(cards2, [])
+
+    def test_fast_only_scan_runs_only_fast_scanners(self) -> None:
+        import pathlib, tempfile
+        from tracker import engine as eng_mod, novelty as nov_mod, pricing as pr_mod
+
+        engine = eng_mod.TrackerEngine()
+        calls = []
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            with patch.object(engine.high_alpha_scanner, "scan_fast", side_effect=lambda: calls.append("high-alpha-fast") or []), \
+                 patch.object(engine.kimi_router_scanner, "scan_openrouter_only", side_effect=lambda: calls.append("openrouter-fast") or []), \
+                 patch.object(engine.npm_scanner, "scan", side_effect=AssertionError("heavy npm scanner must not run in fast mode")), \
+                 patch.object(engine.ag_scanner, "scan", side_effect=AssertionError("heavy antigravity scanner must not run in fast mode")), \
+                 patch.object(pr_mod, "get_pricing_catalog", return_value=PricingCatalog({})), \
+                 patch.object(nov_mod, "get_catalog", return_value=nov_mod.ReleasedCatalog({})), \
+                 patch.object(eng_mod, "reconcile_identities", return_value={}), \
+                 patch.object(eng_mod, "DATA_DIR", root / "data"), \
+                 patch.object(eng_mod, "DOCS_DATA_DIR", root / "docs_data"), \
+                 patch.object(eng_mod, "FEED_FILE", root / "data" / "feed.json"), \
+                 patch.object(eng_mod, "DOCS_FEED_FILE", root / "docs_data" / "feed.json"), \
+                 patch.object(eng_mod, "SEEN_FILE", root / "data" / "seen.json"), \
+                 patch.object(eng_mod, "SCANNER_RUNS_FILE", root / "runs.json"):
+                feed = engine.run_all_scans(notify_discord=False, fast_only=True)
+
+        self.assertEqual(calls, ["high-alpha-fast", "openrouter-fast"])
+        self.assertEqual(feed["stats"]["scan_mode"], "fast")
+
+    def test_archive_members_ignores_large_non_useful_binary_member(self) -> None:
+        import io, zipfile
+        from tracker import intelligence as intel_mod
+
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("resources/app/models.json", '{"model_id": "gemini-4-live"}')
+            zf.writestr("libchromium.so", b"\x00" * 4096)
+
+        with patch.object(intel_mod, "MAX_MEMBER", 1024):
+            found = list(intel_mod.archive_members(buf.getvalue(), "desktop.zip", download_limit=10_000_000, expanded_limit=10_000_000))
+        self.assertEqual([name for name, _ in found], ["resources/app/models.json"])
+
 
 if __name__ == "__main__":
     unittest.main()

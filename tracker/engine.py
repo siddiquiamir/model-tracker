@@ -306,7 +306,7 @@ class TrackerEngine:
         except Exception:
             return []
 
-    def run_all_scans(self, notify_discord: bool = True) -> Dict[str, Any]:
+    def run_all_scans(self, notify_discord: bool = True, fast_only: bool = False) -> Dict[str, Any]:
         prev_timestamps = self.load_previous_timestamps()
         prev_cards = [
             c for c in self.load_previous_cards()
@@ -324,21 +324,27 @@ class TrackerEngine:
         early_delivery_times: Dict[str, str] = {}
 
         # (name, callable, min seconds between runs, scanner tags it owns)
-        scanner_specs = [
-            ("npm", self.npm_scanner.scan, 0, {"npm"}),
-            ("antigravity-acp", self.ag_acp_scanner.scan, 0, {"antigravity-acp"}),
-            ("docs-registries", self.docs_scanner.scan, 0, {"docs-radar", "models-dev", "litellm"}),
-            ("high-alpha", self.high_alpha_scanner.scan, 0, set()),
-        ] + [
-            (scanner.source, scanner.scan, scanner.poll_interval, {scanner.source}) for scanner in self.intelligence_scanners
-        ] + [
-            ("antigravity", lambda: self.ag_scanner.scan(max_stable=8), 0, {"antigravity"}),
-            ("antigravity-cli", lambda: self.ag_cli_scanner.scan(max_builds=3), 300, {"antigravity-cli"}),
-            ("kimi-vllm-openrouter", self.kimi_router_scanner.scan, 0, {"kimi-code", "vllm-registry", "openrouter"}),
-            ("arena", self.arena_scanner.scan, 180, {"lmarena"}),
-            ("huggingface", self.hf_scanner.scan, 0, {"huggingface"}),
-            ("openai-spec", self.openai_spec_scanner.scan, 0, {"openai-spec"}),
-        ]
+        if fast_only:
+            scanner_specs = [
+                ("high-alpha-fast", self.high_alpha_scanner.scan_fast, 0, set()),
+                ("openrouter-fast", self.kimi_router_scanner.scan_openrouter_only, 0, {"openrouter"}),
+            ]
+        else:
+            scanner_specs = [
+                ("npm", self.npm_scanner.scan, 0, {"npm"}),
+                ("antigravity-acp", self.ag_acp_scanner.scan, 0, {"antigravity-acp"}),
+                ("docs-registries", self.docs_scanner.scan, 0, {"docs-radar", "models-dev", "litellm"}),
+                ("high-alpha", self.high_alpha_scanner.scan, 0, set()),
+            ] + [
+                (scanner.source, scanner.scan, scanner.poll_interval, {scanner.source}) for scanner in self.intelligence_scanners
+            ] + [
+                ("antigravity", lambda: self.ag_scanner.scan(max_stable=8), 0, {"antigravity"}),
+                ("antigravity-cli", lambda: self.ag_cli_scanner.scan(max_builds=3), 300, {"antigravity-cli"}),
+                ("kimi-vllm-openrouter", self.kimi_router_scanner.scan, 0, {"kimi-code", "vllm-registry", "openrouter"}),
+                ("arena", self.arena_scanner.scan, 180, {"lmarena"}),
+                ("huggingface", self.hf_scanner.scan, 0, {"huggingface"}),
+                ("openai-spec", self.openai_spec_scanner.scan, 0, {"openai-spec"}),
+            ]
 
         fresh_cards: List[Dict[str, Any]] = []
         ran_ok_tags: Set[str] = set()
@@ -346,7 +352,7 @@ class TrackerEngine:
         intelligence_by_source = {scanner.source: scanner for scanner in self.intelligence_scanners}
         for name, fn, min_interval, tags in scanner_specs:
             health = source_health.setdefault(name, {})
-            health["poll_interval_seconds"] = min_interval or 120
+            health["poll_interval_seconds"] = min_interval or (25 if fast_only else 120)
             last_success = health.get("last_success")
             health["stale"] = not last_success or (now - datetime.fromisoformat(last_success)).total_seconds() > max(600, (min_interval or 120) * 3)
             last = scanner_runs.get(name, "")
@@ -360,8 +366,8 @@ class TrackerEngine:
             try:
                 cards = fn()
             except Exception as exc:
-                print(f"[ModelPulse] {name}: FAILED after {time.monotonic() - t0:.1f}s: {type(exc).__name__}")
-                health.update(status="failed", error_type=type(exc).__name__, consecutive_failures=health.get("consecutive_failures", 0) + 1, duration_seconds=round(time.monotonic() - t0, 3))
+                print(f"[ModelPulse] {name}: FAILED after {time.monotonic() - t0:.1f}s: {type(exc).__name__}: {str(exc)[:140]}")
+                health.update(status="failed", error_type=type(exc).__name__, error_detail=str(exc)[:140], consecutive_failures=health.get("consecutive_failures", 0) + 1, duration_seconds=round(time.monotonic() - t0, 3))
                 if name in intelligence_by_source:
                     intelligence_status[name] = dict(health)
                 continue
@@ -374,9 +380,13 @@ class TrackerEngine:
                     for field in ("tracker_observed_at", "discord_alerted_at", "artifact_modified_at"):
                         if previous.get(field):
                             card.setdefault(field, previous[field])
-            health.update(status="ok", last_success=completed, error_type=None, consecutive_failures=0, stale=False, duration_seconds=round(time.monotonic() - t0, 3))
-            if name == "high-alpha":
+            health.update(status="ok", last_success=completed, error_type=None, error_detail=None, consecutive_failures=0, stale=False, duration_seconds=round(time.monotonic() - t0, 3))
+            if name in ("high-alpha", "high-alpha-fast"):
+                merged_sub = dict((source_health.get("high-alpha") or {}).get("subsources") or {})
+                merged_sub.update(self.high_alpha_scanner.source_health)
                 health["subsources"] = dict(self.high_alpha_scanner.source_health)
+                if "high-alpha" in source_health:
+                    source_health["high-alpha"]["subsources"] = merged_sub
             print(f"[ModelPulse] {name}: {len(cards)} card(s) in {time.monotonic() - t0:.1f}s")
             if name in intelligence_by_source:
                 cards = [card for card in cards if not card.get("backfill")]
@@ -396,6 +406,19 @@ class TrackerEngine:
             scanner_runs[name] = now.isoformat()
         _save_json(SCANNER_RUNS_FILE, scanner_runs)
         _save_json(health_path, source_health)
+
+        # Ultra-fast exit on quiet 25s fast-lane polls: skip heavy novelty/pricing catalog network refreshes
+        if fast_only and not fresh_cards and FEED_FILE.exists():
+            existing = _load_json(FEED_FILE, None)
+            if isinstance(existing, dict) and isinstance(existing.get("stats"), dict):
+                existing["scan_completed_at"] = datetime.now(timezone.utc).isoformat()
+                existing["stats"]["new_in_this_scan"] = 0
+                existing["stats"]["scan_mode"] = "fast"
+                existing["source_health"] = source_health
+                raw_fast = json.dumps(existing, indent=2, ensure_ascii=False)
+                FEED_FILE.write_text(raw_fast, encoding="utf-8", newline="\n")
+                DOCS_FEED_FILE.write_text(raw_fast, encoding="utf-8", newline="\n")
+                return existing
 
         # Carry previous cards forward: snapshot/authoritative scanners only when they did not run this time,
         # every other (event-diff) card for CARD_RETENTION so catches never vanish when a source hiccups.
@@ -582,9 +605,10 @@ class TrackerEngine:
                 "leaks": sum(1 for s in stories if s["kind"] == "leak"),
                 "releases": sum(1 for s in stories if s["kind"] == "release"),
                 "stories_24h": sum(1 for s in stories if (s.get("updated_at") or "") >= day_ago),
-                "sources_ok": len(ran_ok_tags),
+                "sources_ok": sum(1 for v in source_health.values() if isinstance(v, dict) and v.get("status") == "ok") if fast_only else len(ran_ok_tags),
                 "total_cards": len(all_cards),
                 "new_in_this_scan": len(new_cards),
+                "scan_mode": "fast" if fast_only else "full",
             },
             "stories": stories,
             "cards": all_cards,

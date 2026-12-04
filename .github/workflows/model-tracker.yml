@@ -64,10 +64,11 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python -m tracker.intelligence --backfill --since 2026-10-01 --until 2026-12-01
 
-      - name: Continuous scan loop
+      - name: Continuous dual-speed scan loop (25s fast-lane + 3m deep scan)
         env:
           LOOP_MINUTES: "335"
-          SCAN_INTERVAL_SECONDS: "120"
+          FAST_INTERVAL_SECONDS: "25"
+          FULL_INTERVAL_SECONDS: "180"
           GITHUB_USER: ${{ github.repository_owner }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
@@ -75,11 +76,17 @@ jobs:
           GCP_BILLING_API_KEY: ${{ secrets.GCP_BILLING_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
+          BIGMODEL_API_KEY: ${{ secrets.BIGMODEL_API_KEY }}
+          DASHSCOPE_API_KEY: ${{ secrets.DASHSCOPE_API_KEY }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
           XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
           MINIMAX_API_KEY: ${{ secrets.MINIMAX_API_KEY }}
           MOONSHOT_API_KEY: ${{ secrets.MOONSHOT_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          FIREWORKS_API_KEY: ${{ secrets.FIREWORKS_API_KEY }}
+          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
           TOGETHER_API_KEY: ${{ secrets.TOGETHER_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
@@ -91,6 +98,7 @@ jobs:
           START_SHA=$(git rev-parse HEAD)
           END=$(( $(date +%s) + LOOP_MINUTES * 60 ))
           LAST_PUSH=$(( $(date +%s) - 240 ))
+          LAST_FULL=0
           PENDING=0
 
           publish() {
@@ -112,7 +120,7 @@ jobs:
           # Single-commit orphan branch, force-pushed after every scan: no Pages build, no history growth.
           # Also includes full feed.json so the live site reads new cards at the exact second Discord notifies.
           heartbeat() {
-            STATUS=$(python -c "import json; f=json.load(open('data/feed.json', encoding='utf-8')); s=f.get('stats', {}); print(json.dumps({'last_scan': f.get('generated_at'), 'sources_ok': s.get('sources_ok'), 'stories': s.get('stories')}))" 2>/dev/null) || return 0
+            STATUS=$(python -c "import json; f=json.load(open('data/feed.json', encoding='utf-8')); s=f.get('stats', {}); print(json.dumps({'last_scan': f.get('generated_at'), 'sources_ok': s.get('sources_ok'), 'stories': s.get('stories'), 'mode': s.get('scan_mode', 'full')}))" 2>/dev/null) || return 0
             BLOB_STATUS=$(printf '%s' "$STATUS" | git hash-object -w --stdin)
             BLOB_FEED=$(git hash-object -w data/feed.json)
             TREE=$(printf '100644 blob %s\tstatus.json\n100644 blob %s\tfeed.json\n' "$BLOB_STATUS" "$BLOB_FEED" | git mktree)
@@ -122,10 +130,18 @@ jobs:
 
           while [ "$(date +%s)" -lt "$END" ]; do
             ITER_START=$(date +%s)
-            timeout 2400 python server.py --scan || echo "::warning::Scan exited with status $?"
-            heartbeat
+            if [ $(( ITER_START - LAST_FULL )) -ge "$FULL_INTERVAL_SECONDS" ]; then
+              timeout 2400 python server.py --scan || echo "::warning::Full scan exited with status $?"
+              LAST_FULL=$(date +%s)
+              heartbeat
+            else
+              timeout 90 python server.py --fast || echo "::warning::Fast scan exited with status $?"
+            fi
             NEW=$(python -c "import json; print(json.load(open('data/feed.json'))['stats']['new_in_this_scan'])" 2>/dev/null || echo 0)
-            if [ "$NEW" != "0" ]; then PENDING=1; fi
+            if [ "$NEW" != "0" ]; then
+              PENDING=1
+              heartbeat
+            fi
             SINCE=$(( $(date +%s) - LAST_PUSH ))
             if [ "$PENDING" = "1" ] || [ "$SINCE" -ge 1800 ]; then
               publish
@@ -134,7 +150,7 @@ jobs:
                 break
               fi
             fi
-            SLEEP=$(( SCAN_INTERVAL_SECONDS - ($(date +%s) - ITER_START) ))
+            SLEEP=$(( FAST_INTERVAL_SECONDS - ($(date +%s) - ITER_START) ))
             if [ "$SLEEP" -gt 0 ]; then sleep "$SLEEP"; fi
           done
           publish

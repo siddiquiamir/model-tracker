@@ -80,6 +80,8 @@ SCANNER_LABELS: Dict[str, str] = {
     "provider-openapi": "Official OpenAPI spec",
     "vertex-ai-quotas": "Vertex AI Quotas registry",
     "cloud-billing": "Google Cloud Billing catalog",
+    "live-api-diff": "Live Provider API",
+    "gateway-radar": "Live API Gateway",
     "devin-cli": "Devin CLI binary",
     "devin-desktop": "Devin Desktop bundle",
     "litellm-intelligence": "LiteLLM commit-pinned registry",
@@ -540,7 +542,24 @@ def _make_story(
     non_reg_cards = [c for c in cards if not c.get("registry_update") and c.get("scanner") != "litellm-intelligence"]
     updated_at_src = non_reg_cards[-1] if (kind == "leak" and non_reg_cards) else cards[-1]
 
-    return {
+    # Propagate rich tracker metadata (OpenRouter context/modalities + Live API Account-visible / pull flags)
+    ctx_candidates = [int(c.get("context_length") or 0) for c in cards] + [int(v.get("context_length") or 0) for v in variants]
+    context_length = max(ctx_candidates) if any(ctx_candidates) else 0
+    in_mods: List[str] = []
+    out_mods: List[str] = []
+    for src_obj in [*cards, *variants]:
+        for m_val in (src_obj.get("input_modalities") or []):
+            tok = str(m_val).lower().strip()
+            if tok and tok not in in_mods:
+                in_mods.append(tok)
+        for m_val in (src_obj.get("output_modalities") or []):
+            tok = str(m_val).lower().strip()
+            if tok and tok not in out_mods:
+                out_mods.append(tok)
+    account_visible = any(bool(c.get("account_visible")) for c in cards)
+    pulled_from_api = bool(cards) and all(bool(c.get("pulled_from_api")) for c in cards)
+
+    story_out: Dict[str, Any] = {
         "id": f"story-{key}",
         "group": key,
         "kind": kind,
@@ -567,6 +586,17 @@ def _make_story(
         "candidate_only": all(card.get("candidate_only") for card in cards),
         "registry_evidence": [record for card in intelligence_cards for record in card.get("registry_evidence", [])][:40],
     }
+    if context_length > 0:
+        story_out["context_length"] = context_length
+    if in_mods:
+        story_out["input_modalities"] = in_mods
+    if out_mods:
+        story_out["output_modalities"] = out_mods
+    if account_visible:
+        story_out["account_visible"] = True
+    if pulled_from_api:
+        story_out["pulled_from_api"] = True
+    return story_out
 
 
 def story_x_text(story: Dict[str, Any]) -> str:

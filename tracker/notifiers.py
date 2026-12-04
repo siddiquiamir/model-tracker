@@ -271,6 +271,27 @@ def build_story_embed(story: Dict[str, Any], github_user: str = "siddiquiamir") 
         if len(models) > 12:
             lines.append(f"*+{len(models) - 12} more*")
 
+    if story.get("pulled_from_api"):
+        lines.extend(["", "Pulled from account-visible API (transient staging ID)."])
+    elif story.get("account_visible"):
+        lines.extend(["", "Account-visible listing."])
+
+    _mod_emoji = {"text": "✍️", "image": "🖼️", "video": "🎬", "audio": "🎙️", "file": "📄"}
+    spec_lines: List[str] = []
+    if story.get("context_length"):
+        try:
+            spec_lines.append(f"• Context: **{int(story['context_length']):,}**")
+        except (TypeError, ValueError):
+            pass
+    if story.get("input_modalities"):
+        in_str = " ".join(_mod_emoji.get(str(m).lower(), str(m).title()) for m in story["input_modalities"])
+        spec_lines.append(f"• Input: {in_str}")
+    if story.get("output_modalities"):
+        out_str = " ".join(_mod_emoji.get(str(m).lower(), str(m).title()) for m in story["output_modalities"])
+        spec_lines.append(f"• Output: {out_str}")
+    if spec_lines:
+        lines.extend(["", *spec_lines])
+
     meta_bits: List[str] = []
     if story.get("pricing"):
         meta_bits.append(f"Pricing: `{story['pricing']}`")
@@ -294,7 +315,10 @@ def build_story_embed(story: Dict[str, Any], github_user: str = "siddiquiamir") 
 
     lines.extend(["", f"Developed by [@StatsWire](https://x.com/StatsWire) on X · [Live Tracker](https://{github_user}.github.io/model-tracker/)"])
 
-    if ckpt_items:
+    if story.get("pulled_from_api"):
+        noun = "Models" if len(models) > 1 else "Model"
+        embed_title = f"Pulled {prov_name} {noun}"
+    elif ckpt_items:
         embed_title = f"New {prov_name} Checkpoint"
     else:
         noun = "Models" if len(models) > 1 else "Model"

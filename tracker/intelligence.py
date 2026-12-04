@@ -363,7 +363,13 @@ def _safe_path(name: str) -> None:
         raise ValueError("Unsafe archive path")
 
 
-def archive_members(payload: bytes, archive_name: str, download_limit: int = MAX_DOWNLOAD, expanded_limit: int | None = None) -> Iterable[tuple[str, bytes]]:
+def archive_members(
+    payload: bytes,
+    archive_name: str,
+    download_limit: int = MAX_DOWNLOAD,
+    expanded_limit: int | None = None,
+    max_members: int = MAX_MEMBERS,
+) -> Iterable[tuple[str, bytes]]:
     """Read regular members in memory with cumulative limits; never extract to disk."""
     if len(payload) > download_limit:
         raise ValueError("Download size limit exceeded")
@@ -371,16 +377,16 @@ def archive_members(payload: bytes, archive_name: str, download_limit: int = MAX
     count = 0
     expansion_budget = MAX_EXPANDED if expanded_limit is None else expanded_limit
 
+    def useful(name: str) -> bool:
+        return name.endswith((".json", ".js", ".cjs", ".mjs", ".ts", ".tsx", ".go", ".toml", ".yaml", ".yml", "/devin", "/language_server_linux_x64")) or name == "devin"
+
     def budget(name: str, size: int) -> None:
         nonlocal total, count
         _safe_path(name)
         total += size
         count += 1
-        if count > MAX_MEMBERS or total > expansion_budget or size > MAX_MEMBER:
+        if count > max_members or total > expansion_budget or (useful(name) and size > MAX_MEMBER):
             raise ValueError("Archive expansion limit exceeded")
-
-    def useful(name: str) -> bool:
-        return name.endswith((".json", ".js", ".cjs", ".mjs", ".ts", ".tsx", ".go", ".toml", ".yaml", ".yml", "/devin", "/language_server_linux_x64")) or name == "devin"
 
     if archive_name.endswith(".zip"):
         with zipfile.ZipFile(io.BytesIO(payload)) as archive:
@@ -553,6 +559,7 @@ class ModelRegistryScanner:
     label = ""
     download_limit = MAX_DOWNLOAD
     expanded_limit = MAX_EXPANDED
+    max_members = MAX_MEMBERS
     registry_only = False
     poll_interval = 300
 
@@ -589,7 +596,7 @@ class ModelRegistryScanner:
                 temporary.write_bytes(payload)
                 os.replace(temporary, cache_file)
         records: Dict[str, Any] = {}
-        for path, content in archive_members(payload, urllib.parse.urlsplit(build["url"]).path, self.download_limit, self.expanded_limit):
+        for path, content in archive_members(payload, urllib.parse.urlsplit(build["url"]).path, self.download_limit, self.expanded_limit, self.max_members):
             file_sha256 = hashlib.sha256(content).hexdigest()
             for identifier, record in extract_registry(content, path).items():
                 record["file_sha256"] = file_sha256
@@ -786,7 +793,7 @@ class DevinCliScanner(ModelRegistryScanner):
                 manifest_builds.append({"version": manifest["version"], "url": platform["url"], "sha256": platform["sha256"], "manifest_url": CLI_MANIFEST})
             except (OSError, ValueError, KeyError):
                 pass
-        metadata = json.loads(fetch("https://registry.npmjs.org/devin"))
+        metadata = json.loads(fetch("https://registry.npmjs.org/devin", 64 * 1024 * 1024))
         builds = []
         for version, entry in metadata["versions"].items():
             if not version.endswith("-linux-x64"):
@@ -801,23 +808,28 @@ class DevinCliScanner(ModelRegistryScanner):
                 manifest_build["published_at"] = matching["published_at"]
                 builds.append(manifest_build)
             else:
-                _trusted_url(manifest_build["url"])
-                request = urllib.request.Request(manifest_build["url"], method="HEAD", headers={"User-Agent": "ModelPulse-Tracker/3.0"})
-                with urllib.request.build_opener(_TrustedRedirect()).open(request, timeout=30) as response:
-                    modified = response.headers.get("Last-Modified")
-                    if not modified:
-                        raise ValueError("Undated CLI manifest build; refusing a discovery-today timestamp")
-                    manifest_build["published_at"] = parsedate_to_datetime(modified).astimezone(timezone.utc).isoformat()
-                    manifest_build["timestamp_source"] = "Official artifact Last-Modified"
-                builds.append(manifest_build)
+                try:
+                    _trusted_url(manifest_build["url"])
+                    request = urllib.request.Request(manifest_build["url"], method="HEAD", headers={"User-Agent": "ModelPulse-Tracker/3.0"})
+                    with urllib.request.build_opener(_TrustedRedirect()).open(request, timeout=30) as response:
+                        modified = response.headers.get("Last-Modified")
+                        if not modified:
+                            raise ValueError("Undated CLI manifest build; refusing a discovery-today timestamp")
+                        manifest_build["published_at"] = parsedate_to_datetime(modified).astimezone(timezone.utc).isoformat()
+                        manifest_build["timestamp_source"] = "Official artifact Last-Modified"
+                    builds.append(manifest_build)
+                except (OSError, ValueError):
+                    if not builds:
+                        raise
         return builds
 
 
 class DevinDesktopScanner(ModelRegistryScanner):
     source = "devin-desktop"
     label = "Devin Desktop / Windsurf"
-    download_limit = 512 * 1024 * 1024
-    expanded_limit = 1536 * 1024 * 1024
+    download_limit = 768 * 1024 * 1024
+    expanded_limit = 3072 * 1024 * 1024
+    max_members = 120000
     poll_interval = 900
 
     def list_builds(self, history: bool = False) -> list[Dict[str, Any]]:

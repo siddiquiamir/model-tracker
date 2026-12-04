@@ -731,23 +731,46 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
     if not model_ids:
         model_ids = [title or "new-model"]
 
-    # Extra terse bullet notes (optional, e.g., custom specs or Arena UUID details)
+    # Extra terse bullet notes (Account-visible, Context, Input/Output Modalities, Pricing, Arena UUIDs)
     extra_notes: List[str] = []
     for note in (item.get("card_notes") or []):
-        if str(note).strip():
+        if str(note).strip() and str(note).strip() not in extra_notes:
             extra_notes.append(str(note).strip())
+    if item.get("pulled_from_api") and not any("pulled" in n.lower() for n in extra_notes):
+        extra_notes.insert(0, "Pulled from account-visible API.")
+    elif item.get("account_visible") and not any("account-visible" in n.lower() for n in extra_notes):
+        extra_notes.insert(0, "Account-visible listing.")
     if is_ckpt:
         first_ck = ckpt_items[0]
         if first_ck.get("uuid"):
             extra_notes.append(f"UUID: {first_ck['uuid']}")
         if first_ck.get("minted_at"):
             extra_notes.append(f"Minted: {first_ck['minted_at']}")
-    elif pricing:
-        extra_notes.append(f"Pricing: {pricing.split(',')[0].strip()}")
+    else:
+        ctx_len = int(item.get("context_length") or 0)
+        in_mods = [str(x).title() for x in (item.get("input_modalities") or []) if str(x).strip()]
+        out_mods = [str(x).title() for x in (item.get("output_modalities") or []) if str(x).strip()]
+        spec_parts: List[str] = []
+        if ctx_len > 0 and not any("context:" in n.lower() for n in extra_notes):
+            spec_parts.append(f"Context: {ctx_len:,}")
+        if pricing and not any("pricing:" in n.lower() for n in extra_notes):
+            spec_parts.append(f"Pricing: {pricing.split(',')[0].strip()}")
+        if spec_parts:
+            extra_notes.append("  ·  ".join(spec_parts))
+        if in_mods or out_mods:
+            mod_parts: List[str] = []
+            if in_mods:
+                mod_parts.append(f"Input: {', '.join(in_mods)}")
+            if out_mods:
+                mod_parts.append(f"Output: {', '.join(out_mods)}")
+            extra_notes.append("  ·  ".join(mod_parts))
 
-    headline = str(item.get("card_headline") or "").strip() or _headline_for_item(
-        prov_display, kind, len(model_ids), is_checkpoint=is_ckpt
+    default_headline = (
+        f"Pulled {prov_display} {'Models' if len(model_ids) > 1 else 'Model'}"
+        if item.get("pulled_from_api")
+        else _headline_for_item(prov_display, kind, len(model_ids), is_checkpoint=is_ckpt)
     )
+    headline = str(item.get("card_headline") or "").strip() or default_headline
     use_gemini_spark = slug == "google"
 
     # Retina-scaled fonts for 1200x630 (bold & crisp on mobile X feeds & Discord embeds)

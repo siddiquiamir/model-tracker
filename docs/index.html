@@ -690,6 +690,7 @@
     }
     function dropHeadline(s, models, isCkpt) {
       const disp = providerDisplay(s.provider_slug, s.provider_name);
+      if (s.pulled_from_api) return `Pulled ${disp} ${models.length > 1 ? "Models" : "Model"}`;
       if (isCkpt) return `New ${disp} Checkpoint`;
       const noun = models.length > 1 ? "Models" : "Model";
       return `New ${disp} ${noun}`;
@@ -755,6 +756,16 @@
       }
 
       const noteParts = [];
+      if (s.pulled_from_api) noteParts.push("Pulled from account-visible API.");
+      else if (s.account_visible) noteParts.push("Account-visible listing.");
+      if (s.context_length) noteParts.push(`Context: ${Number(s.context_length).toLocaleString("en-US")}`);
+      const modMap = { text: "✍️ Text", image: "🖼️ Image", video: "🎬 Video", audio: "🎙️ Audio", file: "📄 File" };
+      if ((s.input_modalities || []).length) {
+        noteParts.push(`Input: ${s.input_modalities.map(x => modMap[String(x).toLowerCase()] || x).join(", ")}`);
+      }
+      if ((s.output_modalities || []).length) {
+        noteParts.push(`Output: ${s.output_modalities.map(x => modMap[String(x).toLowerCase()] || x).join(", ")}`);
+      }
       if (s.title && !models.some(m => String(m.id || "").toLowerCase() === s.title.toLowerCase()) && !headline.toLowerCase().includes(s.title.toLowerCase())) {
         noteParts.push(s.title);
       }
@@ -1083,14 +1094,28 @@
         const rowH = twoCols ? 46 : (allIds.length <= 2 ? 62 : (allIds.length === 3 ? 54 : 46));
 
         const notes = [];
-        if (story.pricing) notes.push(`Pricing: ${story.pricing}`);
+        if (story.pulled_from_api) notes.push("Pulled from account-visible API.");
+        else if (story.account_visible) notes.push("Account-visible listing.");
+        const specBits = [];
+        if (story.context_length) specBits.push(`Context: ${Number(story.context_length).toLocaleString("en-US")}`);
+        if (story.pricing) specBits.push(`Pricing: ${String(story.pricing).split(",")[0].trim()}`);
+        if (specBits.length) notes.push(specBits.join("  ·  "));
+        const inMods = (story.input_modalities || []).map(x => String(x).charAt(0).toUpperCase() + String(x).slice(1));
+        const outMods = (story.output_modalities || []).map(x => String(x).charAt(0).toUpperCase() + String(x).slice(1));
+        if (inMods.length || outMods.length) {
+          const mp = [];
+          if (inMods.length) mp.push(`Input: ${inMods.join(", ")}`);
+          if (outMods.length) mp.push(`Output: ${outMods.join(", ")}`);
+          notes.push(mp.join("  ·  "));
+        }
         const minted = extractMintedTs(story);
-        if (minted) notes.push(`DB minted ${minted}`);
+        if (minted && notes.length < 3) notes.push(`DB minted ${minted}`);
+        const shownNotes = notes.slice(0, 3);
 
         const headH = 68;
         const discBlockH = 58;
         const modelsBlockH = numRows * rowH;
-        const notesBlockH = notes.length ? (16 + notes.length * 36) : 0;
+        const notesBlockH = shownNotes.length ? (16 + shownNotes.length * 36) : 0;
         const contentH = headH + discBlockH + modelsBlockH + notesBlockH;
 
         const footerH = 74;
@@ -1214,11 +1239,11 @@
           ctx.fillText(truncateCanvasText(ctx, mid, Math.max(100, colW - (dotR * 2 + 18))), bx + dotR * 2 + 16, cy);
         });
 
-        if (notes.length) {
+        if (shownNotes.length) {
           ctx.font = '500 24px Inter, "Segoe UI", sans-serif';
           ctx.fillStyle = "#b5bac1";
           ctx.textBaseline = "top";
-          notes.forEach((n, i) => {
+          shownNotes.forEach((n, i) => {
             const ny = yNotes + 4 + i * 36;
             const availW = ny < (logoY + logoSz + 10) ? leftW : fullW;
             ctx.fillText(truncateCanvasText(ctx, n, availW), lx, ny);

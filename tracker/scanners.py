@@ -1457,12 +1457,209 @@ class KimiCodeAndRouterScanner:
     """
 
     KIMI_MIGRATION_URL = "https://cdn.kimi.com/kimi-code-tips/kimi_cli/migration.json"
-    OPENROUTER_MODELS_URL = "https://openrouter.ai/api/v1/models"
+    OPENROUTER_MODELS_URL = "https://openrouter.ai/api/v1/models?output_modalities=all"
+    OPENROUTER_MODELS_FALLBACK_URL = "https://openrouter.ai/api/v1/models"
+    OPENROUTER_FRONTEND_URL = "https://openrouter.ai/api/frontend/models"
     VLLM_REGISTRY_URL = "https://raw.githubusercontent.com/vllm-project/vllm/main/vllm/model_executor/models/registry.py"
 
     COMMUNITY_RE = re.compile(r"(?:uncensored|abliterat|heretic|roleplay|nsfw|venice-edition)", re.IGNORECASE)
     KIMI_ID_RE = re.compile(r"\b(kimi-[a-z0-9][a-z0-9._-]{1,40}|k[2-9](?:\.[0-9]+)?(?:-[a-z0-9._-]{1,30})?)\b")
     VLLM_ARCH_RE = re.compile(r'^\s*"([A-Z][A-Za-z0-9_]{3,90})":\s*\(', re.MULTILINE)
+
+    @staticmethod
+    def _format_openrouter_pricing(pricing_obj: Any) -> str:
+        if not isinstance(pricing_obj, dict):
+            return ""
+        try:
+            inp = float(pricing_obj.get("prompt") or 0) * 1_000_000
+            out = float(pricing_obj.get("completion") or 0) * 1_000_000
+        except (TypeError, ValueError):
+            return ""
+        if inp <= 0 and out <= 0:
+            return ""
+        def _fmt(val: float) -> str:
+            if val < 0.01:
+                return f"${val:.4f}".rstrip("0").rstrip(".")
+            return f"${val:.2f}"
+        return f"{_fmt(inp)} / {_fmt(out)} per 1M"
+
+    @staticmethod
+    def _extract_openrouter_modalities(m: Dict[str, Any]) -> Tuple[List[str], List[str]]:
+        arch = m.get("architecture") if isinstance(m.get("architecture"), dict) else {}
+        in_mods = [str(x).lower().strip() for x in (arch.get("input_modalities") or m.get("input_modalities") or []) if str(x).strip()]
+        out_mods = [str(x).lower().strip() for x in (arch.get("output_modalities") or m.get("output_modalities") or []) if str(x).strip()]
+        if not in_mods and not out_mods:
+            mod_str = str(arch.get("modality") or "").strip()
+            if "->" in mod_str:
+                lhs, rhs = mod_str.split("->", 1)
+                in_mods = [p.strip().lower() for p in lhs.split("+") if p.strip()]
+                out_mods = [p.strip().lower() for p in rhs.split("+") if p.strip()]
+        return in_mods, out_mods
+
+    def _scan_openrouter(self, baselines: Dict[str, Any], now_iso: str) -> List[Dict[str, Any]]:
+        """Poll OpenRouter /api/v1/models?output_modalities=all (+ /api/frontend/models for early slugs)."""
+        cards: List[Dict[str, Any]] = []
+        by_id: Dict[str, Dict[str, Any]] = {}
+        try:
+            try:
+                or_data = _http_get_json(self.OPENROUTER_MODELS_URL, timeout=12)
+            except Exception:
+                or_data = _http_get_json(self.OPENROUTER_MODELS_FALLBACK_URL, timeout=12)
+            models_list = or_data.get("data", []) if isinstance(or_data, dict) else []
+            if len(models_list) < 50:
+                raise ValueError(f"OpenRouter returned only {len(models_list)} models")
+            by_id = {
+                m.get("id", ""): m for m in models_list
+                if m.get("id") and not self.COMMUNITY_RE.search(f"{m.get('id', '')} {m.get('name', '')}")
+            }
+            baselines.pop("openrouter_models", None)
+            all_mod_seeded = bool(baselines.get("openrouter_all_modalities_seeded"))
+            added = self._new_ids(baselines, "openrouter_models_v2", set(by_id))
+            baselines["openrouter_all_modalities_seeded"] = True
+            backfill = added is None
+            if backfill:
+                week_ago = time.time() - 14 * 86400
+                added = sorted(
+                    (mid for mid, m in by_id.items() if (m.get("created") or 0) >= week_ago),
+                    key=lambda k: -(by_id[k].get("created") or 0),
+                )
+            elif not all_mod_seeded and added:
+                # One-time migration to ?output_modalities=all: silently absorb older pre-existing non-text models
+                recent_cutoff = time.time() - 48 * 3600
+                added = [
+                    mid for mid in added
+                    if (by_id[mid].get("created") or 0) >= recent_cutoff
+                ]
+            for mid in added[:15]:
+                m = by_id[mid]
+                mname = m.get("name", mid)
+                ctx_len = int(m.get("context_length") or 0)
+                ctx_k = ctx_len // 1000
+                in_mods, out_mods = self._extract_openrouter_modalities(m)
+                price_str = self._format_openrouter_pricing(m.get("pricing"))
+                prov_prefix = mid.split("/")[0].upper() if "/" in mid else "OPENROUTER"
+                prov_meta = infer_provider(mid)
+                model_entry: Dict[str, Any] = {
+                    "id": mid,
+                    "name": f"{mname} ({ctx_k}k context window)" if ctx_k else mname,
+                }
+                if ctx_len > 0:
+                    model_entry["context_length"] = ctx_len
+                if in_mods:
+                    model_entry["input_modalities"] = in_mods
+                if out_mods:
+                    model_entry["output_modalities"] = out_mods
+                if price_str:
+                    model_entry["pricing"] = price_str
+                card: Dict[str, Any] = {
+                    "id": re.sub(r"[^a-zA-Z0-9._-]", "_", f"openrouter-model-{mid}"),
+                    "category": "cli-sdk-diff",
+                    "scanner": "openrouter",
+                    "header": f"OPENROUTER LIVE REGISTRY · {prov_prefix}",
+                    "title": mname,
+                    "subtitle": "Newly registered model endpoint on OpenRouter (/api/v1/models?output_modalities=all)",
+                    "build_label": "Endpoint ID",
+                    "build_transition": mid,
+                    "models": [model_entry],
+                    "evidence": "openrouter.ai/api/v1/models?output_modalities=all",
+                    "source_text": "official public OpenRouter /api/v1/models JSON registry.",
+                    "disclaimer_1": "New model IDs frequently appear in router registries hours before public announcements.",
+                    "disclaimer_2": "Publicly listed API model identifier, modalities, and context length specification.",
+                    "provider_name": prov_prefix,
+                    "provider_slug": prov_meta["slug"],
+                    "accent_color": prov_meta["color"],
+                    "links": [
+                        {"label": "OpenRouter Model Page", "url": f"https://openrouter.ai/{mid}"},
+                        {"label": "OpenRouter Models API", "url": self.OPENROUTER_MODELS_URL},
+                    ],
+                    "detected_at": datetime.fromtimestamp(m["created"], timezone.utc).isoformat() if backfill else now_iso,
+                    **({"backfill": True} if backfill else {}),
+                }
+                if ctx_len > 0:
+                    card["context_length"] = ctx_len
+                if in_mods:
+                    card["input_modalities"] = in_mods
+                if out_mods:
+                    card["output_modalities"] = out_mods
+                if price_str:
+                    card["pricing"] = price_str
+                cards.append(card)
+        except Exception as exc:
+            print(f"[OpenRouterScanner] Note (cloud-only if behind corporate proxy): {exc}")
+
+        # Secondary early-signal check: OpenRouter frontend catalog (staged / preview slugs)
+        try:
+            fe_doc = _http_get_json(self.OPENROUTER_FRONTEND_URL, timeout=10)
+            fe_rows = fe_doc.get("data", []) if isinstance(fe_doc, dict) else []
+            if len(fe_rows) >= 50:
+                fe_by_slug: Dict[str, Dict[str, Any]] = {}
+                for row in fe_rows:
+                    if not isinstance(row, dict):
+                        continue
+                    slug = str(row.get("slug") or row.get("id") or "").strip()
+                    name = str(row.get("name") or slug).strip()
+                    if slug and not self.COMMUNITY_RE.search(f"{slug} {name}"):
+                        fe_by_slug[slug] = row
+                fe_added = self._new_ids(baselines, "openrouter_frontend_models", set(fe_by_slug))
+                v1_seen = set(baselines.get("openrouter_models_v2") or []) | set(by_id)
+                if fe_added:
+                    for slug in [s for s in fe_added if s not in v1_seen and not is_legacy_model_id(s.split("/")[-1])][:10]:
+                        row = fe_by_slug[slug]
+                        mname = str(row.get("name") or slug).strip()
+                        ctx_len = int(row.get("context_length") or 0)
+                        in_mods, out_mods = self._extract_openrouter_modalities(row)
+                        ep = row.get("endpoint") if isinstance(row.get("endpoint"), dict) else {}
+                        price_str = self._format_openrouter_pricing(ep.get("pricing") or row.get("pricing"))
+                        prov_prefix = slug.split("/")[0].upper() if "/" in slug else "OPENROUTER"
+                        prov_meta = infer_provider(slug)
+                        model_entry = {"id": slug, "name": mname}
+                        if ctx_len > 0:
+                            model_entry["context_length"] = ctx_len
+                        if in_mods:
+                            model_entry["input_modalities"] = in_mods
+                        if out_mods:
+                            model_entry["output_modalities"] = out_mods
+                        card = {
+                            "id": re.sub(r"[^a-zA-Z0-9._-]", "_", f"openrouter-frontend-{slug}"),
+                            "category": "cli-sdk-diff",
+                            "scanner": "openrouter",
+                            "header": f"OPENROUTER FRONTEND CATALOG · {prov_prefix}",
+                            "title": mname,
+                            "subtitle": "Early staged model slug spotted in openrouter.ai/api/frontend/models",
+                            "build_label": "Frontend Slug",
+                            "build_transition": slug,
+                            "models": [model_entry],
+                            "evidence": "openrouter.ai/api/frontend/models",
+                            "source_text": "public OpenRouter frontend catalog JSON.",
+                            "disclaimer_1": "",
+                            "disclaimer_2": "",
+                            "provider_name": prov_prefix,
+                            "provider_slug": prov_meta["slug"],
+                            "accent_color": prov_meta["color"],
+                            "links": [{"label": "OpenRouter Model Page", "url": f"https://openrouter.ai/{slug}"}],
+                            "detected_at": now_iso,
+                        }
+                        if ctx_len > 0:
+                            card["context_length"] = ctx_len
+                        if in_mods:
+                            card["input_modalities"] = in_mods
+                        if out_mods:
+                            card["output_modalities"] = out_mods
+                        if price_str:
+                            card["pricing"] = price_str
+                        cards.append(card)
+        except Exception:
+            pass
+
+        return cards
+
+    def scan_openrouter_only(self) -> List[Dict[str, Any]]:
+        """Fast-lane OpenRouter poll (~1s) without downloading vLLM registry or Kimi CDN."""
+        baselines = _load_baselines()
+        now_iso = datetime.now(timezone.utc).isoformat()
+        cards = self._scan_openrouter(baselines, now_iso)
+        _save_baselines(baselines)
+        return cards
 
     @staticmethod
     def _new_ids(baselines: Dict[str, Any], key: str, current: Set[str]) -> Optional[List[str]]:
@@ -1550,57 +1747,8 @@ class KimiCodeAndRouterScanner:
         except Exception as exc:
             print(f"[vLLMRegistryScanner] Warning: {exc}")
 
-        # 3. OpenRouter /api/v1/models: one card per newly registered endpoint
-        try:
-            or_data = _http_get_json(self.OPENROUTER_MODELS_URL, timeout=12)
-            models_list = or_data.get("data", []) if isinstance(or_data, dict) else []
-            if len(models_list) < 50:
-                raise ValueError(f"OpenRouter returned only {len(models_list)} models")
-            by_id = {
-                m.get("id", ""): m for m in models_list
-                if m.get("id") and not self.COMMUNITY_RE.search(f"{m.get('id', '')} {m.get('name', '')}")
-            }
-            baselines.pop("openrouter_models", None)
-            added = self._new_ids(baselines, "openrouter_models_v2", set(by_id))
-            backfill = added is None
-            if backfill:
-                # First sight: show the last 14 days of endpoints with their real registration time, without alerting
-                week_ago = time.time() - 14 * 86400
-                added = sorted((mid for mid, m in by_id.items() if (m.get("created") or 0) >= week_ago), key=lambda k: -(by_id[k].get("created") or 0))
-            for mid in added[:15]:
-                m = by_id[mid]
-                mname = m.get("name", mid)
-                ctx_k = (m.get("context_length", 0) or 0) // 1000
-                prov_prefix = mid.split("/")[0].upper() if "/" in mid else "OPENROUTER"
-                prov_meta = infer_provider(mid)
-                cards.append(
-                    {
-                        "id": re.sub(r"[^a-zA-Z0-9._-]", "_", f"openrouter-model-{mid}"),
-                        "category": "cli-sdk-diff",
-                        "scanner": "openrouter",
-                        "header": f"OPENROUTER LIVE REGISTRY · {prov_prefix}",
-                        "title": mname,
-                        "subtitle": "Newly registered model endpoint on OpenRouter (/api/v1/models)",
-                        "build_label": "Endpoint ID",
-                        "build_transition": mid,
-                        "models": [{"id": mid, "name": f"{mname} ({ctx_k}k context window)"}],
-                        "evidence": "openrouter.ai/api/v1/models",
-                        "source_text": "official public OpenRouter /api/v1/models JSON registry.",
-                        "disclaimer_1": "New model IDs frequently appear in router registries hours before public announcements.",
-                        "disclaimer_2": "Publicly listed API model identifier and context length specification.",
-                        "provider_name": prov_prefix,
-                        "provider_slug": prov_meta["slug"],
-                        "accent_color": prov_meta["color"],
-                        "links": [
-                            {"label": "OpenRouter Model Page", "url": f"https://openrouter.ai/{mid}"},
-                            {"label": "OpenRouter Models API", "url": self.OPENROUTER_MODELS_URL},
-                        ],
-                        "detected_at": datetime.fromtimestamp(m["created"], timezone.utc).isoformat() if backfill else now_iso,
-                        **({"backfill": True} if backfill else {}),
-                    }
-                )
-        except Exception as exc:
-            print(f"[OpenRouterScanner] Note (cloud-only if behind corporate proxy): {exc}")
+        # 3. OpenRouter /api/v1/models?output_modalities=all (+ /api/frontend/models)
+        cards.extend(self._scan_openrouter(baselines, now_iso))
 
         _save_baselines(baselines)
         return cards
@@ -3472,6 +3620,7 @@ class HighAlphaLeakChannelsScanner:
 
     OPENCODE_ZEN_URL = "https://opencode.ai/zen/v1/models"
     VERCEL_GATEWAY_URL = "https://ai-gateway.vercel.sh/v1/models"
+    DEEPINFRA_MODELS_URL = "https://api.deepinfra.com/v1/openai/models"
 
     def __init__(self) -> None:
         self.source_health: Dict[str, Any] = {}
@@ -3698,6 +3847,58 @@ class HighAlphaLeakChannelsScanner:
                     )
         except Exception as exc:
             print(f"[HighAlphaScanner] Vercel AI Gateway warning: {exc}")
+
+        # 1c. DeepInfra Public OpenAI-Compatible Catalog (keyless day-0 open-weights & frontier drops)
+        try:
+            di_doc = _http_get_json(self.DEEPINFRA_MODELS_URL, timeout=12, extra_headers={"User-Agent": "Mozilla/5.0"})
+            di_rows = di_doc.get("data", []) if isinstance(di_doc, dict) else []
+            if len(di_rows) >= 20:
+                di_meta: Dict[str, str] = {}
+                for r in di_rows:
+                    if isinstance(r, dict) and r.get("id"):
+                        mid = str(r["id"]).strip()
+                        if not re.search(r"(?:uncensored|abliterat|roleplay|nsfw)", mid, re.I):
+                            di_meta[mid] = mid
+                curr_di = sorted(di_meta.keys())
+                prev_di = set(baselines.get("deepinfra_models", []))
+                prev_di_canon = {_canonical_model_slug(x) for x in prev_di}
+                added_di = [
+                    m for m in curr_di
+                    if m not in prev_di
+                    and _canonical_model_slug(m) not in prev_di_canon
+                    and _canonical_model_slug(m) not in known_canon
+                    and not is_legacy_model_id(m.split("/")[-1])
+                ] if prev_di else []
+                if set(curr_di) != prev_di:
+                    baselines["deepinfra_models"] = curr_di
+                    changed = True
+                if added_di:
+                    sig = hashlib.sha256(",".join(added_di[:8]).encode("utf-8")).hexdigest()[:8]
+                    inferred = infer_provider(added_di[0])
+                    cards.append(
+                        {
+                            "id": f"deepinfra-gateway-diff-{sig}",
+                            "category": "cli-sdk-diff",
+                            "scanner": "gateway-radar",
+                            "header": "DEEPINFRA LIVE CATALOG DIFF · PUBLIC MODELS",
+                            "title": f"New Model on DeepInfra: {added_di[0]}",
+                            "subtitle": f"Detected in api.deepinfra.com/v1/openai/models (+{len(added_di)} new)",
+                            "build_label": "Gateway Diff",
+                            "build_transition": f"+{len(added_di)} new model(s)",
+                            "models": [{"id": m, "name": humanize_model_id(m.split('/')[-1])} for m in added_di[:8]],
+                            "evidence": "api.deepinfra.com/v1/openai/models",
+                            "source_text": "public DeepInfra /v1/openai/models catalog.",
+                            "disclaimer_1": "",
+                            "disclaimer_2": "",
+                            "provider_name": inferred["name"],
+                            "provider_slug": inferred["slug"],
+                            "accent_color": inferred["color"],
+                            "links": [{"label": "DeepInfra Models", "url": "https://deepinfra.com/models"}],
+                            "detected_at": datetime.now(timezone.utc).isoformat(),
+                        }
+                    )
+        except Exception:
+            pass
 
         return cards, changed
 
@@ -4225,9 +4426,83 @@ class HighAlphaLeakChannelsScanner:
         """
         cards: List[Dict[str, Any]] = []
         changed = False
+        now_dt = datetime.now(timezone.utc)
+        now_iso = now_dt.isoformat()
         api_baselines: Dict[str, List[str]] = {
             k: list(v) for k, v in (baselines.get("live_provider_api_models") or {}).items()
         }
+        api_current: Dict[str, List[str]] = {
+            k: list(v) for k, v in (baselines.get("live_provider_api_current") or {}).items()
+        }
+        api_first_seen: Dict[str, str] = dict(baselines.get("live_provider_api_first_seen") or {})
+        api_pulled_seen: Set[str] = set(baselines.get("live_provider_api_pulled") or [])
+        staging_pull_re = re.compile(
+            r"(?:^rc-|[-_](?:vm|exp|alpha|beta|canary|preview|staging|test|dev|live)\b|(?:gpt-[56]|gemini-[45]|claude-.*-[56]|glm-5\.[3-9]|glm-6|minimax-m[45]|qwen[45]|grok-[45]))",
+            re.IGNORECASE,
+        )
+
+        def _detect_transient_pulls(
+            pkey: str,
+            curr_ids: List[str],
+            p_upper: str,
+            p_slug: str,
+            p_color: str,
+            url: str,
+            docs_url: str,
+        ) -> None:
+            nonlocal changed
+            prev_live = set(api_current.get(pkey, []))
+            curr_set = set(curr_ids)
+            if curr_set != prev_live:
+                api_current[pkey] = sorted(curr_set)
+                changed = True
+            # Guard against partial/truncated error payloads causing false pull storms
+            if not prev_live or len(curr_set) < max(3, len(prev_live) // 2):
+                return
+            pulled: List[str] = []
+            for mid in sorted(prev_live - curr_set):
+                pull_key = f"{pkey}:{mid}"
+                if pull_key in api_pulled_seen or is_legacy_model_id(mid):
+                    continue
+                first_iso = api_first_seen.get(pull_key, "")
+                recent_transient = False
+                if first_iso:
+                    try:
+                        age_h = (now_dt - datetime.fromisoformat(first_iso.replace("Z", "+00:00"))).total_seconds() / 3600.0
+                        recent_transient = age_h <= 72.0
+                    except Exception:
+                        recent_transient = False
+                if recent_transient or staging_pull_re.search(mid):
+                    pulled.append(mid)
+                    api_pulled_seen.add(pull_key)
+                    changed = True
+            if pulled:
+                sig = hashlib.sha256(f"pull:{pkey}:{','.join(pulled[:8])}".encode("utf-8")).hexdigest()[:8]
+                cards.append(
+                    {
+                        "id": f"live-api-pull-{pkey}-{sig}",
+                        "category": "cli-sdk-diff",
+                        "scanner": "live-api-diff",
+                        "header": f"PULLED FROM LIVE API · {p_upper}",
+                        "title": f"Pulled {p_upper} Staging Model: {pulled[0]}",
+                        "subtitle": f"Model vanished from live {url.split('?')[0]} response (transient staging ID)",
+                        "build_label": "API Pull Diff",
+                        "build_transition": f"-{len(pulled)} model(s) pulled",
+                        "models": [{"id": m, "name": humanize_model_id(m)} for m in pulled[:8]],
+                        "evidence": url.replace("https://", "").split("?")[0],
+                        "source_text": f"official {p_upper} live /models API endpoint.",
+                        "disclaimer_1": "",
+                        "disclaimer_2": "",
+                        "provider_name": p_upper,
+                        "provider_slug": p_slug,
+                        "accent_color": p_color,
+                        "account_visible": True,
+                        "pulled_from_api": True,
+                        "card_notes": ["Pulled from account-visible API (transient staging ID)"],
+                        "links": [{"label": f"{p_upper} Models Docs", "url": docs_url}],
+                        "detected_at": now_iso,
+                    }
+                )
 
         # 5a. Google Gemini AI Studio: poll BOTH v1alpha/models AND v1beta/models
         gem_key = (os.environ.get("GEMINI_API_KEY") or "").strip()
@@ -4236,6 +4511,8 @@ class HighAlphaLeakChannelsScanner:
                 self._record_source_health(f"gemini-{ver}", "disabled", "missing_credentials")
         if gem_key:
             gem_models: Dict[str, str] = {}
+            gem_ctx: Dict[str, int] = {}
+            gem_versions_ok = 0
             for ver in ("v1alpha", "v1beta"):
                 try:
                     version_models: Dict[str, str] = {}
@@ -4253,6 +4530,11 @@ class HighAlphaLeakChannelsScanner:
                                 mid = str(model["name"]).removeprefix("models/").strip()
                                 display = str(model.get("displayName") or mid).strip()
                                 version_models[mid] = f"{display} ({ver})"
+                                if model.get("inputTokenLimit"):
+                                    try:
+                                        gem_ctx[mid] = int(model["inputTokenLimit"])
+                                    except (TypeError, ValueError):
+                                        pass
                         page_token = str(g_doc.get("nextPageToken") or "").strip()
                         if not page_token:
                             break
@@ -4262,6 +4544,7 @@ class HighAlphaLeakChannelsScanner:
                     else:
                         raise ValueError("Incomplete Gemini models pagination")
                     gem_models.update(version_models)
+                    gem_versions_ok += 1
                     self._record_source_health(f"gemini-{ver}", "ok")
                 except Exception as exc:
                     self._record_source_health(f"gemini-{ver}", "failed", type(exc).__name__)
@@ -4273,40 +4556,70 @@ class HighAlphaLeakChannelsScanner:
                 if set(curr_g) != prev_g:
                     api_baselines["gemini"] = curr_g
                     changed = True
+                for m in added_g:
+                    api_first_seen.setdefault(f"gemini:{m}", now_iso)
+                    changed = True
+                # Only update live snapshot / check pulls when BOTH v1alpha and v1beta succeeded completely
+                if gem_versions_ok == 2:
+                    _detect_transient_pulls(
+                        "gemini", sorted(gem_models.keys()), "GOOGLE", "google", "#eab308",
+                        "https://generativelanguage.googleapis.com/v1beta/models",
+                        "https://ai.google.dev/gemini-api/docs/models",
+                    )
                 if added_g:
                     sig = hashlib.sha256(",".join(added_g).encode("utf-8")).hexdigest()[:8]
-                    cards.append(
-                        {
-                            "id": f"live-api-gemini-{sig}",
-                            "category": "cli-sdk-diff",
-                            "scanner": "live-api-diff",
-                            "header": "GEMINI LIVE API CATALOG DIFF · GOOGLE (v1alpha / v1beta)",
-                            "title": f"New Gemini API Model: {added_g[0]}",
-                            "subtitle": "Newly exposed model on generativelanguage.googleapis.com/{v1alpha,v1beta}/models",
-                            "build_label": "Gemini Live API",
-                            "build_transition": f"+{len(added_g)} new model(s)",
-                            "models": [{"id": m, "name": gem_models.get(m, m)} for m in added_g],
-                            "evidence": "generativelanguage.googleapis.com/v1alpha/models",
-                            "source_text": "official Google Gemini API live models endpoint.",
-                            "disclaimer_1": "",
-                            "disclaimer_2": "",
-                            "provider_name": "GOOGLE",
-                            "provider_slug": "google",
-                            "accent_color": "#38bdf8",
-                            "links": [{"label": "Gemini Models Docs", "url": "https://ai.google.dev/gemini-api/docs/models"}],
-                            "detected_at": datetime.now(timezone.utc).isoformat(),
-                        }
-                    )
+                    first_ctx = gem_ctx.get(added_g[0], 0)
+                    notes = ["Account-visible listing."]
+                    if first_ctx > 0:
+                        notes.append(f"Context: {first_ctx:,}")
+                    card_g: Dict[str, Any] = {
+                        "id": f"live-api-gemini-{sig}",
+                        "category": "cli-sdk-diff",
+                        "scanner": "live-api-diff",
+                        "header": "GEMINI LIVE API CATALOG DIFF · GOOGLE (v1alpha / v1beta)",
+                        "title": f"New Gemini API Model: {added_g[0]}",
+                        "subtitle": "Account-visible listing on generativelanguage.googleapis.com/{v1alpha,v1beta}/models",
+                        "build_label": "Gemini Live API",
+                        "build_transition": f"+{len(added_g)} new model(s)",
+                        "models": [
+                            {
+                                "id": m,
+                                "name": gem_models.get(m, m),
+                                **({"context_length": gem_ctx[m]} if gem_ctx.get(m) else {}),
+                            }
+                            for m in added_g
+                        ],
+                        "evidence": "generativelanguage.googleapis.com/v1alpha/models",
+                        "source_text": "official Google Gemini API live models endpoint.",
+                        "disclaimer_1": "",
+                        "disclaimer_2": "",
+                        "provider_name": "GOOGLE",
+                        "provider_slug": "google",
+                        "accent_color": "#eab308",
+                        "account_visible": True,
+                        "card_notes": notes,
+                        "links": [{"label": "Gemini Models Docs", "url": "https://ai.google.dev/gemini-api/docs/models"}],
+                        "detected_at": now_iso,
+                    }
+                    if first_ctx > 0:
+                        card_g["context_length"] = first_ctx
+                    cards.append(card_g)
 
-        # 5b. OpenAI-compatible & Anthropic /v1/models endpoints
+        # 5b. OpenAI-compatible & Anthropic /v1/models endpoints (includes Z.ai, BigModel, DashScope/Qwen, NVIDIA, Fireworks, Cerebras)
         bearer_providers = [
             ("openai", "OPENAI_API_KEY", "https://api.openai.com/v1/models", "OPENAI", "openai", "#10b981", "https://platform.openai.com/docs/models", "bearer"),
             ("anthropic", "ANTHROPIC_API_KEY", "https://api.anthropic.com/v1/models?limit=100", "ANTHROPIC", "anthropic", "#f97316", "https://docs.anthropic.com/en/docs/about-claude/models", "anthropic"),
+            ("zai", "ZAI_API_KEY", "https://api.z.ai/api/paas/v4/models", "Z.AI", "zai", "#22e55e", "https://docs.z.ai/", "bearer"),
+            ("bigmodel", "BIGMODEL_API_KEY", "https://open.bigmodel.cn/api/paas/v4/models", "Z.AI", "zai", "#22e55e", "https://docs.bigmodel.cn/", "bearer"),
+            ("dashscope", "DASHSCOPE_API_KEY", "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/models", "ALIBABA QWEN", "qwen", "#a855f7", "https://www.alibabacloud.com/help/en/model-studio/models", "bearer"),
             ("deepseek", "DEEPSEEK_API_KEY", "https://api.deepseek.com/models", "DEEPSEEK", "deepseek", "#06b6d4", "https://api-docs.deepseek.com/", "bearer"),
             ("mistral", "MISTRAL_API_KEY", "https://api.mistral.ai/v1/models", "MISTRAL AI", "mistral", "#f59e0b", "https://docs.mistral.ai/getting-started/models/", "bearer"),
             ("xai", "XAI_API_KEY", "https://api.x.ai/v1/models", "XAI", "xai", "#e2e8f0", "https://docs.x.ai/docs/models", "bearer"),
-            ("moonshot", "MOONSHOT_API_KEY", "https://api.moonshot.ai/v1/models", "MOONSHOT · KIMI", "kimi", "#06b6d4", "https://platform.moonshot.ai/docs", "bearer"),
-            ("minimax", "MINIMAX_API_KEY", "https://api.minimax.io/v1/models", "MINIMAX", "minimax", "#ec4899", "https://platform.minimax.io/", "bearer"),
+            ("moonshot", "MOONSHOT_API_KEY", "https://api.moonshot.ai/v1/models", "MOONSHOT · KIMI", "kimi", "#6366f1", "https://platform.moonshot.ai/docs", "bearer"),
+            ("minimax", "MINIMAX_API_KEY", "https://api.minimax.io/v1/models", "MINIMAX", "minimax", "#f43f5e", "https://platform.minimax.io/", "bearer"),
+            ("nvidia", "NVIDIA_API_KEY", "https://integrate.api.nvidia.com/v1/models", "NVIDIA", "nvidia", "#84cc16", "https://build.nvidia.com/", "bearer"),
+            ("fireworks", "FIREWORKS_API_KEY", "https://api.fireworks.ai/inference/v1/models", "FIREWORKS", "opensource", "#f97316", "https://fireworks.ai/models", "bearer"),
+            ("cerebras", "CEREBRAS_API_KEY", "https://api.cerebras.ai/v1/models", "CEREBRAS", "opensource", "#8b5cf6", "https://inference-docs.cerebras.ai/", "bearer"),
             ("together", "TOGETHER_API_KEY", "https://api.together.xyz/v1/models", "TOGETHER AI", "opensource", "#8b5cf6", "https://docs.together.ai/docs/serverless-models", "bearer"),
             ("groq", "GROQ_API_KEY", "https://api.groq.com/openai/v1/models", "GROQ", "opensource", "#f97316", "https://console.groq.com/docs/models", "bearer"),
         ]
@@ -4325,6 +4638,7 @@ class HighAlphaLeakChannelsScanner:
                 doc = _http_get_json(url, timeout=12, extra_headers=hdrs)
                 rows = doc.get("data", []) if isinstance(doc, dict) else (doc if isinstance(doc, list) else [])
                 if not rows:
+                    self._record_source_health(f"live-api-{pkey}", "failed", "empty_response")
                     continue
                 id_map: Dict[str, str] = {}
                 for r in rows:
@@ -4333,12 +4647,18 @@ class HighAlphaLeakChannelsScanner:
                         id_map[mid] = str(r.get("display_name") or r.get("name") or humanize_model_id(mid)).strip()
                 if not id_map:
                     continue
+                self._record_source_health(f"live-api-{pkey}", "ok")
                 curr_ids = sorted(id_map.keys())
                 prev_ids = set(api_baselines.get(pkey, []))
+                union_ids = sorted(prev_ids | set(curr_ids))
                 added_ids = [m for m in curr_ids if m not in prev_ids and not is_legacy_model_id(m)] if prev_ids else []
-                if set(curr_ids) != prev_ids:
-                    api_baselines[pkey] = curr_ids
+                if set(union_ids) != prev_ids:
+                    api_baselines[pkey] = union_ids
                     changed = True
+                for m in added_ids:
+                    api_first_seen.setdefault(f"{pkey}:{m}", now_iso)
+                    changed = True
+                _detect_transient_pulls(pkey, curr_ids, p_upper, p_slug, p_color, url, docs_url)
                 if added_ids:
                     sig = hashlib.sha256(",".join(added_ids[:8]).encode("utf-8")).hexdigest()[:8]
                     cards.append(
@@ -4348,7 +4668,7 @@ class HighAlphaLeakChannelsScanner:
                             "scanner": "live-api-diff",
                             "header": f"LIVE OFFICIAL API CATALOG DIFF · {p_upper}",
                             "title": f"New {p_upper} API Model: {added_ids[0]}",
-                            "subtitle": f"Newly exposed model in live {url.split('?')[0]} response",
+                            "subtitle": f"Account-visible listing in live {url.split('?')[0]} response",
                             "build_label": "Live API Diff",
                             "build_transition": f"+{len(added_ids)} new model(s)",
                             "models": [{"id": m, "name": id_map.get(m, m)} for m in added_ids[:8]],
@@ -4359,15 +4679,24 @@ class HighAlphaLeakChannelsScanner:
                             "provider_name": p_upper,
                             "provider_slug": p_slug,
                             "accent_color": p_color,
+                            "account_visible": True,
+                            "card_notes": ["Account-visible listing."],
                             "links": [{"label": f"{p_upper} Models Docs", "url": docs_url}],
-                            "detected_at": datetime.now(timezone.utc).isoformat(),
+                            "detected_at": now_iso,
                         }
                     )
             except Exception as exc:
+                self._record_source_health(f"live-api-{pkey}", "failed", type(exc).__name__)
                 print(f"[HighAlphaScanner] Live API poll warning ({pkey}): {exc}")
 
         if changed:
             baselines["live_provider_api_models"] = api_baselines
+            if api_current:
+                baselines["live_provider_api_current"] = api_current
+            if api_first_seen:
+                baselines["live_provider_api_first_seen"] = api_first_seen
+            if api_pulled_seen:
+                baselines["live_provider_api_pulled"] = sorted(api_pulled_seen)[-500:]
 
         return cards, changed
 
@@ -4920,6 +5249,33 @@ class HighAlphaLeakChannelsScanner:
             "https://platform.moonshot.ai/docs/overview",
             "https://platform.moonshot.ai/docs/overview",
             re.compile(r"\b(kimi-k(?:2\.[6-9]|[34])[a-z0-9._-]{0,24})\b", re.IGNORECASE),
+        ),
+        (
+            "openai-openapi",
+            "OPENAI",
+            "openai",
+            "#10b981",
+            "https://raw.githubusercontent.com/gr2m/ai-provider-monitor/main/cache/openai/openapi.json",
+            "https://platform.openai.com/docs/models",
+            re.compile(r"\b((?:gpt-[56](?:\.[0-9]+)?|o[45]|rc-[a-z0-9]+)[a-z0-9._-]{0,28})\b", re.IGNORECASE),
+        ),
+        (
+            "google-openapi",
+            "GOOGLE",
+            "google",
+            "#eab308",
+            "https://raw.githubusercontent.com/gr2m/ai-provider-monitor/main/cache/google/openapi.json",
+            "https://ai.google.dev/gemini-api/docs/models",
+            re.compile(r"\b((?:gemini-(?:3\.[5-9]|[45])|veo-[45]|imagen-[45]|lyria-[34])[a-z0-9._-]{0,28})\b", re.IGNORECASE),
+        ),
+        (
+            "cohere-openapi",
+            "COHERE",
+            "cohere",
+            "#39594d",
+            "https://raw.githubusercontent.com/gr2m/ai-provider-monitor/main/cache/cohere/openapi.json",
+            "https://docs.cohere.com/docs/models",
+            re.compile(r"\b(command-(?:a|r)[a-z0-9._-]{1,28})\b", re.IGNORECASE),
         ),
     ]
 
@@ -5597,8 +5953,9 @@ class HighAlphaLeakChannelsScanner:
             try:
                 doc = _http_get_json(url, timeout=25, extra_headers=hdrs)
             except Exception as exc:
-                self._record_source_health("cloud-billing", "failed", type(exc).__name__)
-                print(f"[HighAlphaScanner] Cloud Billing SKU API failed: {type(exc).__name__}")
+                reason = f"HTTP {exc.code}" if isinstance(exc, urllib.error.HTTPError) else type(exc).__name__
+                self._record_source_health("cloud-billing", "failed", reason)
+                print(f"[HighAlphaScanner] Cloud Billing SKU API failed: {reason}")
                 return [], False
             if not isinstance(doc, dict) or not isinstance(doc.get("skus"), list):
                 self._record_source_health("cloud-billing", "failed", "invalid_response")
@@ -5639,6 +5996,10 @@ class HighAlphaLeakChannelsScanner:
             print(f"[HighAlphaScanner] Keyless Cloud Billing SKU RPC failed: {type(exc).__name__}")
             return [], False
         self._record_source_health("cloud-billing-public", "ok")
+        cb_prev = self.source_health.get("cloud-billing")
+        if cb_prev and cb_prev.get("status") == "failed":
+            prev_reason = cb_prev.get("reason") or "HTTPError"
+            self._record_source_health("cloud-billing", "ok", f"fallback via public SKU catalog ({prev_reason})")
         sku_counts_by_model: Dict[str, int] = {}
         sku_samples_by_model: Dict[str, List[str]] = {}
         self._accumulate_billing_sku_models(pub_skus, sku_counts_by_model, sku_samples_by_model)
@@ -5762,6 +6123,31 @@ class HighAlphaLeakChannelsScanner:
         droid_state["models"] = sorted(seen_models | set(found))
         baselines["factory_droid_cli"] = droid_state
         return cards, True
+
+    def scan_fast(self) -> List[Dict[str, Any]]:
+        """Fast-lane poll (~2-5s): ONLY lightweight live JSON /models APIs and public gateways."""
+        baselines = _load_baselines()
+        known_canon = (
+            {_canonical_model_slug(k) for k in baselines.get("litellm_keys", [])}
+            | {_canonical_model_slug(k) for k in baselines.get("models_dev", [])}
+        )
+        all_cards: List[Dict[str, Any]] = []
+        any_changed = False
+        for name, fn in (
+            ("provider-apis", lambda: self._scan_live_provider_apis(baselines)),
+            ("gateways", lambda: self._scan_public_gateways(baselines, known_canon)),
+        ):
+            try:
+                c_list, ch = fn()
+            except Exception as exc:
+                print(f"[HighAlphaScanner:fast] {name} failed: {exc}")
+                continue
+            all_cards.extend(c_list)
+            if ch:
+                any_changed = True
+        if any_changed:
+            _save_baselines(baselines)
+        return all_cards
 
     def scan(self) -> List[Dict[str, Any]]:
         baselines = _load_baselines()

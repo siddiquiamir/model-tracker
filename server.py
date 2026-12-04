@@ -80,8 +80,9 @@ def print_cards_cli(cards: list) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="ModelPulse — First-to-Report AI Model & Build Diff Tracker")
+    parser = argparse.ArgumentParser(description="Stats Wire Model Tracker — First-to-Report AI Model & Build Diff Tracker")
     parser.add_argument("--scan", action="store_true", help="Run all scanners once, update feed.json, and exit.")
+    parser.add_argument("--fast", action="store_true", help="Run only the fast-lane JSON endpoints (OpenRouter, live /models APIs, public gateways) and exit.")
     parser.add_argument("--diff", nargs=2, metavar=("OLD_VER", "NEW_VER"), help="Diff two Antigravity build versions.")
     parser.add_argument("--serve", action="store_true", help="Start local web dashboard server.")
     parser.add_argument("--port", type=int, default=8787, help="Port for local web dashboard (default: 8787).")
@@ -92,6 +93,11 @@ def main() -> None:
     if args.diff:
         cards = engine.custom_antigravity_diff(args.diff[0], args.diff[1])
         print_cards_cli(cards)
+        return
+
+    if args.fast:
+        feed = engine.run_all_scans(notify_discord=True, fast_only=True)
+        print(f"\n[ModelPulse] Fast-lane scan complete! ({feed['stats']['new_in_this_scan']} new, {len(feed['cards'])} total cards)")
         return
 
     if args.scan:
