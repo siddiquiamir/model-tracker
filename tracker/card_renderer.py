@@ -801,7 +801,6 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
     f_model = _load_font(_SANS_BOLD_FONTS, m_size)
     f_note = _load_font(_SANS_REG_FONTS, 24)
     f_foot = _load_font(_SANS_BOLD_FONTS, 26)
-    f_wm = _load_font(_SANS_BOLD_FONTS, 24)
 
     # Layout geometry for 1200x630 (1.90:1)
     outer_pad_x = 40
@@ -970,19 +969,8 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
     fx += _draw_vcenter_text(draw, fx, fy_c, "@StatsWire", f_foot, LINK_BLUE)
     _draw_vcenter_text(draw, fx, fy_c, " on X", f_foot, (181, 186, 193))
 
-    # Subtle diagonal @StatsWire watermark clipped to embed card
-    wm_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    for wy in range(embed_y0 - 20, embed_y1 + 50, 190):
-        for wx in range(embed_x0 - 30, embed_x1 + 80, 340):
-            stamp = Image.new("RGBA", (240, 72), (0, 0, 0, 0))
-            ImageDraw.Draw(stamp).text((12, 16), "@StatsWire", font=f_wm, fill=(255, 255, 255, 8))
-            rot = stamp.rotate(20, resample=Image.Resampling.BICUBIC, expand=True)
-            wm_layer.alpha_composite(rot, (wx, wy))
-    wm_layer.putalpha(Image.composite(wm_layer.split()[3], Image.new("L", (W, H), 0), embed_mask))
-
-    final = Image.alpha_composite(base.convert("RGBA"), wm_layer).convert("RGB")
     buf = io.BytesIO()
-    final.save(buf, format="PNG", optimize=True)
+    base.save(buf, format="PNG", optimize=True)
     return buf.getvalue()
 
 
@@ -1032,7 +1020,6 @@ def render_release_card_png(
     f_bullet = _load_font(_SANS_REG_FONTS, 25)
     f_chip = _load_font(_MONO_BOLD_FONTS, 19)
     f_foot = _load_font(_SANS_BOLD_FONTS, 26)
-    f_wm = _load_font(_SANS_BOLD_FONTS, 24)
 
     outer_pad_x = 40
     outer_pad_y = 34
@@ -1139,16 +1126,6 @@ def render_release_card_png(
     fx += _draw_vcenter_text(draw, fx, fy_c, "@StatsWire", f_foot, LINK_BLUE)
     _draw_vcenter_text(draw, fx, fy_c, " · Full .md attached", f_foot, (181, 186, 193))
 
-    wm_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    for wy in range(embed_y0 - 20, embed_y1 + 50, 190):
-        for wx in range(embed_x0 - 30, embed_x1 + 80, 340):
-            stamp = Image.new("RGBA", (240, 72), (0, 0, 0, 0))
-            ImageDraw.Draw(stamp).text((12, 16), "@StatsWire", font=f_wm, fill=(255, 255, 255, 8))
-            rot = stamp.rotate(20, resample=Image.Resampling.BICUBIC, expand=True)
-            wm_layer.alpha_composite(rot, (wx, wy))
-    wm_layer.putalpha(Image.composite(wm_layer.split()[3], Image.new("L", (W, H), 0), embed_mask))
-
-    final = Image.alpha_composite(base.convert("RGBA"), wm_layer).convert("RGB")
     buf = io.BytesIO()
-    final.save(buf, format="PNG", optimize=True)
+    base.save(buf, format="PNG", optimize=True)
     return buf.getvalue()

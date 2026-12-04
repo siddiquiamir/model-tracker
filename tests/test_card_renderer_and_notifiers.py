@@ -454,6 +454,23 @@ class TestProviderAttributionAndCards(unittest.TestCase):
         self.assertEqual(stories["story-minimax-h-3"]["provider_slug"], "minimax")
         self.assertEqual(stories["story-minimax-h-3"]["provider_name"], "MiniMax")
 
+    def test_hf_repo_public_since_catches_variant_suffix_repos(self) -> None:
+        from tracker import scanners as sc_mod
+
+        def fake_get_json(url, timeout=8, **kwargs):
+            if "/api/models/moonshotai/Kimi-Linear-48B-A3B" in url:
+                raise RuntimeError("HTTP 404")
+            if "author=moonshotai" in url and "Kimi-Linear-48B-A3B" in url:
+                return [
+                    {"id": "moonshotai/Kimi-Linear-48B-A3B-Instruct", "createdAt": "2025-10-30T12:37:31.000Z"},
+                    {"id": "moonshotai/Kimi-Linear-48B-A3B-Base", "createdAt": "2025-10-30T12:39:14.000Z"},
+                ]
+            return []
+
+        with patch.object(sc_mod, "_http_get_json", side_effect=fake_get_json):
+            self.assertTrue(sc_mod.HighAlphaLeakChannelsScanner._hf_repo_public_since("moonshotai/Kimi-Linear-48B-A3B", days=30))
+            self.assertFalse(sc_mod.HighAlphaLeakChannelsScanner._hf_repo_public_since("moonshotai/Kimi-K9-Future", days=30))
+
 
 if __name__ == "__main__":
     unittest.main()

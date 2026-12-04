@@ -243,11 +243,6 @@
       border-color: var(--border-strong);
       border-left-color: var(--accent, #5865f2);
     }
-    .embed-card::before {
-      content: ""; position: absolute; inset: 0; pointer-events: none;
-      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='118'><text x='14' y='66' transform='rotate(-20 110 59)' font-family='Inter,Segoe UI,Arial,sans-serif' font-size='14' font-weight='700' fill='%23ffffff' fill-opacity='0.025'>@StatsWire</text></svg>");
-    }
-    .embed-card > * { position: relative; }
 
     .embed-top {
       display: flex; justify-content: space-between; align-items: center; gap: 22px;
@@ -1195,14 +1190,6 @@
         ctx.clip();
         ctx.fillStyle = accent;
         ctx.fillRect(ex0, ey0, 9, ey1 - ey0);
-        ctx.save();
-        ctx.rotate(-0.24);
-        ctx.fillStyle = "rgba(255,255,255,0.028)";
-        ctx.font = '700 24px Inter, "Segoe UI", sans-serif';
-        for (let ty = ey0 - 40; ty < ey1 + 320; ty += 190) {
-          for (let tx = -120; tx < W + 200; tx += 340) ctx.fillText("@StatsWire", tx, ty);
-        }
-        ctx.restore();
         ctx.restore();
 
         const logoY = ey0 + Math.max(28, Math.floor((bodyH - logoSz) / 2));

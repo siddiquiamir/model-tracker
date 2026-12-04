@@ -4301,16 +4301,53 @@ class HighAlphaLeakChannelsScanner:
 
     @staticmethod
     def _hf_repo_public_since(repo_id: str, days: int) -> bool:
-        """True when the HF repo is public and was created more than `days` ago (a 404 = unreleased/private = keep)."""
+        """True when the HF repo (or a same-author variant like -Base/-Instruct) was created more than `days` ago."""
+        cutoff = timedelta(days=days)
+        now_utc = datetime.now(timezone.utc)
+
+        def _is_older(created_str: str) -> bool:
+            if not created_str:
+                return False
+            try:
+                return (now_utc - datetime.fromisoformat(created_str.replace("Z", "+00:00"))) > cutoff
+            except Exception:
+                return False
+
         try:
             meta = _http_get_json(f"https://huggingface.co/api/models/{urllib.parse.quote(repo_id, safe='/')}", timeout=8)
-            created = str(meta.get("createdAt") or "")
-            if not created:
-                return False
-            age = datetime.now(timezone.utc) - datetime.fromisoformat(created.replace("Z", "+00:00"))
-            return age > timedelta(days=days)
+            if isinstance(meta, dict) and _is_older(str(meta.get("createdAt") or "")):
+                return True
         except Exception:
+            pass
+
+        if "/" not in repo_id:
             return False
+        author, stem = repo_id.split("/", 1)
+        stem_l = stem.strip().lower()
+        if len(stem_l) < 4:
+            return False
+        try:
+            url = (
+                f"https://huggingface.co/api/models?author={urllib.parse.quote(author)}"
+                f"&search={urllib.parse.quote(stem)}&limit=8"
+            )
+            rows = _http_get_json(url, timeout=8)
+            if isinstance(rows, list):
+                for row in rows:
+                    if not isinstance(row, dict):
+                        continue
+                    rid = str(row.get("id") or "")
+                    if "/" not in rid:
+                        continue
+                    r_author, r_tail = rid.split("/", 1)
+                    r_tail_l = r_tail.lower()
+                    if r_author.lower() != author.lower():
+                        continue
+                    if (r_tail_l == stem_l or r_tail_l.startswith(stem_l + "-")) and _is_older(str(row.get("createdAt") or "")):
+                        return True
+        except Exception:
+            pass
+        return False
 
     def _scan_inference_engine_prs(
         self,
@@ -4371,9 +4408,13 @@ class HighAlphaLeakChannelsScanner:
                         continue
 
                     fresh_hits: List[str] = []
+                    _variant_suffixes = ("-base", "-instruct", "-chat", "-it", "-fp8", "-fp4", "-bf16", "-gguf", "-awq", "-gptq", "-think", "-thinking")
                     for c in candidates:
                         c_slug = _canonical_model_slug(c)
                         if not c_slug or c_slug in known_canon or c_slug in seen_slugs:
+                            continue
+                        if any((c_slug + sfx) in known_canon for sfx in _variant_suffixes):
+                            seen_slugs.add(c_slug)
                             continue
                         seen_slugs.add(c_slug)
                         if "/" in c and self._hf_repo_public_since(c, days=30):
