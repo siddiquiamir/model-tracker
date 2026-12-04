@@ -12,25 +12,37 @@ import uuid
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 
+_DEFAULT_LOGO_BASE = "https://siddiquiamir.github.io/model-tracker/logos"
+
 PROVIDER_LOGOS: Dict[str, str] = {
-    "google": "https://www.gstatic.com/lamda/images/gemini_sparkle_4g_512_lt_f94943af3be039176192d.png",
-    "anthropic": "https://avatars.githubusercontent.com/u/76263028?s=200&v=4",
-    "openai": "https://avatars.githubusercontent.com/u/14957082?s=200&v=4",
-    "qwen": "https://avatars.githubusercontent.com/u/141221163?s=200&v=4",
-    "deepseek": "https://avatars.githubusercontent.com/u/148330874?s=200&v=4",
-    "meta": "https://avatars.githubusercontent.com/u/69631?s=200&v=4",
-    "mistral": "https://avatars.githubusercontent.com/u/132372032?s=200&v=4",
-    "xai": "https://avatars.githubusercontent.com/u/139835814?s=200&v=4",
-    "microsoft": "https://avatars.githubusercontent.com/u/6154722?s=200&v=4",
-    "azure": "https://avatars.githubusercontent.com/u/6154722?s=200&v=4",
-    "nvidia": "https://avatars.githubusercontent.com/u/1728152?s=200&v=4",
-    "amazon": "https://avatars.githubusercontent.com/u/2232217?s=200&v=4",
-    "kimi": "https://avatars.githubusercontent.com/u/129152888?s=200&v=4",
-    "zai": "https://avatars.githubusercontent.com/u/61013429?s=200&v=4",
-    "minimax": "https://avatars.githubusercontent.com/u/105917313?s=200&v=4",
-    "cohere": "https://avatars.githubusercontent.com/u/54850923?s=200&v=4",
-    "opensource": "https://huggingface.co/front/assets/huggingface_logo-noborder.svg",
+    "google": f"{_DEFAULT_LOGO_BASE}/google.png",
+    "anthropic": f"{_DEFAULT_LOGO_BASE}/anthropic.png",
+    "openai": f"{_DEFAULT_LOGO_BASE}/openai.png",
+    "qwen": f"{_DEFAULT_LOGO_BASE}/qwen.png",
+    "deepseek": f"{_DEFAULT_LOGO_BASE}/deepseek.png",
+    "meta": f"{_DEFAULT_LOGO_BASE}/meta.png",
+    "mistral": f"{_DEFAULT_LOGO_BASE}/mistral.png",
+    "xai": f"{_DEFAULT_LOGO_BASE}/xai.png",
+    "microsoft": f"{_DEFAULT_LOGO_BASE}/microsoft.png",
+    "azure": f"{_DEFAULT_LOGO_BASE}/azure.png",
+    "nvidia": f"{_DEFAULT_LOGO_BASE}/nvidia.png",
+    "amazon": f"{_DEFAULT_LOGO_BASE}/amazon.png",
+    "kimi": f"{_DEFAULT_LOGO_BASE}/kimi.png",
+    "zai": f"{_DEFAULT_LOGO_BASE}/zai.png",
+    "minimax": f"{_DEFAULT_LOGO_BASE}/minimax.png",
+    "cohere": f"{_DEFAULT_LOGO_BASE}/cohere.png",
+    "perplexity": f"{_DEFAULT_LOGO_BASE}/perplexity.png",
+    "openrouter": f"{_DEFAULT_LOGO_BASE}/openrouter.png",
+    "cursor": f"{_DEFAULT_LOGO_BASE}/cursor.png",
+    "opencode": f"{_DEFAULT_LOGO_BASE}/opencode.png",
+    "opensource": f"{_DEFAULT_LOGO_BASE}/opensource.png",
 }
+
+
+def _provider_logo_url(slug: str, github_user: str = "siddiquiamir") -> str:
+    clean = (slug or "opensource").lower().strip()
+    target = clean if clean in PROVIDER_LOGOS else "opensource"
+    return f"https://{github_user}.github.io/model-tracker/logos/{target}.png"
 
 
 def hex_to_discord_color(hex_str: str) -> int:
@@ -131,7 +143,7 @@ def build_discord_embed(card: Dict[str, Any], github_user: str = "siddiquiamir")
     )
 
     provider_slug = card.get("provider_slug", "google")
-    thumb_url = PROVIDER_LOGOS.get(provider_slug, PROVIDER_LOGOS["google"])
+    thumb_url = _provider_logo_url(provider_slug, github_user=github_user)
 
     embed: Dict[str, Any] = {
         "author": {
@@ -230,7 +242,7 @@ PROVIDER_DISCORD_COLORS: Dict[str, int] = {
     "meta": 0x3B82F6,
     "deepseek": 0x38BDF8,
     "mistral": 0xFA520F,
-    "qwen": 0xA855F7,
+    "qwen": 0x3B82F6,
     "kimi": 0x6366F1,
     "nvidia": 0x84CC16,
     "microsoft": 0x38BDF8,
@@ -329,7 +341,7 @@ def build_story_embed(story: Dict[str, Any], github_user: str = "siddiquiamir") 
         "title": embed_title[:256],
         "description": "\n".join(lines)[:4000],
         "color": color,
-        "thumbnail": {"url": PROVIDER_LOGOS.get(slug, PROVIDER_LOGOS["opensource"])},
+        "thumbnail": {"url": _provider_logo_url(slug, github_user=github_user)},
         "timestamp": story.get("detected_at"),
     }
     first_url = next((s["url"] for s in story.get("sources", []) if s.get("url")), "")

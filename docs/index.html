@@ -507,7 +507,7 @@
       google:     { color: "#eab308", name: "Google",      mention: "@Google" },
       openai:     { color: "#10b981", name: "OpenAI",      mention: "@OpenAI" },
       anthropic:  { color: "#f97316", name: "Anthropic",   mention: "@Anthropic" },
-      qwen:       { color: "#a855f7", name: "Qwen",        mention: "@Qwen" },
+      qwen:       { color: "#3b82f6", name: "Qwen",        mention: "@Qwen" },
       minimax:    { color: "#f43f5e", name: "MiniMax",     mention: "@MiniMax" },
       zai:        { color: "#22e55e", name: "Z.ai",        mention: "@Z.ai" },
       deepseek:   { color: "#38bdf8", name: "DeepSeek",    mention: "@DeepSeek" },
@@ -558,9 +558,17 @@
       const r = parseInt(c.slice(0, 2), 16), g = parseInt(c.slice(2, 4), 16), b = parseInt(c.slice(4, 6), 16);
       return `rgba(${r}, ${g}, ${b}, ${alpha})`;
     }
+    const OFFICIAL_LOGO_SLUGS = new Set([
+      "google", "openai", "anthropic", "qwen", "minimax", "zai", "deepseek",
+      "xai", "meta", "mistral", "kimi", "nvidia", "microsoft", "azure",
+      "amazon", "openrouter", "cohere", "perplexity", "cursor", "opencode", "opensource",
+    ]);
+
     function logoMarkupForStory(slug, name, title, models) {
       const s = String(slug || "").toLowerCase();
-      if (s === "google") return `<img src="${GEMINI_SPARKLE_URI}" alt="Google Gemini" />`;
+      if (OFFICIAL_LOGO_SLUGS.has(s)) {
+        return `<img src="./logos/${s}.png" alt="${escapeHtml(name || s)}" loading="lazy" />`;
+      }
       return logoSvgForStory(slug, name, title, models);
     }
     function logoSvgForStory(slug, name, title, models) {
@@ -1008,6 +1016,7 @@
     function loadImg(uri) {
       return new Promise((resolve, reject) => {
         const img = new Image();
+        if (!String(uri || "").startsWith("data:")) img.crossOrigin = "anonymous";
         img.onload = () => resolve(img);
         img.onerror = reject;
         img.src = uri;
@@ -1062,11 +1071,14 @@
         const accent = providerColor(slug, story.accent_color);
         const mention = providerMention(slug, story.provider_name);
         const headline = dropHeadline(story, models, isCkpt);
-        const providerUri = slug === "google"
+        const fallbackUri = slug === "google"
           ? GEMINI_SPARKLE_URI
           : "data:image/svg+xml;charset=utf-8," + encodeURIComponent(logoSvgForStory(slug, story.provider_name, story.title, models).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '));
+        const providerImgPromise = OFFICIAL_LOGO_SLUGS.has(slug)
+          ? loadImg(`./logos/${slug}.png`).catch(() => loadImg(fallbackUri))
+          : loadImg(fallbackUri);
         const [providerImg, swImg] = await Promise.all([
-          loadImg(providerUri),
+          providerImgPromise,
           loadImg(STATSWIRE_LOGO_URI),
         ]);
 

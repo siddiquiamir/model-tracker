@@ -19,6 +19,7 @@ except Exception:  # pragma: no cover - graceful fallback when Pillow is absent
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 STATSWIRE_LOGO_PATH = REPO_ROOT / "docs" / "statswire-logo.png"
 GEMINI_SPARKLE_PATH = REPO_ROOT / "docs" / "gemini-sparkle.png"
+LOGOS_DIR = REPO_ROOT / "docs" / "logos"
 
 _SANS_BOLD_FONTS = [
     r"C:\Windows\Fonts\segoeuib.ttf",
@@ -56,7 +57,7 @@ PROVIDER_PALETTE: Dict[str, Tuple[Tuple[int, int, int], str]] = {
     "meta": ((59, 130, 246), "M"),
     "deepseek": ((56, 189, 248), "DS"),
     "mistral": ((249, 115, 22), "M"),
-    "qwen": ((168, 85, 247), "Q"),
+    "qwen": ((59, 130, 246), "Q"),
     "kimi": ((99, 102, 241), "K"),
     "nvidia": ((132, 204, 22), "NV"),
     "microsoft": ((56, 189, 248), "MS"),
@@ -593,8 +594,15 @@ def _make_provider_badge(
     size: int = 132,
     use_gemini_spark: bool = False,
 ) -> Image.Image:
-    """Return a clean floating authentic provider mark (no generic box around it)."""
+    """Return an official transparent provider logo PNG from docs/logos/<slug>.png (no box)."""
     slug = (provider_slug or "").lower().strip()
+    logo_file = LOGOS_DIR / f"{slug}.png"
+    if slug and logo_file.exists():
+        try:
+            return Image.open(logo_file).convert("RGBA").resize((size, size), Image.Resampling.LANCZOS)
+        except Exception:
+            pass
+
     if slug == "google":
         return _make_gemini_spark(size, badge_bg=False) if use_gemini_spark else _make_google_g_mark(size)
     if slug == "openai":

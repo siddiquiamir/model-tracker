@@ -507,7 +507,7 @@ def infer_provider(model_id: str) -> Dict[str, str]:
     if mid.startswith(("composer-",)):
         return {"name": "CURSOR", "slug": "cursor", "color": "#94a3b8"}
     if mid.startswith(("qwen", "alibaba/")):
-        return {"name": "QWEN · ALIBABA", "slug": "qwen", "color": "#a855f7"}
+        return {"name": "QWEN · ALIBABA", "slug": "qwen", "color": "#3b82f6"}
     if mid.startswith(("deepseek",)):
         return {"name": "DEEPSEEK", "slug": "deepseek", "color": "#06b6d4"}
     if mid.startswith(("kimi", "moonshot")) or re.match(r"^k3(?:$|[-_./:])", mid):
