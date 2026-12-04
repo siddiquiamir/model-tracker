@@ -71,6 +71,7 @@ SCANNER_LABELS: Dict[str, str] = {
     "antigravity-cli": "Antigravity CLI build",
     "antigravity-acp": "Antigravity ACP config",
     "lmarena": "LMArena",
+    "design-arena": "Design Arena",
     "git-forensics": "SDK git history",
     "kimi-code": "Kimi Code",
     "vllm-registry": "vLLM registry",

@@ -525,6 +525,68 @@ class TestProviderAttributionAndCards(unittest.TestCase):
         self.assertIn("`OpenRouter`", embed["description"])
         self.assertIn(str(int(datetime(2026, 12, 4, 14, 12, 57, tzinfo=timezone.utc).timestamp())), embed["description"])
 
+    def test_design_arena_scanner_bootstraps_detects_new_stealth_and_codename_reveals(self) -> None:
+        from tracker import scanners as sc_mod
+
+        base_models = {
+            f"existing-model-{i}": {
+                "id": f"existing-model-{i}",
+                "displayName": f"Existing Model {i}",
+                "provider": "openai",
+                "active": True,
+                "openSource": False,
+                "inputModalities": ["text"],
+                "arenas": {"models": ["website"]},
+            }
+            for i in range(25)
+        }
+        scanner = sc_mod.HighAlphaLeakChannelsScanner()
+        baselines: dict = {}
+
+        # 1. Bootstrap silently captures baseline with 0 alert cards
+        with patch.object(sc_mod, "_http_get_json", return_value={"models": base_models, "providers": {}}):
+            cards1, ch1 = scanner._scan_design_arena(baselines)
+        self.assertTrue(ch1)
+        self.assertEqual(cards1, [])
+        self.assertEqual(len(baselines["design_arena_models"]), 25)
+        self.assertEqual(scanner.source_health["design-arena"]["status"], "ok")
+
+        # 2. Brand-new stealth codename appears
+        step2_models = dict(base_models)
+        step2_models["solstice"] = {
+            "id": "solstice",
+            "displayName": "solstice",
+            "provider": "anthropic",
+            "active": True,
+            "openSource": False,
+            "inputModalities": ["text", "image"],
+            "arenas": {"models": ["website", "gamedev"]},
+        }
+        with patch.object(sc_mod, "_http_get_json", return_value={"models": step2_models, "providers": {}}):
+            cards2, ch2 = scanner._scan_design_arena(baselines)
+        self.assertTrue(ch2)
+        self.assertEqual(len(cards2), 1)
+        self.assertEqual(cards2[0]["scanner"], "design-arena")
+        self.assertEqual(cards2[0]["provider_slug"], "anthropic")
+        self.assertEqual(cards2[0]["models"][0]["id"], "solstice")
+        self.assertEqual(cards2[0]["input_modalities"], ["text", "image"])
+
+        # 3. Stealth codename gets revealed as a named model
+        step3_models = dict(step2_models)
+        step3_models["solstice"] = dict(step2_models["solstice"], displayName="Claude 5.5 Sonnet")
+        with patch.object(sc_mod, "_http_get_json", return_value={"models": step3_models, "providers": {}}):
+            cards3, ch3 = scanner._scan_design_arena(baselines)
+        self.assertTrue(ch3)
+        self.assertEqual(len(cards3), 1)
+        self.assertEqual(cards3[0]["models"][0]["id"], "solstice (Claude 5.5 Sonnet)")
+        self.assertEqual(cards3[0]["codenames"], ["solstice"])
+
+        stories = build_stories(cards3, pricing_catalog=PricingCatalog({}))
+        self.assertEqual(len(stories), 1)
+        self.assertEqual(stories[0]["first_source"], "Design Arena")
+        self.assertEqual(stories[0]["kind"], "leak")
+        self.assertEqual(stories[0]["provider_slug"], "anthropic")
+
 
 if __name__ == "__main__":
     unittest.main()

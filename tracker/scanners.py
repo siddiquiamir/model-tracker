@@ -4749,6 +4749,229 @@ class HighAlphaLeakChannelsScanner:
 
         return cards, changed
 
+    DESIGN_ARENA_REGISTRY_URL = "https://www.designarena.ai/api/registry"
+    DESIGN_ARENA_PROVIDER_MAP: Dict[str, Tuple[str, str, str]] = {
+        "google": ("GOOGLE", "google", "#eab308"),
+        "openai": ("OPENAI", "openai", "#10b981"),
+        "anthropic": ("ANTHROPIC", "anthropic", "#f97316"),
+        "xai": ("XAI", "xai", "#e2e8f0"),
+        "meta": ("META", "meta", "#3b82f6"),
+        "deepseek": ("DEEPSEEK", "deepseek", "#38bdf8"),
+        "mistral": ("MISTRAL", "mistral", "#fa520f"),
+        "mistralai": ("MISTRAL", "mistral", "#fa520f"),
+        "alibaba": ("QWEN", "qwen", "#3b82f6"),
+        "qwen": ("QWEN", "qwen", "#3b82f6"),
+        "moonshot": ("MOONSHOT", "kimi", "#6366f1"),
+        "moonshotai": ("MOONSHOT", "kimi", "#6366f1"),
+        "kimi": ("MOONSHOT", "kimi", "#6366f1"),
+        "zhipu": ("Z.AI", "zai", "#22e55e"),
+        "zai": ("Z.AI", "zai", "#22e55e"),
+        "z-ai": ("Z.AI", "zai", "#22e55e"),
+        "minimax": ("MINIMAX", "minimax", "#f43f5e"),
+        "nvidia": ("NVIDIA", "nvidia", "#84cc16"),
+        "microsoft": ("MICROSOFT", "microsoft", "#38bdf8"),
+        "amazon": ("AMAZON", "amazon", "#f59e0b"),
+        "aws": ("AMAZON", "amazon", "#f59e0b"),
+        "cohere": ("COHERE", "cohere", "#34d399"),
+        "perplexity": ("PERPLEXITY", "perplexity", "#38bdf8"),
+    }
+
+    def _scan_design_arena(
+        self,
+        baselines: Dict[str, Any],
+    ) -> Tuple[List[Dict[str, Any]], bool]:
+        """
+        Fast-lane poll of Design Arena's public /api/registry JSON (no API key required).
+        Detects BOTH newly added stealth codenames / models AND codename -> real model reveals
+        (e.g., `arbela` -> `MiniMax-M4`).
+        """
+        cards: List[Dict[str, Any]] = []
+        changed = False
+        now_iso = datetime.now(timezone.utc).isoformat()
+        try:
+            doc = _http_get_json(
+                self.DESIGN_ARENA_REGISTRY_URL,
+                timeout=12,
+                extra_headers={"User-Agent": "ModelPulse-Tracker/2.0", "Accept": "application/json"},
+            )
+            models_map = doc.get("models") if isinstance(doc, dict) else None
+            if not isinstance(models_map, dict) or len(models_map) < 20:
+                self._record_source_health("design-arena", "failed", "unexpected_payload")
+                return cards, False
+            providers_map = doc.get("providers") if isinstance(doc.get("providers"), dict) else {}
+            self._record_source_health("design-arena", "ok")
+        except Exception as exc:
+            code = getattr(exc, "code", None)
+            reason = f"{type(exc).__name__} (HTTP {code})" if code else type(exc).__name__
+            self._record_source_health("design-arena", "failed", reason)
+            print(f"[HighAlphaScanner] Design Arena registry warning: {reason}")
+            return cards, False
+
+        prev_raw = baselines.get("design_arena_models")
+        prev_models: Dict[str, Dict[str, Any]] = {
+            str(k): dict(v) for k, v in prev_raw.items() if isinstance(v, dict)
+        } if isinstance(prev_raw, dict) else {}
+        is_bootstrap = len(prev_models) == 0
+
+        def _norm_key(s: str) -> str:
+            return re.sub(r"[^a-z0-9]+", "", (s or "").lower())
+
+        def _resolve_provider(raw_prov: str, display_name: str, mid: str) -> Tuple[str, str, str]:
+            pk = (raw_prov or "").strip().lower()
+            if pk in self.DESIGN_ARENA_PROVIDER_MAP:
+                return self.DESIGN_ARENA_PROVIDER_MAP[pk]
+            for probe in (display_name, mid):
+                if not probe:
+                    continue
+                inf = infer_provider(probe)
+                if inf.get("slug") not in ("", "unknown", "opensource", "openrouter", "modelsdev"):
+                    return inf["name"].upper(), inf["slug"], inf["color"]
+            p_entry = providers_map.get(raw_prov) or providers_map.get(pk) or {}
+            p_disp = str(p_entry.get("displayName") or raw_prov or "").strip()
+            if p_disp and p_disp.lower() not in ("unknown", "anonymous", "other", "none"):
+                return p_disp.upper(), "opensource", "#34d399"
+            return "DESIGN ARENA", "opensource", "#34d399"
+
+        anon_tokens = {"", "anonymous", "unknown", "stealth", "hidden", "tbd"}
+        next_models: Dict[str, Dict[str, Any]] = dict(prev_models)
+
+        for mid_raw, entry in models_map.items():
+            if not isinstance(entry, dict):
+                continue
+            mid = str(entry.get("id") or mid_raw).strip()
+            if not mid:
+                continue
+            display_name = str(entry.get("displayName") or mid).strip()
+            provider_raw = str(entry.get("provider") or "").strip().lower()
+            active = bool(entry.get("active", True))
+            open_source = bool(entry.get("openSource", False))
+            input_mods = [
+                str(x).lower().strip()
+                for x in (entry.get("inputModalities") or [])
+                if str(x).strip()
+            ]
+            arenas_obj = entry.get("arenas") if isinstance(entry.get("arenas"), dict) else {}
+            arena_cats: List[str] = []
+            for grp in ("models", "agents"):
+                for a in (arenas_obj.get(grp) or []):
+                    tok = str(a).strip()
+                    if tok and tok not in arena_cats:
+                        arena_cats.append(tok)
+
+            curr_rec = {
+                "display_name": display_name,
+                "provider": provider_raw,
+                "active": active,
+            }
+            prev_rec = prev_models.get(mid)
+            if prev_rec != curr_rec:
+                next_models[mid] = curr_rec
+                changed = True
+
+            if is_bootstrap:
+                continue
+
+            norm_id = _norm_key(mid)
+            norm_disp = _norm_key(display_name)
+            is_codename_alias = bool(display_name and norm_disp and norm_disp != norm_id and display_name.lower() not in anon_tokens)
+            shown_id = f"{mid} ({display_name})" if is_codename_alias else (display_name or mid)
+            prov_upper, prov_slug, prov_color = _resolve_provider(provider_raw, display_name, mid)
+
+            if prev_rec is None:
+                # Ignore inactive legacy models backfilled into Design Arena archive
+                if not active and (is_legacy_model_id(mid) or is_legacy_model_id(display_name)):
+                    continue
+                if is_legacy_model_id(mid) and is_legacy_model_id(display_name):
+                    continue
+                sig = hashlib.sha256(f"new:{mid}".encode("utf-8")).hexdigest()[:8]
+                notes = ["Arena: Design Arena"]
+                if arena_cats:
+                    notes.append("Categories: " + ", ".join(arena_cats[:4]))
+                card_d: Dict[str, Any] = {
+                    "id": f"design-arena-{sig}",
+                    "category": "open-source" if open_source else "cli-sdk-diff",
+                    "scanner": "design-arena",
+                    "header": f"DESIGN ARENA LIVE REGISTRY · {prov_upper}",
+                    "title": f"Design Arena Model: {shown_id}",
+                    "subtitle": "Newly added model in live Design Arena /api/registry",
+                    "build_label": "Design Arena",
+                    "build_transition": mid,
+                    "models": [
+                        {
+                            "id": shown_id,
+                            "name": display_name or mid,
+                            **({"org": provider_raw} if provider_raw and provider_raw not in anon_tokens else {}),
+                            **({"input_modalities": input_mods} if input_mods else {}),
+                        }
+                    ],
+                    "evidence": "designarena.ai/api/registry",
+                    "source_text": "official Design Arena live /api/registry JSON.",
+                    "disclaimer_1": "Stealth and pre-release models frequently appear in Design Arena before public announcements.",
+                    "disclaimer_2": "",
+                    "provider_name": prov_upper,
+                    "provider_slug": prov_slug,
+                    "accent_color": prov_color,
+                    "card_notes": notes,
+                    "links": [
+                        {"label": "Design Arena Leaderboard", "url": "https://www.designarena.ai/leaderboard"},
+                        {"label": "Design Arena Registry", "url": self.DESIGN_ARENA_REGISTRY_URL},
+                    ],
+                    "detected_at": now_iso,
+                }
+                if input_mods:
+                    card_d["input_modalities"] = input_mods
+                if is_codename_alias:
+                    card_d["codenames"] = [mid.lower()]
+                cards.append(card_d)
+            else:
+                # Detect stealth codename -> revealed model name (e.g., arbela -> MiniMax-M4)
+                prev_disp = str(prev_rec.get("display_name") or "").strip()
+                prev_norm = _norm_key(prev_disp)
+                was_stealth = prev_disp.lower() in anon_tokens or prev_norm == norm_id
+                now_revealed = bool(norm_disp and norm_disp != norm_id and norm_disp != prev_norm and display_name.lower() not in anon_tokens)
+                if was_stealth and now_revealed and not is_legacy_model_id(display_name):
+                    sig = hashlib.sha256(f"reveal:{mid}:{display_name}".encode("utf-8")).hexdigest()[:8]
+                    notes = [f"Arena: Design Arena · Revealed from {prev_disp or mid}"]
+                    card_r: Dict[str, Any] = {
+                        "id": f"design-arena-reveal-{sig}",
+                        "category": "open-source" if open_source else "cli-sdk-diff",
+                        "scanner": "design-arena",
+                        "header": f"DESIGN ARENA CODENAME REVEAL · {prov_upper}",
+                        "title": f"{mid} ({display_name})",
+                        "subtitle": f"Design Arena stealth codename `{mid}` revealed as `{display_name}`",
+                        "build_label": "Design Arena",
+                        "build_transition": f"{prev_disp or mid} -> {display_name}",
+                        "models": [
+                            {
+                                "id": f"{mid} ({display_name})",
+                                "name": display_name,
+                                **({"org": provider_raw} if provider_raw and provider_raw not in anon_tokens else {}),
+                                **({"input_modalities": input_mods} if input_mods else {}),
+                            }
+                        ],
+                        "evidence": "designarena.ai/api/registry",
+                        "source_text": "official Design Arena live /api/registry JSON.",
+                        "disclaimer_1": "Design Arena updated a previously stealth codename entry to its revealed model name.",
+                        "disclaimer_2": "",
+                        "provider_name": prov_upper,
+                        "provider_slug": prov_slug,
+                        "accent_color": prov_color,
+                        "codenames": [mid.lower()],
+                        "card_notes": notes,
+                        "links": [
+                            {"label": "Design Arena Leaderboard", "url": "https://www.designarena.ai/leaderboard"},
+                            {"label": "Design Arena Registry", "url": self.DESIGN_ARENA_REGISTRY_URL},
+                        ],
+                        "detected_at": now_iso,
+                    }
+                    if input_mods:
+                        card_r["input_modalities"] = input_mods
+                    cards.append(card_r)
+
+        if changed:
+            baselines["design_arena_models"] = next_models
+        return cards, changed
+
     @staticmethod
     def _short_boq_hash(build_key: str) -> str:
         # e.g. "boq-makersuite.MakerSuite.en_US.AdEI_nf8080.2018.O" -> "AdEI_nf8080"
@@ -6184,6 +6407,7 @@ class HighAlphaLeakChannelsScanner:
         any_changed = False
         for name, fn in (
             ("provider-apis", lambda: self._scan_live_provider_apis(baselines)),
+            ("design-arena", lambda: self._scan_design_arena(baselines)),
             ("gateways", lambda: self._scan_public_gateways(baselines, known_canon)),
         ):
             try:
@@ -6213,6 +6437,7 @@ class HighAlphaLeakChannelsScanner:
             ("cloud-billing-public", lambda: self._scan_public_cloud_billing_skus(baselines, known_canon)),
             ("factory-droid-cli", lambda: self._scan_factory_droid_cli(baselines, known_canon)),
             ("provider-apis", lambda: self._scan_live_provider_apis(baselines)),
+            ("design-arena", lambda: self._scan_design_arena(baselines)),
             ("vertex-ai-quotas", lambda: self._scan_vertex_ai_quotas(baselines, known_canon)),
             ("web-bundles", lambda: self._scan_google_web_bundles(baselines)),
             ("gateways", lambda: self._scan_public_gateways(baselines, known_canon)),
