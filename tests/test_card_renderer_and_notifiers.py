@@ -471,6 +471,60 @@ class TestProviderAttributionAndCards(unittest.TestCase):
             self.assertTrue(sc_mod.HighAlphaLeakChannelsScanner._hf_repo_public_since("moonshotai/Kimi-Linear-48B-A3B", days=30))
             self.assertFalse(sc_mod.HighAlphaLeakChannelsScanner._hf_repo_public_since("moonshotai/Kimi-K9-Future", days=30))
 
+    def test_release_story_updated_at_tracks_latest_non_registry_drop_and_ignores_reseller_bumps(self) -> None:
+        from datetime import datetime, timezone
+
+        now = datetime(2026, 12, 4, 15, 0, tzinfo=timezone.utc)
+        cards = [
+            {
+                "id": "intel-qwen4-max-old",
+                "scanner": "models-dev-api",
+                "intelligence": True,
+                "registry_update": True,
+                "family": "qwen4-max",
+                "title": "qwen4-max",
+                "header": "REGISTRY UPDATE · QWEN",
+                "provider_slug": "qwen",
+                "provider_name": "Qwen",
+                "models": [{"id": "kilo/qwen/qwen4-max", "name": "Qwen4 Max", "released_on": "2026-11-16"}],
+                "links": [{"label": "models.dev", "url": "https://models.dev/api.json"}],
+                "detected_at": "2026-11-21T00:23:46+00:00",
+            },
+            {
+                "id": "openrouter-model-qwen_qwen4-35b-a3b",
+                "scanner": "openrouter",
+                "title": "Qwen: Qwen4 35B A3B",
+                "header": "OPENROUTER LIVE REGISTRY · QWEN",
+                "provider_slug": "qwen",
+                "provider_name": "Qwen",
+                "models": [{"id": "qwen/qwen4-35b-a3b", "name": "Qwen4 35B A3B", "released_on": "2026-12-03"}],
+                "links": [{"label": "OpenRouter", "url": "https://openrouter.ai/qwen/qwen4-35b-a3b"}],
+                "detected_at": "2026-12-04T14:12:57+00:00",
+            },
+            {
+                "id": "intel-qwen4-reseller-bump",
+                "scanner": "models-dev-git",
+                "intelligence": True,
+                "registry_update": True,
+                "family": "qwen4-35b-a3b",
+                "title": "qwen4-35b-a3b",
+                "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+                "provider_slug": "unknown",
+                "provider_name": "Unattributed",
+                "models": [{"id": "kilo/qwen/qwen4-35b-a3b", "name": "kilo/qwen/qwen4-35b-a3b", "released_on": "2026-12-03"}],
+                "links": [{"label": "models.dev", "url": "https://github.com/anomalyco/models.dev"}],
+                "detected_at": "2026-12-04T14:55:00+00:00",
+            },
+        ]
+        stories = build_stories(cards, now=now, pricing_catalog=PricingCatalog({}))
+        self.assertEqual(len(stories), 1)
+        qwen_story = stories[0]
+        # Routine models-dev-git bump at 14:55 must NOT overwrite the real OpenRouter drop at 14:12:57
+        self.assertEqual(qwen_story["updated_at"], "2026-12-04T14:12:57+00:00")
+        embed = build_story_embed(qwen_story)
+        self.assertIn("`OpenRouter`", embed["description"])
+        self.assertIn(str(int(datetime(2026, 12, 4, 14, 12, 57, tzinfo=timezone.utc).timestamp())), embed["description"])
+
 
 if __name__ == "__main__":
     unittest.main()

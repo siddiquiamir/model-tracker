@@ -261,11 +261,23 @@ def build_story_embed(story: Dict[str, Any], github_user: str = "siddiquiamir") 
     slug = str(story.get("provider_slug") or "opensource").lower().strip()
     prov_name = str(story.get("provider_name") or slug.title() or "AI").strip()
     models = story.get("models") or []
-    ep = _epoch(story.get("detected_at", ""))
+    ep = _epoch(story.get("updated_at") or story.get("detected_at", ""))
+
+    _reg_scanners = {"models-dev-api", "models-dev-git", "litellm", "litellm-intelligence"}
+    story_sources = story.get("sources") or []
+    non_reg_sources = [s for s in story_sources if str(s.get("scanner") or "").lower() not in _reg_scanners]
+    latest_non_reg = max(non_reg_sources, key=lambda s: str(s.get("detected_at") or ""), default=None)
+    src_lbl = str(
+        (latest_non_reg.get("label") if latest_non_reg and (
+            (story_sources and str(story_sources[0].get("scanner") or "").lower() in _reg_scanners)
+            or str(latest_non_reg.get("detected_at") or "") > str(story_sources[0].get("detected_at") or "")
+        ) else "")
+        or story.get("first_source")
+        or ""
+    ).strip()
 
     lines: List[str] = []
     if ep > 0:
-        src_lbl = str(story.get("first_source") or "").strip()
         src_suffix = f" · `{src_lbl}`" if src_lbl else ""
         lines.append(f"**Discovered:** <t:{ep}:F> (<t:{ep}:R>){src_suffix}")
         lines.append("")

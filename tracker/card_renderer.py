@@ -716,7 +716,19 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
             kind = "leak"
 
     title = str(item.get("title") or item.get("family") or "").strip()
-    first_source = str(item.get("first_source") or item.get("build_label") or item.get("scanner") or "").strip()
+    _reg_scanners = {"models-dev-api", "models-dev-git", "litellm", "litellm-intelligence"}
+    item_sources = item.get("sources") or []
+    non_reg_sources = [s for s in item_sources if isinstance(s, dict) and str(s.get("scanner") or "").lower() not in _reg_scanners]
+    latest_non_reg = max(non_reg_sources, key=lambda s: str(s.get("detected_at") or ""), default=None)
+    active_src_lbl = (
+        str(latest_non_reg.get("label") or "").strip()
+        if latest_non_reg and (
+            (item_sources and str(item_sources[0].get("scanner") or "").lower() in _reg_scanners)
+            or str(latest_non_reg.get("detected_at") or "") > str(item_sources[0].get("detected_at") or "")
+        )
+        else ""
+    )
+    first_source = active_src_lbl or str(item.get("first_source") or item.get("build_label") or item.get("scanner") or "").strip()
     pricing = str(item.get("pricing") or "").strip()
     iso_ts = str(item.get("updated_at") or item.get("detected_at") or item.get("observed_at") or "")
     ts_full = _fmt_utc_compact(iso_ts)

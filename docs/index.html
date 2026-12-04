@@ -613,12 +613,52 @@
       if (m < 48 * 60) return `${Math.round(m / 60)}h ago`;
       return `${Math.round(m / 1440)}d ago`;
     }
+    const REGISTRY_SCANNERS = new Set(["models-dev-api", "models-dev-git", "litellm", "litellm-intelligence"]);
+    let CARDS_BY_ID = new Map();
+    function latestNonRegSource(s) {
+      const srcs = (s.sources || []).filter(src => !REGISTRY_SCANNERS.has(String(src.scanner || "").toLowerCase()));
+      if (!srcs.length) return null;
+      return srcs.reduce((best, cur) => ((Date.parse(cur.detected_at) || 0) >= (Date.parse(best.detected_at) || 0) ? cur : best));
+    }
+    function latestNonRegEvidenceMs(s) {
+      let best = 0;
+      for (const c of evidenceFor(s)) {
+        if (c.registry_update || REGISTRY_SCANNERS.has(String(c.scanner || "").toLowerCase())) continue;
+        const ms = Date.parse(c.detected_at) || 0;
+        if (ms > best) best = ms;
+      }
+      return best;
+    }
+    function displaySource(s) {
+      const srcs = s.sources || [];
+      const latest = latestNonRegSource(s);
+      if (latest) {
+        const firstIsReg = srcs[0] && REGISTRY_SCANNERS.has(String(srcs[0].scanner || "").toLowerCase());
+        const firstMs = srcs[0] ? (Date.parse(srcs[0].detected_at) || 0) : 0;
+        const latestMs = Date.parse(latest.detected_at) || 0;
+        if (firstIsReg || latestMs > firstMs) return latest;
+      }
+      return srcs[0] || null;
+    }
     function activityTime(s) {
       const detected = Date.parse(s.detected_at) || 0;
-      if (s.kind !== "release") return Date.parse(s.updated_at) || detected;
+      const latestSrc = latestNonRegSource(s);
+      const latestSrcMs = Math.max(latestSrc ? (Date.parse(latestSrc.detected_at) || 0) : 0, latestNonRegEvidenceMs(s));
+      const alerted = Date.parse(s.discord_alerted_at) || 0;
+      if (s.kind !== "release") {
+        const updated = latestSrcMs || Date.parse(s.updated_at) || detected;
+        return Math.max(updated, alerted);
+      }
+      if (latestSrcMs > detected) return latestSrcMs;
+      if (alerted > detected) return alerted;
       const released = Date.parse(s.released_on);
-      if (!Number.isFinite(released)) return detected;
-      return detected >= released && detected < released + 86400000 ? detected : released;
+      if (!Number.isFinite(released)) return Math.max(detected, alerted);
+      const base = detected >= released && detected < released + 86400000 ? detected : released;
+      return Math.max(base, alerted);
+    }
+    function displayTimeIso(s) {
+      const ts = activityTime(s);
+      return ts ? new Date(ts).toISOString() : (s.updated_at || s.detected_at || "");
     }
     const isRecent = (s, hours, now = Date.now()) => activityTime(s) >= now - hours * 3600000;
     const stageOf = s => {
@@ -674,8 +714,20 @@
     }
 
     function evidenceFor(s) {
-      const cardIds = new Set(s.card_ids || [s.id.replace(/^story-/, "")]);
-      return (FEED.cards || []).filter(card => cardIds.has(card.id));
+      const cardIds = s.card_ids || [s.id.replace(/^story-/, "")];
+      if (CARDS_BY_ID.size) {
+        const out = [];
+        const seen = new Set();
+        for (const cid of cardIds) {
+          if (seen.has(cid)) continue;
+          seen.add(cid);
+          const card = CARDS_BY_ID.get(cid);
+          if (card) out.push(card);
+        }
+        return out;
+      }
+      const idSet = new Set(cardIds);
+      return (FEED.cards || []).filter(card => idSet.has(card.id));
     }
     function modelsFor(s) {
       const originals = evidenceFor(s).flatMap(card => card.models || []);
@@ -721,19 +773,21 @@
       const isUnread = seen ? !seen.has(s.id) : false;
 
       const srcs = s.sources || [];
-      const primaryUrl = safeUrl((srcs[0] && srcs[0].url) || ((evidenceFor(s)[0]?.links || [])[0]?.url) || "");
+      const activeSrc = displaySource(s);
+      const primaryUrl = safeUrl((activeSrc && activeSrc.url) || (srcs[0] && srcs[0].url) || ((evidenceFor(s)[0]?.links || [])[0]?.url) || "");
       const headlineEl = primaryUrl
         ? `<a href="${escapeHtml(primaryUrl)}" target="_blank" rel="noopener">${escapeHtml(headline)}</a>`
         : escapeHtml(headline);
 
-      const srcLabel = s.first_source || srcs[0]?.label || "Live Tracker";
+      const srcLabel = (activeSrc && activeSrc.label) || s.first_source || srcs[0]?.label || "Live Tracker";
       const srcEl = primaryUrl
         ? `<a class="src-pill" href="${escapeHtml(primaryUrl)}" target="_blank" rel="noopener">${escapeHtml(srcLabel)} ↗</a>`
         : `<span class="src-pill">${escapeHtml(srcLabel)}</span>`;
 
       const minted = extractMintedTs(s);
-      const tsStr = fmtUTC(s.updated_at || s.detected_at, true);
-      const relAgo = ago(s.updated_at || s.detected_at);
+      const displayIso = displayTimeIso(s);
+      const tsStr = fmtUTC(displayIso, true);
+      const relAgo = ago(displayIso);
 
       let bodyHtml = "";
       if (isCkpt) {
@@ -787,7 +841,7 @@
             <div class="bot-head">
               <span class="bot-name">Stats Wire Model Tracker</span>
               <span class="app-tag">APP</span>
-              <span class="bot-time" title="${escapeHtml(tsStr)}">${escapeHtml(fmtTimeOnly(s.updated_at || s.detected_at))} · ${escapeHtml(relAgo)}</span>
+              <span class="bot-time" title="${escapeHtml(tsStr)}">${escapeHtml(fmtTimeOnly(displayIso))} · ${escapeHtml(relAgo)}</span>
               ${isUnread ? '<span class="unread-dot" title="Unread alert"></span>' : ""}
             </div>
             <div class="ping-line">
@@ -967,6 +1021,7 @@
       if (!feeds.length) return false;
       feeds.sort((a, b) => (!!b.stories - !!a.stories) || (new Date(b.generated_at || 0) - new Date(a.generated_at || 0)));
       FEED = feeds[0];
+      CARDS_BY_ID = new Map((FEED.cards || []).map(c => [c.id, c]));
       STORIES = storiesFromFeed(FEED).sort((a, b) => activityTime(b) - activityTime(a));
       renderChrome();
       render();
@@ -998,7 +1053,8 @@
         if (id) lines.push(`• ${id}`);
       });
       if (models.length > 6) lines.push(`• +${models.length - 6} more`);
-      lines.push("", `Spotted: ${s.first_source || "Live Tracker"} (${fmtUTC(s.updated_at || s.detected_at, true)})`);
+      const activeSrc = displaySource(s);
+      lines.push("", `Spotted: ${(activeSrc && activeSrc.label) || s.first_source || "Live Tracker"} (${fmtUTC(displayTimeIso(s), true)})`);
       lines.push("Tracked by @StatsWire");
       return lines.join("\n");
     }
@@ -1165,7 +1221,8 @@
         ctx.textBaseline = "middle";
         ctx.font = '400 23px Inter, "Segoe UI", sans-serif';
         ctx.fillStyle = "#949ba4";
-        ctx.fillText(fmtTimeOnly(story.updated_at || story.detected_at), hx, hy);
+        const shareIso = displayTimeIso(story);
+        ctx.fillText(fmtTimeOnly(shareIso), hx, hy);
 
         let mx = ex0, my = padY + 49;
         mx += drawPill(ctx, mx, my, mention, {
@@ -1205,11 +1262,12 @@
         ctx.fillStyle = "#dbdee1";
         ctx.fillText("Discovered:", dx, yDisc + 20);
         dx += ctx.measureText("Discovered:").width + 12;
-        dx += drawPill(ctx, dx, yDisc + 1, fmtUTC(story.updated_at || story.detected_at, true), {
+        dx += drawPill(ctx, dx, yDisc + 1, fmtUTC(shareIso, true), {
           font: '500 22px Inter, "Segoe UI", sans-serif',
           color: "#dbdee1", bg: "#18191c", border: "#383b42", padX: 14, height: 38, radius: 8, maxWidth: 340,
         }) + 10;
-        const srcLbl = story.first_source || story.sources?.[0]?.label || "";
+        const activeSrc = displaySource(story);
+        const srcLbl = (activeSrc && activeSrc.label) || story.first_source || story.sources?.[0]?.label || "";
         if (srcLbl && (logoX - 24 - dx) >= 110) {
           drawPill(ctx, dx, yDisc + 1, srcLbl, {
             font: '500 22px Inter, "Segoe UI", sans-serif',

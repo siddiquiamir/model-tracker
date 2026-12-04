@@ -294,7 +294,7 @@ def build_stories(
         story = _make_story(key, g["cards"], g["models"], catalog, pricing_catalog=pricing_catalog)
         if _parse(story["updated_at"]) >= now - STORY_WINDOW:
             stories.append(story)
-    stories.sort(key=lambda s: s["detected_at"], reverse=True)
+    stories.sort(key=lambda s: (s.get("updated_at") or s.get("detected_at", ""), s.get("detected_at", "")), reverse=True)
     return stories
 
 
@@ -562,9 +562,9 @@ def _make_story(
         else:
             provider_name = PROVIDER_NAMES.get(provider_slug, "AI")
 
-    # Don't let routine registry-update / LiteLLM-intelligence cards re-bump an older LEAK story's updated_at
+    # Don't let routine registry-update / LiteLLM-intelligence cards re-bump non-registry stories' updated_at
     non_reg_cards = [c for c in cards if not c.get("registry_update") and c.get("scanner") != "litellm-intelligence"]
-    updated_at_src = non_reg_cards[-1] if (kind == "leak" and non_reg_cards) else cards[-1]
+    updated_at_src = non_reg_cards[-1] if (kind != "registry" and non_reg_cards) else cards[-1]
 
     # Propagate rich tracker metadata (OpenRouter context/modalities + Live API Account-visible / pull flags)
     ctx_candidates = [int(c.get("context_length") or 0) for c in cards] + [int(v.get("context_length") or 0) for v in variants]
