@@ -4,6 +4,13 @@ Automated 24/7 archive of 100% verbatim release notes for **Google Antigravity**
 
 | Captured (UTC) | Product | Version | Items | Signals | Full Notes | Upstream |
 | :--- | :--- | :--- | ---: | :--- | :--- | :--- |
+| 2026-12-04 09:58 | xAI Grok Bot | `v1.7.0-title` | 50 | `skills`, `voice` | [Full notes](grok-bot/v1.7.0-title.md) | [Source](https://x.ai/changelog/bot) |
+| 2026-12-04 09:58 | xAI Grok Build | `v2.0.9-title` | 27 | `mcp`, `hooks`, `swarms`, `remote` | [Full notes](grok-build/v2.0.9-title.md) | [Source](https://x.ai/changelog/build) |
+| 2026-12-04 09:58 | Anthropic Claude Code | `v2.1.336` | 182 | `skills`, `mcp`, `voice`, `auto-mode` | [Full notes](claude-code/v2.1.336.md) | [Source](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21336) |
+| 2026-12-04 09:58 | OpenAI Codex Alpha Radar | `rust-v0.176.0-alpha.5` | 195 | `skills`, `mcp`, `voice`, `auto-mode` | [Full notes](codex-alpha-radar/rust-v0.176.0-alpha.5.md) | [Source](https://github.com/openai/codex/compare/rust-v0.174.0...rust-v0.176.0-alpha.5) |
+| 2026-12-04 09:58 | OpenAI Codex CLI | `rust-v0.174.0` | 500 | `skills`, `mcp`, `voice`, `auto-mode` | [Full notes](codex-cli/rust-v0.174.0.md) | [Source](https://github.com/openai/codex/releases/tag/rust-v0.174.0) |
+| 2026-12-04 09:58 | Google Antigravity IDE Extensions | `v1.14.0` | 30 | `mcp`, `voice`, `auto-mode`, `swarms` | [Full notes](antigravity-ide-extensions/v1.14.0.md) | [Source](https://antigravity.google/docs/ide/extensions/vscode) |
+| 2026-12-04 09:58 | Google Antigravity App | `v2.38.0` | 34 | `mcp`, `voice`, `auto-mode`, `hooks` | [Full notes](antigravity-app/v2.38.0.md) | [Source](https://antigravity.google/releases?tab=hub&version=2.38.0) |
 | 2026-12-03 19:18 | xAI Grok Build | `v2.0.7-title` | 9 | `mcp`, `remote` | [Full notes](grok-build/v2.0.7-title.md) | [Source](https://x.ai/changelog/build) |
 | 2026-12-03 19:18 | OpenCode | `v2.4.4` | 32 | `skills`, `mcp`, `auto-mode`, `hooks` | [Full notes](opencode/v2.4.4.md) | [Source](https://github.com/anomalyco/opencode/releases/tag/v2.4.4) |
 | 2026-12-03 19:18 | Anthropic Claude Code | `v2.1.335` | 125 | `skills`, `mcp`, `voice`, `auto-mode` | [Full notes](claude-code/v2.1.335.md) | [Source](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21335) |
