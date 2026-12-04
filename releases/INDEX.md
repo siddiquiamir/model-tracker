@@ -4,6 +4,7 @@ Automated 24/7 archive of 100% verbatim release notes for **Google Antigravity**
 
 | Captured (UTC) | Product | Version | Items | Signals | Full Notes | Upstream |
 | :--- | :--- | :--- | ---: | :--- | :--- | :--- |
+| 2026-12-04 18:50 | OpenAI Codex Alpha Radar | `rust-v0.176.0-alpha.9` | 220 | `skills`, `mcp`, `voice`, `auto-mode` | [Full notes](codex-alpha-radar/rust-v0.176.0-alpha.9.md) | [Source](https://github.com/openai/codex/compare/rust-v0.174.0...rust-v0.176.0-alpha.9) |
 | 2026-12-04 09:58 | xAI Grok Bot | `v1.7.0-title` | 50 | `skills`, `voice` | [Full notes](grok-bot/v1.7.0-title.md) | [Source](https://x.ai/changelog/bot) |
 | 2026-12-04 09:58 | xAI Grok Build | `v2.0.9-title` | 27 | `mcp`, `hooks`, `swarms`, `remote` | [Full notes](grok-build/v2.0.9-title.md) | [Source](https://x.ai/changelog/build) |
 | 2026-12-04 09:58 | Anthropic Claude Code | `v2.1.336` | 182 | `skills`, `mcp`, `voice`, `auto-mode` | [Full notes](claude-code/v2.1.336.md) | [Source](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21336) |
