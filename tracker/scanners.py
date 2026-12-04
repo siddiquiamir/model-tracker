@@ -1503,10 +1503,12 @@ class KimiCodeAndRouterScanner:
         cards: List[Dict[str, Any]] = []
         by_id: Dict[str, Dict[str, Any]] = {}
         try:
+            or_key = (os.environ.get("OPENROUTER_API_KEY") or "").strip()
+            or_hdrs = {"Authorization": f"Bearer {or_key}"} if or_key else None
             try:
-                or_data = _http_get_json(self.OPENROUTER_MODELS_URL, timeout=12)
+                or_data = _http_get_json(self.OPENROUTER_MODELS_URL, timeout=12, extra_headers=or_hdrs)
             except Exception:
-                or_data = _http_get_json(self.OPENROUTER_MODELS_FALLBACK_URL, timeout=12)
+                or_data = _http_get_json(self.OPENROUTER_MODELS_FALLBACK_URL, timeout=12, extra_headers=or_hdrs)
             models_list = or_data.get("data", []) if isinstance(or_data, dict) else []
             if len(models_list) < 50:
                 raise ValueError(f"OpenRouter returned only {len(models_list)} models")
@@ -4731,8 +4733,10 @@ class HighAlphaLeakChannelsScanner:
                         }
                     )
             except Exception as exc:
-                self._record_source_health(f"live-api-{pkey}", "failed", type(exc).__name__)
-                print(f"[HighAlphaScanner] Live API poll warning ({pkey}): {exc}")
+                code = getattr(exc, "code", None)
+                reason = f"{type(exc).__name__} (HTTP {code})" if code else type(exc).__name__
+                self._record_source_health(f"live-api-{pkey}", "failed", reason)
+                print(f"[HighAlphaScanner] Live API poll warning ({pkey}): {reason}")
 
         if changed:
             baselines["live_provider_api_models"] = api_baselines

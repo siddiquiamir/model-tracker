@@ -389,6 +389,7 @@ def archive_members(
     download_limit: int = MAX_DOWNLOAD,
     expanded_limit: int | None = None,
     max_members: int = MAX_MEMBERS,
+    member_limit: int | None = None,
 ) -> Iterable[tuple[str, bytes]]:
     """Read regular members in memory with cumulative limits; never extract to disk."""
     if len(payload) > download_limit:
@@ -396,6 +397,7 @@ def archive_members(
     total = 0
     count = 0
     expansion_budget = MAX_EXPANDED if expanded_limit is None else expanded_limit
+    member_budget = MAX_MEMBER if member_limit is None else member_limit
 
     def useful(name: str) -> bool:
         return name.endswith((".json", ".js", ".cjs", ".mjs", ".ts", ".tsx", ".go", ".toml", ".yaml", ".yml", "/devin", "/language_server_linux_x64")) or name == "devin"
@@ -405,7 +407,7 @@ def archive_members(
         _safe_path(name)
         total += size
         count += 1
-        if count > max_members or total > expansion_budget or (useful(name) and size > MAX_MEMBER):
+        if count > max_members or total > expansion_budget or (useful(name) and size > member_budget):
             raise ValueError("Archive expansion limit exceeded")
 
     if archive_name.endswith(".zip"):
@@ -424,7 +426,7 @@ def archive_members(
                     continue
                 stream = archive.extractfile(member)
                 if stream:
-                    content = stream.read(MAX_MEMBER + 1)
+                    content = stream.read(member_budget + 1)
                     if len(content) != member.size:
                         raise ValueError("Truncated archive member")
                     yield member.name, content
@@ -580,6 +582,7 @@ class ModelRegistryScanner:
     download_limit = MAX_DOWNLOAD
     expanded_limit = MAX_EXPANDED
     max_members = MAX_MEMBERS
+    member_limit = MAX_MEMBER
     registry_only = False
     poll_interval = 300
 
@@ -616,7 +619,7 @@ class ModelRegistryScanner:
                 temporary.write_bytes(payload)
                 os.replace(temporary, cache_file)
         records: Dict[str, Any] = {}
-        for path, content in archive_members(payload, urllib.parse.urlsplit(build["url"]).path, self.download_limit, self.expanded_limit, self.max_members):
+        for path, content in archive_members(payload, urllib.parse.urlsplit(build["url"]).path, self.download_limit, self.expanded_limit, self.max_members, self.member_limit):
             file_sha256 = hashlib.sha256(content).hexdigest()
             for identifier, record in extract_registry(content, path).items():
                 record["file_sha256"] = file_sha256
@@ -803,6 +806,9 @@ def classify_known(cards: list[Dict[str, Any]], public_names: Iterable[str]) -> 
 class DevinCliScanner(ModelRegistryScanner):
     source = "devin-cli"
     label = "Devin CLI"
+    download_limit = 512 * 1024 * 1024
+    expanded_limit = 1536 * 1024 * 1024
+    member_limit = 512 * 1024 * 1024
 
     def list_builds(self, history: bool = False) -> list[Dict[str, Any]]:
         manifest_builds = []
@@ -850,6 +856,7 @@ class DevinDesktopScanner(ModelRegistryScanner):
     download_limit = 768 * 1024 * 1024
     expanded_limit = 3072 * 1024 * 1024
     max_members = 120000
+    member_limit = 512 * 1024 * 1024
     poll_interval = 900
 
     def list_builds(self, history: bool = False) -> list[Dict[str, Any]]:
