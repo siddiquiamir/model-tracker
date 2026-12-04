@@ -1192,6 +1192,175 @@
           loadImg(STATSWIRE_LOGO_URI),
         ]);
 
+        if (Array.isArray(story.leaderboard_top20) && story.leaderboard_top20.length) {
+          const rows = story.leaderboard_top20.slice(0, 20);
+          const W = 1200, H = 760;
+          const outerPadX = 36, outerPadY = 28, avSz = 58;
+          const ex0 = outerPadX + avSz + 18, ex1 = W - outerPadX;
+          const ey0 = outerPadY + 72, ey1 = H - outerPadY;
+          const lx = ex0 + 34, rx = ex1 - 30;
+          const footerH = 62, yFoot = ey1 - footerH;
+          const shareIso = displayTimeIso(story);
+
+          const canvas = document.getElementById("share-canvas");
+          canvas.width = W; canvas.height = H;
+          const ctx = canvas.getContext("2d");
+
+          ctx.fillStyle = "#1a1b1e";
+          ctx.fillRect(0, 0, W, H);
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(outerPadX + avSz / 2, outerPadY + avSz / 2, avSz / 2, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(swImg, outerPadX, outerPadY, avSz, avSz);
+          ctx.restore();
+
+          let hx = ex0, hy = outerPadY + 18;
+          ctx.textBaseline = "middle";
+          ctx.font = '700 28px Inter, "Segoe UI", sans-serif';
+          ctx.fillStyle = "#f2f3f5";
+          ctx.fillText("Stats Wire Model Tracker", hx, hy);
+          hx += ctx.measureText("Stats Wire Model Tracker").width + 12;
+          hx += drawPill(ctx, hx, hy - 14, "APP", {
+            font: '700 17px Inter, "Segoe UI", sans-serif',
+            color: "#ffffff", bg: "#5865f2", padX: 9, height: 28, radius: 6,
+          }) + 12;
+          ctx.textBaseline = "middle";
+          ctx.font = '400 21px Inter, "Segoe UI", sans-serif';
+          ctx.fillStyle = "#949ba4";
+          ctx.fillText(fmtTimeOnly(shareIso), hx, hy);
+
+          const subY = outerPadY + 48;
+          const wTag = drawPill(ctx, ex0, subY - 12, "@Leaderboard", {
+            font: '400 21px Inter, "Segoe UI", sans-serif',
+            color: "#c4b5fd", bg: "#2c2244", padX: 10, height: 28, radius: 6,
+          });
+          ctx.textBaseline = "middle";
+          ctx.font = '400 20px Inter, "Segoe UI", sans-serif';
+          ctx.fillStyle = "#b5bac1";
+          ctx.fillText(`—  ${fmtUTC(shareIso, true)}`, ex0 + wTag + 10, subY + 2);
+
+          roundRectPath(ctx, ex0, ey0, ex1 - ex0, ey1 - ey0, 18);
+          ctx.fillStyle = "#232428";
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "#313338";
+          ctx.stroke();
+
+          ctx.save();
+          roundRectPath(ctx, ex0, ey0, ex1 - ex0, ey1 - ey0, 18);
+          ctx.clip();
+          ctx.fillStyle = "#7c3aed";
+          ctx.fillRect(ex0, ey0, 9, ey1 - ey0);
+          ctx.restore();
+
+          ctx.textBaseline = "top";
+          ctx.font = '700 30px Inter, "Segoe UI", sans-serif';
+          ctx.fillStyle = "#8ab4f8";
+          const lbTitle = story.leaderboard_title || story.title || "Artificial Analysis — Intelligence Index · Top 20";
+          ctx.fillText(truncateCanvasText(ctx, lbTitle, rx - lx), lx, ey0 + 22);
+
+          const gridTop = ey0 + 76, colGap = 28, rowH = 49;
+          const colW = Math.floor(((rx - lx) - colGap) / 2);
+          const medalCols = { 1: "#facc15", 2: "#cbd5e1", 3: "#d97706" };
+
+          rows.forEach((r, i) => {
+            const col = i >= 10 ? 1 : 0;
+            const rowI = i % 10;
+            const bx = lx + col * (colW + colGap);
+            const ry = gridTop + rowI * rowH;
+            const cy = ry + rowH / 2;
+            if (rowI > 0) {
+              ctx.beginPath();
+              ctx.moveTo(bx, ry);
+              ctx.lineTo(bx + colW, ry);
+              ctx.lineWidth = 1;
+              ctx.strokeStyle = "#2e3036";
+              ctx.stroke();
+            }
+
+            const rankNum = Number(r.rank || (i + 1));
+            ctx.textBaseline = "middle";
+            ctx.font = '700 20px Inter, "Segoe UI", sans-serif';
+            ctx.fillStyle = medalCols[rankNum] || "#9ca3af";
+            ctx.fillText(`#${rankNum}`, bx + 2, cy);
+
+            const scoreTxt = Number(r.score || 0).toFixed(2);
+            const deltaVal = Number(r.delta || 0);
+            let rightX = bx + colW;
+
+            if (r.is_new) {
+              ctx.font = '700 15px Inter, "Segoe UI", sans-serif';
+              const bw = Math.round(ctx.measureText("NEW").width + 16);
+              drawPill(ctx, rightX - bw, cy - 12, "NEW", {
+                font: '700 15px Inter, "Segoe UI", sans-serif',
+                color: "#4ade80", bg: "#0f2a1c", border: "#266c42", padX: 8, height: 24, radius: 6,
+              });
+              rightX -= bw + 8;
+            } else if (deltaVal !== 0) {
+              const dTxt = deltaVal > 0 ? `+${deltaVal}` : `-${Math.abs(deltaVal)}`;
+              ctx.font = '700 15px Inter, "Segoe UI", sans-serif';
+              const dw = Math.round(ctx.measureText(dTxt).width);
+              ctx.textBaseline = "middle";
+              ctx.fillStyle = deltaVal > 0 ? "#4ade80" : "#f87171";
+              ctx.fillText(dTxt, rightX - dw, cy);
+              rightX -= dw + 10;
+            }
+
+            ctx.font = '700 18px "JetBrains Mono", Consolas, monospace';
+            const swPill = Math.round(ctx.measureText(scoreTxt).width + 18);
+            drawPill(ctx, rightX - swPill, cy - 14, scoreTxt, {
+              font: '700 18px "JetBrains Mono", Consolas, monospace',
+              color: "#e2e8f0", bg: "#18191c", border: "#3e424b", padX: 9, height: 28, radius: 6,
+            });
+            rightX -= swPill + 10;
+
+            const nameX = bx + 46;
+            const nameMaxW = Math.max(80, rightX - nameX);
+            ctx.font = '700 20px Inter, "Segoe UI", sans-serif';
+            ctx.fillStyle = r.is_new ? "#ffffff" : "#e5e7eb";
+            ctx.textBaseline = "middle";
+            ctx.fillText(truncateCanvasText(ctx, String(r.name || r.slug || ""), nameMaxW), nameX, cy);
+          });
+
+          ctx.beginPath();
+          ctx.moveTo(lx, yFoot);
+          ctx.lineTo(rx, yFoot);
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = "#303238";
+          ctx.stroke();
+
+          const fyC = yFoot + footerH / 2;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(lx + 16, fyC, 16, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(swImg, lx, fyC - 16, 32, 32);
+          ctx.restore();
+
+          ctx.textBaseline = "middle";
+          ctx.font = '700 22px Inter, "Segoe UI", sans-serif';
+          let fx = lx + 42;
+          ctx.fillStyle = "#b5bac1";
+          ctx.fillText("Developed by ", fx, fyC);
+          fx += ctx.measureText("Developed by ").width;
+          ctx.fillStyle = "#7aa2f7";
+          ctx.fillText("@StatsWire", fx, fyC);
+          fx += ctx.measureText("@StatsWire").width;
+          ctx.fillStyle = "#b5bac1";
+          ctx.fillText(" on X  ·  Data: artificialanalysis.ai", fx, fyC);
+          ctx.textBaseline = "alphabetic";
+
+          const dimEl = document.getElementById("share-dim");
+          if (dimEl) dimEl.textContent = `${W} × ${H} px (${(W / H).toFixed(2)}:1) · X & Discord Retina`;
+          canvas.style.maxWidth = "920px";
+          canvas.style.margin = "0 auto";
+          SHARE_STORY = story;
+          document.getElementById("modal").classList.add("open");
+          return;
+        }
+
         const allIds = models.map(m => {
           const rawId = String(m.id || "").trim();
           return (rawId.startsWith("org:") || rawId.includes(" · ")) ? String(m.name || rawId) : rawId;
