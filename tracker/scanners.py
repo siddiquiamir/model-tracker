@@ -1360,9 +1360,11 @@ class HuggingFaceOpenSourceScanner:
     def _list_org_repos(self, org: str) -> Dict[str, Dict[str, Any]]:
         """Union of the newest-created and most-recently-modified public repos of an org."""
         repos: Dict[str, Dict[str, Any]] = {}
+        hf_tok = (os.environ.get("HF_TOKEN") or "").strip()
+        hf_hdrs = {"Authorization": f"Bearer {hf_tok}"} if hf_tok else None
         for sort_key in ("createdAt", "lastModified"):
             url = f"https://huggingface.co/api/models?author={urllib.parse.quote(org)}&sort={sort_key}&direction=-1&limit=30"
-            items = _http_get_json(url, timeout=12)
+            items = _http_get_json(url, timeout=12, extra_headers=hf_hdrs)
             for entry in items if isinstance(items, list) else []:
                 rid = entry.get("id", "")
                 if rid:
@@ -4546,7 +4548,7 @@ class HighAlphaLeakChannelsScanner:
                 )
 
         # 5a. Google Gemini AI Studio: poll BOTH v1alpha/models AND v1beta/models
-        gem_key = (os.environ.get("GEMINI_API_KEY") or "").strip()
+        gem_key = (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
         if not gem_key:
             for ver in ("v1alpha", "v1beta"):
                 self._record_source_health(f"gemini-{ver}", "disabled", "missing_credentials")
@@ -4652,7 +4654,7 @@ class HighAlphaLeakChannelsScanner:
             ("anthropic", "ANTHROPIC_API_KEY", "https://api.anthropic.com/v1/models?limit=100", "ANTHROPIC", "anthropic", "#f97316", "https://docs.anthropic.com/en/docs/about-claude/models", "anthropic"),
             ("zai", "ZAI_API_KEY", "https://api.z.ai/api/paas/v4/models", "Z.AI", "zai", "#22e55e", "https://docs.z.ai/", "bearer"),
             ("bigmodel", "BIGMODEL_API_KEY", "https://open.bigmodel.cn/api/paas/v4/models", "Z.AI", "zai", "#22e55e", "https://docs.bigmodel.cn/", "bearer"),
-            ("dashscope", "DASHSCOPE_API_KEY", "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/models", "ALIBABA QWEN", "qwen", "#a855f7", "https://www.alibabacloud.com/help/en/model-studio/models", "bearer"),
+            ("dashscope", "DASHSCOPE_API_KEY", "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/models", "ALIBABA QWEN", "qwen", "#3b82f6", "https://www.alibabacloud.com/help/en/model-studio/models", "bearer"),
             ("deepseek", "DEEPSEEK_API_KEY", "https://api.deepseek.com/models", "DEEPSEEK", "deepseek", "#06b6d4", "https://api-docs.deepseek.com/", "bearer"),
             ("mistral", "MISTRAL_API_KEY", "https://api.mistral.ai/v1/models", "MISTRAL AI", "mistral", "#f59e0b", "https://docs.mistral.ai/getting-started/models/", "bearer"),
             ("xai", "XAI_API_KEY", "https://api.x.ai/v1/models", "XAI", "xai", "#e2e8f0", "https://docs.x.ai/docs/models", "bearer"),
@@ -4663,6 +4665,8 @@ class HighAlphaLeakChannelsScanner:
             ("cerebras", "CEREBRAS_API_KEY", "https://api.cerebras.ai/v1/models", "CEREBRAS", "opensource", "#8b5cf6", "https://inference-docs.cerebras.ai/", "bearer"),
             ("together", "TOGETHER_API_KEY", "https://api.together.xyz/v1/models", "TOGETHER AI", "opensource", "#8b5cf6", "https://docs.together.ai/docs/serverless-models", "bearer"),
             ("groq", "GROQ_API_KEY", "https://api.groq.com/openai/v1/models", "GROQ", "opensource", "#f97316", "https://console.groq.com/docs/models", "bearer"),
+            ("cohere", "COHERE_API_KEY", "https://api.cohere.com/v1/models", "COHERE", "cohere", "#34d399", "https://docs.cohere.com/docs/models", "bearer"),
+            ("sambanova", "SAMBANOVA_API_KEY", "https://api.sambanova.ai/v1/models", "SAMBANOVA", "opensource", "#f97316", "https://docs.sambanova.ai/", "bearer"),
         ]
 
         for pkey, env_name, url, p_upper, p_slug, p_color, docs_url, auth_kind in bearer_providers:
@@ -4677,14 +4681,14 @@ class HighAlphaLeakChannelsScanner:
                 else:
                     hdrs["Authorization"] = f"Bearer {api_key}"
                 doc = _http_get_json(url, timeout=12, extra_headers=hdrs)
-                rows = doc.get("data", []) if isinstance(doc, dict) else (doc if isinstance(doc, list) else [])
+                rows = (doc.get("data") or doc.get("models") or []) if isinstance(doc, dict) else (doc if isinstance(doc, list) else [])
                 if not rows:
                     self._record_source_health(f"live-api-{pkey}", "failed", "empty_response")
                     continue
                 id_map: Dict[str, str] = {}
                 for r in rows:
-                    if isinstance(r, dict) and r.get("id"):
-                        mid = str(r["id"]).strip()
+                    if isinstance(r, dict) and (r.get("id") or r.get("name")):
+                        mid = str(r.get("id") or r.get("name")).strip()
                         id_map[mid] = str(r.get("display_name") or r.get("name") or humanize_model_id(mid)).strip()
                 if not id_map:
                     continue
