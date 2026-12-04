@@ -1,18 +1,96 @@
 {
-  "generated_at": "2026-12-04T15:25:25.833742+00:00",
-  "scan_completed_at": "2026-12-04T15:27:34.593621+00:00",
+  "generated_at": "2026-12-04T15:32:28.101217+00:00",
+  "scan_completed_at": "2026-12-04T15:34:57.175992+00:00",
   "github_user": "siddiquiamir",
   "stats": {
-    "stories": 397,
+    "stories": 398,
     "leaks": 26,
     "releases": 121,
-    "stories_24h": 57,
-    "sources_ok": 15,
-    "total_cards": 922,
-    "new_in_this_scan": 0,
+    "stories_24h": 58,
+    "sources_ok": 16,
+    "total_cards": 925,
+    "new_in_this_scan": 3,
     "scan_mode": "full"
   },
   "stories": [
+    {
+      "id": "story-morph-qwen-4",
+      "group": "morph-qwen-4",
+      "kind": "registry",
+      "open_weights": false,
+      "title": "Morph Qwen 4",
+      "provider_slug": "qwen",
+      "provider_name": "Qwen",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-12-04T15:33:38.930653+00:00",
+      "updated_at": "2026-12-04T15:33:53.642718+00:00",
+      "first_source": "Registry Update",
+      "lead": "",
+      "released_on": "2026-12-04",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "morph-qwen4-35b-a3b",
+          "name": "morph/morph-qwen4-35b-a3b",
+          "released_on": "2026-12-04"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Registry Update",
+          "scanner": "models-dev-api",
+          "detected_at": "2026-12-04T15:33:38.930653+00:00",
+          "title": "morph-qwen4-35b-a3b",
+          "url": "https://models.dev/api.json?type=all",
+          "backfill": false,
+          "build": "3c11c930a3b79843e37f4219ec905d7bb15d4698f9bd685953595575a2f59ba8",
+          "evidence_path": "data/intelligence/evidence/models-dev-api/3c11c930a3b79843e37f4219ec905d7bb15d4698f9bd685953595575a2f59ba8.json.gz"
+        }
+      ],
+      "source_count": 1,
+      "backfill": false,
+      "header": "REGISTRY UPDATE · QWEN",
+      "card_ids": [
+        "intel-65923e005d7933132bad",
+        "intel-e95414eef11e757c5d89"
+      ],
+      "event_label": "Registry update",
+      "intelligence_only": true,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "morph/morph-qwen4-35b-a3b",
+          "family": "morph-qwen4-35b-a3b",
+          "file_path": "api.json?type=all",
+          "file_sha256": "3c11c930a3b79843e37f4219ec905d7bb15d4698f9bd685953595575a2f59ba8",
+          "excerpt": "{\"morph/morph-qwen4-35b-a3b\": {\"id\": \"morph-qwen4-35b-a3b\", \"name\": \"Qwen4 35B-A3B\", \"description\": \"Qwen 4 small MoE (35B total, 3B active) with vision, tool calling and reasoning\", \"family\": \"qwen\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"low\", \"high\", \"xhigh\"]}], \"tool_call\": true, \"interleaved\": {\"field\": \"reasoning_content\"}, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-12-04\", \"last_updated\": \"2026-12-04\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": true, \"limit\": {\"context\": 1048576, \"output\": 131072}, \"cost\": {\"input\": 0.06, \"output\": 0.36, \"cache_read\": 0.003}, \"canonical_model_id\": \"alibaba/qwen4-35b-a3b\"}}",
+          "canonical_id": "alibaba/qwen4-35b-a3b",
+          "provider": "qwen",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "build": "3c11c930a3b79843e37f4219ec905d7bb15d4698f9bd685953595575a2f59ba8",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-12-04T15:33:38.549781+00:00"
+        },
+        {
+          "id": "morph/morph-qwen4-35b-a3b",
+          "family": "morph-qwen4-35b-a3b",
+          "file_path": "providers/morph/models/morph-qwen4-35b-a3b.toml",
+          "file_sha256": "c2bc30a2dfc55580b591751a71254d1ff8683c8bad22f4e4853c8df51d5c28b0",
+          "excerpt": "{\"morph/morph-qwen4-35b-a3b\": {\"schema\": 2, \"base_model\": \"alibaba/qwen4-35b-a3b\", \"modalities\": {\"input\": [\"text\", \"image/bmp\", \"image/jpeg\", \"image/png\", \"image/tiff\", \"image/webp\", \"image/heic\"], \"output\": [\"text\"]}, \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"low\", \"high\", \"xhigh\"]}, \"structured_output\": true, \"cache\": {\"implicit\": true}}, \"limit\": {\"output\": 131072}, \"api\": {\"chat-completions\": {\"compatibility\": {\"reasoning_field\": \"reasoning_content\"}}, \"messages\": {\"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.06, \"cache\": {\"read\": 0.003}}, \"output\": {\"price\": 0.36}}}}}",
+          "canonical_id": "alibaba/qwen4-35b-a3b",
+          "provider": "qwen",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/7c28cc587ee1323f4efef56d1deba329380d65d5/providers/morph/models/morph-qwen4-35b-a3b.toml",
+          "build": "7c28cc587ee1323f4efef56d1deba329380d65d5",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7c28cc587ee1323f4efef56d1deba329380d65d5",
+          "first_seen": "2026-12-04T15:30:14+00:00"
+        }
+      ],
+      "x_post_text": "Registry Update 3c11c930a3b7: morph-qwen4-35b-a3b\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
+    },
     {
       "id": "story-qwen-4",
       "group": "qwen-4",
@@ -37,8 +115,8 @@
         },
         {
           "id": "qwen4-35b-a3b",
-          "name": "Qwen4 35B A3B",
-          "released_on": "2026-12-03"
+          "name": "alibaba/qwen4-35b-a3b",
+          "released_on": "2026-12-04"
         },
         {
           "id": "qwen4-max-free",
@@ -107,7 +185,8 @@
         "intel-157af6331801bdcb4b9e",
         "intel-d21b5a5c7437603510c1",
         "intel-0be1f419aa75aaec4abd",
-        "openrouter-model-qwen_qwen4-35b-a3b"
+        "openrouter-model-qwen_qwen4-35b-a3b",
+        "intel-eee27207c82fa9f87f33"
       ],
       "event_label": "Released",
       "intelligence_only": false,
@@ -33801,6 +33880,266 @@
     }
   ],
   "cards": [
+    {
+      "id": "intel-eee27207c82fa9f87f33",
+      "scanner": "models-dev-git",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "qwen4-35b-a3b",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "medium",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "qwen4-35b-a3b",
+      "provider_slug": "qwen",
+      "provider_name": "Qwen",
+      "provider_evidence": "Registry metadata",
+      "models": [
+        {
+          "id": "alibaba/qwen4-35b-a3b",
+          "name": "alibaba/qwen4-35b-a3b",
+          "registry_update": true,
+          "released_on": "2026-12-04"
+        }
+      ],
+      "detected_at": "2026-12-04T15:33:53.642718+00:00",
+      "first_seen": "2026-12-04T15:30:14+00:00",
+      "observed_at": "2026-12-04T15:33:53.642718+00:00",
+      "backfill": false,
+      "build_label": "models.dev source definitions",
+      "build_transition": "ea26610cb882fdfa7b2264b64e38ef419b515c66 -> 7c28cc587ee1323f4efef56d1deba329380d65d5",
+      "build": "7c28cc587ee1323f4efef56d1deba329380d65d5",
+      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/7c28cc587ee1323f4efef56d1deba329380d65d5",
+      "artifact_sha256": "e969eb4dc49bb24b659fa74e1c43d48b8a2fcfc9e113229fe125d57c39804d49",
+      "verification": "Commit-pinned source definitions; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-git/e969eb4dc49bb24b659fa74e1c43d48b8a2fcfc9e113229fe125d57c39804d49.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-git/e969eb4dc49bb24b659fa74e1c43d48b8a2fcfc9e113229fe125d57c39804d49.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "alibaba/qwen4-35b-a3b",
+          "family": "qwen4-35b-a3b",
+          "file_path": "models/alibaba/qwen4-35b-a3b.toml",
+          "file_sha256": "7752ed1bc8fc71ff6896cfa9088d8c017b304b2dfd8f9926d65f3d53055e7bdf",
+          "excerpt": "{\"alibaba/qwen4-35b-a3b\": {\"schema\": 2, \"name\": \"Qwen4 35B-A3B\", \"description\": \"Qwen 4 small MoE (35B total, 3B active) with vision, tool calling and reasoning\", \"family\": \"qwen\", \"open_weights\": true, \"release_date\": \"2026-12-04\", \"modalities\": {\"input\": [\"text\", \"image/bmp\", \"image/jpeg\", \"image/png\", \"image/tiff\", \"image/webp\", \"image/heic\", \"video/mp4\", \"video/x-msvideo\", \"video/x-matroska\", \"video/quicktime\", \"video/x-flv\", \"video/x-ms-wmv\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": true}, \"reasoning\": {\"supported\": true}, \"temperature\": true, \"top_p\": true, \"top_k\": true}, \"limit\": {\"context\": 1048576, \"output\": 262144}, \"weights\": [{\"label\": \"Hugging Face\", \"url\": \"https://huggingface.co/Qwen/Qwen4-35B-A3B\"}]}}",
+          "canonical_id": "alibaba/qwen4-35b-a3b",
+          "provider": "qwen",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/7c28cc587ee1323f4efef56d1deba329380d65d5/models/alibaba/qwen4-35b-a3b.toml",
+          "build": "7c28cc587ee1323f4efef56d1deba329380d65d5",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7c28cc587ee1323f4efef56d1deba329380d65d5",
+          "first_seen": "2026-12-04T15:30:14+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev source definitions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/7c28cc587ee1323f4efef56d1deba329380d65d5"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/anomalyco/models.dev/commit/7c28cc587ee1323f4efef56d1deba329380d65d5"
+        }
+      ],
+      "tracker_observed_at": "2026-12-04T15:33:56.868175+00:00",
+      "pricing": null,
+      "x_post_text": "models.dev source definitions 7c28cc587ee1: alibaba/qwen4-35b-a3b\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/7c28cc587ee1323f4efef56d1deba329380d65d5"
+    },
+    {
+      "id": "intel-e95414eef11e757c5d89",
+      "scanner": "models-dev-git",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "morph-qwen4-35b-a3b",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "medium",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "morph-qwen4-35b-a3b",
+      "provider_slug": "qwen",
+      "provider_name": "Qwen",
+      "provider_evidence": "Registry metadata",
+      "models": [
+        {
+          "id": "morph/morph-qwen4-35b-a3b",
+          "name": "morph/morph-qwen4-35b-a3b",
+          "registry_update": true,
+          "released_on": "2026-12-04"
+        }
+      ],
+      "detected_at": "2026-12-04T15:33:53.642718+00:00",
+      "first_seen": "2026-12-04T15:30:14+00:00",
+      "observed_at": "2026-12-04T15:33:53.642718+00:00",
+      "backfill": false,
+      "build_label": "models.dev source definitions",
+      "build_transition": "ea26610cb882fdfa7b2264b64e38ef419b515c66 -> 7c28cc587ee1323f4efef56d1deba329380d65d5",
+      "build": "7c28cc587ee1323f4efef56d1deba329380d65d5",
+      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/7c28cc587ee1323f4efef56d1deba329380d65d5",
+      "artifact_sha256": "e969eb4dc49bb24b659fa74e1c43d48b8a2fcfc9e113229fe125d57c39804d49",
+      "verification": "Commit-pinned source definitions; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-git/e969eb4dc49bb24b659fa74e1c43d48b8a2fcfc9e113229fe125d57c39804d49.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-git/e969eb4dc49bb24b659fa74e1c43d48b8a2fcfc9e113229fe125d57c39804d49.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "morph/morph-qwen4-35b-a3b",
+          "family": "morph-qwen4-35b-a3b",
+          "file_path": "providers/morph/models/morph-qwen4-35b-a3b.toml",
+          "file_sha256": "c2bc30a2dfc55580b591751a71254d1ff8683c8bad22f4e4853c8df51d5c28b0",
+          "excerpt": "{\"morph/morph-qwen4-35b-a3b\": {\"schema\": 2, \"base_model\": \"alibaba/qwen4-35b-a3b\", \"modalities\": {\"input\": [\"text\", \"image/bmp\", \"image/jpeg\", \"image/png\", \"image/tiff\", \"image/webp\", \"image/heic\"], \"output\": [\"text\"]}, \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"low\", \"high\", \"xhigh\"]}, \"structured_output\": true, \"cache\": {\"implicit\": true}}, \"limit\": {\"output\": 131072}, \"api\": {\"chat-completions\": {\"compatibility\": {\"reasoning_field\": \"reasoning_content\"}}, \"messages\": {\"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.06, \"cache\": {\"read\": 0.003}}, \"output\": {\"price\": 0.36}}}}}",
+          "canonical_id": "alibaba/qwen4-35b-a3b",
+          "provider": "qwen",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/7c28cc587ee1323f4efef56d1deba329380d65d5/providers/morph/models/morph-qwen4-35b-a3b.toml",
+          "build": "7c28cc587ee1323f4efef56d1deba329380d65d5",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/7c28cc587ee1323f4efef56d1deba329380d65d5",
+          "first_seen": "2026-12-04T15:30:14+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev source definitions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/7c28cc587ee1323f4efef56d1deba329380d65d5"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/anomalyco/models.dev/commit/7c28cc587ee1323f4efef56d1deba329380d65d5"
+        }
+      ],
+      "tracker_observed_at": "2026-12-04T15:33:56.868175+00:00",
+      "pricing": null,
+      "x_post_text": "models.dev source definitions 7c28cc587ee1: morph/morph-qwen4-35b-a3b\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/7c28cc587ee1323f4efef56d1deba329380d65d5"
+    },
+    {
+      "id": "intel-65923e005d7933132bad",
+      "scanner": "models-dev-api",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "morph-qwen4-35b-a3b",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev full catalog; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "medium",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Tracker observation; catalog publication time unavailable",
+      "family": "morph-qwen4-35b-a3b",
+      "provider_slug": "qwen",
+      "provider_name": "Qwen",
+      "provider_evidence": "Registry metadata",
+      "models": [
+        {
+          "id": "morph/morph-qwen4-35b-a3b",
+          "name": "morph/morph-qwen4-35b-a3b",
+          "registry_update": true,
+          "released_on": "2026-12-04"
+        }
+      ],
+      "detected_at": "2026-12-04T15:33:38.930653+00:00",
+      "first_seen": "2026-12-04T15:33:38.549781+00:00",
+      "observed_at": "2026-12-04T15:33:38.930653+00:00",
+      "backfill": false,
+      "build_label": "models.dev full catalog",
+      "build_transition": "1ba7628856848a3f30a508e97047dfd91ddada083f1ff63eb0b84e4a8b8e672d -> 3c11c930a3b79843e37f4219ec905d7bb15d4698f9bd685953595575a2f59ba8",
+      "build": "3c11c930a3b79843e37f4219ec905d7bb15d4698f9bd685953595575a2f59ba8",
+      "source_text": "https://models.dev/api.json?type=all",
+      "artifact_sha256": "3c11c930a3b79843e37f4219ec905d7bb15d4698f9bd685953595575a2f59ba8",
+      "verification": "Published full catalog; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-api/3c11c930a3b79843e37f4219ec905d7bb15d4698f9bd685953595575a2f59ba8.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-api/3c11c930a3b79843e37f4219ec905d7bb15d4698f9bd685953595575a2f59ba8.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "morph/morph-qwen4-35b-a3b",
+          "family": "morph-qwen4-35b-a3b",
+          "file_path": "api.json?type=all",
+          "file_sha256": "3c11c930a3b79843e37f4219ec905d7bb15d4698f9bd685953595575a2f59ba8",
+          "excerpt": "{\"morph/morph-qwen4-35b-a3b\": {\"id\": \"morph-qwen4-35b-a3b\", \"name\": \"Qwen4 35B-A3B\", \"description\": \"Qwen 4 small MoE (35B total, 3B active) with vision, tool calling and reasoning\", \"family\": \"qwen\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"none\", \"low\", \"high\", \"xhigh\"]}], \"tool_call\": true, \"interleaved\": {\"field\": \"reasoning_content\"}, \"structured_output\": true, \"temperature\": true, \"release_date\": \"2026-12-04\", \"last_updated\": \"2026-12-04\", \"modalities\": {\"input\": [\"text\", \"image\"], \"output\": [\"text\"]}, \"open_weights\": true, \"limit\": {\"context\": 1048576, \"output\": 131072}, \"cost\": {\"input\": 0.06, \"output\": 0.36, \"cache_read\": 0.003}, \"canonical_model_id\": \"alibaba/qwen4-35b-a3b\"}}",
+          "canonical_id": "alibaba/qwen4-35b-a3b",
+          "provider": "qwen",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "build": "3c11c930a3b79843e37f4219ec905d7bb15d4698f9bd685953595575a2f59ba8",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-12-04T15:33:38.549781+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev full catalog",
+          "url": "https://models.dev/api.json?type=all"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://models.dev/api.json?type=all"
+        }
+      ],
+      "tracker_observed_at": "2026-12-04T15:33:41.674583+00:00",
+      "pricing": null,
+      "x_post_text": "models.dev full catalog 3c11c930a3b7: morph/morph-qwen4-35b-a3b\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
+    },
     {
       "id": "openrouter-model-qwen_qwen4-35b-a3b",
       "category": "cli-sdk-diff",
@@ -108742,26 +109081,26 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-04T15:26:32.835964+00:00",
+      "last_attempt": "2026-12-04T15:33:38.109843+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T15:26:36.145143+00:00",
+      "last_success": "2026-12-04T15:33:41.674583+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 3.31,
-      "latest_build": "1ba7628856848a3f30a508e97047dfd91ddada083f1ff63eb0b84e4a8b8e672d",
-      "builds_retained": 406,
-      "identifiers": 10823,
+      "duration_seconds": 3.565,
+      "latest_build": "3c11c930a3b79843e37f4219ec905d7bb15d4698f9bd685953595575a2f59ba8",
+      "builds_retained": 407,
+      "identifiers": 10824,
       "error_detail": null
     },
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-04T15:26:36.291047+00:00",
+      "last_attempt": "2026-12-04T15:33:41.822196+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T15:26:36.667556+00:00",
+      "last_success": "2026-12-04T15:33:42.302394+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.377,
+      "duration_seconds": 0.481,
       "latest_build": "c2cc04fc36d934e61ef48bb1978611263267d10e",
       "builds_retained": 168,
       "identifiers": 7241,
@@ -108770,36 +109109,36 @@
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-04T15:19:31.713897+00:00",
+      "last_attempt": "2026-12-04T15:33:42.456575+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T15:19:32.272821+00:00",
+      "last_success": "2026-12-04T15:33:56.868175+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.56,
-      "latest_build": "fea482356c5093c0cb21efbeaf260c46e456cf79",
-      "builds_retained": 424,
-      "identifiers": 12220,
+      "duration_seconds": 14.413,
+      "latest_build": "7c28cc587ee1323f4efef56d1deba329380d65d5",
+      "builds_retained": 426,
+      "identifiers": 12223,
       "error_detail": null
     },
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": true,
-      "last_attempt": "2026-12-04T15:26:36.820135+00:00",
+      "last_attempt": "2026-12-04T15:33:57.018206+00:00",
       "status": "failed",
       "error_type": "ValueError",
-      "consecutive_failures": 7348,
-      "duration_seconds": 0.487,
+      "consecutive_failures": 7349,
+      "duration_seconds": 0.564,
       "error_detail": "Archive expansion limit exceeded"
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
       "stale": true,
-      "last_attempt": "2026-12-04T15:26:37.313912+00:00",
+      "last_attempt": "2026-12-04T15:33:57.587827+00:00",
       "status": "failed",
       "last_success": "2026-12-02T05:05:51.302676+00:00",
       "error_type": "ValueError",
-      "consecutive_failures": 511,
-      "duration_seconds": 30.217,
+      "consecutive_failures": 512,
+      "duration_seconds": 31.795,
       "latest_build": "3.15.14",
       "builds_retained": 5,
       "identifiers": 3340,
@@ -108810,74 +109149,74 @@
     "npm": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-04T15:25:25.833834+00:00",
+      "last_attempt": "2026-12-04T15:32:28.101289+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T15:25:27.951537+00:00",
+      "last_success": "2026-12-04T15:32:31.087522+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.118,
+      "duration_seconds": 2.986,
       "error_detail": null
     },
     "antigravity-acp": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-04T15:25:27.951604+00:00",
+      "last_attempt": "2026-12-04T15:32:31.087593+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T15:25:28.118958+00:00",
+      "last_success": "2026-12-04T15:32:31.239422+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.167,
+      "duration_seconds": 0.152,
       "error_detail": null
     },
     "docs-registries": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-04T15:25:28.119000+00:00",
+      "last_attempt": "2026-12-04T15:32:31.239465+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T15:25:35.190195+00:00",
+      "last_success": "2026-12-04T15:32:37.481684+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 7.071,
+      "duration_seconds": 6.242,
       "error_detail": null
     },
     "high-alpha": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-04T15:25:35.190275+00:00",
+      "last_attempt": "2026-12-04T15:32:37.481763+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T15:26:32.835890+00:00",
+      "last_success": "2026-12-04T15:33:38.109788+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 57.646,
+      "duration_seconds": 60.628,
       "subsources": {
         "cloud-billing": {
           "status": "ok",
-          "checked_at": "2026-12-04T15:25:44.488933+00:00",
+          "checked_at": "2026-12-04T15:32:48.245083+00:00",
           "reason": "fallback via public SKU catalog (HTTP 403)"
         },
         "cloud-billing-public": {
           "status": "ok",
-          "checked_at": "2026-12-04T15:25:44.488915+00:00",
+          "checked_at": "2026-12-04T15:32:48.245064+00:00",
           "reason": ""
         },
         "gemini-v1alpha": {
           "status": "ok",
-          "checked_at": "2026-12-04T15:25:44.744850+00:00",
+          "checked_at": "2026-12-04T15:32:48.509306+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "checked_at": "2026-12-04T15:25:44.834251+00:00",
+          "checked_at": "2026-12-04T15:32:48.583147+00:00",
           "reason": ""
         },
         "live-api-openai": {
           "status": "ok",
-          "checked_at": "2026-12-04T15:25:45.369377+00:00",
+          "checked_at": "2026-12-04T15:32:49.169285+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "checked_at": "2026-12-04T15:25:45.460926+00:00",
+          "checked_at": "2026-12-04T15:32:49.268643+00:00",
           "reason": ""
         }
       },
@@ -108886,26 +109225,26 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-04T15:26:32.835964+00:00",
+      "last_attempt": "2026-12-04T15:33:38.109843+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T15:26:36.145143+00:00",
+      "last_success": "2026-12-04T15:33:41.674583+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 3.31,
-      "latest_build": "1ba7628856848a3f30a508e97047dfd91ddada083f1ff63eb0b84e4a8b8e672d",
-      "builds_retained": 406,
-      "identifiers": 10823,
+      "duration_seconds": 3.565,
+      "latest_build": "3c11c930a3b79843e37f4219ec905d7bb15d4698f9bd685953595575a2f59ba8",
+      "builds_retained": 407,
+      "identifiers": 10824,
       "error_detail": null
     },
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-04T15:26:36.291047+00:00",
+      "last_attempt": "2026-12-04T15:33:41.822196+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T15:26:36.667556+00:00",
+      "last_success": "2026-12-04T15:33:42.302394+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.377,
+      "duration_seconds": 0.481,
       "latest_build": "c2cc04fc36d934e61ef48bb1978611263267d10e",
       "builds_retained": 168,
       "identifiers": 7241,
@@ -108914,36 +109253,36 @@
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-04T15:19:31.713897+00:00",
+      "last_attempt": "2026-12-04T15:33:42.456575+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T15:19:32.272821+00:00",
+      "last_success": "2026-12-04T15:33:56.868175+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.56,
-      "latest_build": "fea482356c5093c0cb21efbeaf260c46e456cf79",
-      "builds_retained": 424,
-      "identifiers": 12220,
+      "duration_seconds": 14.413,
+      "latest_build": "7c28cc587ee1323f4efef56d1deba329380d65d5",
+      "builds_retained": 426,
+      "identifiers": 12223,
       "error_detail": null
     },
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": true,
-      "last_attempt": "2026-12-04T15:26:36.820135+00:00",
+      "last_attempt": "2026-12-04T15:33:57.018206+00:00",
       "status": "failed",
       "error_type": "ValueError",
-      "consecutive_failures": 7348,
-      "duration_seconds": 0.487,
+      "consecutive_failures": 7349,
+      "duration_seconds": 0.564,
       "error_detail": "Archive expansion limit exceeded"
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
       "stale": true,
-      "last_attempt": "2026-12-04T15:26:37.313912+00:00",
+      "last_attempt": "2026-12-04T15:33:57.587827+00:00",
       "status": "failed",
       "last_success": "2026-12-02T05:05:51.302676+00:00",
       "error_type": "ValueError",
-      "consecutive_failures": 511,
-      "duration_seconds": 30.217,
+      "consecutive_failures": 512,
+      "duration_seconds": 31.795,
       "latest_build": "3.15.14",
       "builds_retained": 5,
       "identifiers": 3340,
@@ -108952,98 +109291,98 @@
     "antigravity": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-04T15:27:07.572244+00:00",
+      "last_attempt": "2026-12-04T15:34:29.424847+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T15:27:21.120594+00:00",
+      "last_success": "2026-12-04T15:34:42.965322+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 13.548,
+      "duration_seconds": 13.54,
       "error_detail": null
     },
     "kimi-vllm-openrouter": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-04T15:27:21.303407+00:00",
+      "last_attempt": "2026-12-04T15:34:43.043793+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T15:27:23.070664+00:00",
+      "last_success": "2026-12-04T15:34:44.804833+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.767,
+      "duration_seconds": 1.761,
       "error_detail": null
     },
     "arena": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-04T15:27:23.070723+00:00",
+      "last_attempt": "2026-12-04T15:34:44.804883+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T15:27:33.408211+00:00",
+      "last_success": "2026-12-04T15:34:54.964991+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 10.338,
+      "duration_seconds": 10.16,
       "error_detail": null
     },
     "huggingface": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-04T15:27:33.408275+00:00",
+      "last_attempt": "2026-12-04T15:34:54.965058+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T15:27:34.011860+00:00",
+      "last_success": "2026-12-04T15:34:55.507511+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.604,
+      "duration_seconds": 0.542,
       "error_detail": null
     },
     "openai-spec": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-04T15:27:34.011920+00:00",
+      "last_attempt": "2026-12-04T15:34:55.507567+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T15:27:34.162684+00:00",
+      "last_success": "2026-12-04T15:34:55.615454+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.151,
+      "duration_seconds": 0.108,
       "error_detail": null
     },
     "antigravity-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-04T15:27:21.120643+00:00",
+      "last_attempt": "2026-12-04T15:34:42.965399+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T15:27:21.303341+00:00",
+      "last_success": "2026-12-04T15:34:43.043749+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.183,
+      "duration_seconds": 0.078,
       "error_detail": null
     },
     "high-alpha-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-04T15:25:00.317978+00:00",
+      "last_attempt": "2026-12-04T15:32:02.594707+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T15:25:02.133595+00:00",
+      "last_success": "2026-12-04T15:32:04.399397+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.816,
+      "duration_seconds": 1.805,
       "subsources": {
         "gemini-v1alpha": {
           "status": "ok",
-          "checked_at": "2026-12-04T15:25:00.462497+00:00",
+          "checked_at": "2026-12-04T15:32:02.733213+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "checked_at": "2026-12-04T15:25:00.554888+00:00",
+          "checked_at": "2026-12-04T15:32:02.813907+00:00",
           "reason": ""
         },
         "live-api-openai": {
           "status": "ok",
-          "checked_at": "2026-12-04T15:25:01.472792+00:00",
+          "checked_at": "2026-12-04T15:32:03.659344+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "checked_at": "2026-12-04T15:25:01.570844+00:00",
+          "checked_at": "2026-12-04T15:32:03.753151+00:00",
           "reason": ""
         }
       }
@@ -109051,25 +109390,25 @@
     "openrouter-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-04T15:25:02.133664+00:00",
+      "last_attempt": "2026-12-04T15:32:04.399471+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T15:25:02.261635+00:00",
+      "last_success": "2026-12-04T15:32:04.524643+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.128
+      "duration_seconds": 0.125
     }
   },
   "identities": {
-    "identifiers": 33624,
-    "declared_aliases": 20644,
+    "identifiers": 33628,
+    "declared_aliases": 20648,
     "pending_candidates": 10
   },
   "intelligence_metrics": {
     "window": "Retained non-backfill cards; not an all-time performance claim",
     "detection_lag": {
-      "samples": 537,
-      "seconds_mean": 4365.697705214153,
+      "samples": 539,
+      "seconds_mean": 4350.313456653061,
       "basis": "Observation minus first inspected build timestamp; upper-bound publication lag, not exact introduction time"
     },
     "missed_discoveries": {
@@ -109083,9 +109422,9 @@
       "rate": null
     },
     "evidence_completeness": {
-      "complete": 673,
-      "events": 696,
-      "rate": 0.9669540229885057
+      "complete": 676,
+      "events": 699,
+      "rate": 0.9670958512160229
     },
     "source_health": {
       "sources": 17,
