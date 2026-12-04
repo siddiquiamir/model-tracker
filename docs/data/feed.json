@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-04T07:43:19.772386+00:00",
-  "scan_completed_at": "2026-12-04T07:45:51.064628+00:00",
+  "generated_at": "2026-12-04T07:47:34.094592+00:00",
+  "scan_completed_at": "2026-12-04T07:50:11.679576+00:00",
   "github_user": "siddiquiamir",
   "stats": {
     "stories": 397,
     "leaks": 27,
     "releases": 116,
-    "stories_24h": 64,
+    "stories_24h": 67,
     "sources_ok": 15,
-    "total_cards": 906,
-    "new_in_this_scan": 1
+    "total_cards": 915,
+    "new_in_this_scan": 9
   },
   "stories": [
     {
@@ -2303,10 +2303,10 @@
       "open_weights": false,
       "title": "FLUX 3.1 Image",
       "provider_slug": "unknown",
-      "provider_name": "vercel",
+      "provider_name": "Black Forest Labs",
       "accent_color": "#0891b2",
       "detected_at": "2026-12-03T19:23:11.535827+00:00",
-      "updated_at": "2026-12-04T06:50:29.688706+00:00",
+      "updated_at": "2026-12-04T07:48:56.772533+00:00",
       "first_source": "Vercel AI Gateway Catalog",
       "lead": "",
       "released_on": "2026-12-03",
@@ -2315,7 +2315,7 @@
       "models": [
         {
           "id": "flux-3.1-image",
-          "name": "vercel/bfl/flux-3.1-image",
+          "name": "black-forest-labs/flux-3.1-image",
           "released_on": "2026-12-03"
         }
       ],
@@ -2343,10 +2343,12 @@
       ],
       "source_count": 2,
       "backfill": false,
-      "header": "NEW MODEL · VERCEL",
+      "header": "NEW MODEL · BLACK FOREST LABS",
       "card_ids": [
         "vercel-gateway-diff-f3a651bc",
-        "intel-cf5824a526f183330053"
+        "intel-cf5824a526f183330053",
+        "intel-0d7b51a6b5aa2b353a5e",
+        "intel-9671c8b549b2ebc1f6f9"
       ],
       "event_label": "Released",
       "intelligence_only": false,
@@ -2366,10 +2368,40 @@
           "build": "9cb0e86226c7739b83aaef4eacc2cb86311ebd09",
           "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/9cb0e86226c7739b83aaef4eacc2cb86311ebd09",
           "first_seen": "2026-12-04T06:37:22+00:00"
+        },
+        {
+          "id": "black-forest-labs/flux-3.1-image",
+          "family": "flux-3.1-image",
+          "file_path": "models/black-forest-labs/flux-3.1-image.toml",
+          "file_sha256": "bc748395cd591bb100dc9cdc2505c5c429dceb3a06fab8c686d683efd63efa68",
+          "excerpt": "{\"black-forest-labs/flux-3.1-image\": {\"schema\": 2, \"v2_only\": true, \"type\": \"image\", \"name\": \"FLUX 3.1 Image\", \"description\": \"Image generation and editing model up to 4K with fast and quality modes, masks, bounding boxes and up to ten references\", \"family\": \"flux\", \"open_weights\": false, \"release_date\": \"2026-12-03\", \"modalities\": {\"input\": [\"text\", \"image/png\", \"image/jpeg\", \"image/webp\"], \"output\": [\"image/jpeg\", \"image/png\"]}, \"capabilities\": {\"tools\": {\"supported\": false}, \"reasoning\": {\"supported\": false}, \"temperature\": false, \"top_p\": false, \"top_k\": false}, \"limit\": {\"context\": 0, \"output\": 0}}}",
+          "canonical_id": "black-forest-labs/flux-3.1-image",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/95f0b3f461bcf8fe5422151316a63543adca228f/models/black-forest-labs/flux-3.1-image.toml",
+          "build": "95f0b3f461bcf8fe5422151316a63543adca228f",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/95f0b3f461bcf8fe5422151316a63543adca228f",
+          "first_seen": "2026-12-04T07:39:56+00:00"
+        },
+        {
+          "id": "openrouter/black-forest-labs/flux-3-1-image",
+          "family": "flux-3-1-image",
+          "file_path": "providers/openrouter/models/black-forest-labs/flux-3-1-image.toml",
+          "file_sha256": "f2916397ae7e4270570dec57a094ba62249ab0c7d0e09702a08b857261c91025",
+          "excerpt": "{\"openrouter/black-forest-labs/flux-3-1-image\": {\"schema\": 2, \"v2_only\": true, \"base_model\": \"black-forest-labs/flux-3.1-image\", \"api\": {\"images\": {\"base_url\": \"https://openrouter.ai/api/v1\", \"sdk\": {\"aisdk\": \"@openrouter/ai-sdk-provider\", \"opencodeai\": \"@opencode/ai/providers/openrouter/images\"}}}, \"cost\": {\"image\": {\"output\": {\"unit\": \"image\", \"price\": 0.0075, \"overrides\": [{\"when\": {\"quality\": {\"equals\": \"low\"}, \"resolution\": {\"equals\": \"1.5K\"}}, \"price\": 0.012}, {\"when\": {\"quality\": {\"equals\": \"low\"}, \"resolution\": {\"equals\": \"2K\"}}, \"price\": 0.02}, {\"when\": {\"quality\": {\"equals\": \"low\"}, \"resolution\": {\"equals\": \"2.5K\"}}, \"price\": 0.033}, {\"when\": {\"quality\": {\"equals\": \"low\"}, \"resolution\": {\"equals\": \"3.5K\"}}, \"price\": 0.0445}, {\"when\": {\"quality\": {\"equals\": \"low\"}, \"resolution\": {\"equals\": \"4K\"}}, \"price\": 0.055}, {\"when\": {\"quality\": {\"equals\": \"high\"}, \"resolution\": {\"equals\": \"1K\"}}, \"price\": 0.015}, {\"when\": {\"quality\": {\"equals\": \"high\"}, \"resolution\": {\"equals\": \"1.5K\"}}, \"price\": 0.021}, {\"when\": {\"quality\": {\"equals\": \"high\"}, \"resolution\": {\"equals\": \"2K\"}}, \"price\": 0.03}, {\"when\": {\"quality\": {\"equals\": \"high\"}, \"resolution\": {\"equals\": \"2.5K\"}}, \"price\": 0.065}",
+          "canonical_id": "black-forest-labs/flux-3.1-image",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/95f0b3f461bcf8fe5422151316a63543adca228f/providers/openrouter/models/black-forest-labs/flux-3-1-image.toml",
+          "build": "95f0b3f461bcf8fe5422151316a63543adca228f",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/95f0b3f461bcf8fe5422151316a63543adca228f",
+          "first_seen": "2026-12-04T07:39:56+00:00"
         }
       ],
       "discord_alerted_at": "2026-12-04T01:34:58.961134+00:00",
-      "x_post_text": "🟢 NEW MODEL: FLUX 3.1 Image by vercel\n\nFirst detected 03 Dec 19:23 UTC in Vercel AI Gateway Catalog\n📅 First released: 2026-12-03\nConfirmed by Registry Update\n\nvia @StatsWire"
+      "x_post_text": "🟢 NEW MODEL: FLUX 3.1 Image by Black Forest Labs\n\nFirst detected 03 Dec 19:23 UTC in Vercel AI Gateway Catalog\n📅 First released: 2026-12-03\nConfirmed by Registry Update\n\nvia @StatsWire"
     },
     {
       "id": "story-mistral-medium",
@@ -2631,7 +2663,7 @@
       "provider_name": "Microsoft",
       "accent_color": "#38bdf8",
       "detected_at": "2026-12-03T17:03:48.382324+00:00",
-      "updated_at": "2026-12-03T18:42:59.303560+00:00",
+      "updated_at": "2026-12-04T07:48:56.772533+00:00",
       "first_source": "Vercel AI Gateway Catalog",
       "lead": "",
       "released_on": "2026-12-03",
@@ -2640,7 +2672,7 @@
       "models": [
         {
           "id": "mai-transcribe-2.5",
-          "name": "vercel/microsoft/mai-transcribe-2.5",
+          "name": "microsoft/mai-transcribe-2.5",
           "released_on": "2026-12-03"
         }
       ],
@@ -2671,7 +2703,8 @@
       "header": "NEW MODEL · MICROSOFT",
       "card_ids": [
         "vercel-gateway-diff-08790510",
-        "intel-240070cc59bf664ba03c"
+        "intel-240070cc59bf664ba03c",
+        "intel-bfde3af09480f33dfb7d"
       ],
       "event_label": "Released",
       "intelligence_only": false,
@@ -2691,6 +2724,36 @@
           "build": "847dc3702516ad664084bc476850f2c4f07218b8",
           "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/847dc3702516ad664084bc476850f2c4f07218b8",
           "first_seen": "2026-12-03T18:37:42+00:00"
+        },
+        {
+          "id": "microsoft/mai-transcribe-2.5",
+          "family": "mai-transcribe-2.5",
+          "file_path": "models/microsoft/mai-transcribe-2.5.toml",
+          "file_sha256": "9ddc97be332a141d1cfb9ab269b364401a569eea80ac6781177157a20be87cff",
+          "excerpt": "{\"microsoft/mai-transcribe-2.5\": {\"schema\": 2, \"v2_only\": true, \"type\": \"transcription\", \"name\": \"MAI-Transcribe-2.5\", \"description\": \"Multilingual speech-to-text model across 65 languages with diarization, word timestamps and keyword biasing\", \"family\": \"mai-transcribe\", \"open_weights\": false, \"release_date\": \"2026-12-03\", \"modalities\": {\"input\": [\"audio/wav\", \"audio/mpeg\", \"audio/flac\", \"audio/mp4\", \"audio/ogg\", \"audio/webm\", \"audio/aac\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": false}, \"reasoning\": {\"supported\": false}, \"temperature\": false, \"top_p\": false, \"top_k\": false}, \"limit\": {\"context\": 0, \"output\": 0}}}",
+          "canonical_id": "microsoft/mai-transcribe-2.5",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/95f0b3f461bcf8fe5422151316a63543adca228f/models/microsoft/mai-transcribe-2.5.toml",
+          "build": "95f0b3f461bcf8fe5422151316a63543adca228f",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/95f0b3f461bcf8fe5422151316a63543adca228f",
+          "first_seen": "2026-12-04T07:39:56+00:00"
+        },
+        {
+          "id": "openrouter/microsoft/mai-transcribe-2.5",
+          "family": "mai-transcribe-2.5",
+          "file_path": "providers/openrouter/models/microsoft/mai-transcribe-2.5.toml",
+          "file_sha256": "d8e4fafedeaeeabde3bcaf5b3f4eb2e605d6a90fde5404983af01d34561e8cf0",
+          "excerpt": "{\"openrouter/microsoft/mai-transcribe-2.5\": {\"schema\": 2, \"v2_only\": true, \"base_model\": \"microsoft/mai-transcribe-2.5\", \"api\": {\"transcriptions\": {\"base_url\": \"https://openrouter.ai/api/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/protocols/openai-transcription\"}}}, \"cost\": {\"audio\": {\"input\": {\"unit\": \"second\", \"price\": 2.77778e-05}}}}}",
+          "canonical_id": "microsoft/mai-transcribe-2.5",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/95f0b3f461bcf8fe5422151316a63543adca228f/providers/openrouter/models/microsoft/mai-transcribe-2.5.toml",
+          "build": "95f0b3f461bcf8fe5422151316a63543adca228f",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/95f0b3f461bcf8fe5422151316a63543adca228f",
+          "first_seen": "2026-12-04T07:39:56+00:00"
         }
       ],
       "discord_alerted_at": "2026-12-03T17:08:43.362639+00:00",
@@ -2702,11 +2765,11 @@
       "kind": "release",
       "open_weights": false,
       "title": "minimax/MiniMax-M4",
-      "provider_slug": "unknown",
-      "provider_name": "concentrate",
+      "provider_slug": "minimax",
+      "provider_name": "MiniMax",
       "accent_color": "#ec4899",
       "detected_at": "2026-12-03T15:53:03.934701+00:00",
-      "updated_at": "2026-12-04T06:50:29.688706+00:00",
+      "updated_at": "2026-12-04T07:49:04.006570+00:00",
       "first_source": "Registry Update",
       "lead": "",
       "released_on": "2026-12-03",
@@ -2715,7 +2778,7 @@
       "models": [
         {
           "id": "minimax-m4",
-          "name": "concentrate/minimax-m4",
+          "name": "openrouter/minimax/minimax-m4",
           "released_on": "2026-12-03"
         }
       ],
@@ -2743,7 +2806,7 @@
       ],
       "source_count": 2,
       "backfill": false,
-      "header": "NEW MODEL · CONCENTRATE",
+      "header": "NEW MODEL · MINIMAX",
       "card_ids": [
         "intel-7b2a372a5b0fba626d52",
         "intel-664b89dcf7909be06d36",
@@ -2758,7 +2821,8 @@
         "intel-4d0f064b895d379f7520",
         "intel-02e368dfed74a3ee1b57",
         "intel-00aa643a8cd6e94ce96a",
-        "intel-ca139b17e2f6d2f0bd8d"
+        "intel-ca139b17e2f6d2f0bd8d",
+        "intel-01ce2425b88f615d863e"
       ],
       "event_label": "Released",
       "intelligence_only": false,
@@ -3347,7 +3411,7 @@
         }
       ],
       "discord_alerted_at": "2026-12-04T04:08:04.051372+00:00",
-      "x_post_text": "🟢 NEW MODEL: minimax/MiniMax-M4 by concentrate\n\nFirst detected 03 Dec 15:53 UTC in Registry Update\n📅 First released: 2026-12-03\nConfirmed by LMArena\n\nvia @StatsWire"
+      "x_post_text": "🟢 NEW MODEL: minimax/MiniMax-M4 by MiniMax\n\nFirst detected 03 Dec 15:53 UTC in Registry Update\n📅 First released: 2026-12-03\nConfirmed by LMArena\n\nvia @StatsWire"
     },
     {
       "id": "story-molmo-3",
@@ -5252,7 +5316,7 @@
       "provider_name": "Unattributed",
       "accent_color": "#0891b2",
       "detected_at": "2026-12-03T01:17:00.972998+00:00",
-      "updated_at": "2026-12-03T06:55:40.502882+00:00",
+      "updated_at": "2026-12-04T07:49:04.006570+00:00",
       "first_source": "Registry Update",
       "lead": "",
       "released_on": "2026-12-02",
@@ -5261,7 +5325,7 @@
       "models": [
         {
           "id": "flint-v1.1",
-          "name": "vercel/recursive/flint-v1.1",
+          "name": "openrouter/recursive/flint-v1.1:free",
           "released_on": "2026-12-02"
         }
       ],
@@ -5286,7 +5350,8 @@
         "intel-9b4ec40ea0f35f146e97",
         "intel-3f3664ba227710269fad",
         "intel-bdf53dabd096d8d90d3a",
-        "intel-8b464482110a4eae7036"
+        "intel-8b464482110a4eae7036",
+        "intel-da2ce90824e390d6ce41"
       ],
       "event_label": "Registry update",
       "intelligence_only": true,
@@ -5378,6 +5443,21 @@
           "build": "cc51c03d402a0c1eede92e45ac743328b2f0993f",
           "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/cc51c03d402a0c1eede92e45ac743328b2f0993f",
           "first_seen": "2026-12-03T06:49:19+00:00"
+        },
+        {
+          "id": "openrouter/recursive/flint-v1.1:free",
+          "family": "flint-v1.1:free",
+          "file_path": "providers/openrouter/models/recursive/flint-v1.1:free.toml",
+          "file_sha256": "4d7ba46ad8d8679e7eaec4f602e5f6a240a52ea7d08341f573853241e1a8e026",
+          "excerpt": "{\"openrouter/recursive/flint-v1.1:free\": {\"schema\": 2, \"name\": \"Flint 1.1 (free)\", \"description\": \"Free provider route for experiments, demos, and cost-sensitive chat workloads\", \"family\": \"flint\", \"open_weights\": true, \"knowledge\": \"2026-06-01\", \"release_date\": \"2026-12-02\", \"modalities\": {\"input\": [\"text\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": true}, \"reasoning\": {\"supported\": true}, \"structured_output\": false, \"temperature\": true}, \"limit\": {\"context\": 262144, \"output\": 235929}, \"api\": {\"chat-completions\": {}, \"responses\": {\"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}, \"messages\": {\"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0}, \"output\": {\"price\": 0}}}}}",
+          "canonical_id": "",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/f6e348b4f00caa59e589e99655edab456864851d/providers/openrouter/models/recursive/flint-v1.1:free.toml",
+          "build": "f6e348b4f00caa59e589e99655edab456864851d",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/f6e348b4f00caa59e589e99655edab456864851d",
+          "first_seen": "2026-12-04T07:47:19+00:00"
         }
       ],
       "x_post_text": "Registry Update 09e7e58fddf7: flint-v1.1\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
@@ -7324,7 +7404,8 @@
         "intel-51ef5180172f7c5ba642",
         "intel-e41e757f43ea726d846c",
         "lmarena-lb-diff-084a1eb2",
-        "intel-e7489de37ce9d430b95f"
+        "intel-e7489de37ce9d430b95f",
+        "intel-54c9fce741987139d880"
       ],
       "event_label": "Registry update",
       "intelligence_only": false,
@@ -7401,6 +7482,21 @@
           "build": "39d648ff4aaba4e24c4555549c972a11b842e49f799d7f34ddebf88294549572",
           "source_url": "https://models.dev/api.json?type=all",
           "first_seen": "2026-12-04T07:44:42.744236+00:00"
+        },
+        {
+          "id": "ollama-cloud/ergo",
+          "family": "ergo",
+          "file_path": "providers/ollama-cloud/models/ergo.toml",
+          "file_sha256": "e86cfb0d8514cc6850c202477e90753906232e2a23aa3912213d2a599ca690bf",
+          "excerpt": "{\"ollama-cloud/ergo\": {\"schema\": 2, \"base_model\": \"amazon/ergo-1.0\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"medium\", \"high\", \"max\"]}, \"structured_output\": false, \"cache\": {\"implicit\": true}}, \"api\": {\"chat-completions\": {\"compatibility\": {\"max_tokens_field\": \"max_tokens\"}}, \"responses\": {\"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}, \"messages\": {\"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 1.1, \"cache\": {\"read\": 0.033}}, \"output\": {\"price\": 3.3}}}}}",
+          "canonical_id": "amazon/ergo-1.0",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/95f0b3f461bcf8fe5422151316a63543adca228f/providers/ollama-cloud/models/ergo.toml",
+          "build": "95f0b3f461bcf8fe5422151316a63543adca228f",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/95f0b3f461bcf8fe5422151316a63543adca228f",
+          "first_seen": "2026-12-04T07:39:56+00:00"
         }
       ],
       "x_post_text": "🟠 LEAK: huggingface/Amazon-FMR/Ergo by ollama-cloud\n\nFirst detected 02 Dec 04:15 UTC in Registry Update\n📅 First released: 2026-12-01\nConfirmed by LMArena\n\nvia @StatsWire"
@@ -8950,7 +9046,7 @@
       "provider_name": "Amazon",
       "accent_color": "#f59e0b",
       "detected_at": "2026-12-01T15:27:31.535547+00:00",
-      "updated_at": "2026-12-04T06:50:29.688706+00:00",
+      "updated_at": "2026-12-04T07:49:04.006570+00:00",
       "first_source": "AWS Bedrock Model Cards",
       "lead": "2 h before it went live on OpenRouter",
       "released_on": "2026-12-01",
@@ -8959,7 +9055,7 @@
       "models": [
         {
           "id": "ergo-1.0",
-          "name": "llmgateway-providers/inference.net/ergo-1.0",
+          "name": "openrouter/amazon/ergo-1.0",
           "released_on": "2026-12-01"
         }
       ],
@@ -9039,7 +9135,8 @@
         "intel-28c156f998bb719452df",
         "intel-ca2d37c194871612f72a",
         "intel-315216bef3c55443184b",
-        "intel-39dde4ba035eea8f5b20"
+        "intel-39dde4ba035eea8f5b20",
+        "intel-0e22c8aeff86edd4400e"
       ],
       "event_label": "Released",
       "intelligence_only": false,
@@ -23669,7 +23766,7 @@
       "provider_name": "Unattributed",
       "accent_color": "#0891b2",
       "detected_at": "2026-11-21T04:19:48.708215+00:00",
-      "updated_at": "2026-11-24T22:02:12.796422+00:00",
+      "updated_at": "2026-12-04T07:49:04.006570+00:00",
       "first_source": "LiteLLM commit-pinned registry",
       "lead": "",
       "released_on": "",
@@ -23678,7 +23775,7 @@
       "models": [
         {
           "id": "embed-english-v3.0",
-          "name": "amazon-bedrock/cohere.embed-english-v3"
+          "name": "openrouter/cohere/embed-english-v3.0"
         }
       ],
       "sources": [
@@ -23709,7 +23806,8 @@
       "card_ids": [
         "intel-4b6105a3ae3232beaaaa",
         "intel-f20927c2972383a1bac6",
-        "intel-868f625e1830c56590cd"
+        "intel-868f625e1830c56590cd",
+        "intel-5b9b409f8d7aaff959c6"
       ],
       "event_label": "Registry update",
       "intelligence_only": true,
@@ -23755,6 +23853,21 @@
           "build": "464b5409f68a4bf99b81f9bf296bdeb0736950a3",
           "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/464b5409f68a4bf99b81f9bf296bdeb0736950a3",
           "first_seen": "2026-11-24T21:52:33+00:00"
+        },
+        {
+          "id": "openrouter/cohere/embed-english-v3.0",
+          "family": "embed-english-v3.0",
+          "file_path": "providers/openrouter/models/cohere/embed-english-v3.0.toml",
+          "file_sha256": "a05e57af359fc39827262625a79a32f724677f4fb43a70d80b27f9701720660d",
+          "excerpt": "{\"openrouter/cohere/embed-english-v3.0\": {\"schema\": 2, \"v2_only\": true, \"base_model\": \"cohere/embed-english-v3.0\", \"api\": {\"embeddings\": {\"base_url\": \"https://openrouter.ai/api/v1\", \"sdk\": {\"aisdk\": \"@openrouter/ai-sdk-provider\", \"opencodeai\": \"@opencode/ai/providers/openrouter/embeddings\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.1}}}}}",
+          "canonical_id": "cohere/embed-english-v3.0",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/f6e348b4f00caa59e589e99655edab456864851d/providers/openrouter/models/cohere/embed-english-v3.0.toml",
+          "build": "f6e348b4f00caa59e589e99655edab456864851d",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/f6e348b4f00caa59e589e99655edab456864851d",
+          "first_seen": "2026-12-04T07:47:19+00:00"
         }
       ],
       "x_post_text": "registry evidence, not a launch: embed-english-v3.0\nhttps://raw.githubusercontent.com/BerriAI/litellm/3886fe31dc9718081f5a8f8f11406ad514d4ade2/model_prices_and_context_window.json"
@@ -23769,7 +23882,7 @@
       "provider_name": "Unattributed",
       "accent_color": "#0891b2",
       "detected_at": "2026-11-21T04:19:48.708215+00:00",
-      "updated_at": "2026-11-24T22:02:12.796422+00:00",
+      "updated_at": "2026-12-04T07:49:04.006570+00:00",
       "first_source": "LiteLLM commit-pinned registry",
       "lead": "",
       "released_on": "",
@@ -23778,7 +23891,7 @@
       "models": [
         {
           "id": "embed-multilingual-v3.0",
-          "name": "amazon-bedrock/cohere.embed-multilingual-v3"
+          "name": "openrouter/cohere/embed-multilingual-v3.0"
         }
       ],
       "sources": [
@@ -23809,7 +23922,8 @@
       "card_ids": [
         "intel-80f8fdcbf99e21861704",
         "intel-ab98428ad98209c16bd9",
-        "intel-6671841d10f9531f4955"
+        "intel-6671841d10f9531f4955",
+        "intel-5b5cb884479a3b46c08a"
       ],
       "event_label": "Registry update",
       "intelligence_only": true,
@@ -23855,6 +23969,21 @@
           "build": "464b5409f68a4bf99b81f9bf296bdeb0736950a3",
           "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/464b5409f68a4bf99b81f9bf296bdeb0736950a3",
           "first_seen": "2026-11-24T21:52:33+00:00"
+        },
+        {
+          "id": "openrouter/cohere/embed-multilingual-v3.0",
+          "family": "embed-multilingual-v3.0",
+          "file_path": "providers/openrouter/models/cohere/embed-multilingual-v3.0.toml",
+          "file_sha256": "a574a1626d459541d2adabb4cadb48380742abca857bbe5175de7d3f5696f11f",
+          "excerpt": "{\"openrouter/cohere/embed-multilingual-v3.0\": {\"schema\": 2, \"v2_only\": true, \"base_model\": \"cohere/embed-multilingual-v3.0\", \"api\": {\"embeddings\": {\"base_url\": \"https://openrouter.ai/api/v1\", \"sdk\": {\"aisdk\": \"@openrouter/ai-sdk-provider\", \"opencodeai\": \"@opencode/ai/providers/openrouter/embeddings\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.1}}}}}",
+          "canonical_id": "cohere/embed-multilingual-v3.0",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/f6e348b4f00caa59e589e99655edab456864851d/providers/openrouter/models/cohere/embed-multilingual-v3.0.toml",
+          "build": "f6e348b4f00caa59e589e99655edab456864851d",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/f6e348b4f00caa59e589e99655edab456864851d",
+          "first_seen": "2026-12-04T07:47:19+00:00"
         }
       ],
       "x_post_text": "registry evidence, not a launch: embed-multilingual-v3.0\nhttps://raw.githubusercontent.com/BerriAI/litellm/3886fe31dc9718081f5a8f8f11406ad514d4ade2/model_prices_and_context_window.json"
@@ -33638,6 +33767,822 @@
     }
   ],
   "cards": [
+    {
+      "id": "intel-5b9b409f8d7aaff959c6",
+      "scanner": "models-dev-git",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "embed-english-v3.0",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "embed-english-v3.0",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "openrouter/cohere/embed-english-v3.0",
+          "name": "openrouter/cohere/embed-english-v3.0",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-12-04T07:49:04.006570+00:00",
+      "first_seen": "2026-12-04T07:47:19+00:00",
+      "observed_at": "2026-12-04T07:49:04.006570+00:00",
+      "backfill": false,
+      "build_label": "models.dev source definitions",
+      "build_transition": "95f0b3f461bcf8fe5422151316a63543adca228f -> f6e348b4f00caa59e589e99655edab456864851d",
+      "build": "f6e348b4f00caa59e589e99655edab456864851d",
+      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/f6e348b4f00caa59e589e99655edab456864851d",
+      "artifact_sha256": "282a60d8fc18cf526cc20e251cd40e243c4ce52ee0d5395fe34bf38fdcc4ef8d",
+      "verification": "Commit-pinned source definitions; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-git/282a60d8fc18cf526cc20e251cd40e243c4ce52ee0d5395fe34bf38fdcc4ef8d.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-git/282a60d8fc18cf526cc20e251cd40e243c4ce52ee0d5395fe34bf38fdcc4ef8d.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "openrouter/cohere/embed-english-v3.0",
+          "family": "embed-english-v3.0",
+          "file_path": "providers/openrouter/models/cohere/embed-english-v3.0.toml",
+          "file_sha256": "a05e57af359fc39827262625a79a32f724677f4fb43a70d80b27f9701720660d",
+          "excerpt": "{\"openrouter/cohere/embed-english-v3.0\": {\"schema\": 2, \"v2_only\": true, \"base_model\": \"cohere/embed-english-v3.0\", \"api\": {\"embeddings\": {\"base_url\": \"https://openrouter.ai/api/v1\", \"sdk\": {\"aisdk\": \"@openrouter/ai-sdk-provider\", \"opencodeai\": \"@opencode/ai/providers/openrouter/embeddings\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.1}}}}}",
+          "canonical_id": "cohere/embed-english-v3.0",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/f6e348b4f00caa59e589e99655edab456864851d/providers/openrouter/models/cohere/embed-english-v3.0.toml",
+          "build": "f6e348b4f00caa59e589e99655edab456864851d",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/f6e348b4f00caa59e589e99655edab456864851d",
+          "first_seen": "2026-12-04T07:47:19+00:00"
+        }
+      ],
+      "sightings": [
+        {
+          "source": "litellm-intelligence",
+          "identifier": "embed-english-v3.0",
+          "first_seen": "2026-11-18T06:03:29+00:00",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/b938631800839a179d1565fd447e71056404c078bffedc911842585b6095ff07.json.gz"
+        }
+      ],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev source definitions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/f6e348b4f00caa59e589e99655edab456864851d"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/anomalyco/models.dev/commit/f6e348b4f00caa59e589e99655edab456864851d"
+        }
+      ],
+      "tracker_observed_at": "2026-12-04T07:49:07.025971+00:00",
+      "pricing": null,
+      "x_post_text": "models.dev source definitions f6e348b4f00c: openrouter/cohere/embed-english-v3.0\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/f6e348b4f00caa59e589e99655edab456864851d"
+    },
+    {
+      "id": "intel-5b5cb884479a3b46c08a",
+      "scanner": "models-dev-git",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "embed-multilingual-v3.0",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "embed-multilingual-v3.0",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "openrouter/cohere/embed-multilingual-v3.0",
+          "name": "openrouter/cohere/embed-multilingual-v3.0",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-12-04T07:49:04.006570+00:00",
+      "first_seen": "2026-12-04T07:47:19+00:00",
+      "observed_at": "2026-12-04T07:49:04.006570+00:00",
+      "backfill": false,
+      "build_label": "models.dev source definitions",
+      "build_transition": "95f0b3f461bcf8fe5422151316a63543adca228f -> f6e348b4f00caa59e589e99655edab456864851d",
+      "build": "f6e348b4f00caa59e589e99655edab456864851d",
+      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/f6e348b4f00caa59e589e99655edab456864851d",
+      "artifact_sha256": "282a60d8fc18cf526cc20e251cd40e243c4ce52ee0d5395fe34bf38fdcc4ef8d",
+      "verification": "Commit-pinned source definitions; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-git/282a60d8fc18cf526cc20e251cd40e243c4ce52ee0d5395fe34bf38fdcc4ef8d.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-git/282a60d8fc18cf526cc20e251cd40e243c4ce52ee0d5395fe34bf38fdcc4ef8d.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "openrouter/cohere/embed-multilingual-v3.0",
+          "family": "embed-multilingual-v3.0",
+          "file_path": "providers/openrouter/models/cohere/embed-multilingual-v3.0.toml",
+          "file_sha256": "a574a1626d459541d2adabb4cadb48380742abca857bbe5175de7d3f5696f11f",
+          "excerpt": "{\"openrouter/cohere/embed-multilingual-v3.0\": {\"schema\": 2, \"v2_only\": true, \"base_model\": \"cohere/embed-multilingual-v3.0\", \"api\": {\"embeddings\": {\"base_url\": \"https://openrouter.ai/api/v1\", \"sdk\": {\"aisdk\": \"@openrouter/ai-sdk-provider\", \"opencodeai\": \"@opencode/ai/providers/openrouter/embeddings\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.1}}}}}",
+          "canonical_id": "cohere/embed-multilingual-v3.0",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/f6e348b4f00caa59e589e99655edab456864851d/providers/openrouter/models/cohere/embed-multilingual-v3.0.toml",
+          "build": "f6e348b4f00caa59e589e99655edab456864851d",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/f6e348b4f00caa59e589e99655edab456864851d",
+          "first_seen": "2026-12-04T07:47:19+00:00"
+        }
+      ],
+      "sightings": [
+        {
+          "source": "litellm-intelligence",
+          "identifier": "embed-multilingual-v3.0",
+          "first_seen": "2026-11-18T06:03:29+00:00",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/b938631800839a179d1565fd447e71056404c078bffedc911842585b6095ff07.json.gz"
+        }
+      ],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev source definitions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/f6e348b4f00caa59e589e99655edab456864851d"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/anomalyco/models.dev/commit/f6e348b4f00caa59e589e99655edab456864851d"
+        }
+      ],
+      "tracker_observed_at": "2026-12-04T07:49:07.025971+00:00",
+      "pricing": null,
+      "x_post_text": "models.dev source definitions f6e348b4f00c: openrouter/cohere/embed-multilingual-v3.0\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/f6e348b4f00caa59e589e99655edab456864851d"
+    },
+    {
+      "id": "intel-01ce2425b88f615d863e",
+      "scanner": "models-dev-git",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "minimax-m4",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "minimax-m4",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "openrouter/minimax/minimax-m4",
+          "name": "openrouter/minimax/minimax-m4",
+          "registry_update": true,
+          "released_on": "2026-12-03"
+        }
+      ],
+      "detected_at": "2026-12-04T07:49:04.006570+00:00",
+      "first_seen": "2026-12-04T07:47:19+00:00",
+      "observed_at": "2026-12-04T07:49:04.006570+00:00",
+      "backfill": false,
+      "build_label": "models.dev source definitions",
+      "build_transition": "95f0b3f461bcf8fe5422151316a63543adca228f -> f6e348b4f00caa59e589e99655edab456864851d",
+      "build": "f6e348b4f00caa59e589e99655edab456864851d",
+      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/f6e348b4f00caa59e589e99655edab456864851d",
+      "artifact_sha256": "282a60d8fc18cf526cc20e251cd40e243c4ce52ee0d5395fe34bf38fdcc4ef8d",
+      "verification": "Commit-pinned source definitions; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-git/282a60d8fc18cf526cc20e251cd40e243c4ce52ee0d5395fe34bf38fdcc4ef8d.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-git/282a60d8fc18cf526cc20e251cd40e243c4ce52ee0d5395fe34bf38fdcc4ef8d.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "openrouter/minimax/minimax-m4",
+          "family": "minimax-m4",
+          "file_path": "providers/openrouter/models/minimax/minimax-m4.toml",
+          "file_sha256": "f6552261f1c0c4fadc1a2bae23b8f1b50bc375e96a8782d3ef8990549e44d4fb",
+          "excerpt": "{\"openrouter/minimax/minimax-m4\": {\"schema\": 2, \"base_model\": \"minimax/MiniMax-M4\", \"description\": \"MiniMax multimodal coding model for long-context reasoning and agent tasks\", \"modalities\": {\"input\": [\"text\", \"image\", \"video\"], \"output\": [\"text\"]}, \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}, \"structured_output\": false, \"temperature\": true, \"tools\": {\"supported\": true, \"choice\": [\"auto\", \"none\", \"required\", \"tool\"]}}, \"limit\": {\"output\": 524288}, \"api\": {\"chat-completions\": {}, \"responses\": {\"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}, \"messages\": {\"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.8, \"cache\": {\"read\": 0.05}}, \"output\": {\"price\": 3.1}}}}}",
+          "canonical_id": "minimax/MiniMax-M4",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/f6e348b4f00caa59e589e99655edab456864851d/providers/openrouter/models/minimax/minimax-m4.toml",
+          "build": "f6e348b4f00caa59e589e99655edab456864851d",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/f6e348b4f00caa59e589e99655edab456864851d",
+          "first_seen": "2026-12-04T07:47:19+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev source definitions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/f6e348b4f00caa59e589e99655edab456864851d"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/anomalyco/models.dev/commit/f6e348b4f00caa59e589e99655edab456864851d"
+        }
+      ],
+      "tracker_observed_at": "2026-12-04T07:49:07.025971+00:00",
+      "pricing": null,
+      "x_post_text": "models.dev source definitions f6e348b4f00c: openrouter/minimax/minimax-m4\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/f6e348b4f00caa59e589e99655edab456864851d"
+    },
+    {
+      "id": "intel-da2ce90824e390d6ce41",
+      "scanner": "models-dev-git",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "flint-v1.1:free",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "flint-v1.1:free",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "openrouter/recursive/flint-v1.1:free",
+          "name": "openrouter/recursive/flint-v1.1:free",
+          "registry_update": true,
+          "released_on": "2026-12-02"
+        }
+      ],
+      "detected_at": "2026-12-04T07:49:04.006570+00:00",
+      "first_seen": "2026-12-04T07:47:19+00:00",
+      "observed_at": "2026-12-04T07:49:04.006570+00:00",
+      "backfill": false,
+      "build_label": "models.dev source definitions",
+      "build_transition": "95f0b3f461bcf8fe5422151316a63543adca228f -> f6e348b4f00caa59e589e99655edab456864851d",
+      "build": "f6e348b4f00caa59e589e99655edab456864851d",
+      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/f6e348b4f00caa59e589e99655edab456864851d",
+      "artifact_sha256": "282a60d8fc18cf526cc20e251cd40e243c4ce52ee0d5395fe34bf38fdcc4ef8d",
+      "verification": "Commit-pinned source definitions; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-git/282a60d8fc18cf526cc20e251cd40e243c4ce52ee0d5395fe34bf38fdcc4ef8d.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-git/282a60d8fc18cf526cc20e251cd40e243c4ce52ee0d5395fe34bf38fdcc4ef8d.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "openrouter/recursive/flint-v1.1:free",
+          "family": "flint-v1.1:free",
+          "file_path": "providers/openrouter/models/recursive/flint-v1.1:free.toml",
+          "file_sha256": "4d7ba46ad8d8679e7eaec4f602e5f6a240a52ea7d08341f573853241e1a8e026",
+          "excerpt": "{\"openrouter/recursive/flint-v1.1:free\": {\"schema\": 2, \"name\": \"Flint 1.1 (free)\", \"description\": \"Free provider route for experiments, demos, and cost-sensitive chat workloads\", \"family\": \"flint\", \"open_weights\": true, \"knowledge\": \"2026-06-01\", \"release_date\": \"2026-12-02\", \"modalities\": {\"input\": [\"text\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": true}, \"reasoning\": {\"supported\": true}, \"structured_output\": false, \"temperature\": true}, \"limit\": {\"context\": 262144, \"output\": 235929}, \"api\": {\"chat-completions\": {}, \"responses\": {\"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}, \"messages\": {\"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0}, \"output\": {\"price\": 0}}}}}",
+          "canonical_id": "",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/f6e348b4f00caa59e589e99655edab456864851d/providers/openrouter/models/recursive/flint-v1.1:free.toml",
+          "build": "f6e348b4f00caa59e589e99655edab456864851d",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/f6e348b4f00caa59e589e99655edab456864851d",
+          "first_seen": "2026-12-04T07:47:19+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev source definitions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/f6e348b4f00caa59e589e99655edab456864851d"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/anomalyco/models.dev/commit/f6e348b4f00caa59e589e99655edab456864851d"
+        }
+      ],
+      "tracker_observed_at": "2026-12-04T07:49:07.025971+00:00",
+      "pricing": null,
+      "x_post_text": "models.dev source definitions f6e348b4f00c: openrouter/recursive/flint-v1.1:free\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/f6e348b4f00caa59e589e99655edab456864851d"
+    },
+    {
+      "id": "intel-0e22c8aeff86edd4400e",
+      "scanner": "models-dev-git",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "ergo-1.0",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "ergo-1.0",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "openrouter/amazon/ergo-1.0",
+          "name": "openrouter/amazon/ergo-1.0",
+          "registry_update": true,
+          "released_on": "2026-12-01"
+        }
+      ],
+      "detected_at": "2026-12-04T07:49:04.006570+00:00",
+      "first_seen": "2026-12-04T07:47:19+00:00",
+      "observed_at": "2026-12-04T07:49:04.006570+00:00",
+      "backfill": false,
+      "build_label": "models.dev source definitions",
+      "build_transition": "95f0b3f461bcf8fe5422151316a63543adca228f -> f6e348b4f00caa59e589e99655edab456864851d",
+      "build": "f6e348b4f00caa59e589e99655edab456864851d",
+      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/f6e348b4f00caa59e589e99655edab456864851d",
+      "artifact_sha256": "282a60d8fc18cf526cc20e251cd40e243c4ce52ee0d5395fe34bf38fdcc4ef8d",
+      "verification": "Commit-pinned source definitions; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-git/282a60d8fc18cf526cc20e251cd40e243c4ce52ee0d5395fe34bf38fdcc4ef8d.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-git/282a60d8fc18cf526cc20e251cd40e243c4ce52ee0d5395fe34bf38fdcc4ef8d.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "openrouter/amazon/ergo-1.0",
+          "family": "ergo-1.0",
+          "file_path": "providers/openrouter/models/amazon/ergo-1.0.toml",
+          "file_sha256": "07c64477e896a5d7a81f526891b9b7390b01b1a7a4dc446041bb5f3352dc8434",
+          "excerpt": "{\"openrouter/amazon/ergo-1.0\": {\"schema\": 2, \"base_model\": \"amazon/ergo-1.0\", \"description\": \"Reasoning model for deliberate analysis, multi-step problem solving, and tool use\", \"capabilities\": {\"tools\": {\"supported\": true, \"choice\": [\"auto\", \"none\", \"required\", \"tool\"]}, \"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}, \"structured_output\": true, \"temperature\": true}, \"api\": {\"chat-completions\": {}, \"responses\": {\"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}, \"messages\": {\"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 1, \"cache\": {\"read\": 0.03}}, \"output\": {\"price\": 3}}}}}",
+          "canonical_id": "amazon/ergo-1.0",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/f6e348b4f00caa59e589e99655edab456864851d/providers/openrouter/models/amazon/ergo-1.0.toml",
+          "build": "f6e348b4f00caa59e589e99655edab456864851d",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/f6e348b4f00caa59e589e99655edab456864851d",
+          "first_seen": "2026-12-04T07:47:19+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev source definitions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/f6e348b4f00caa59e589e99655edab456864851d"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/anomalyco/models.dev/commit/f6e348b4f00caa59e589e99655edab456864851d"
+        }
+      ],
+      "tracker_observed_at": "2026-12-04T07:49:07.025971+00:00",
+      "pricing": null,
+      "x_post_text": "models.dev source definitions f6e348b4f00c: openrouter/amazon/ergo-1.0\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/f6e348b4f00caa59e589e99655edab456864851d"
+    },
+    {
+      "id": "intel-0d7b51a6b5aa2b353a5e",
+      "scanner": "models-dev-git",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "flux-3.1-image",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "flux-3.1-image",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "black-forest-labs/flux-3.1-image",
+          "name": "black-forest-labs/flux-3.1-image",
+          "registry_update": true,
+          "released_on": "2026-12-03"
+        }
+      ],
+      "detected_at": "2026-12-04T07:48:56.772533+00:00",
+      "first_seen": "2026-12-04T07:39:56+00:00",
+      "observed_at": "2026-12-04T07:48:56.772533+00:00",
+      "backfill": false,
+      "build_label": "models.dev source definitions",
+      "build_transition": "36ce91812a5336a64d286382763e41783095ffc4 -> 95f0b3f461bcf8fe5422151316a63543adca228f",
+      "build": "95f0b3f461bcf8fe5422151316a63543adca228f",
+      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/95f0b3f461bcf8fe5422151316a63543adca228f",
+      "artifact_sha256": "531734b40248108dc7b746d76b4f2e60332bc52616cfc530b4a3e1bd6f484d9d",
+      "verification": "Commit-pinned source definitions; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-git/531734b40248108dc7b746d76b4f2e60332bc52616cfc530b4a3e1bd6f484d9d.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-git/531734b40248108dc7b746d76b4f2e60332bc52616cfc530b4a3e1bd6f484d9d.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "black-forest-labs/flux-3.1-image",
+          "family": "flux-3.1-image",
+          "file_path": "models/black-forest-labs/flux-3.1-image.toml",
+          "file_sha256": "bc748395cd591bb100dc9cdc2505c5c429dceb3a06fab8c686d683efd63efa68",
+          "excerpt": "{\"black-forest-labs/flux-3.1-image\": {\"schema\": 2, \"v2_only\": true, \"type\": \"image\", \"name\": \"FLUX 3.1 Image\", \"description\": \"Image generation and editing model up to 4K with fast and quality modes, masks, bounding boxes and up to ten references\", \"family\": \"flux\", \"open_weights\": false, \"release_date\": \"2026-12-03\", \"modalities\": {\"input\": [\"text\", \"image/png\", \"image/jpeg\", \"image/webp\"], \"output\": [\"image/jpeg\", \"image/png\"]}, \"capabilities\": {\"tools\": {\"supported\": false}, \"reasoning\": {\"supported\": false}, \"temperature\": false, \"top_p\": false, \"top_k\": false}, \"limit\": {\"context\": 0, \"output\": 0}}}",
+          "canonical_id": "black-forest-labs/flux-3.1-image",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/95f0b3f461bcf8fe5422151316a63543adca228f/models/black-forest-labs/flux-3.1-image.toml",
+          "build": "95f0b3f461bcf8fe5422151316a63543adca228f",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/95f0b3f461bcf8fe5422151316a63543adca228f",
+          "first_seen": "2026-12-04T07:39:56+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev source definitions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/95f0b3f461bcf8fe5422151316a63543adca228f"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/anomalyco/models.dev/commit/95f0b3f461bcf8fe5422151316a63543adca228f"
+        }
+      ],
+      "tracker_observed_at": "2026-12-04T07:49:07.025971+00:00",
+      "pricing": null,
+      "x_post_text": "models.dev source definitions 95f0b3f461bc: black-forest-labs/flux-3.1-image\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/95f0b3f461bcf8fe5422151316a63543adca228f"
+    },
+    {
+      "id": "intel-bfde3af09480f33dfb7d",
+      "scanner": "models-dev-git",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "mai-transcribe-2.5",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "2 identifier(s) observed in models.dev source definitions; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "mai-transcribe-2.5",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "microsoft/mai-transcribe-2.5",
+          "name": "microsoft/mai-transcribe-2.5",
+          "registry_update": true,
+          "released_on": "2026-12-03"
+        },
+        {
+          "id": "openrouter/microsoft/mai-transcribe-2.5",
+          "name": "openrouter/microsoft/mai-transcribe-2.5",
+          "registry_update": true,
+          "released_on": "2026-12-03"
+        }
+      ],
+      "detected_at": "2026-12-04T07:48:56.772533+00:00",
+      "first_seen": "2026-12-04T07:39:56+00:00",
+      "observed_at": "2026-12-04T07:48:56.772533+00:00",
+      "backfill": false,
+      "build_label": "models.dev source definitions",
+      "build_transition": "36ce91812a5336a64d286382763e41783095ffc4 -> 95f0b3f461bcf8fe5422151316a63543adca228f",
+      "build": "95f0b3f461bcf8fe5422151316a63543adca228f",
+      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/95f0b3f461bcf8fe5422151316a63543adca228f",
+      "artifact_sha256": "531734b40248108dc7b746d76b4f2e60332bc52616cfc530b4a3e1bd6f484d9d",
+      "verification": "Commit-pinned source definitions; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-git/531734b40248108dc7b746d76b4f2e60332bc52616cfc530b4a3e1bd6f484d9d.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-git/531734b40248108dc7b746d76b4f2e60332bc52616cfc530b4a3e1bd6f484d9d.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "microsoft/mai-transcribe-2.5",
+          "family": "mai-transcribe-2.5",
+          "file_path": "models/microsoft/mai-transcribe-2.5.toml",
+          "file_sha256": "9ddc97be332a141d1cfb9ab269b364401a569eea80ac6781177157a20be87cff",
+          "excerpt": "{\"microsoft/mai-transcribe-2.5\": {\"schema\": 2, \"v2_only\": true, \"type\": \"transcription\", \"name\": \"MAI-Transcribe-2.5\", \"description\": \"Multilingual speech-to-text model across 65 languages with diarization, word timestamps and keyword biasing\", \"family\": \"mai-transcribe\", \"open_weights\": false, \"release_date\": \"2026-12-03\", \"modalities\": {\"input\": [\"audio/wav\", \"audio/mpeg\", \"audio/flac\", \"audio/mp4\", \"audio/ogg\", \"audio/webm\", \"audio/aac\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": false}, \"reasoning\": {\"supported\": false}, \"temperature\": false, \"top_p\": false, \"top_k\": false}, \"limit\": {\"context\": 0, \"output\": 0}}}",
+          "canonical_id": "microsoft/mai-transcribe-2.5",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/95f0b3f461bcf8fe5422151316a63543adca228f/models/microsoft/mai-transcribe-2.5.toml",
+          "build": "95f0b3f461bcf8fe5422151316a63543adca228f",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/95f0b3f461bcf8fe5422151316a63543adca228f",
+          "first_seen": "2026-12-04T07:39:56+00:00"
+        },
+        {
+          "id": "openrouter/microsoft/mai-transcribe-2.5",
+          "family": "mai-transcribe-2.5",
+          "file_path": "providers/openrouter/models/microsoft/mai-transcribe-2.5.toml",
+          "file_sha256": "d8e4fafedeaeeabde3bcaf5b3f4eb2e605d6a90fde5404983af01d34561e8cf0",
+          "excerpt": "{\"openrouter/microsoft/mai-transcribe-2.5\": {\"schema\": 2, \"v2_only\": true, \"base_model\": \"microsoft/mai-transcribe-2.5\", \"api\": {\"transcriptions\": {\"base_url\": \"https://openrouter.ai/api/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/protocols/openai-transcription\"}}}, \"cost\": {\"audio\": {\"input\": {\"unit\": \"second\", \"price\": 2.77778e-05}}}}}",
+          "canonical_id": "microsoft/mai-transcribe-2.5",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/95f0b3f461bcf8fe5422151316a63543adca228f/providers/openrouter/models/microsoft/mai-transcribe-2.5.toml",
+          "build": "95f0b3f461bcf8fe5422151316a63543adca228f",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/95f0b3f461bcf8fe5422151316a63543adca228f",
+          "first_seen": "2026-12-04T07:39:56+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev source definitions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/95f0b3f461bcf8fe5422151316a63543adca228f"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/anomalyco/models.dev/commit/95f0b3f461bcf8fe5422151316a63543adca228f"
+        }
+      ],
+      "tracker_observed_at": "2026-12-04T07:49:07.025971+00:00",
+      "pricing": null,
+      "x_post_text": "models.dev source definitions 95f0b3f461bc: microsoft/mai-transcribe-2.5\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/95f0b3f461bcf8fe5422151316a63543adca228f"
+    },
+    {
+      "id": "intel-54c9fce741987139d880",
+      "scanner": "models-dev-git",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "ergo",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "ergo",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "ollama-cloud/ergo",
+          "name": "ollama-cloud/ergo",
+          "registry_update": true,
+          "released_on": "2026-12-01"
+        }
+      ],
+      "detected_at": "2026-12-04T07:48:56.772533+00:00",
+      "first_seen": "2026-12-04T07:39:56+00:00",
+      "observed_at": "2026-12-04T07:48:56.772533+00:00",
+      "backfill": false,
+      "build_label": "models.dev source definitions",
+      "build_transition": "36ce91812a5336a64d286382763e41783095ffc4 -> 95f0b3f461bcf8fe5422151316a63543adca228f",
+      "build": "95f0b3f461bcf8fe5422151316a63543adca228f",
+      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/95f0b3f461bcf8fe5422151316a63543adca228f",
+      "artifact_sha256": "531734b40248108dc7b746d76b4f2e60332bc52616cfc530b4a3e1bd6f484d9d",
+      "verification": "Commit-pinned source definitions; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-git/531734b40248108dc7b746d76b4f2e60332bc52616cfc530b4a3e1bd6f484d9d.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-git/531734b40248108dc7b746d76b4f2e60332bc52616cfc530b4a3e1bd6f484d9d.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "ollama-cloud/ergo",
+          "family": "ergo",
+          "file_path": "providers/ollama-cloud/models/ergo.toml",
+          "file_sha256": "e86cfb0d8514cc6850c202477e90753906232e2a23aa3912213d2a599ca690bf",
+          "excerpt": "{\"ollama-cloud/ergo\": {\"schema\": 2, \"base_model\": \"amazon/ergo-1.0\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"medium\", \"high\", \"max\"]}, \"structured_output\": false, \"cache\": {\"implicit\": true}}, \"api\": {\"chat-completions\": {\"compatibility\": {\"max_tokens_field\": \"max_tokens\"}}, \"responses\": {\"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}, \"messages\": {\"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 1.1, \"cache\": {\"read\": 0.033}}, \"output\": {\"price\": 3.3}}}}}",
+          "canonical_id": "amazon/ergo-1.0",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/95f0b3f461bcf8fe5422151316a63543adca228f/providers/ollama-cloud/models/ergo.toml",
+          "build": "95f0b3f461bcf8fe5422151316a63543adca228f",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/95f0b3f461bcf8fe5422151316a63543adca228f",
+          "first_seen": "2026-12-04T07:39:56+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev source definitions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/95f0b3f461bcf8fe5422151316a63543adca228f"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/anomalyco/models.dev/commit/95f0b3f461bcf8fe5422151316a63543adca228f"
+        }
+      ],
+      "tracker_observed_at": "2026-12-04T07:49:07.025971+00:00",
+      "pricing": null,
+      "x_post_text": "models.dev source definitions 95f0b3f461bc: ollama-cloud/ergo\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/95f0b3f461bcf8fe5422151316a63543adca228f"
+    },
+    {
+      "id": "intel-9671c8b549b2ebc1f6f9",
+      "scanner": "models-dev-git",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "flux-3-1-image",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "flux-3-1-image",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "openrouter/black-forest-labs/flux-3-1-image",
+          "name": "openrouter/black-forest-labs/flux-3-1-image",
+          "registry_update": true,
+          "released_on": "2026-12-03"
+        }
+      ],
+      "detected_at": "2026-12-04T07:48:56.772533+00:00",
+      "first_seen": "2026-12-04T07:39:56+00:00",
+      "observed_at": "2026-12-04T07:48:56.772533+00:00",
+      "backfill": false,
+      "build_label": "models.dev source definitions",
+      "build_transition": "36ce91812a5336a64d286382763e41783095ffc4 -> 95f0b3f461bcf8fe5422151316a63543adca228f",
+      "build": "95f0b3f461bcf8fe5422151316a63543adca228f",
+      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/95f0b3f461bcf8fe5422151316a63543adca228f",
+      "artifact_sha256": "531734b40248108dc7b746d76b4f2e60332bc52616cfc530b4a3e1bd6f484d9d",
+      "verification": "Commit-pinned source definitions; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-git/531734b40248108dc7b746d76b4f2e60332bc52616cfc530b4a3e1bd6f484d9d.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-git/531734b40248108dc7b746d76b4f2e60332bc52616cfc530b4a3e1bd6f484d9d.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "openrouter/black-forest-labs/flux-3-1-image",
+          "family": "flux-3-1-image",
+          "file_path": "providers/openrouter/models/black-forest-labs/flux-3-1-image.toml",
+          "file_sha256": "f2916397ae7e4270570dec57a094ba62249ab0c7d0e09702a08b857261c91025",
+          "excerpt": "{\"openrouter/black-forest-labs/flux-3-1-image\": {\"schema\": 2, \"v2_only\": true, \"base_model\": \"black-forest-labs/flux-3.1-image\", \"api\": {\"images\": {\"base_url\": \"https://openrouter.ai/api/v1\", \"sdk\": {\"aisdk\": \"@openrouter/ai-sdk-provider\", \"opencodeai\": \"@opencode/ai/providers/openrouter/images\"}}}, \"cost\": {\"image\": {\"output\": {\"unit\": \"image\", \"price\": 0.0075, \"overrides\": [{\"when\": {\"quality\": {\"equals\": \"low\"}, \"resolution\": {\"equals\": \"1.5K\"}}, \"price\": 0.012}, {\"when\": {\"quality\": {\"equals\": \"low\"}, \"resolution\": {\"equals\": \"2K\"}}, \"price\": 0.02}, {\"when\": {\"quality\": {\"equals\": \"low\"}, \"resolution\": {\"equals\": \"2.5K\"}}, \"price\": 0.033}, {\"when\": {\"quality\": {\"equals\": \"low\"}, \"resolution\": {\"equals\": \"3.5K\"}}, \"price\": 0.0445}, {\"when\": {\"quality\": {\"equals\": \"low\"}, \"resolution\": {\"equals\": \"4K\"}}, \"price\": 0.055}, {\"when\": {\"quality\": {\"equals\": \"high\"}, \"resolution\": {\"equals\": \"1K\"}}, \"price\": 0.015}, {\"when\": {\"quality\": {\"equals\": \"high\"}, \"resolution\": {\"equals\": \"1.5K\"}}, \"price\": 0.021}, {\"when\": {\"quality\": {\"equals\": \"high\"}, \"resolution\": {\"equals\": \"2K\"}}, \"price\": 0.03}, {\"when\": {\"quality\": {\"equals\": \"high\"}, \"resolution\": {\"equals\": \"2.5K\"}}, \"price\": 0.065}",
+          "canonical_id": "black-forest-labs/flux-3.1-image",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/95f0b3f461bcf8fe5422151316a63543adca228f/providers/openrouter/models/black-forest-labs/flux-3-1-image.toml",
+          "build": "95f0b3f461bcf8fe5422151316a63543adca228f",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/95f0b3f461bcf8fe5422151316a63543adca228f",
+          "first_seen": "2026-12-04T07:39:56+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev source definitions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/95f0b3f461bcf8fe5422151316a63543adca228f"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/anomalyco/models.dev/commit/95f0b3f461bcf8fe5422151316a63543adca228f"
+        }
+      ],
+      "tracker_observed_at": "2026-12-04T07:49:07.025971+00:00",
+      "pricing": null,
+      "x_post_text": "models.dev source definitions 95f0b3f461bc: openrouter/black-forest-labs/flux-3-1-image\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/95f0b3f461bcf8fe5422151316a63543adca228f"
+    },
     {
       "id": "intel-e7489de37ce9d430b95f",
       "scanner": "models-dev-api",
@@ -107110,12 +108055,12 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-04T07:44:42.003575+00:00",
+      "last_attempt": "2026-12-04T07:48:50.587135+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T07:44:45.766603+00:00",
+      "last_success": "2026-12-04T07:48:50.913458+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 3.763,
+      "duration_seconds": 0.327,
       "latest_build": "39d648ff4aaba4e24c4555549c972a11b842e49f799d7f34ddebf88294549572",
       "builds_retained": 405,
       "identifiers": 10816
@@ -107123,12 +108068,12 @@
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-04T07:44:45.941472+00:00",
+      "last_attempt": "2026-12-04T07:48:51.082750+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T07:44:46.451862+00:00",
+      "last_success": "2026-12-04T07:48:51.619207+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.511,
+      "duration_seconds": 0.537,
       "latest_build": "c2cc04fc36d934e61ef48bb1978611263267d10e",
       "builds_retained": 168,
       "identifiers": 7241
@@ -107136,34 +108081,34 @@
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-04T07:36:28.445216+00:00",
+      "last_attempt": "2026-12-04T07:48:51.796142+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T07:36:29.100096+00:00",
+      "last_success": "2026-12-04T07:49:07.025971+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.656,
-      "latest_build": "36ce91812a5336a64d286382763e41783095ffc4",
-      "builds_retained": 422,
-      "identifiers": 12203
+      "duration_seconds": 15.231,
+      "latest_build": "f6e348b4f00caa59e589e99655edab456864851d",
+      "builds_retained": 424,
+      "identifiers": 12218
     },
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": true,
-      "last_attempt": "2026-12-04T07:44:46.630384+00:00",
+      "last_attempt": "2026-12-04T07:49:07.201270+00:00",
       "status": "failed",
       "error_type": "ValueError",
-      "consecutive_failures": 7348,
-      "duration_seconds": 0.485
+      "consecutive_failures": 7349,
+      "duration_seconds": 0.547
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
       "stale": true,
-      "last_attempt": "2026-12-04T07:44:47.118443+00:00",
+      "last_attempt": "2026-12-04T07:49:07.752687+00:00",
       "status": "failed",
       "last_success": "2026-12-02T05:05:51.302676+00:00",
       "error_type": "ValueError",
-      "consecutive_failures": 511,
-      "duration_seconds": 34.177,
+      "consecutive_failures": 512,
+      "duration_seconds": 34.793,
       "latest_build": "3.15.14",
       "builds_retained": 5,
       "identifiers": 3340
@@ -107173,61 +108118,61 @@
     "npm": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-04T07:43:19.772468+00:00",
+      "last_attempt": "2026-12-04T07:47:34.094696+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T07:43:22.033821+00:00",
+      "last_success": "2026-12-04T07:47:36.116399+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.261
+      "duration_seconds": 2.022
     },
     "antigravity-acp": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-04T07:43:22.033891+00:00",
+      "last_attempt": "2026-12-04T07:47:36.116473+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T07:43:22.292881+00:00",
+      "last_success": "2026-12-04T07:47:36.566364+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.259
+      "duration_seconds": 0.45
     },
     "docs-registries": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-04T07:43:22.292938+00:00",
+      "last_attempt": "2026-12-04T07:47:36.566429+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T07:43:31.012723+00:00",
+      "last_success": "2026-12-04T07:47:47.360295+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 8.72
+      "duration_seconds": 10.794
     },
     "high-alpha": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-04T07:43:31.012794+00:00",
+      "last_attempt": "2026-12-04T07:47:47.360376+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T07:44:42.003501+00:00",
+      "last_success": "2026-12-04T07:48:50.587066+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 70.991,
+      "duration_seconds": 63.227,
       "subsources": {
         "cloud-billing": {
           "status": "failed",
-          "checked_at": "2026-12-04T07:43:31.269707+00:00",
+          "checked_at": "2026-12-04T07:47:47.593429+00:00",
           "reason": "HTTPError"
         },
         "cloud-billing-public": {
           "status": "ok",
-          "checked_at": "2026-12-04T07:43:48.912028+00:00",
+          "checked_at": "2026-12-04T07:48:00.013904+00:00",
           "reason": ""
         },
         "gemini-v1alpha": {
           "status": "disabled",
-          "checked_at": "2026-12-04T07:43:49.047319+00:00",
+          "checked_at": "2026-12-04T07:48:00.150997+00:00",
           "reason": "missing_credentials"
         },
         "gemini-v1beta": {
           "status": "disabled",
-          "checked_at": "2026-12-04T07:43:49.047336+00:00",
+          "checked_at": "2026-12-04T07:48:00.151014+00:00",
           "reason": "missing_credentials"
         }
       }
@@ -107235,12 +108180,12 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-04T07:44:42.003575+00:00",
+      "last_attempt": "2026-12-04T07:48:50.587135+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T07:44:45.766603+00:00",
+      "last_success": "2026-12-04T07:48:50.913458+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 3.763,
+      "duration_seconds": 0.327,
       "latest_build": "39d648ff4aaba4e24c4555549c972a11b842e49f799d7f34ddebf88294549572",
       "builds_retained": 405,
       "identifiers": 10816
@@ -107248,12 +108193,12 @@
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-04T07:44:45.941472+00:00",
+      "last_attempt": "2026-12-04T07:48:51.082750+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T07:44:46.451862+00:00",
+      "last_success": "2026-12-04T07:48:51.619207+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.511,
+      "duration_seconds": 0.537,
       "latest_build": "c2cc04fc36d934e61ef48bb1978611263267d10e",
       "builds_retained": 168,
       "identifiers": 7241
@@ -107261,34 +108206,34 @@
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-04T07:36:28.445216+00:00",
+      "last_attempt": "2026-12-04T07:48:51.796142+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T07:36:29.100096+00:00",
+      "last_success": "2026-12-04T07:49:07.025971+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.656,
-      "latest_build": "36ce91812a5336a64d286382763e41783095ffc4",
-      "builds_retained": 422,
-      "identifiers": 12203
+      "duration_seconds": 15.231,
+      "latest_build": "f6e348b4f00caa59e589e99655edab456864851d",
+      "builds_retained": 424,
+      "identifiers": 12218
     },
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": true,
-      "last_attempt": "2026-12-04T07:44:46.630384+00:00",
+      "last_attempt": "2026-12-04T07:49:07.201270+00:00",
       "status": "failed",
       "error_type": "ValueError",
-      "consecutive_failures": 7348,
-      "duration_seconds": 0.485
+      "consecutive_failures": 7349,
+      "duration_seconds": 0.547
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
       "stale": true,
-      "last_attempt": "2026-12-04T07:44:47.118443+00:00",
+      "last_attempt": "2026-12-04T07:49:07.752687+00:00",
       "status": "failed",
       "last_success": "2026-12-02T05:05:51.302676+00:00",
       "error_type": "ValueError",
-      "consecutive_failures": 511,
-      "duration_seconds": 34.177,
+      "consecutive_failures": 512,
+      "duration_seconds": 34.793,
       "latest_build": "3.15.14",
       "builds_retained": 5,
       "identifiers": 3340
@@ -107296,52 +108241,52 @@
     "antigravity": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-04T07:45:21.321289+00:00",
+      "last_attempt": "2026-12-04T07:49:42.571860+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T07:45:36.353193+00:00",
+      "last_success": "2026-12-04T07:49:57.739255+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 15.032
+      "duration_seconds": 15.167
     },
     "kimi-vllm-openrouter": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-04T07:45:36.432240+00:00",
+      "last_attempt": "2026-12-04T07:49:57.739305+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T07:45:39.708753+00:00",
+      "last_success": "2026-12-04T07:49:59.490471+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 3.277
+      "duration_seconds": 1.751
     },
     "arena": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-04T07:45:39.708822+00:00",
+      "last_attempt": "2026-12-04T07:49:59.490535+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T07:45:49.411038+00:00",
+      "last_success": "2026-12-04T07:50:08.347063+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 9.702
+      "duration_seconds": 8.857
     },
     "huggingface": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-04T07:45:49.411106+00:00",
+      "last_attempt": "2026-12-04T07:50:08.347128+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T07:45:50.531468+00:00",
+      "last_success": "2026-12-04T07:50:09.464983+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.12
+      "duration_seconds": 1.118
     },
     "openai-spec": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-04T07:45:50.531533+00:00",
+      "last_attempt": "2026-12-04T07:50:09.465045+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T07:45:50.549323+00:00",
+      "last_success": "2026-12-04T07:50:09.667873+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.018
+      "duration_seconds": 0.203
     },
     "antigravity-cli": {
       "poll_interval_seconds": 300,
@@ -107355,15 +108300,15 @@
     }
   },
   "identities": {
-    "identifiers": 33600,
-    "declared_aliases": 20609,
+    "identifiers": 33615,
+    "declared_aliases": 20628,
     "pending_candidates": 10
   },
   "intelligence_metrics": {
     "window": "Retained non-backfill cards; not an all-time performance claim",
     "detection_lag": {
-      "samples": 530,
-      "seconds_mean": 3150.969173009434,
+      "samples": 539,
+      "seconds_mean": 3103.3428287142856,
       "basis": "Observation minus first inspected build timestamp; upper-bound publication lag, not exact introduction time"
     },
     "missed_discoveries": {
@@ -107377,9 +108322,9 @@
       "rate": null
     },
     "evidence_completeness": {
-      "complete": 676,
-      "events": 689,
-      "rate": 0.9811320754716981
+      "complete": 685,
+      "events": 698,
+      "rate": 0.9813753581661891
     },
     "source_health": {
       "sources": 15,
