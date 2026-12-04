@@ -13,7 +13,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 
 PROVIDER_LOGOS: Dict[str, str] = {
-    "google": "https://www.gstatic.com/images/branding/product/2x/googleg_96dp.png",
+    "google": "https://www.gstatic.com/lamda/images/gemini_sparkle_4g_512_lt_f94943af3be039176192d.png",
     "anthropic": "https://avatars.githubusercontent.com/u/76263028?s=200&v=4",
     "openai": "https://avatars.githubusercontent.com/u/14957082?s=200&v=4",
     "qwen": "https://avatars.githubusercontent.com/u/141221163?s=200&v=4",

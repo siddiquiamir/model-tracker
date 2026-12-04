@@ -18,6 +18,7 @@ except Exception:  # pragma: no cover - graceful fallback when Pillow is absent
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 STATSWIRE_LOGO_PATH = REPO_ROOT / "docs" / "statswire-logo.png"
+GEMINI_SPARKLE_PATH = REPO_ROOT / "docs" / "gemini-sparkle.png"
 
 _SANS_BOLD_FONTS = [
     r"C:\Windows\Fonts\segoeuib.ttf",
@@ -209,6 +210,24 @@ def _draw_pill(
 
 
 def _make_gemini_spark(size: int, badge_bg: bool = False) -> Image.Image:
+    if GEMINI_SPARKLE_PATH.exists():
+        raw = Image.open(GEMINI_SPARKLE_PATH).convert("RGBA")
+        if not badge_bg:
+            return raw.resize((size, size), Image.Resampling.LANCZOS)
+        ss = size * 4
+        out = Image.new("RGBA", (ss, ss), (0, 0, 0, 0))
+        ImageDraw.Draw(out).rounded_rectangle(
+            [0, 0, ss - 1, ss - 1],
+            radius=int(ss * 0.24),
+            fill=(26, 30, 38, 255),
+            outline=(56, 64, 78, 255),
+            width=3,
+        )
+        inner = int(ss * 0.72)
+        pad = (ss - inner) // 2
+        out.alpha_composite(raw.resize((inner, inner), Image.Resampling.LANCZOS), (pad, pad))
+        return out.resize((size, size), Image.Resampling.LANCZOS)
+
     ss = size * 4
     out = Image.new("RGBA", (ss, ss), (0, 0, 0, 0))
     if badge_bg:
@@ -723,11 +742,7 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
     headline = str(item.get("card_headline") or "").strip() or _headline_for_item(
         prov_display, kind, len(model_ids), is_checkpoint=is_ckpt
     )
-    use_gemini_spark = slug == "google" and (
-        "gemini" in title.lower()
-        or any("gemini" in m.lower() for m in model_ids)
-        or "live" in title.lower()
-    )
+    use_gemini_spark = slug == "google"
 
     # Fonts
     f_bot = _load_font(_SANS_BOLD_FONTS, 22)
