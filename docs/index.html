@@ -163,10 +163,10 @@
     input[type="search"] { min-width: 210px; }
     select:focus, input:focus { border-color: var(--link); }
 
-    /* Live Alert Feed (Stream default + Grid toggle) */
+    /* Live Alert Feed (Stream default + Grid toggle — 1.90:1 card proportions matching 1200x630 X/Discord spec) */
     .feed {
-      display: flex; flex-direction: column; gap: 18px;
-      max-width: 900px; margin: 0 auto;
+      display: flex; flex-direction: column; gap: 22px;
+      max-width: 820px; margin: 0 auto;
     }
     .feed.grid-mode {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(490px, 1fr));
@@ -225,15 +225,16 @@
     .mention-pill:hover { filter: brightness(1.15); }
     .ping-dash { color: var(--muted); }
 
-    /* Authentic Left-Striped Discord Embed Card */
+    /* Authentic Left-Striped Discord Embed Card (1.90:1 X/Discord visual proportion) */
     .embed-card {
       position: relative;
       background: var(--bg-embed);
       border: 1px solid var(--border);
-      border-left: 5px solid var(--accent, #5865f2);
-      border-radius: 10px;
-      padding: 16px 20px 14px 20px;
-      display: flex; flex-direction: column; gap: 12px;
+      border-left: 6px solid var(--accent, #5865f2);
+      border-radius: 12px;
+      padding: 24px 28px 16px 28px;
+      min-height: 290px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
       overflow: hidden;
       transition: background 0.12s ease, border-color 0.12s ease;
     }
@@ -249,14 +250,15 @@
     .embed-card > * { position: relative; }
 
     .embed-top {
-      display: flex; justify-content: space-between; align-items: center; gap: 18px;
+      display: flex; justify-content: space-between; align-items: center; gap: 22px;
+      margin: auto 0;
     }
     .embed-left {
-      flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 9px;
+      flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 11px;
     }
     .embed-headline {
-      font-size: 1.48rem; font-weight: 800; letter-spacing: -0.02em;
-      color: #fff; line-height: 1.2;
+      font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em;
+      color: #fff; line-height: 1.18;
     }
     .embed-headline a { color: #fff; text-decoration: none; }
     .embed-headline a:hover { color: var(--link-hover); text-decoration: underline; }
@@ -307,9 +309,10 @@
     }
     .m-id {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 1.05rem; font-weight: 700; color: var(--link);
+      font-size: 1.24rem; font-weight: 700; color: var(--link);
       cursor: pointer; word-break: break-word;
     }
+    .model-list.two-col .m-id { font-size: 1.02rem; }
     .m-id:hover { color: var(--link-hover); text-decoration: underline; }
     .m-meta {
       font-size: 0.74rem; color: var(--muted);
@@ -328,12 +331,16 @@
       padding: 1px 6px; border-radius: 4px; color: #e2e8f0;
     }
 
-    /* Floating Provider Logo on Right (no box!) */
+    /* Floating Provider Logo on Right (exact 16.7% proportion matching 200px on 1200px PNG card) */
     .embed-logo {
-      width: 84px; height: 84px; flex-shrink: 0;
+      width: 128px; height: 128px; flex-shrink: 0;
       display: flex; align-items: center; justify-content: center;
     }
-    .embed-logo svg, .embed-logo img { width: 84px; height: 84px; display: block; object-fit: contain; }
+    .embed-logo svg, .embed-logo img { width: 128px; height: 128px; display: block; object-fit: contain; }
+    .feed.grid-mode .embed-card { min-height: 235px; padding: 18px 20px 14px 20px; }
+    .feed.grid-mode .embed-headline { font-size: 1.38rem; }
+    .feed.grid-mode .m-id { font-size: 1.05rem; }
+    .feed.grid-mode .embed-logo, .feed.grid-mode .embed-logo svg, .feed.grid-mode .embed-logo img { width: 88px; height: 88px; }
 
     /* Optional terse context / pricing line */
     .embed-note {
@@ -381,10 +388,12 @@
     .modal.open { display: flex; }
     .modal-box {
       background: var(--bg-panel); border: 1px solid var(--border-strong); border-radius: 12px;
-      padding: 16px; max-width: 960px; width: 100%; max-height: calc(100dvh - 40px); overflow-y: auto;
+      padding: 16px; max-width: 980px; width: 100%; max-height: calc(100dvh - 40px); overflow-y: auto;
     }
     .modal-box canvas { width: 100%; height: auto; border-radius: 10px; display: block; }
-    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
+    .modal-actions { display: flex; gap: 8px; justify-content: space-between; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+    .modal-dim { font-size: 0.76rem; color: var(--muted); font-family: "JetBrains Mono", monospace; }
+    .modal-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 
     .toast {
       position: fixed; bottom: 22px; right: 22px;
@@ -398,8 +407,11 @@
       .shell { padding: 0 12px; }
       .alert-msg { grid-template-columns: 36px minmax(0, 1fr); gap: 10px; }
       .bot-avatar { width: 36px; height: 36px; }
+      .embed-card { min-height: 0; padding: 16px 16px 14px 16px; }
+      .embed-headline { font-size: 1.38rem; }
+      .m-id { font-size: 1.04rem; }
       .embed-top { flex-direction: column-reverse; align-items: flex-start; gap: 10px; }
-      .embed-logo, .embed-logo svg, .embed-logo img { width: 56px; height: 56px; }
+      .embed-logo, .embed-logo svg, .embed-logo img { width: 64px; height: 64px; }
       .model-list.two-col { grid-template-columns: 1fr; }
       .feed.grid-mode { grid-template-columns: 1fr; }
       input[type="search"] { min-width: 0; width: 100%; }
@@ -466,12 +478,15 @@
 
   <div class="modal" id="modal" onclick="if (event.target === this) closeShare()">
     <div class="modal-box">
-      <canvas id="share-canvas" width="960" height="420"></canvas>
+      <canvas id="share-canvas" width="1200" height="630"></canvas>
       <div class="modal-actions">
-        <button class="btn" onclick="closeShare()">Close</button>
-        <button class="btn" onclick="copyText(SHARE_STORY)">Copy X text</button>
-        <button class="btn" onclick="downloadShare()">Download PNG</button>
-        <button class="btn btn-blurple" onclick="copyShareImage()">Copy image</button>
+        <span class="modal-dim" id="share-dim">1200 × 630 · X &amp; Discord Retina</span>
+        <div class="modal-btns">
+          <button class="btn" onclick="closeShare()">Close</button>
+          <button class="btn" onclick="copyText(SHARE_STORY)">Copy X text</button>
+          <button class="btn" onclick="downloadShare()">Download PNG</button>
+          <button class="btn btn-blurple" onclick="copyShareImage()">Copy image</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1050,34 +1065,46 @@
         }).filter(Boolean);
         if (!allIds.length) allIds.push(story.title || "new-model");
 
-        const W = 960;
-        const padX = 28, padY = 24, avSz = 50;
-        const ex0 = padX + avSz + 16, ex1 = W - padX;
-        const ey0 = padY + 68;
-        const lx = ex0 + 30;
-        const logoSz = 124;
-        const logoX = ex1 - 30 - logoSz;
-        const leftW = (logoX - 24) - lx;
+        // Exact 1200x630 (1.90:1) X & Discord Retina spec (matches tracker/card_renderer.py)
+        const W = 1200;
+        const MIN_H = 630;
+        const padX = 40, padY = 34, avSz = 72;
+        const ex0 = padX + avSz + 20, ex1 = W - padX;
+        const ey0 = padY + 100;
+        const lx = ex0 + 40;
+        const logoSz = 200;
+        const logoX = ex1 - 40 - logoSz;
+        const leftW = (logoX - 32) - lx;
 
         const twoCols = allIds.length >= 5;
         const cols = twoCols ? 2 : 1;
         const numRows = Math.max(1, Math.ceil(allIds.length / cols));
-        const rowH = twoCols ? 36 : 40;
+        const mFontPx = allIds.length <= 2 ? 42 : (allIds.length === 3 ? 36 : (allIds.length === 4 ? 31 : 26));
+        const rowH = twoCols ? 46 : (allIds.length <= 2 ? 62 : (allIds.length === 3 ? 54 : 46));
 
-        const yHead = ey0 + 26;
-        const yDisc = yHead + 50;
-        const yModels = yDisc + 48;
         const notes = [];
         if (story.pricing) notes.push(`Pricing: ${story.pricing}`);
         const minted = extractMintedTs(story);
         if (minted) notes.push(`DB minted ${minted}`);
 
-        let yCur = yModels + numRows * rowH + 10;
-        const yNotes = yCur;
-        if (notes.length) yCur += 8 + notes.length * 28 + 6;
-        const yFoot = Math.max(yCur + 10, ey0 + 26 + logoSz + 16);
-        const ey1 = yFoot + 46;
+        const headH = 68;
+        const discBlockH = 58;
+        const modelsBlockH = numRows * rowH;
+        const notesBlockH = notes.length ? (16 + notes.length * 36) : 0;
+        const contentH = headH + discBlockH + modelsBlockH + notesBlockH;
+
+        const footerH = 74;
+        const minEmbedY1 = MIN_H - padY;
+        const minBodyH = Math.max(contentH + 64, logoSz + 64);
+        const ey1 = Math.max(ey0 + minBodyH + footerH, minEmbedY1);
+        const yFoot = ey1 - footerH;
         const H = ey1 + padY;
+
+        const bodyH = yFoot - ey0;
+        const yHead = ey0 + Math.max(32, Math.floor((bodyH - contentH) / 2) - 4);
+        const yDisc = yHead + headH + 8;
+        const yModels = yDisc + 58;
+        const yNotes = yModels + modelsBlockH + 14;
 
         const canvas = document.getElementById("share-canvas");
         canvas.width = W; canvas.height = H;
@@ -1088,136 +1115,147 @@
 
         ctx.save();
         ctx.beginPath();
-        ctx.arc(padX + avSz / 2, padY + 2 + avSz / 2, avSz / 2, 0, Math.PI * 2);
+        ctx.arc(padX + avSz / 2, padY + 6 + avSz / 2, avSz / 2, 0, Math.PI * 2);
         ctx.clip();
-        ctx.drawImage(swImg, padX, padY + 2, avSz, avSz);
+        ctx.drawImage(swImg, padX, padY + 6, avSz, avSz);
         ctx.restore();
 
-        let hx = ex0, hy = padY + 13;
+        let hx = ex0, hy = padY + 20;
         ctx.textBaseline = "middle";
-        ctx.font = '700 22px Inter, "Segoe UI", sans-serif';
+        ctx.font = '700 30px Inter, "Segoe UI", sans-serif';
         ctx.fillStyle = "#f2f3f5";
         ctx.fillText("Stats Wire Model Tracker", hx, hy);
-        hx += ctx.measureText("Stats Wire Model Tracker").width + 10;
-        hx += drawPill(ctx, hx, hy - 11, "APP", {
-          font: '800 13px Inter, "Segoe UI", sans-serif',
-          color: "#ffffff", bg: "#5865f2", padX: 7, height: 22, radius: 5,
-        }) + 12;
+        hx += ctx.measureText("Stats Wire Model Tracker").width + 14;
+        hx += drawPill(ctx, hx, hy - 15, "APP", {
+          font: '800 18px Inter, "Segoe UI", sans-serif',
+          color: "#ffffff", bg: "#5865f2", padX: 10, height: 30, radius: 6,
+        }) + 14;
         ctx.textBaseline = "middle";
-        ctx.font = '400 17px Inter, "Segoe UI", sans-serif';
+        ctx.font = '400 23px Inter, "Segoe UI", sans-serif';
         ctx.fillStyle = "#949ba4";
         ctx.fillText(fmtTimeOnly(story.updated_at || story.detected_at), hx, hy);
 
-        let mx = ex0, my = padY + 34;
+        let mx = ex0, my = padY + 49;
         mx += drawPill(ctx, mx, my, mention, {
-          font: '700 19px Inter, "Segoe UI", sans-serif',
-          color: accent, bg: hexToRgba(accent, 0.2), padX: 9, height: 28, radius: 6,
-        }) + 10;
+          font: '700 25px Inter, "Segoe UI", sans-serif',
+          color: accent, bg: hexToRgba(accent, 0.2), padX: 12, height: 36, radius: 7,
+        }) + 14;
         ctx.textBaseline = "middle";
-        ctx.font = '500 19px Inter, "Segoe UI", sans-serif';
+        ctx.font = '500 25px Inter, "Segoe UI", sans-serif';
         ctx.fillStyle = "#dbdee1";
-        ctx.fillText(`—  ${headline}`, mx, my + 14);
+        ctx.fillText(`—  ${headline}`, mx, my + 18);
         ctx.textBaseline = "alphabetic";
 
-        roundRectPath(ctx, ex0, ey0, ex1 - ex0, ey1 - ey0, 14);
+        roundRectPath(ctx, ex0, ey0, ex1 - ex0, ey1 - ey0, 18);
         ctx.fillStyle = "#232428";
         ctx.fill();
-        ctx.lineWidth = 1;
+        ctx.lineWidth = 2;
         ctx.strokeStyle = "#313338";
         ctx.stroke();
 
         ctx.save();
-        roundRectPath(ctx, ex0, ey0, ex1 - ex0, ey1 - ey0, 14);
+        roundRectPath(ctx, ex0, ey0, ex1 - ex0, ey1 - ey0, 18);
         ctx.clip();
         ctx.fillStyle = accent;
-        ctx.fillRect(ex0, ey0, 7, ey1 - ey0);
+        ctx.fillRect(ex0, ey0, 9, ey1 - ey0);
         ctx.save();
         ctx.rotate(-0.24);
         ctx.fillStyle = "rgba(255,255,255,0.028)";
-        ctx.font = '700 20px Inter, "Segoe UI", sans-serif';
-        for (let ty = ey0 - 40; ty < ey1 + 260; ty += 150) {
-          for (let tx = -120; tx < W + 160; tx += 280) ctx.fillText("@StatsWire", tx, ty);
+        ctx.font = '700 24px Inter, "Segoe UI", sans-serif';
+        for (let ty = ey0 - 40; ty < ey1 + 320; ty += 190) {
+          for (let tx = -120; tx < W + 200; tx += 340) ctx.fillText("@StatsWire", tx, ty);
         }
         ctx.restore();
         ctx.restore();
 
-        const logoY = ey0 + Math.max(24, Math.floor(((ey1 - ey0) - logoSz) / 2));
+        const logoY = ey0 + Math.max(28, Math.floor((bodyH - logoSz) / 2));
         ctx.drawImage(providerImg, logoX, logoY, logoSz, logoSz);
 
-        ctx.font = '800 38px Inter, "Segoe UI", sans-serif';
+        ctx.font = '800 58px Inter, "Segoe UI", sans-serif';
         ctx.fillStyle = "#ffffff";
-        ctx.fillText(truncateCanvasText(ctx, headline, leftW), lx, yHead + 32);
+        ctx.fillText(truncateCanvasText(ctx, headline, leftW), lx, yHead + 52);
 
         let dx = lx;
         ctx.textBaseline = "middle";
-        ctx.font = '700 18px Inter, "Segoe UI", sans-serif';
+        ctx.font = '700 24px Inter, "Segoe UI", sans-serif';
         ctx.fillStyle = "#dbdee1";
-        ctx.fillText("Discovered:", dx, yDisc + 15);
-        dx += ctx.measureText("Discovered:").width + 9;
+        ctx.fillText("Discovered:", dx, yDisc + 20);
+        dx += ctx.measureText("Discovered:").width + 12;
         dx += drawPill(ctx, dx, yDisc + 1, fmtUTC(story.updated_at || story.detected_at, true), {
-          font: '500 17px Inter, "Segoe UI", sans-serif',
-          color: "#dbdee1", bg: "#18191c", border: "#363940", padX: 10, height: 28, radius: 6, maxWidth: 270,
-        }) + 8;
+          font: '500 22px Inter, "Segoe UI", sans-serif',
+          color: "#dbdee1", bg: "#18191c", border: "#383b42", padX: 14, height: 38, radius: 8, maxWidth: 340,
+        }) + 10;
         const srcLbl = story.first_source || story.sources?.[0]?.label || "";
-        if (srcLbl && (logoX - 20 - dx) >= 95) {
+        if (srcLbl && (logoX - 24 - dx) >= 110) {
           drawPill(ctx, dx, yDisc + 1, srcLbl, {
-            font: '500 17px Inter, "Segoe UI", sans-serif',
-            color: "#b5bac1", bg: "#18191c", border: "#363940", padX: 10, height: 28, radius: 6, maxWidth: logoX - 20 - dx,
+            font: '500 22px Inter, "Segoe UI", sans-serif',
+            color: "#b5bac1", bg: "#18191c", border: "#383b42", padX: 14, height: 38, radius: 8, maxWidth: logoX - 24 - dx,
           });
         }
 
-        const mFont = twoCols ? '700 21px Inter, "Segoe UI", sans-serif' : '700 25px Inter, "Segoe UI", sans-serif';
-        const fullW = (ex1 - 28) - lx;
+        const mFont = `700 ${mFontPx}px Inter, "Segoe UI", sans-serif`;
+        const fullW = (ex1 - 40) - lx;
+        const dotR = twoCols ? 5 : (mFontPx >= 38 ? 7 : 6);
         allIds.forEach((mid, i) => {
           const col = twoCols ? (i >= numRows ? 1 : 0) : 0;
           const row = twoCols ? (i % numRows) : i;
           const py = yModels + row * rowH;
           const cy = py + rowH / 2;
-          const rowW = py < (logoY + logoSz + 8) ? leftW : fullW;
-          const colW = twoCols ? Math.floor((rowW - 20) / 2) : rowW;
-          const bx = lx + col * (colW + 20);
+          const rowW = py < (logoY + logoSz + 10) ? leftW : fullW;
+          const colW = twoCols ? Math.floor((rowW - 24) / 2) : rowW;
+          const bx = lx + col * (colW + 24);
           ctx.beginPath();
-          ctx.arc(bx + 4, cy, 4, 0, Math.PI * 2);
+          ctx.arc(bx + dotR, cy, dotR, 0, Math.PI * 2);
           ctx.fillStyle = "#dbdee1";
           ctx.fill();
           ctx.font = mFont;
           ctx.fillStyle = (twoCols && i > 0) ? "#ebedf0" : "#7aa2f7";
           ctx.textBaseline = "middle";
-          ctx.fillText(truncateCanvasText(ctx, mid, Math.max(80, colW - 22)), bx + 18, cy);
+          ctx.fillText(truncateCanvasText(ctx, mid, Math.max(100, colW - (dotR * 2 + 18))), bx + dotR * 2 + 16, cy);
         });
 
         if (notes.length) {
-          ctx.font = '500 18px Inter, "Segoe UI", sans-serif';
+          ctx.font = '500 24px Inter, "Segoe UI", sans-serif';
           ctx.fillStyle = "#b5bac1";
           ctx.textBaseline = "top";
           notes.forEach((n, i) => {
-            const ny = yNotes + 4 + i * 28;
-            const availW = ny < (logoY + logoSz + 8) ? leftW : fullW;
+            const ny = yNotes + 4 + i * 36;
+            const availW = ny < (logoY + logoSz + 10) ? leftW : fullW;
             ctx.fillText(truncateCanvasText(ctx, n, availW), lx, ny);
           });
         }
 
+        ctx.beginPath();
+        ctx.moveTo(lx, yFoot);
+        ctx.lineTo(ex1 - 40, yFoot);
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = "#303238";
+        ctx.stroke();
+
+        const fyC = yFoot + footerH / 2;
         ctx.save();
         ctx.beginPath();
-        ctx.arc(lx + 13, yFoot + 17, 13, 0, Math.PI * 2);
+        ctx.arc(lx + 18, fyC, 18, 0, Math.PI * 2);
         ctx.clip();
-        ctx.drawImage(swImg, lx, yFoot + 4, 26, 26);
+        ctx.drawImage(swImg, lx, fyC - 18, 36, 36);
         ctx.restore();
 
         ctx.textBaseline = "middle";
-        ctx.font = '700 20px Inter, "Segoe UI", sans-serif';
-        let fx = lx + 36;
+        ctx.font = '700 26px Inter, "Segoe UI", sans-serif';
+        let fx = lx + 48;
         ctx.fillStyle = "#b5bac1";
-        ctx.fillText("Developed by ", fx, yFoot + 17);
+        ctx.fillText("Developed by ", fx, fyC);
         fx += ctx.measureText("Developed by ").width;
         ctx.fillStyle = "#7aa2f7";
-        ctx.fillText("@StatsWire", fx, yFoot + 17);
+        ctx.fillText("@StatsWire", fx, fyC);
         fx += ctx.measureText("@StatsWire").width;
         ctx.fillStyle = "#b5bac1";
-        ctx.fillText(" on X", fx, yFoot + 17);
+        ctx.fillText(" on X", fx, fyC);
         ctx.textBaseline = "alphabetic";
 
-        canvas.style.maxWidth = "860px";
+        const dimEl = document.getElementById("share-dim");
+        if (dimEl) dimEl.textContent = `${W} × ${H} px (${(W / H).toFixed(2)}:1) · X & Discord Retina`;
+        canvas.style.maxWidth = "920px";
         canvas.style.margin = "0 auto";
         SHARE_STORY = story;
         document.getElementById("modal").classList.add("open");

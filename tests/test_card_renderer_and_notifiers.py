@@ -105,6 +105,13 @@ class TestProviderAttributionAndCards(unittest.TestCase):
         assert png is not None
         self.assertTrue(png.startswith(b"\x89PNG\r\n\x1a\n"))
         self.assertGreater(len(png), 10_000)
+        # Verify exact 1200x630 (1.90:1) X & Discord uncropped Retina dimensions from PNG IHDR
+        width = int.from_bytes(png[16:20], "big")
+        height = int.from_bytes(png[20:24], "big")
+        self.assertEqual(width, 1200)
+        self.assertGreaterEqual(height, 630)
+        self.assertLessEqual(width / height, 2.0)
+        self.assertGreaterEqual(width / height, 0.75)
         self.assertEqual(card_filename(story), "statswire-genie-4.png")
 
     def test_send_discord_webhook_attaches_png_card_multipart(self) -> None:

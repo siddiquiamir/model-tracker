@@ -681,11 +681,17 @@ def _headline_for_item(
 
 
 def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
-    """Render an authentic live-drop Discord-tracker @StatsWire PNG alert card."""
+    """Render an authentic live-drop Discord-tracker @StatsWire PNG alert card.
+
+    Sized at 1200x630 (1.90:1) minimum — strictly inside X's 2:1..3:4 uncropped feed
+    window and Discord's 2x Retina embed specification — expanding vertically only when
+    5+ models require extra rows (capped well inside X's uncropped portrait limit).
+    """
     if Image is None or ImageDraw is None or ImageFont is None:
         return None
 
-    W = 960
+    W = 1200
+    MIN_H = 630
     slug = str(item.get("provider_slug") or "opensource").lower().strip()
     default_disp, default_mention = PROVIDER_DISPLAY.get(slug, (str(item.get("provider_name") or "AI").strip(), "@Models"))
     raw_prov = str(item.get("provider_name") or "").strip()
@@ -744,59 +750,66 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
     )
     use_gemini_spark = slug == "google"
 
-    # Fonts
-    f_bot = _load_font(_SANS_BOLD_FONTS, 22)
-    f_app = _load_font(_SANS_BOLD_FONTS, 13)
-    f_time = _load_font(_SANS_REG_FONTS, 17)
-    f_mention = _load_font(_SANS_BOLD_FONTS, 19)
-    f_ping_sub = _load_font(_SANS_REG_FONTS, 19)
-    f_head = _load_font(_SANS_BOLD_FONTS, 38)
-    f_disc_b = _load_font(_SANS_BOLD_FONTS, 18)
-    f_disc_pill = _load_font(_SANS_REG_FONTS, 17)
-    f_model = _load_font(_SANS_BOLD_FONTS, 25 if len(model_ids) <= 4 else 21)
-    f_note = _load_font(_SANS_REG_FONTS, 19)
-    f_foot = _load_font(_SANS_BOLD_FONTS, 20)
-    f_wm = _load_font(_SANS_BOLD_FONTS, 20)
+    # Retina-scaled fonts for 1200x630 (bold & crisp on mobile X feeds & Discord embeds)
+    f_bot = _load_font(_SANS_BOLD_FONTS, 30)
+    f_app = _load_font(_SANS_BOLD_FONTS, 18)
+    f_time = _load_font(_SANS_REG_FONTS, 23)
+    f_mention = _load_font(_SANS_BOLD_FONTS, 25)
+    f_ping_sub = _load_font(_SANS_REG_FONTS, 25)
+    f_head = _load_font(_SANS_BOLD_FONTS, 58)
+    f_disc_b = _load_font(_SANS_BOLD_FONTS, 24)
+    f_disc_pill = _load_font(_SANS_REG_FONTS, 22)
+    if len(model_ids) <= 2:
+        m_size = 42
+    elif len(model_ids) == 3:
+        m_size = 36
+    elif len(model_ids) == 4:
+        m_size = 31
+    else:
+        m_size = 26
+    f_model = _load_font(_SANS_BOLD_FONTS, m_size)
+    f_note = _load_font(_SANS_REG_FONTS, 24)
+    f_foot = _load_font(_SANS_BOLD_FONTS, 26)
+    f_wm = _load_font(_SANS_BOLD_FONTS, 24)
 
-    # Layout geometry (tight, authentic Discord tracker embed proportions)
-    outer_pad_x = 28
-    outer_pad_y = 24
-    avatar_sz = 50
-    embed_x0 = outer_pad_x + avatar_sz + 16
+    # Layout geometry for 1200x630 (1.90:1)
+    outer_pad_x = 40
+    outer_pad_y = 34
+    avatar_sz = 72
+    embed_x0 = outer_pad_x + avatar_sz + 20
     embed_x1 = W - outer_pad_x
-    embed_y0 = outer_pad_y + 68  # right below bot name + @mention line
-    inner_lx = embed_x0 + 30  # after 7px left stripe + 23px pad
-    logo_sz = 128
-    logo_x = embed_x1 - 30 - logo_sz
-    left_col_w = (logo_x - 24) - inner_lx
+    embed_y0 = outer_pad_y + 100  # clean Discord spacing below bot name + @mention row
+    inner_lx = embed_x0 + 40      # after 9px left stripe + 31px pad
+    logo_sz = 200
+    logo_x = embed_x1 - 40 - logo_sz
+    left_col_w = (logo_x - 32) - inner_lx
 
     use_two_cols = len(model_ids) >= 5
     cols = 2 if use_two_cols else 1
     num_rows = max(1, (len(model_ids) + cols - 1) // cols)
-    model_row_h = 36 if use_two_cols else 40
+    model_row_h = 46 if use_two_cols else (62 if len(model_ids) <= 2 else (54 if len(model_ids) == 3 else 46))
 
-    # Measure vertical body inside embed
-    y_cursor = embed_y0 + 26
-    y_head = y_cursor
-    y_cursor += 50  # headline height
-
+    # Measure natural height of main content block inside the embed
     show_disc_row = bool(ts_full or first_source)
-    y_disc = y_cursor
-    if show_disc_row:
-        y_cursor += 42
+    head_h = 68
+    disc_block_h = 58 if show_disc_row else 14
+    models_block_h = num_rows * model_row_h
+    notes_block_h = (16 + len(extra_notes[:3]) * 36) if extra_notes else 0
+    content_h = head_h + disc_block_h + models_block_h + notes_block_h
 
-    y_models = y_cursor + 6
-    y_cursor = y_models + num_rows * model_row_h + 10
-
-    y_notes = y_cursor
-    if extra_notes:
-        y_cursor += 8 + len(extra_notes[:3]) * 30 + 6
-
-    # Ensure enough vertical room for the right-side logo
-    min_embed_bottom = embed_y0 + 28 + logo_sz + 62
-    y_footer = max(y_cursor + 10, min_embed_bottom - 48)
-    embed_y1 = y_footer + 46
+    footer_h = 74
+    min_embed_y1 = MIN_H - outer_pad_y
+    min_body_h = max(content_h + 64, logo_sz + 64)
+    embed_y1 = max(embed_y0 + min_body_h + footer_h, min_embed_y1)
+    y_footer = embed_y1 - footer_h
     H = embed_y1 + outer_pad_y
+
+    # Vertically center content block inside the embed body above the footer
+    body_h = y_footer - embed_y0
+    y_head = embed_y0 + max(32, (body_h - content_h) // 2 - 4)
+    y_disc = y_head + head_h + 8
+    y_models = y_disc + (58 if show_disc_row else 10)
+    y_notes = y_models + models_block_h + 14
 
     # Colors (Authentic Discord dark mode)
     BG_OUTER = (26, 27, 30)       # #1A1B1E Discord chat bg
@@ -811,52 +824,52 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
 
     # 1. Bot Message Header Row
     avatar = _make_sw_square(avatar_sz, circular=True)
-    base.paste(avatar, (outer_pad_x, outer_pad_y + 2), avatar)
+    base.paste(avatar, (outer_pad_x, outer_pad_y + 6), avatar)
 
     hx = embed_x0
-    hy = outer_pad_y + 13
-    hx += _draw_vcenter_text(draw, hx, hy, "Stats Wire Model Tracker", f_bot, (242, 243, 245)) + 10
+    hy = outer_pad_y + 20
+    hx += _draw_vcenter_text(draw, hx, hy, "Stats Wire Model Tracker", f_bot, (242, 243, 245)) + 14
     w_app, _ = _draw_pill(
-        draw, hx, hy - 11, "APP", f_app,
+        draw, hx, hy - 15, "APP", f_app,
         text_fill=(255, 255, 255), bg_fill=DISCORD_BLURPLE,
-        pad_x=7, radius=5, fixed_h=22
+        pad_x=10, radius=6, fixed_h=30
     )
-    hx += w_app + 12
+    hx += w_app + 14
     _draw_vcenter_text(draw, hx, hy, ts_short, f_time, (148, 155, 164))
 
     # Second header line: @Provider mention pill — New <Provider> Model
     mx = embed_x0
-    my = outer_pad_y + 34
+    my = outer_pad_y + 49
     m_bg, m_fg = _mention_colors(accent_rgb)
     w_m, _ = _draw_pill(
         draw, mx, my, mention_text, f_mention,
         text_fill=m_fg, bg_fill=m_bg,
-        pad_x=9, radius=6, fixed_h=28
+        pad_x=12, radius=7, fixed_h=36
     )
-    mx += w_m + 10
-    _draw_vcenter_text(draw, mx, my + 14, f"—  {headline}", f_ping_sub, (219, 222, 225))
+    mx += w_m + 14
+    _draw_vcenter_text(draw, mx, my + 18, f"—  {headline}", f_ping_sub, (219, 222, 225))
 
-    # 2. Main Embed Card with bold 7px left colored stripe
+    # 2. Main Embed Card with bold 9px left colored stripe
     draw.rounded_rectangle(
         [embed_x0, embed_y0, embed_x1, embed_y1],
-        radius=14, fill=BG_EMBED, outline=BD_EMBED, width=1
+        radius=18, fill=BG_EMBED, outline=BD_EMBED, width=2
     )
 
     embed_mask = Image.new("L", (W, H), 0)
     ImageDraw.Draw(embed_mask).rounded_rectangle(
-        [embed_x0, embed_y0, embed_x1, embed_y1], radius=14, fill=255
+        [embed_x0, embed_y0, embed_x1, embed_y1], radius=18, fill=255
     )
     stripe_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ImageDraw.Draw(stripe_layer).rectangle(
-        [embed_x0, embed_y0, embed_x0 + 7, embed_y1], fill=(*accent_rgb, 255)
+        [embed_x0, embed_y0, embed_x0 + 9, embed_y1], fill=(*accent_rgb, 255)
     )
     stripe_layer.putalpha(Image.composite(stripe_layer.split()[3], Image.new("L", (W, H), 0), embed_mask))
     base = Image.alpha_composite(base.convert("RGBA"), stripe_layer).convert("RGB")
     draw = ImageDraw.Draw(base)
 
-    # 3. Floating Authentic Provider Logo on the RIGHT (vertically balanced inside embed!)
+    # 3. Floating Authentic Provider Logo on the RIGHT (vertically centered in embed body)
     logo_img = _make_provider_badge(slug, accent_rgb, size=logo_sz, use_gemini_spark=use_gemini_spark)
-    logo_y = embed_y0 + max(24, ((embed_y1 - embed_y0) - logo_sz) // 2)
+    logo_y = embed_y0 + max(28, (body_h - logo_sz) // 2)
     base.paste(logo_img, (logo_x, logo_y), logo_img)
 
     # 4. Bold Drop Alert Headline
@@ -866,72 +879,72 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
     # 5. Discovered timestamp pill + crisp source badge
     if show_disc_row:
         dx = inner_lx
-        cy_d = y_disc + 15
-        dx += _draw_vcenter_text(draw, dx, cy_d, "Discovered:", f_disc_b, (219, 222, 225)) + 9
+        cy_d = y_disc + 20
+        dx += _draw_vcenter_text(draw, dx, cy_d, "Discovered:", f_disc_b, (219, 222, 225)) + 12
         w_ts, _ = _draw_pill(
             draw, dx, y_disc + 1, ts_full, f_disc_pill,
-            text_fill=(219, 222, 225), bg_fill=BG_PILL, border_fill=(54, 57, 64),
-            pad_x=10, radius=6, fixed_h=28, max_w=270
+            text_fill=(219, 222, 225), bg_fill=BG_PILL, border_fill=(56, 59, 66),
+            pad_x=14, radius=8, fixed_h=38, max_w=340
         )
-        dx += w_ts + 8
+        dx += w_ts + 10
         if first_source:
-            rem_w = (logo_x - 20) - dx
-            if rem_w >= 95:
+            rem_w = (logo_x - 24) - dx
+            if rem_w >= 110:
                 _draw_pill(
                     draw, dx, y_disc + 1, first_source, f_disc_pill,
-                    text_fill=(181, 186, 193), bg_fill=BG_PILL, border_fill=(54, 57, 64),
-                    pad_x=10, radius=6, fixed_h=28, max_w=rem_w
+                    text_fill=(181, 186, 193), bg_fill=BG_PILL, border_fill=(56, 59, 66),
+                    pad_x=14, radius=8, fixed_h=38, max_w=rem_w
                 )
 
     # 6. Raw Model ID Bullet List (the drop signal!)
     if use_two_cols:
-        full_w = (embed_x1 - 28) - inner_lx
-        col_gap = 20
-        # Keep top rows clear of right-side logo if overlapping vertically
+        full_w = (embed_x1 - 40) - inner_lx
+        col_gap = 24
         for idx, mid in enumerate(model_ids):
             col = 1 if idx >= num_rows else 0
             row = idx % num_rows
             py = y_models + row * model_row_h
-            # If row is beside logo, constrain to left_col_w; below logo can use full width
-            row_w = left_col_w if py < (logo_y + logo_sz + 8) else full_w
+            row_w = left_col_w if py < (logo_y + logo_sz + 10) else full_w
             col_w = (row_w - col_gap) // 2
             bx = inner_lx + col * (col_w + col_gap)
             cy_m = py + model_row_h // 2
-            draw.ellipse([bx, cy_m - 4, bx + 8, cy_m + 4], fill=(219, 222, 225))
-            txt_m = _truncate(mid, f_model, max(80, col_w - 20), draw)
-            _draw_vcenter_text(draw, bx + 18, cy_m, txt_m, f_model, LINK_BLUE if idx == 0 else (235, 237, 240))
+            draw.ellipse([bx, cy_m - 5, bx + 10, cy_m + 5], fill=(219, 222, 225))
+            txt_m = _truncate(mid, f_model, max(100, col_w - 26), draw)
+            _draw_vcenter_text(draw, bx + 22, cy_m, txt_m, f_model, LINK_BLUE if idx == 0 else (235, 237, 240))
     else:
+        dot_r = 7 if m_size >= 38 else 6
         for idx, mid in enumerate(model_ids):
             py = y_models + idx * model_row_h
             cy_m = py + model_row_h // 2
-            avail_w = left_col_w if py < (logo_y + logo_sz + 8) else ((embed_x1 - 28) - inner_lx)
-            draw.ellipse([inner_lx, cy_m - 4, inner_lx + 8, cy_m + 4], fill=(219, 222, 225))
-            txt_m = _truncate(mid, f_model, max(100, avail_w - 22), draw)
-            _draw_vcenter_text(draw, inner_lx + 20, cy_m, txt_m, f_model, LINK_BLUE)
+            avail_w = left_col_w if py < (logo_y + logo_sz + 10) else ((embed_x1 - 40) - inner_lx)
+            draw.ellipse([inner_lx, cy_m - dot_r, inner_lx + dot_r * 2, cy_m + dot_r], fill=(219, 222, 225))
+            txt_m = _truncate(mid, f_model, max(120, avail_w - (dot_r * 2 + 18)), draw)
+            _draw_vcenter_text(draw, inner_lx + dot_r * 2 + 16, cy_m, txt_m, f_model, LINK_BLUE)
 
     # 7. Optional terse spec/metadata notes (e.g., Pricing, UUID, Context)
     if extra_notes:
         ny = y_notes + 4
         for note in extra_notes[:3]:
-            avail_w = left_col_w if ny < (logo_y + logo_sz + 8) else ((embed_x1 - 28) - inner_lx)
+            avail_w = left_col_w if ny < (logo_y + logo_sz + 10) else ((embed_x1 - 40) - inner_lx)
             draw.text((inner_lx, ny), _truncate(note, f_note, avail_w, draw), font=f_note, fill=(181, 186, 193))
-            ny += 30
+            ny += 36
 
-    # 8. Compact Authentic Bot Footer
-    sw = _make_sw_square(26, circular=True)
-    base.paste(sw, (inner_lx, y_footer + 4), sw)
-    fx = inner_lx + 36
-    fy_c = y_footer + 17
+    # 8. Compact Authentic Bot Footer with subtle top hairline
+    draw.line([(inner_lx, y_footer), (embed_x1 - 40, y_footer)], fill=(48, 50, 56), width=1)
+    sw = _make_sw_square(36, circular=True)
+    fy_c = y_footer + footer_h // 2
+    base.paste(sw, (inner_lx, fy_c - 18), sw)
+    fx = inner_lx + 48
     fx += _draw_vcenter_text(draw, fx, fy_c, "Developed by ", f_foot, (181, 186, 193))
     fx += _draw_vcenter_text(draw, fx, fy_c, "@StatsWire", f_foot, LINK_BLUE)
     _draw_vcenter_text(draw, fx, fy_c, " on X", f_foot, (181, 186, 193))
 
     # Subtle diagonal @StatsWire watermark clipped to embed card
     wm_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    for wy in range(embed_y0 - 20, embed_y1 + 40, 160):
-        for wx in range(embed_x0 - 30, embed_x1 + 60, 290):
-            stamp = Image.new("RGBA", (200, 60), (0, 0, 0, 0))
-            ImageDraw.Draw(stamp).text((10, 14), "@StatsWire", font=f_wm, fill=(255, 255, 255, 8))
+    for wy in range(embed_y0 - 20, embed_y1 + 50, 190):
+        for wx in range(embed_x0 - 30, embed_x1 + 80, 340):
+            stamp = Image.new("RGBA", (240, 72), (0, 0, 0, 0))
+            ImageDraw.Draw(stamp).text((12, 16), "@StatsWire", font=f_wm, fill=(255, 255, 255, 8))
             rot = stamp.rotate(20, resample=Image.Resampling.BICUBIC, expand=True)
             wm_layer.alpha_composite(rot, (wx, wy))
     wm_layer.putalpha(Image.composite(wm_layer.split()[3], Image.new("L", (W, H), 0), embed_mask))
@@ -962,11 +975,12 @@ def render_release_card_png(
     gem_chips: Optional[List[str]] = None,
     timestamp_iso: str = "",
 ) -> Optional[bytes]:
-    """Render an authentic live-drop Discord-tracker @StatsWire Release Card PNG."""
+    """Render a 1200x630 live-drop Discord-tracker @StatsWire Release Card PNG."""
     if Image is None or ImageDraw is None or ImageFont is None:
         return None
 
-    W = 960
+    W = 1200
+    MIN_H = 630
     slug = (provider_slug or "google").lower().strip()
     accent_rgb = PROVIDER_PALETTE.get(slug, ((96, 165, 250), "AI"))[0]
     _, mention_text = PROVIDER_DISPLAY.get(slug, (org_label or "AI", f"@{org_label or 'Release'}"))
@@ -976,41 +990,48 @@ def render_release_card_png(
     shown_highlights = [h.strip() for h in (highlights or []) if h and h.strip()][:4]
     chips = [c.strip() for c in (gem_chips or []) if c and c.strip()][:5]
 
-    f_bot = _load_font(_SANS_BOLD_FONTS, 22)
-    f_app = _load_font(_SANS_BOLD_FONTS, 13)
-    f_time = _load_font(_SANS_REG_FONTS, 17)
-    f_mention = _load_font(_SANS_BOLD_FONTS, 19)
-    f_ping_sub = _load_font(_SANS_REG_FONTS, 19)
-    f_head = _load_font(_SANS_BOLD_FONTS, 36)
-    f_disc_b = _load_font(_SANS_BOLD_FONTS, 17)
-    f_disc_pill = _load_font(_SANS_REG_FONTS, 16)
-    f_bullet = _load_font(_SANS_REG_FONTS, 20)
-    f_chip = _load_font(_MONO_BOLD_FONTS, 15)
-    f_foot = _load_font(_SANS_BOLD_FONTS, 19)
-    f_wm = _load_font(_SANS_BOLD_FONTS, 20)
+    f_bot = _load_font(_SANS_BOLD_FONTS, 30)
+    f_app = _load_font(_SANS_BOLD_FONTS, 18)
+    f_time = _load_font(_SANS_REG_FONTS, 23)
+    f_mention = _load_font(_SANS_BOLD_FONTS, 25)
+    f_ping_sub = _load_font(_SANS_REG_FONTS, 25)
+    f_head = _load_font(_SANS_BOLD_FONTS, 48)
+    f_disc_b = _load_font(_SANS_BOLD_FONTS, 23)
+    f_disc_pill = _load_font(_SANS_REG_FONTS, 21)
+    f_bullet = _load_font(_SANS_REG_FONTS, 25)
+    f_chip = _load_font(_MONO_BOLD_FONTS, 19)
+    f_foot = _load_font(_SANS_BOLD_FONTS, 26)
+    f_wm = _load_font(_SANS_BOLD_FONTS, 24)
 
-    outer_pad_x = 28
-    outer_pad_y = 24
-    avatar_sz = 50
-    embed_x0 = outer_pad_x + avatar_sz + 16
+    outer_pad_x = 40
+    outer_pad_y = 34
+    avatar_sz = 72
+    embed_x0 = outer_pad_x + avatar_sz + 20
     embed_x1 = W - outer_pad_x
-    embed_y0 = outer_pad_y + 68
-    inner_lx = embed_x0 + 30
-    logo_sz = 112
-    logo_x = embed_x1 - 28 - logo_sz
-    left_col_w = (logo_x - 22) - inner_lx
-    full_inner_w = (embed_x1 - 28) - inner_lx
+    embed_y0 = outer_pad_y + 100
+    inner_lx = embed_x0 + 40
+    logo_sz = 160
+    logo_x = embed_x1 - 38 - logo_sz
+    left_col_w = (logo_x - 28) - inner_lx
+    full_inner_w = (embed_x1 - 40) - inner_lx
 
-    y_head = embed_y0 + 24
-    y_disc = y_head + 48
-    y_bullets = y_disc + 46
-    bullet_step = 38
-    y_after_bullets = y_bullets + max(1, len(shown_highlights)) * bullet_step + 8
-    y_chips = y_after_bullets + (6 if chips else 0)
-    y_footer = (y_chips + 42 if chips else y_after_bullets + 8)
-    y_footer = max(y_footer, embed_y0 + 24 + logo_sz + 24)
-    embed_y1 = y_footer + 46
+    head_h = 58
+    disc_h = 54
+    bullet_step = 48
+    bullets_h = max(1, len(shown_highlights)) * bullet_step + 12
+    chips_h = 54 if chips else 0
+    content_h = head_h + disc_h + bullets_h + chips_h
+    footer_h = 74
+    min_embed_y1 = MIN_H - outer_pad_y
+    embed_y1 = max(embed_y0 + max(content_h + 56, logo_sz + 56) + footer_h, min_embed_y1)
+    y_footer = embed_y1 - footer_h
     H = embed_y1 + outer_pad_y
+
+    body_h = y_footer - embed_y0
+    y_head = embed_y0 + max(28, (body_h - content_h) // 2 - 2)
+    y_disc = y_head + head_h + 6
+    y_bullets = y_disc + disc_h
+    y_chips = y_bullets + bullets_h + 2
 
     BG_OUTER = (26, 27, 30)
     BG_EMBED = (35, 36, 40)
@@ -1023,74 +1044,75 @@ def render_release_card_png(
     draw = ImageDraw.Draw(base)
 
     avatar = _make_sw_square(avatar_sz, circular=True)
-    base.paste(avatar, (outer_pad_x, outer_pad_y + 2), avatar)
+    base.paste(avatar, (outer_pad_x, outer_pad_y + 6), avatar)
 
     hx = embed_x0
-    hy = outer_pad_y + 13
-    hx += _draw_vcenter_text(draw, hx, hy, "Stats Wire Model Tracker", f_bot, (242, 243, 245)) + 10
-    w_app, _ = _draw_pill(draw, hx, hy - 11, "APP", f_app, text_fill=(255, 255, 255), bg_fill=DISCORD_BLURPLE, pad_x=7, radius=5, fixed_h=22)
-    hx += w_app + 12
+    hy = outer_pad_y + 20
+    hx += _draw_vcenter_text(draw, hx, hy, "Stats Wire Model Tracker", f_bot, (242, 243, 245)) + 14
+    w_app, _ = _draw_pill(draw, hx, hy - 15, "APP", f_app, text_fill=(255, 255, 255), bg_fill=DISCORD_BLURPLE, pad_x=10, radius=6, fixed_h=30)
+    hx += w_app + 14
     _draw_vcenter_text(draw, hx, hy, ts_short, f_time, (148, 155, 164))
 
     mx = embed_x0
-    my = outer_pad_y + 34
+    my = outer_pad_y + 49
     m_bg, m_fg = _mention_colors(accent_rgb)
-    w_m, _ = _draw_pill(draw, mx, my, mention_text, f_mention, text_fill=m_fg, bg_fill=m_bg, pad_x=9, radius=6, fixed_h=28)
-    mx += w_m + 10
-    _draw_vcenter_text(draw, mx, my + 14, f"—  {display_name} {version}".strip(), f_ping_sub, (219, 222, 225))
+    w_m, _ = _draw_pill(draw, mx, my, mention_text, f_mention, text_fill=m_fg, bg_fill=m_bg, pad_x=12, radius=7, fixed_h=36)
+    mx += w_m + 14
+    _draw_vcenter_text(draw, mx, my + 18, f"—  {display_name} {version}".strip(), f_ping_sub, (219, 222, 225))
 
-    draw.rounded_rectangle([embed_x0, embed_y0, embed_x1, embed_y1], radius=14, fill=BG_EMBED, outline=BD_EMBED, width=1)
+    draw.rounded_rectangle([embed_x0, embed_y0, embed_x1, embed_y1], radius=18, fill=BG_EMBED, outline=BD_EMBED, width=2)
     embed_mask = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(embed_mask).rounded_rectangle([embed_x0, embed_y0, embed_x1, embed_y1], radius=14, fill=255)
+    ImageDraw.Draw(embed_mask).rounded_rectangle([embed_x0, embed_y0, embed_x1, embed_y1], radius=18, fill=255)
     stripe_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(stripe_layer).rectangle([embed_x0, embed_y0, embed_x0 + 7, embed_y1], fill=(*accent_rgb, 255))
+    ImageDraw.Draw(stripe_layer).rectangle([embed_x0, embed_y0, embed_x0 + 9, embed_y1], fill=(*accent_rgb, 255))
     stripe_layer.putalpha(Image.composite(stripe_layer.split()[3], Image.new("L", (W, H), 0), embed_mask))
     base = Image.alpha_composite(base.convert("RGBA"), stripe_layer).convert("RGB")
     draw = ImageDraw.Draw(base)
 
-    logo_img = _make_provider_badge(slug, accent_rgb, size=logo_sz)
-    base.paste(logo_img, (logo_x, embed_y0 + 22), logo_img)
+    logo_img = _make_provider_badge(slug, accent_rgb, size=logo_sz, use_gemini_spark=(slug == "google"))
+    base.paste(logo_img, (logo_x, embed_y0 + 30), logo_img)
 
     full_title = f"{display_name} {version}".strip()
     draw.text((inner_lx, y_head), _truncate(full_title, f_head, left_col_w, draw), font=f_head, fill=(255, 255, 255))
 
     dx = inner_lx
-    cy_d = y_disc + 14
-    dx += _draw_vcenter_text(draw, dx, cy_d, "Discovered:", f_disc_b, (219, 222, 225)) + 8
-    w_ts, _ = _draw_pill(draw, dx, y_disc, ts_full, f_disc_pill, text_fill=(219, 222, 225), bg_fill=BG_PILL, border_fill=(54, 57, 64), pad_x=10, radius=6, fixed_h=28)
-    dx += w_ts + 8
+    cy_d = y_disc + 19
+    dx += _draw_vcenter_text(draw, dx, cy_d, "Discovered:", f_disc_b, (219, 222, 225)) + 12
+    w_ts, _ = _draw_pill(draw, dx, y_disc, ts_full, f_disc_pill, text_fill=(219, 222, 225), bg_fill=BG_PILL, border_fill=(56, 59, 66), pad_x=13, radius=8, fixed_h=36)
+    dx += w_ts + 10
     if item_count > 0:
-        _draw_pill(draw, dx, y_disc, f"{item_count} changes", f_disc_pill, text_fill=accent_rgb, bg_fill=BG_PILL, border_fill=(54, 57, 64), pad_x=10, radius=6, fixed_h=28)
+        _draw_pill(draw, dx, y_disc, f"{item_count} changes", f_disc_pill, text_fill=accent_rgb, bg_fill=BG_PILL, border_fill=(56, 59, 66), pad_x=13, radius=8, fixed_h=36)
 
     for idx, line_txt in enumerate(shown_highlights):
         py = y_bullets + idx * bullet_step
-        cy_row = py + 16
-        avail_w = left_col_w if py < (embed_y0 + 22 + logo_sz + 6) else full_inner_w
-        draw.ellipse([inner_lx, cy_row - 4, inner_lx + 8, cy_row + 4], fill=accent_rgb if idx == 0 else (181, 186, 193))
-        _draw_vcenter_text(draw, inner_lx + 20, cy_row, _truncate(line_txt, f_bullet, max(120, avail_w - 22), draw), f_bullet, (242, 243, 245) if idx == 0 else (210, 214, 220))
+        cy_row = py + 20
+        avail_w = left_col_w if py < (embed_y0 + 30 + logo_sz + 8) else full_inner_w
+        draw.ellipse([inner_lx, cy_row - 5, inner_lx + 10, cy_row + 5], fill=accent_rgb if idx == 0 else (181, 186, 193))
+        _draw_vcenter_text(draw, inner_lx + 24, cy_row, _truncate(line_txt, f_bullet, max(140, avail_w - 26), draw), f_bullet, (242, 243, 245) if idx == 0 else (210, 214, 220))
 
     if chips:
         cx = inner_lx
         for chip in chips:
-            max_rem = (embed_x1 - 28) - cx
-            if max_rem < 95:
+            max_rem = (embed_x1 - 40) - cx
+            if max_rem < 110:
                 break
-            w_c, _ = _draw_pill(draw, cx, y_chips, chip, f_chip, text_fill=LINK_BLUE, bg_fill=BG_PILL, border_fill=(54, 57, 64), pad_x=10, radius=7, fixed_h=30, max_w=min(240, max_rem))
-            cx += w_c + 8
+            w_c, _ = _draw_pill(draw, cx, y_chips, chip, f_chip, text_fill=LINK_BLUE, bg_fill=BG_PILL, border_fill=(56, 59, 66), pad_x=12, radius=8, fixed_h=36, max_w=min(280, max_rem))
+            cx += w_c + 10
 
-    sw = _make_sw_square(26, circular=True)
-    base.paste(sw, (inner_lx, y_footer + 4), sw)
-    fx = inner_lx + 36
-    fy_c = y_footer + 17
+    draw.line([(inner_lx, y_footer), (embed_x1 - 40, y_footer)], fill=(48, 50, 56), width=1)
+    sw = _make_sw_square(36, circular=True)
+    fy_c = y_footer + footer_h // 2
+    base.paste(sw, (inner_lx, fy_c - 18), sw)
+    fx = inner_lx + 48
     fx += _draw_vcenter_text(draw, fx, fy_c, "Developed by ", f_foot, (181, 186, 193))
     fx += _draw_vcenter_text(draw, fx, fy_c, "@StatsWire", f_foot, LINK_BLUE)
     _draw_vcenter_text(draw, fx, fy_c, " · Full .md attached", f_foot, (181, 186, 193))
 
     wm_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    for wy in range(embed_y0 - 20, embed_y1 + 40, 160):
-        for wx in range(embed_x0 - 30, embed_x1 + 60, 290):
-            stamp = Image.new("RGBA", (200, 60), (0, 0, 0, 0))
-            ImageDraw.Draw(stamp).text((10, 14), "@StatsWire", font=f_wm, fill=(255, 255, 255, 8))
+    for wy in range(embed_y0 - 20, embed_y1 + 50, 190):
+        for wx in range(embed_x0 - 30, embed_x1 + 80, 340):
+            stamp = Image.new("RGBA", (240, 72), (0, 0, 0, 0))
+            ImageDraw.Draw(stamp).text((12, 16), "@StatsWire", font=f_wm, fill=(255, 255, 255, 8))
             rot = stamp.rotate(20, resample=Image.Resampling.BICUBIC, expand=True)
             wm_layer.alpha_composite(rot, (wx, wy))
     wm_layer.putalpha(Image.composite(wm_layer.split()[3], Image.new("L", (W, H), 0), embed_mask))
