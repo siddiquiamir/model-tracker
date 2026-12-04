@@ -410,6 +410,50 @@ class TestProviderAttributionAndCards(unittest.TestCase):
             found = list(intel_mod.archive_members(buf.getvalue(), "desktop.zip", download_limit=10_000_000, expanded_limit=10_000_000))
         self.assertEqual([name for name, _ in found], ["resources/app/models.json"])
 
+    def test_reseller_and_quantizer_prefixes_do_not_clobber_minimax_or_qwen(self) -> None:
+        cards = [
+            {
+                "id": "intel-concentrate-minimax",
+                "scanner": "models-dev-api",
+                "intelligence": True,
+                "family": "minimax-m4",
+                "title": "minimax-m4",
+                "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+                "provider_slug": "unknown",
+                "provider_name": "Unattributed",
+                "models": [{"id": "concentrate/minimax-m4", "name": "concentrate/minimax-m4"}],
+                "links": [],
+                "detected_at": "2026-12-04T08:30:00+00:00",
+            },
+            {
+                "id": "lmarena-minimax-m4",
+                "scanner": "lmarena",
+                "title": "minimax-m4",
+                "header": "LMARENA · LIVE",
+                "provider_slug": "unknown",
+                "provider_name": "Unknown",
+                "models": [{"id": "minimax-m4", "name": "MiniMax-M4"}],
+                "links": [],
+                "detected_at": "2026-12-04T08:32:00+00:00",
+            },
+            {
+                "id": "hf-nvidia-minimax-h3",
+                "scanner": "huggingface",
+                "title": "MiniMax-H3-FP8",
+                "header": "HUGGING FACE · NVIDIA",
+                "provider_slug": "nvidia",
+                "provider_name": "NVIDIA",
+                "models": [{"id": "nvidia/MiniMax-H3-FP8", "name": "MiniMax-H3-FP8"}],
+                "links": [],
+                "detected_at": "2026-12-04T08:35:00+00:00",
+            },
+        ]
+        stories = {s["id"]: s for s in build_stories(cards, pricing_catalog=PricingCatalog({}))}
+        self.assertEqual(stories["story-minimax-m-4"]["provider_slug"], "minimax")
+        self.assertEqual(stories["story-minimax-m-4"]["provider_name"], "MiniMax")
+        self.assertEqual(stories["story-minimax-h-3"]["provider_slug"], "minimax")
+        self.assertEqual(stories["story-minimax-h-3"]["provider_name"], "MiniMax")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -44,7 +44,27 @@ MODEL_FIELD = re.compile(r'''(?<![a-zA-Z0-9_])["']?(model_id|modelId|model_name|
 PROVIDERS = {
     "google": "Google", "anthropic": "Anthropic", "openai": "OpenAI",
     "cognition": "Cognition", "xai": "xAI", "deepseek": "DeepSeek",
-    "mistral": "Mistral", "meta": "Meta",
+    "mistral": "Mistral", "meta": "Meta", "minimax": "MiniMax",
+    "qwen": "Qwen", "zai": "Z.ai", "kimi": "Moonshot",
+    "nvidia": "NVIDIA", "microsoft": "Microsoft", "amazon": "Amazon",
+    "cohere": "Cohere", "perplexity": "Perplexity",
+}
+PROVIDER_ALIASES = {
+    "minimax-cn": "minimax",
+    "minimaxai": "minimax",
+    "alibaba": "qwen",
+    "alibaba-cn": "qwen",
+    "dashscope": "qwen",
+    "zhipu": "zai",
+    "zhipuai": "zai",
+    "zai-org": "zai",
+    "moonshot": "kimi",
+    "moonshotai": "kimi",
+    "meta-llama": "meta",
+    "mistralai": "mistral",
+    "deepseek-ai": "deepseek",
+    "xai-org": "xai",
+    "coherelabs": "cohere",
 }
 AGGREGATOR_SOURCES = {"litellm-intelligence", "models-dev-api", "models-dev-git"}
 COMMUNITY_TUNE_RE = re.compile(r"(?:uncensored|abliterat|heretic|roleplay|nsfw|venice-edition)", re.I)
@@ -859,7 +879,8 @@ class LiteLlmRegistryScanner(ModelRegistryScanner):
         for identifier, metadata in data.items():
             if identifier == "sample_spec" or not _valid(identifier) or not isinstance(metadata, dict):
                 continue
-            provider = str(metadata.get("provider", "")).lower()
+            raw_provider = str(metadata.get("provider", "")).lower()
+            provider = PROVIDER_ALIASES.get(raw_provider, raw_provider)
             records[identifier] = {"id": identifier, "family": family(identifier), "file_path": LITELLM_PATH, "excerpt": json.dumps({identifier: metadata})[:1200], "metadata": metadata, "provider": provider if provider in PROVIDERS else "unknown", "provider_evidence": "Explicit provider field" if provider in PROVIDERS else "Integration route is not lab ownership", "file_sha256": file_sha256, "method": "structured registry"}
         if not records:
             raise ValueError("No LiteLLM identifiers extracted")
@@ -869,6 +890,7 @@ class LiteLlmRegistryScanner(ModelRegistryScanner):
 def catalog_record(identifier: str, metadata: Dict[str, Any], path: str, file_sha256: str, canonical: str = "") -> Dict[str, Any]:
     canonical = canonical or str(metadata.get("canonical_model_id") or metadata.get("base_model") or "")
     origin = canonical.split("/", 1)[0].lower() if "/" in canonical else ""
+    origin = PROVIDER_ALIASES.get(origin, origin)
     provider = origin if origin in PROVIDERS else "unknown"
     return {
         "id": identifier, "family": family(identifier), "file_path": path,

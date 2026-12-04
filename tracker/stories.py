@@ -16,7 +16,7 @@ RELEASE_SCANNERS: Set[str] = {"openrouter", "huggingface", "gateway-radar", "pro
 UNVERIFIED_SCANNERS: Set[str] = {"github-code-leak"}
 OPEN_WEIGHT_SCANNERS: Set[str] = {"huggingface", "engine-pr-leak"}
 EXCLUDED_SCANNERS: Set[str] = {"cert-transparency", "cert-transparency-snapshot"}
-GENERIC_PROVIDERS: Set[str] = {"modelsdev", "openrouter", "opensource", ""}
+GENERIC_PROVIDERS: Set[str] = {"modelsdev", "openrouter", "opensource", "unknown", ""}
 STORY_WINDOW = timedelta(days=21)
 
 PROVIDER_NAMES: Dict[str, str] = {
@@ -103,7 +103,15 @@ _BARE_FAMILY_KEYS: Set[str] = {
     "gpt", "gemini", "claude", "grok", "llama", "mistral", "deepseek",
     "qwen", "kimi", "minimax", "glm", "nova", "imagen", "veo", "lyria", "genie", "gemma",
 }
-_HOST_ONLY_PROVIDERS: Set[str] = {"azure", "amazon", "openrouter", "modelsdev", "opensource", ""}
+_HOST_ONLY_PROVIDERS: Set[str] = {"azure", "amazon", "openrouter", "modelsdev", "opensource", "unknown", ""}
+_ROUTER_PREFIXES: Set[str] = {
+    "concentrate", "cloudflare-ai-gateway", "vercel", "vercel-ai-gateway", "openrouter",
+    "together", "togetherai", "deepinfra", "fireworks", "fireworks-ai", "groq", "chutes",
+    "novita", "nebius", "cerebras", "siliconflow", "baseten", "parasail", "friendli",
+    "hyperbolic", "featherless", "helicone", "github-models", "litellm", "modelsdev",
+    "opencode", "zen", "inference", "synthetic", "wandb", "huggingface", "hf",
+    "kilo", "nano-gpt", "ollama-cloud", "requesty", "portkey", "aihubmix", "302ai",
+}
 
 
 def story_key(raw: str) -> str:
@@ -328,18 +336,23 @@ def _make_story(
             provider_name = " ".join(_WORD_FIX.get(w.capitalize(), w.capitalize()) for w in org.split())
     if not provider_name:
         org_ids = [str(m.get("id", "")).split("/")[0].lower() for m in models if "/" in str(m.get("id", ""))]
-        org = org_ids[0] if org_ids else ""
+        creator_map = {
+            "mistralai": "mistral", "moonshotai": "kimi", "deepseek-ai": "deepseek", "meta-llama": "meta",
+            "zai-org": "zai", "minimaxai": "minimax", "minimax-cn": "minimax", "qwen": "qwen",
+            "alibaba": "qwen", "alibaba-cn": "qwen", "google": "google", "openai": "openai",
+            "nvidia": "nvidia", "microsoft": "microsoft", "xai-org": "xai", "coherelabs": "cohere",
+            "perplexity-ai": "perplexity",
+        }
+        non_router_orgs = [o for o in org_ids if o and o not in _ROUTER_PREFIXES]
+        org = non_router_orgs[0] if non_router_orgs else ""
         if org in LITELLM_PREFIX_PROVIDERS:
             provider_slug, provider_name = LITELLM_PREFIX_PROVIDERS[org]
         else:
-            slug = {"mistralai": "mistral", "moonshotai": "kimi", "deepseek-ai": "deepseek", "meta-llama": "meta",
-                    "zai-org": "zai", "minimaxai": "minimax", "qwen": "qwen", "google": "google", "openai": "openai",
-                    "nvidia": "nvidia", "microsoft": "microsoft", "xai-org": "xai", "coherelabs": "cohere",
-                    "perplexity-ai": "perplexity"}.get(org, "")
+            slug = creator_map.get(org, "")
             if slug:
                 provider_slug, provider_name = slug, PROVIDER_NAMES.get(slug, org)
             elif org:
-                provider_name = ORG_NAMES.get(org, org)
+                provider_name = ORG_NAMES.get(org, org.capitalize() if org.islower() else org)
         if not provider_name and models:
             m0 = str(models[0].get("id") or "").lower()
             m_dot = re.match(r"^(?:us-gov|us|eu|global|apac|jp|au)\.([a-z0-9-]+)\.", m0)
@@ -530,13 +543,24 @@ def _make_story(
         story_accent = "#6366f1"
     elif len(specific_slugs) == 1 and not is_litellm_registry_group and not intelligence_only:
         only_p = specific_inferred[0]
-        # Prefer the actual model creator (e.g. Anthropic for claude-mythos) over cloud host resellers (e.g. Azure)
-        if provider_slug in _HOST_ONLY_PROVIDERS or not provider_name:
+        # Prefer the actual model creator (e.g. MiniMax for concentrate/minimax-m4 or nvidia/MiniMax-H3-FP8) over resellers/quantizers
+        is_third_party_quant = provider_slug == "nvidia" and only_p["slug"] != "nvidia" and bool(scanners & OPEN_WEIGHT_SCANNERS)
+        if provider_slug in _HOST_ONLY_PROVIDERS or not provider_name or is_third_party_quant:
             provider_slug = only_p["slug"]
             provider_name = PROVIDER_NAMES.get(provider_slug, only_p["name"].title())
         story_accent = only_p.get("color") or lab.get("accent_color", "#38bdf8")
     else:
         story_accent = lab.get("accent_color", "#38bdf8")
+
+    if not provider_name and not intelligence_only:
+        if "openrouter" in scanners or provider_slug == "openrouter":
+            provider_slug = "openrouter"
+            provider_name = "OpenRouter"
+        elif scanners & OPEN_WEIGHT_SCANNERS or provider_slug == "opensource":
+            provider_slug = "opensource"
+            provider_name = "Open-Weight"
+        else:
+            provider_name = PROVIDER_NAMES.get(provider_slug, "AI")
 
     # Don't let routine registry-update / LiteLLM-intelligence cards re-bump an older LEAK story's updated_at
     non_reg_cards = [c for c in cards if not c.get("registry_update") and c.get("scanner") != "litellm-intelligence"]
