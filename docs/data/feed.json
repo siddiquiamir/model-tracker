@@ -1,18 +1,127 @@
 {
-  "generated_at": "2026-12-04T17:19:42.269321+00:00",
-  "scan_completed_at": "2026-12-04T17:21:34.984744+00:00",
+  "generated_at": "2026-12-04T17:25:46.047053+00:00",
+  "scan_completed_at": "2026-12-04T17:27:46.593653+00:00",
   "github_user": "siddiquiamir",
   "stats": {
-    "stories": 382,
-    "leaks": 27,
+    "stories": 384,
+    "leaks": 28,
     "releases": 121,
-    "stories_24h": 58,
-    "sources_ok": 15,
-    "total_cards": 909,
-    "new_in_this_scan": 1,
+    "stories_24h": 60,
+    "sources_ok": 17,
+    "total_cards": 912,
+    "new_in_this_scan": 3,
     "scan_mode": "full"
   },
   "stories": [
+    {
+      "id": "story-qwen-4moeforconditionalgeneration",
+      "group": "qwen-4moeforconditionalgeneration",
+      "kind": "leak",
+      "open_weights": false,
+      "title": "Qwen4MoeForConditionalGeneration",
+      "provider_slug": "qwen",
+      "provider_name": "Qwen",
+      "accent_color": "#3b82f6",
+      "detected_at": "2026-12-04T17:27:30.238525+00:00",
+      "updated_at": "2026-12-04T17:27:30.238525+00:00",
+      "first_source": "vLLM registry",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "Qwen4MoeForConditionalGeneration",
+          "name": "Qwen4MoeForConditionalGeneration"
+        }
+      ],
+      "sources": [
+        {
+          "label": "vLLM registry",
+          "scanner": "vllm-registry",
+          "detected_at": "2026-12-04T17:27:30.238525+00:00",
+          "title": "New Engine Architecture: Qwen4MoeForConditionalGeneration",
+          "url": "https://raw.githubusercontent.com/vllm-project/vllm/main/vllm/model_executor/models/registry.py",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        }
+      ],
+      "source_count": 1,
+      "backfill": false,
+      "header": "LEAK · QWEN",
+      "card_ids": [
+        "vllm-arch-bdf744863c"
+      ],
+      "event_label": "",
+      "intelligence_only": false,
+      "candidate_only": false,
+      "registry_evidence": [],
+      "x_post_text": "🟠 LEAK: Qwen4MoeForConditionalGeneration by Qwen\n\nFirst detected 04 Dec 17:27 UTC in vLLM registry\n\nvia @StatsWire",
+      "discord_alerted_at": "2026-12-04T17:27:46.590167+00:00"
+    },
+    {
+      "id": "story-glm-5p-3-flash-us",
+      "group": "glm-5p-3-flash-us",
+      "kind": "registry",
+      "open_weights": false,
+      "title": "GLM 5P 3 Flash Us",
+      "provider_slug": "zai",
+      "provider_name": "Z.ai",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-12-04T17:26:53.938443+00:00",
+      "updated_at": "2026-12-04T17:26:53.938443+00:00",
+      "first_source": "Registry Update",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "glm-5p3-flash-us",
+          "name": "fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-us"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Registry Update",
+          "scanner": "models-dev-git",
+          "detected_at": "2026-12-04T17:26:53.938443+00:00",
+          "title": "glm-5p3-flash-us",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/8de2dbd58e912d870a8fcc89a7dde179f47c5b4a",
+          "backfill": false,
+          "build": "8de2dbd58e912d870a8fcc89a7dde179f47c5b4a",
+          "evidence_path": "data/intelligence/evidence/models-dev-git/3886b389480c99c6bdccf6b9dba4fc5b6c16af3cab5738ac342e311f8310984e.json.gz"
+        }
+      ],
+      "source_count": 1,
+      "backfill": false,
+      "header": "REGISTRY UPDATE · Z.AI",
+      "card_ids": [
+        "intel-30e3007eecbdd75c7048"
+      ],
+      "event_label": "Registry update",
+      "intelligence_only": true,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-us",
+          "family": "glm-5p3-flash-us",
+          "file_path": "providers/fireworks-ai/models/accounts/fireworks/routers/glm-5p3-flash-us.toml",
+          "file_sha256": "2df36a7e568a40d8a65d6427063127ea481687c6f4c05ab21819efcaa725091b",
+          "excerpt": "{\"fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-us\": {\"schema\": 2, \"base_model\": \"zhipuai/glm-5.3-flash\", \"name\": \"GLM 5.3 Flash (US)\", \"modalities\": {\"input\": [\"text\", \"image/jpeg\", \"image/png\"], \"output\": [\"text\"]}, \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"high\", \"max\"]}, \"structured_output\": true, \"system_updates\": true, \"cache\": {\"implicit\": true}}, \"limit\": {\"context\": 1048573}, \"api\": {\"chat-completions\": {\"base_url\": \"https://us.api.fireworks.ai/inference/v1\", \"compatibility\": {\"reasoning_field\": \"reasoning_content\"}}, \"responses\": {\"base_url\": \"https://us.api.fireworks.ai/inference/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}, \"messages\": {\"base_url\": \"https://us.api.fireworks.ai/inference/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.225, \"cache\": {\"read\": 0.045}}, \"output\": {\"price\": 0.75}}, \"multipliers\": [{\"when\": {\"service_tier\": {\"equals\": \"priority\"}}, \"factor\": 1.25}]}, \"experimental\": {\"modes\": {\"priority\": {\"body\": {\"service_tier\": \"priority\"}}}}}}",
+          "canonical_id": "zhipuai/glm-5.3-flash",
+          "provider": "zai",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/8de2dbd58e912d870a8fcc89a7dde179f47c5b4a/providers/fireworks-ai/models/accounts/fireworks/routers/glm-5p3-flash-us.toml",
+          "build": "8de2dbd58e912d870a8fcc89a7dde179f47c5b4a",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/8de2dbd58e912d870a8fcc89a7dde179f47c5b4a",
+          "first_seen": "2026-12-04T17:18:03+00:00"
+        }
+      ],
+      "x_post_text": "Registry Update 8de2dbd58e91: glm-5p3-flash-us\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/8de2dbd58e912d870a8fcc89a7dde179f47c5b4a"
+    },
     {
       "id": "story-gemma-4forslotdecision",
       "group": "gemma-4forslotdecision",
@@ -4059,7 +4168,8 @@
         "intel-8e4c459bf4672a17ed45",
         "intel-49da914472a534bbce46",
         "intel-43861a042723fb638c73",
-        "intel-9ab89164951f26829750"
+        "intel-9ab89164951f26829750",
+        "intel-6d5a3178310e0ccad5f3"
       ],
       "event_label": "Released",
       "intelligence_only": false,
@@ -33260,6 +33370,223 @@
     }
   ],
   "cards": [
+    {
+      "id": "vllm-arch-bdf744863c",
+      "category": "open-source",
+      "scanner": "vllm-registry",
+      "header": "VLLM OFFICIAL MODEL REGISTRY · ARCHITECTURE DIFF",
+      "title": "New Engine Architecture: Qwen4MoeForConditionalGeneration",
+      "subtitle": "New model_executor/models/registry.py architecture declarations",
+      "build_label": "Registry File",
+      "build_transition": "vllm/model_executor/models/registry.py",
+      "models": [
+        {
+          "id": "Qwen4MoeForConditionalGeneration",
+          "name": "Qwen4MoeForConditionalGeneration"
+        }
+      ],
+      "evidence": "vllm-project/vllm/main/vllm/model_executor/models/registry.py",
+      "source_text": "official vLLM model architecture registry.",
+      "disclaimer_1": "Tracks only model architecture class registrations in registry.py.",
+      "disclaimer_2": "Open-source labs register their architecture classes here prior to weight drops.",
+      "provider_name": "VLLM REGISTRY",
+      "provider_slug": "opensource",
+      "accent_color": "#8b5cf6",
+      "links": [
+        {
+          "label": "vLLM registry.py",
+          "url": "https://raw.githubusercontent.com/vllm-project/vllm/main/vllm/model_executor/models/registry.py"
+        },
+        {
+          "label": "Supported Models Docs",
+          "url": "https://docs.vllm.ai/en/latest/models/supported_models.html"
+        }
+      ],
+      "detected_at": "2026-12-04T17:27:30.238525+00:00",
+      "tracker_observed_at": "2026-12-04T17:27:35.203266+00:00",
+      "pricing": null,
+      "x_post_text": "🚨 VLLM OFFICIAL MODEL REGISTRY · ARCHITECTURE DIFF\nNew Engine Architecture: Qwen4MoeForConditionalGeneration spotted in Registry File vllm/model_executor/models/registry.py!\n\n• Qwen4MoeForConditionalGeneration (Qwen4MoeForConditionalGeneration)\n\nEvidence: vllm-project/vllm/main/vllm/model_executor/models/registry.py\nSource: official vLLM model architecture registry.\n\nTracked by @StatsWire"
+    },
+    {
+      "id": "intel-30e3007eecbdd75c7048",
+      "scanner": "models-dev-git",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "glm-5p3-flash-us",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "medium",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "glm-5p3-flash-us",
+      "provider_slug": "zai",
+      "provider_name": "Z.ai",
+      "provider_evidence": "Registry metadata",
+      "models": [
+        {
+          "id": "fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-us",
+          "name": "fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-us",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-12-04T17:26:53.938443+00:00",
+      "first_seen": "2026-12-04T17:18:03+00:00",
+      "observed_at": "2026-12-04T17:26:53.938443+00:00",
+      "backfill": false,
+      "build_label": "models.dev source definitions",
+      "build_transition": "0753eceba2c7b22f28bc959f7cdaeb28d8bfd15c -> 8de2dbd58e912d870a8fcc89a7dde179f47c5b4a",
+      "build": "8de2dbd58e912d870a8fcc89a7dde179f47c5b4a",
+      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/8de2dbd58e912d870a8fcc89a7dde179f47c5b4a",
+      "artifact_sha256": "3886b389480c99c6bdccf6b9dba4fc5b6c16af3cab5738ac342e311f8310984e",
+      "verification": "Commit-pinned source definitions; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-git/3886b389480c99c6bdccf6b9dba4fc5b6c16af3cab5738ac342e311f8310984e.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-git/3886b389480c99c6bdccf6b9dba4fc5b6c16af3cab5738ac342e311f8310984e.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-us",
+          "family": "glm-5p3-flash-us",
+          "file_path": "providers/fireworks-ai/models/accounts/fireworks/routers/glm-5p3-flash-us.toml",
+          "file_sha256": "2df36a7e568a40d8a65d6427063127ea481687c6f4c05ab21819efcaa725091b",
+          "excerpt": "{\"fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-us\": {\"schema\": 2, \"base_model\": \"zhipuai/glm-5.3-flash\", \"name\": \"GLM 5.3 Flash (US)\", \"modalities\": {\"input\": [\"text\", \"image/jpeg\", \"image/png\"], \"output\": [\"text\"]}, \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"high\", \"max\"]}, \"structured_output\": true, \"system_updates\": true, \"cache\": {\"implicit\": true}}, \"limit\": {\"context\": 1048573}, \"api\": {\"chat-completions\": {\"base_url\": \"https://us.api.fireworks.ai/inference/v1\", \"compatibility\": {\"reasoning_field\": \"reasoning_content\"}}, \"responses\": {\"base_url\": \"https://us.api.fireworks.ai/inference/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}, \"messages\": {\"base_url\": \"https://us.api.fireworks.ai/inference/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.225, \"cache\": {\"read\": 0.045}}, \"output\": {\"price\": 0.75}}, \"multipliers\": [{\"when\": {\"service_tier\": {\"equals\": \"priority\"}}, \"factor\": 1.25}]}, \"experimental\": {\"modes\": {\"priority\": {\"body\": {\"service_tier\": \"priority\"}}}}}}",
+          "canonical_id": "zhipuai/glm-5.3-flash",
+          "provider": "zai",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/8de2dbd58e912d870a8fcc89a7dde179f47c5b4a/providers/fireworks-ai/models/accounts/fireworks/routers/glm-5p3-flash-us.toml",
+          "build": "8de2dbd58e912d870a8fcc89a7dde179f47c5b4a",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/8de2dbd58e912d870a8fcc89a7dde179f47c5b4a",
+          "first_seen": "2026-12-04T17:18:03+00:00"
+        }
+      ],
+      "sightings": [
+        {
+          "source": "litellm-intelligence",
+          "identifier": "fireworks_ai/accounts/fireworks/routers/glm-5p3-flash-us",
+          "first_seen": "2026-11-18T06:03:29+00:00",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/4fe18b57a1824fbb31b6d28c307578a0103128c86acc9b988069c169c5638c86.json.gz"
+        }
+      ],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev source definitions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/8de2dbd58e912d870a8fcc89a7dde179f47c5b4a"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/anomalyco/models.dev/commit/8de2dbd58e912d870a8fcc89a7dde179f47c5b4a"
+        }
+      ],
+      "tracker_observed_at": "2026-12-04T17:27:01.618221+00:00",
+      "pricing": null,
+      "x_post_text": "registry evidence, not a launch: fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-us\nhttps://codeload.github.com/anomalyco/models.dev/zip/8de2dbd58e912d870a8fcc89a7dde179f47c5b4a"
+    },
+    {
+      "id": "intel-6d5a3178310e0ccad5f3",
+      "scanner": "models-dev-git",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "minimax-m4",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "medium",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "minimax-m4",
+      "provider_slug": "minimax",
+      "provider_name": "MiniMax",
+      "provider_evidence": "Registry metadata",
+      "models": [
+        {
+          "id": "tencent-token-plan/minimax-m4",
+          "name": "tencent-token-plan/minimax-m4",
+          "registry_update": true,
+          "released_on": "2026-12-03"
+        }
+      ],
+      "detected_at": "2026-12-04T17:26:53.938443+00:00",
+      "first_seen": "2026-12-04T17:18:03+00:00",
+      "observed_at": "2026-12-04T17:26:53.938443+00:00",
+      "backfill": false,
+      "build_label": "models.dev source definitions",
+      "build_transition": "0753eceba2c7b22f28bc959f7cdaeb28d8bfd15c -> 8de2dbd58e912d870a8fcc89a7dde179f47c5b4a",
+      "build": "8de2dbd58e912d870a8fcc89a7dde179f47c5b4a",
+      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/8de2dbd58e912d870a8fcc89a7dde179f47c5b4a",
+      "artifact_sha256": "3886b389480c99c6bdccf6b9dba4fc5b6c16af3cab5738ac342e311f8310984e",
+      "verification": "Commit-pinned source definitions; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-git/3886b389480c99c6bdccf6b9dba4fc5b6c16af3cab5738ac342e311f8310984e.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-git/3886b389480c99c6bdccf6b9dba4fc5b6c16af3cab5738ac342e311f8310984e.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "tencent-token-plan/minimax-m4",
+          "family": "minimax-m4",
+          "file_path": "providers/tencent-token-plan/models/minimax-m4.toml",
+          "file_sha256": "a71619cbf3101c56959c9bce62cc2e57c3f2122833dd843f04c954e8ed41a79c",
+          "excerpt": "{\"tencent-token-plan/minimax-m4\": {\"schema\": 2, \"base_model\": \"minimax/MiniMax-M4\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}, \"cache\": {\"implicit\": true}}, \"api\": {\"chat-completions\": {\"compatibility\": {\"reasoning_field\": \"reasoning_content\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.749235, \"cache\": {\"read\": 0.044954}}, \"output\": {\"price\": 2.996938}}}}}",
+          "canonical_id": "minimax/MiniMax-M4",
+          "provider": "minimax",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/8de2dbd58e912d870a8fcc89a7dde179f47c5b4a/providers/tencent-token-plan/models/minimax-m4.toml",
+          "build": "8de2dbd58e912d870a8fcc89a7dde179f47c5b4a",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/8de2dbd58e912d870a8fcc89a7dde179f47c5b4a",
+          "first_seen": "2026-12-04T17:18:03+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev source definitions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/8de2dbd58e912d870a8fcc89a7dde179f47c5b4a"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/anomalyco/models.dev/commit/8de2dbd58e912d870a8fcc89a7dde179f47c5b4a"
+        }
+      ],
+      "tracker_observed_at": "2026-12-04T17:27:01.618221+00:00",
+      "pricing": null,
+      "x_post_text": "models.dev source definitions 8de2dbd58e91: tencent-token-plan/minimax-m4\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/8de2dbd58e912d870a8fcc89a7dde179f47c5b4a"
+    },
     {
       "id": "intel-9ab89164951f26829750",
       "scanner": "models-dev-api",
@@ -107498,26 +107825,26 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-04T17:20:52.980934+00:00",
+      "last_attempt": "2026-12-04T17:26:47.189587+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T17:20:55.812075+00:00",
+      "last_success": "2026-12-04T17:26:49.635100+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.831,
-      "latest_build": "9bf31dddca45599ada4d8a392ce8c2e405d2750a5b5e3a0040fa2f83e8fd0a41",
-      "builds_retained": 404,
+      "duration_seconds": 2.446,
+      "latest_build": "1823e61e4e8c4d4b3eed91eb62f632494eb83be27d6ab2437ee1ab9ec8aae4be",
+      "builds_retained": 405,
       "identifiers": 10827,
       "error_detail": null
     },
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-04T17:20:55.934797+00:00",
+      "last_attempt": "2026-12-04T17:26:49.755352+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T17:20:56.293472+00:00",
+      "last_success": "2026-12-04T17:26:50.217356+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.359,
+      "duration_seconds": 0.462,
       "latest_build": "3ce433212342ba94db3e23c867abf98115f9d9d7",
       "builds_retained": 169,
       "identifiers": 7241,
@@ -107526,36 +107853,36 @@
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-04T17:14:15.997965+00:00",
+      "last_attempt": "2026-12-04T17:26:50.341885+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T17:14:27.397390+00:00",
+      "last_success": "2026-12-04T17:27:01.618221+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 11.4,
-      "latest_build": "0753eceba2c7b22f28bc959f7cdaeb28d8bfd15c",
-      "builds_retained": 424,
-      "identifiers": 12223,
+      "duration_seconds": 11.277,
+      "latest_build": "25fd13f7d9c31ec96f21f3b7265a7b4ec0694bcd",
+      "builds_retained": 426,
+      "identifiers": 12226,
       "error_detail": null
     },
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": true,
-      "last_attempt": "2026-12-04T17:20:56.419326+00:00",
+      "last_attempt": "2026-12-04T17:27:01.741827+00:00",
       "status": "failed",
       "error_type": "ValueError",
-      "consecutive_failures": 7356,
-      "duration_seconds": 14.791,
+      "consecutive_failures": 7357,
+      "duration_seconds": 14.799,
       "error_detail": "No model registry candidates extracted; baseline unchanged"
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-04T17:08:33.151772+00:00",
+      "last_attempt": "2026-12-04T17:27:16.543813+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T17:08:33.272776+00:00",
+      "last_success": "2026-12-04T17:27:16.642846+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.121,
+      "duration_seconds": 0.099,
       "latest_build": "3.16.16",
       "builds_retained": 7,
       "identifiers": 3505,
@@ -107566,104 +107893,104 @@
     "npm": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-04T17:19:42.269371+00:00",
+      "last_attempt": "2026-12-04T17:25:46.047111+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T17:19:52.483133+00:00",
+      "last_success": "2026-12-04T17:25:48.099575+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 10.214,
+      "duration_seconds": 2.052,
       "error_detail": null
     },
     "antigravity-acp": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-04T17:19:52.483199+00:00",
+      "last_attempt": "2026-12-04T17:25:48.099643+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T17:19:52.615396+00:00",
+      "last_success": "2026-12-04T17:25:48.229225+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.132,
+      "duration_seconds": 0.13,
       "error_detail": null
     },
     "docs-registries": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-04T17:19:52.615461+00:00",
+      "last_attempt": "2026-12-04T17:25:48.229262+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T17:19:57.346707+00:00",
+      "last_success": "2026-12-04T17:25:53.269487+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 4.731,
+      "duration_seconds": 5.04,
       "error_detail": null
     },
     "high-alpha": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-04T17:19:57.346760+00:00",
+      "last_attempt": "2026-12-04T17:25:53.269550+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T17:20:52.980864+00:00",
+      "last_success": "2026-12-04T17:26:47.189517+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 55.634,
+      "duration_seconds": 53.92,
       "subsources": {
         "cloud-billing": {
           "status": "ok",
-          "checked_at": "2026-12-04T17:20:07.389198+00:00",
+          "checked_at": "2026-12-04T17:26:03.000789+00:00",
           "reason": "fallback via public SKU catalog (HTTP 403)"
         },
         "cloud-billing-public": {
           "status": "ok",
-          "checked_at": "2026-12-04T17:20:07.389178+00:00",
+          "checked_at": "2026-12-04T17:26:03.000769+00:00",
           "reason": ""
         },
         "gemini-v1alpha": {
           "status": "ok",
-          "checked_at": "2026-12-04T17:20:07.589825+00:00",
+          "checked_at": "2026-12-04T17:26:03.241629+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "checked_at": "2026-12-04T17:20:07.648791+00:00",
+          "checked_at": "2026-12-04T17:26:03.292552+00:00",
           "reason": ""
         },
         "live-api-openai": {
           "status": "ok",
-          "checked_at": "2026-12-04T17:20:07.891859+00:00",
+          "checked_at": "2026-12-04T17:26:03.799497+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "checked_at": "2026-12-04T17:20:08.008994+00:00",
+          "checked_at": "2026-12-04T17:26:03.913590+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "checked_at": "2026-12-04T17:20:08.320052+00:00",
+          "checked_at": "2026-12-04T17:26:04.154073+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "checked_at": "2026-12-04T17:20:08.661502+00:00",
+          "checked_at": "2026-12-04T17:26:04.472225+00:00",
           "reason": ""
         },
         "live-api-moonshot": {
           "status": "ok",
-          "checked_at": "2026-12-04T17:20:08.928853+00:00",
+          "checked_at": "2026-12-04T17:26:04.736274+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "checked_at": "2026-12-04T17:20:09.016803+00:00",
+          "checked_at": "2026-12-04T17:26:04.812956+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "ok",
-          "checked_at": "2026-12-04T17:20:09.085237+00:00",
+          "checked_at": "2026-12-04T17:26:04.878825+00:00",
           "reason": ""
         },
         "design-arena": {
           "status": "ok",
-          "checked_at": "2026-12-04T17:20:09.155312+00:00",
+          "checked_at": "2026-12-04T17:26:05.093461+00:00",
           "reason": ""
         }
       },
@@ -107672,26 +107999,26 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-04T17:20:52.980934+00:00",
+      "last_attempt": "2026-12-04T17:26:47.189587+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T17:20:55.812075+00:00",
+      "last_success": "2026-12-04T17:26:49.635100+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.831,
-      "latest_build": "9bf31dddca45599ada4d8a392ce8c2e405d2750a5b5e3a0040fa2f83e8fd0a41",
-      "builds_retained": 404,
+      "duration_seconds": 2.446,
+      "latest_build": "1823e61e4e8c4d4b3eed91eb62f632494eb83be27d6ab2437ee1ab9ec8aae4be",
+      "builds_retained": 405,
       "identifiers": 10827,
       "error_detail": null
     },
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-04T17:20:55.934797+00:00",
+      "last_attempt": "2026-12-04T17:26:49.755352+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T17:20:56.293472+00:00",
+      "last_success": "2026-12-04T17:26:50.217356+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.359,
+      "duration_seconds": 0.462,
       "latest_build": "3ce433212342ba94db3e23c867abf98115f9d9d7",
       "builds_retained": 169,
       "identifiers": 7241,
@@ -107700,36 +108027,36 @@
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-04T17:14:15.997965+00:00",
+      "last_attempt": "2026-12-04T17:26:50.341885+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T17:14:27.397390+00:00",
+      "last_success": "2026-12-04T17:27:01.618221+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 11.4,
-      "latest_build": "0753eceba2c7b22f28bc959f7cdaeb28d8bfd15c",
-      "builds_retained": 424,
-      "identifiers": 12223,
+      "duration_seconds": 11.277,
+      "latest_build": "25fd13f7d9c31ec96f21f3b7265a7b4ec0694bcd",
+      "builds_retained": 426,
+      "identifiers": 12226,
       "error_detail": null
     },
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": true,
-      "last_attempt": "2026-12-04T17:20:56.419326+00:00",
+      "last_attempt": "2026-12-04T17:27:01.741827+00:00",
       "status": "failed",
       "error_type": "ValueError",
-      "consecutive_failures": 7356,
-      "duration_seconds": 14.791,
+      "consecutive_failures": 7357,
+      "duration_seconds": 14.799,
       "error_detail": "No model registry candidates extracted; baseline unchanged"
     },
     "devin-desktop": {
       "poll_interval_seconds": 900,
       "stale": false,
-      "last_attempt": "2026-12-04T17:08:33.151772+00:00",
+      "last_attempt": "2026-12-04T17:27:16.543813+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T17:08:33.272776+00:00",
+      "last_success": "2026-12-04T17:27:16.642846+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.121,
+      "duration_seconds": 0.099,
       "latest_build": "3.16.16",
       "builds_retained": 7,
       "identifiers": 3505,
@@ -107738,128 +108065,128 @@
     "antigravity": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-04T17:21:11.210459+00:00",
+      "last_attempt": "2026-12-04T17:27:16.892661+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T17:21:23.675886+00:00",
+      "last_success": "2026-12-04T17:27:30.185999+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 12.465,
+      "duration_seconds": 13.293,
       "error_detail": null
     },
     "kimi-vllm-openrouter": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-04T17:21:23.738378+00:00",
+      "last_attempt": "2026-12-04T17:27:30.234042+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T17:21:26.114108+00:00",
+      "last_success": "2026-12-04T17:27:35.203266+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.376,
+      "duration_seconds": 4.969,
       "error_detail": null
     },
     "arena": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-04T17:21:26.114157+00:00",
+      "last_attempt": "2026-12-04T17:27:35.203320+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T17:21:34.205616+00:00",
+      "last_success": "2026-12-04T17:27:43.764996+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 8.091,
+      "duration_seconds": 8.562,
       "error_detail": null
     },
     "huggingface": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-04T17:21:34.205667+00:00",
+      "last_attempt": "2026-12-04T17:27:43.765053+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T17:21:34.556141+00:00",
+      "last_success": "2026-12-04T17:27:44.108896+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.35,
+      "duration_seconds": 0.344,
       "error_detail": null
     },
     "openai-spec": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-04T17:21:34.556183+00:00",
+      "last_attempt": "2026-12-04T17:27:44.108943+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T17:21:34.622745+00:00",
+      "last_success": "2026-12-04T17:27:44.177462+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.067,
+      "duration_seconds": 0.069,
       "error_detail": null
     },
     "antigravity-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-04T17:21:23.675937+00:00",
+      "last_attempt": "2026-12-04T17:27:30.186048+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T17:21:23.738338+00:00",
+      "last_success": "2026-12-04T17:27:30.234008+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.062,
+      "duration_seconds": 0.048,
       "error_detail": null
     },
     "high-alpha-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-04T17:19:17.487078+00:00",
+      "last_attempt": "2026-12-04T17:25:20.759684+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T17:19:19.725830+00:00",
+      "last_success": "2026-12-04T17:25:23.505438+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.239,
+      "duration_seconds": 2.746,
       "subsources": {
         "gemini-v1alpha": {
           "status": "ok",
-          "checked_at": "2026-12-04T17:19:17.585354+00:00",
+          "checked_at": "2026-12-04T17:25:20.880134+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "checked_at": "2026-12-04T17:19:17.652673+00:00",
+          "checked_at": "2026-12-04T17:25:20.962631+00:00",
           "reason": ""
         },
         "live-api-openai": {
           "status": "ok",
-          "checked_at": "2026-12-04T17:19:18.049121+00:00",
+          "checked_at": "2026-12-04T17:25:21.744224+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "checked_at": "2026-12-04T17:19:18.178729+00:00",
+          "checked_at": "2026-12-04T17:25:21.854884+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "checked_at": "2026-12-04T17:19:18.436154+00:00",
+          "checked_at": "2026-12-04T17:25:22.179977+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "checked_at": "2026-12-04T17:19:18.780975+00:00",
+          "checked_at": "2026-12-04T17:25:22.507754+00:00",
           "reason": ""
         },
         "live-api-moonshot": {
           "status": "ok",
-          "checked_at": "2026-12-04T17:19:19.061600+00:00",
+          "checked_at": "2026-12-04T17:25:22.764260+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "checked_at": "2026-12-04T17:19:19.153256+00:00",
+          "checked_at": "2026-12-04T17:25:22.846437+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "ok",
-          "checked_at": "2026-12-04T17:19:19.214957+00:00",
+          "checked_at": "2026-12-04T17:25:22.901477+00:00",
           "reason": ""
         },
         "design-arena": {
           "status": "ok",
-          "checked_at": "2026-12-04T17:19:19.270683+00:00",
+          "checked_at": "2026-12-04T17:25:22.975441+00:00",
           "reason": ""
         }
       }
@@ -107867,25 +108194,25 @@
     "openrouter-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-04T17:19:19.725917+00:00",
+      "last_attempt": "2026-12-04T17:25:23.505520+00:00",
       "status": "ok",
-      "last_success": "2026-12-04T17:19:19.803048+00:00",
+      "last_success": "2026-12-04T17:25:23.588588+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.077
+      "duration_seconds": 0.083
     }
   },
   "identities": {
-    "identifiers": 33796,
-    "declared_aliases": 20651,
+    "identifiers": 33799,
+    "declared_aliases": 20656,
     "pending_candidates": 10
   },
   "intelligence_metrics": {
     "window": "Retained non-backfill cards; not an all-time performance claim",
     "detection_lag": {
-      "samples": 521,
-      "seconds_mean": 6906.3921072303265,
+      "samples": 523,
+      "seconds_mean": 6882.011787290631,
       "basis": "Observation minus first inspected build timestamp; upper-bound publication lag, not exact introduction time"
     },
     "missed_discoveries": {
@@ -107899,9 +108226,9 @@
       "rate": null
     },
     "evidence_completeness": {
-      "complete": 659,
-      "events": 682,
-      "rate": 0.966275659824047
+      "complete": 661,
+      "events": 684,
+      "rate": 0.966374269005848
     },
     "source_health": {
       "sources": 17,
