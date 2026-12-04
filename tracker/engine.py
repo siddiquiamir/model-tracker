@@ -542,7 +542,7 @@ class TrackerEngine:
             if s.get("kind") == "registry" or s.get("event_label") == "Registry update":
                 continue
             s_models = s.get("models") or []
-            if s_models:
+            if s_models and not s.get("leaderboard_top20"):
                 s_det = novelty._parse_dt(s.get("detected_at") or "")
                 s_cutoff = (s_det - novelty.RELEASE_GRACE).strftime("%Y-%m-%d")
                 if all(

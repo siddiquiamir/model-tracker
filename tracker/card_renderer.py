@@ -688,6 +688,145 @@ def _headline_for_item(
     return f"New {prov_display} {noun}"
 
 
+def _render_leaderboard_card_png(item: Dict[str, Any]) -> Optional[bytes]:
+    """Render a crisp 1200x760 dark-mode Discord Top-20 leaderboard PNG card (no watermark)."""
+    if Image is None or ImageDraw is None or ImageFont is None:
+        return None
+    rows = [r for r in (item.get("leaderboard_top20") or [])[:20] if isinstance(r, dict)]
+    if not rows:
+        return None
+
+    W, H = 1200, 760
+    BG_OUTER = (26, 27, 30)
+    BG_EMBED = (35, 36, 40)
+    BD_EMBED = (49, 51, 56)
+    BG_PILL = (24, 25, 28)
+    LINK_BLUE = (122, 162, 247)
+    DISCORD_BLURPLE = (88, 101, 242)
+    ACCENT = _parse_hex_rgb(str(item.get("accent_color") or "#7c3aed"), (124, 58, 237))
+
+    f_bot = _load_font(_SANS_BOLD_FONTS, 28)
+    f_app = _load_font(_SANS_BOLD_FONTS, 17)
+    f_time = _load_font(_SANS_REG_FONTS, 21)
+    f_title = _load_font(_SANS_BOLD_FONTS, 30)
+    f_sub = _load_font(_SANS_REG_FONTS, 20)
+    f_row = _load_font(_SANS_BOLD_FONTS, 20)
+    f_rank = _load_font(_SANS_BOLD_FONTS, 20)
+    f_score = _load_font(_MONO_BOLD_FONTS, 18)
+    f_badge = _load_font(_SANS_BOLD_FONTS, 15)
+    f_foot = _load_font(_SANS_BOLD_FONTS, 22)
+
+    iso_ts = str(item.get("updated_at") or item.get("detected_at") or item.get("observed_at") or "")
+    ts_short = _fmt_hhmm_utc(iso_ts)
+    ts_full = _fmt_utc_compact(iso_ts)
+    title_txt = str(item.get("leaderboard_title") or item.get("title") or "Artificial Analysis — Intelligence Index · Top 20").strip()
+
+    outer_pad_x, outer_pad_y = 36, 28
+    avatar_sz = 58
+    embed_x0 = outer_pad_x + avatar_sz + 18
+    embed_x1 = W - outer_pad_x
+    embed_y0 = outer_pad_y + 72
+    embed_y1 = H - outer_pad_y
+    inner_lx = embed_x0 + 34
+    inner_rx = embed_x1 - 30
+    footer_h = 62
+    y_footer = embed_y1 - footer_h
+
+    base = Image.new("RGB", (W, H), BG_OUTER)
+    draw = ImageDraw.Draw(base)
+
+    avatar = _make_sw_square(avatar_sz, circular=True)
+    base.paste(avatar, (outer_pad_x, outer_pad_y), avatar)
+
+    hx, hy = embed_x0, outer_pad_y + 18
+    hx += _draw_vcenter_text(draw, hx, hy, "Stats Wire Model Tracker", f_bot, (242, 243, 245)) + 12
+    w_app, _ = _draw_pill(draw, hx, hy - 14, "APP", f_app, text_fill=(255, 255, 255), bg_fill=DISCORD_BLURPLE, pad_x=9, radius=6, fixed_h=28)
+    hx += w_app + 12
+    _draw_vcenter_text(draw, hx, hy, ts_short, f_time, (148, 155, 164))
+
+    sub_y = outer_pad_y + 48
+    w_tag, _ = _draw_pill(draw, embed_x0, sub_y - 12, "@Leaderboard", f_time, text_fill=(196, 181, 253), bg_fill=(44, 34, 68), pad_x=10, radius=6, fixed_h=28)
+    _draw_vcenter_text(draw, embed_x0 + w_tag + 10, sub_y + 2, f"—  {ts_full}", f_sub, (181, 186, 193))
+
+    draw.rounded_rectangle([embed_x0, embed_y0, embed_x1, embed_y1], radius=18, fill=BG_EMBED, outline=BD_EMBED, width=2)
+    embed_mask = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(embed_mask).rounded_rectangle([embed_x0, embed_y0, embed_x1, embed_y1], radius=18, fill=255)
+    stripe_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(stripe_layer).rectangle([embed_x0, embed_y0, embed_x0 + 9, embed_y1], fill=(*ACCENT, 255))
+    stripe_layer.putalpha(Image.composite(stripe_layer.split()[3], Image.new("L", (W, H), 0), embed_mask))
+    base = Image.alpha_composite(base.convert("RGBA"), stripe_layer).convert("RGB")
+    draw = ImageDraw.Draw(base)
+
+    draw.text((inner_lx, embed_y0 + 22), _truncate(title_txt, f_title, inner_rx - inner_lx, draw), font=f_title, fill=(138, 180, 248))
+
+    grid_top = embed_y0 + 76
+    col_gap = 28
+    col_w = ((inner_rx - inner_lx) - col_gap) // 2
+    row_h = 49
+    medal_colors = {1: (250, 204, 21), 2: (203, 213, 225), 3: (217, 119, 6)}
+
+    for idx, r in enumerate(rows):
+        col = 1 if idx >= 10 else 0
+        row_i = idx % 10
+        rx = inner_lx + col * (col_w + col_gap)
+        ry = grid_top + row_i * row_h
+        cy = ry + row_h // 2
+        if row_i > 0:
+            draw.line([(rx, ry), (rx + col_w, ry)], fill=(46, 48, 54), width=1)
+
+        try:
+            rank_num = int(r.get("rank", idx + 1))
+        except (TypeError, ValueError):
+            rank_num = idx + 1
+        rank_col = medal_colors.get(rank_num, (156, 163, 175))
+        _draw_vcenter_text(draw, rx + 2, cy, f"#{rank_num}", f_rank, rank_col)
+
+        try:
+            score_val = float(r.get("score") or 0.0)
+        except (TypeError, ValueError):
+            score_val = 0.0
+        score_txt = f"{score_val:.2f}"
+        try:
+            delta_val = int(r.get("delta") or 0)
+        except (TypeError, ValueError):
+            delta_val = 0
+
+        # Measure right-side badge + score pill width from right edge inward
+        right_x = rx + col_w
+        if r.get("is_new"):
+            bw = int(draw.textlength("NEW", font=f_badge) + 16)
+            _draw_pill(draw, right_x - bw, cy - 12, "NEW", f_badge, text_fill=(74, 222, 128), bg_fill=(15, 42, 28), border_fill=(38, 108, 66), pad_x=8, radius=6, fixed_h=24)
+            right_x -= bw + 8
+        elif delta_val != 0:
+            d_txt = f"+{delta_val}" if delta_val > 0 else f"-{abs(delta_val)}"
+            d_fg = (74, 222, 128) if delta_val > 0 else (248, 113, 113)
+            dw = int(draw.textlength(d_txt, font=f_badge))
+            _draw_vcenter_text(draw, right_x - dw, cy, d_txt, f_badge, d_fg)
+            right_x -= dw + 10
+
+        sw_pill = int(draw.textlength(score_txt, font=f_score) + 18)
+        _draw_pill(draw, right_x - sw_pill, cy - 14, score_txt, f_score, text_fill=(226, 232, 240), bg_fill=BG_PILL, border_fill=(62, 66, 75), pad_x=9, radius=6, fixed_h=28)
+        right_x -= sw_pill + 10
+
+        name_x = rx + 46
+        name_max_w = max(80, right_x - name_x)
+        name_txt = _truncate(str(r.get("name") or r.get("slug") or ""), f_row, name_max_w, draw)
+        _draw_vcenter_text(draw, name_x, cy, name_txt, f_row, (255, 255, 255) if r.get("is_new") else (229, 231, 235))
+
+    draw.line([(inner_lx, y_footer), (inner_rx, y_footer)], fill=(48, 50, 56), width=1)
+    sw = _make_sw_square(32, circular=True)
+    fy_c = y_footer + footer_h // 2
+    base.paste(sw, (inner_lx, fy_c - 16), sw)
+    fx = inner_lx + 42
+    fx += _draw_vcenter_text(draw, fx, fy_c, "Developed by ", f_foot, (181, 186, 193))
+    fx += _draw_vcenter_text(draw, fx, fy_c, "@StatsWire", f_foot, LINK_BLUE)
+    _draw_vcenter_text(draw, fx, fy_c, " on X  ·  Data: artificialanalysis.ai", f_foot, (181, 186, 193))
+
+    buf = io.BytesIO()
+    base.save(buf, format="PNG", optimize=True)
+    return buf.getvalue()
+
+
 def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
     """Render an authentic live-drop Discord-tracker @StatsWire PNG alert card.
 
@@ -697,6 +836,8 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
     """
     if Image is None or ImageDraw is None or ImageFont is None:
         return None
+    if item.get("leaderboard_top20"):
+        return _render_leaderboard_card_png(item)
 
     W = 1200
     MIN_H = 630

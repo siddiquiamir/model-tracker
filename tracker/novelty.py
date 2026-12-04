@@ -33,8 +33,8 @@ HF_PUBLIC_GRACE = timedelta(days=30)
 # Cards that reference Hugging Face repos by "org/repo" (checked against the repo's public createdAt)
 HF_REPO_SCANNERS: Set[str] = {"engine-pr-leak"}
 
-# Scanners whose card "models" are not model identifiers
-NON_MODEL_SCANNERS: Set[str] = set()
+# Scanners whose card "models" are not model identifiers (or leaderboard snapshots that shouldn't be age-stripped)
+NON_MODEL_SCANNERS: Set[str] = {"artificial-analysis"}
 # Public repo releases: every new product name is "unknown", so codename tagging would only add noise
 NO_CODENAME_SCANNERS: Set[str] = {"huggingface"}
 

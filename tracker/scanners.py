@@ -4972,6 +4972,213 @@ class HighAlphaLeakChannelsScanner:
             baselines["design_arena_models"] = next_models
         return cards, changed
 
+    ARTIFICIAL_ANALYSIS_URLS = (
+        "https://artificialanalysis.ai/api/v2/language/models",
+        "https://artificialanalysis.ai/api/v2/data/llms/models",
+    )
+    ARTIFICIAL_ANALYSIS_POLL_SECONDS = 600  # <= 144 checks/day (well inside free 1,000 req/day quota)
+
+    def _scan_artificial_analysis(
+        self,
+        baselines: Dict[str, Any],
+    ) -> Tuple[List[Dict[str, Any]], bool]:
+        """
+        Polls Artificial Analysis API v2 (free `ARTIFICIAL_ANALYSIS_API_KEY`, <=1,000 req/day)
+        to track the Intelligence Index Top 20 leaderboard and fire a Top-20 card whenever a
+        new model enters the Top 20 (with exact scores, competition ties, and rank deltas).
+        """
+        cards: List[Dict[str, Any]] = []
+        api_key = (os.environ.get("ARTIFICIAL_ANALYSIS_API_KEY") or "").strip()
+        if not api_key:
+            self._record_source_health("artificial-analysis", "disabled", "missing_credentials")
+            return cards, False
+
+        now_dt = datetime.now(timezone.utc)
+        now_iso = now_dt.isoformat()
+        last_checked = str(baselines.get("aa_last_checked") or "").strip()
+        if last_checked:
+            try:
+                prev_dt = datetime.fromisoformat(last_checked.replace("Z", "+00:00"))
+                if prev_dt.tzinfo is None:
+                    prev_dt = prev_dt.replace(tzinfo=timezone.utc)
+                if (now_dt - prev_dt).total_seconds() < self.ARTIFICIAL_ANALYSIS_POLL_SECONDS:
+                    self._record_source_health("artificial-analysis", "ok")
+                    return cards, False
+            except Exception:
+                pass
+
+        hdrs = {
+            "x-api-key": api_key,
+            "User-Agent": "ModelPulse-Tracker/2.0",
+            "Accept": "application/json",
+        }
+        all_rows: List[Dict[str, Any]] = []
+        idx_ver_raw: Any = None
+        last_err: Optional[Exception] = None
+
+        for base_url in self.ARTIFICIAL_ANALYSIS_URLS:
+            fetched: List[Dict[str, Any]] = []
+            try:
+                page = 1
+                for _ in range(10):
+                    url = f"{base_url}?page={page}&page_size=100" if "language/models" in base_url else base_url
+                    doc = _http_get_json(url, timeout=15, extra_headers=hdrs)
+                    if not isinstance(doc, dict):
+                        raise ValueError("Invalid Artificial Analysis payload")
+                    if idx_ver_raw is None and doc.get("intelligence_index_version") is not None:
+                        idx_ver_raw = doc.get("intelligence_index_version")
+                    rows = doc.get("data")
+                    if not isinstance(rows, list):
+                        raise ValueError("Missing data array in Artificial Analysis response")
+                    fetched.extend(r for r in rows if isinstance(r, dict))
+                    pag = doc.get("pagination") if isinstance(doc.get("pagination"), dict) else {}
+                    if not pag.get("has_more") or "language/models" not in base_url:
+                        break
+                    page += 1
+                if fetched:
+                    all_rows = fetched
+                    break
+            except Exception as exc:
+                last_err = exc
+                code = getattr(exc, "code", None)
+                if code in (404, 410):
+                    continue
+                break
+
+        if not all_rows:
+            code = getattr(last_err, "code", None) if last_err else None
+            reason = f"{type(last_err).__name__} (HTTP {code})" if (last_err and code) else (type(last_err).__name__ if last_err else "empty_response")
+            self._record_source_health("artificial-analysis", "failed", reason)
+            print(f"[HighAlphaScanner] Artificial Analysis warning: {reason}")
+            return cards, False
+
+        self._record_source_health("artificial-analysis", "ok")
+        baselines["aa_last_checked"] = now_iso
+
+        scored: List[Dict[str, Any]] = []
+        seen_slugs: Set[str] = set()
+        for row in all_rows:
+            slug = str(row.get("slug") or row.get("id") or "").strip()
+            name = str(row.get("name") or slug).strip()
+            if not slug or slug in seen_slugs:
+                continue
+            evals = row.get("evaluations") if isinstance(row.get("evaluations"), dict) else {}
+            raw_score = evals.get("artificial_analysis_intelligence_index")
+            if raw_score is None:
+                raw_score = row.get("artificial_analysis_intelligence_index")
+            try:
+                score = float(raw_score)
+            except (TypeError, ValueError):
+                continue
+            if score <= 0:
+                continue
+            seen_slugs.add(slug)
+            creator = row.get("model_creator") if isinstance(row.get("model_creator"), dict) else {}
+            creator_name = str(creator.get("name") or "").strip()
+            scored.append({
+                "slug": slug,
+                "name": name,
+                "score": round(score, 2),
+                "creator": creator_name,
+            })
+
+        if len(scored) < 10:
+            return cards, True
+
+        scored.sort(key=lambda r: (-r["score"], r["name"].lower()))
+        # Standard competition ranking (1, 2, 2, 4, ...)
+        top20: List[Dict[str, Any]] = []
+        last_score: Optional[float] = None
+        curr_rank = 0
+        for idx, item in enumerate(scored[:20], start=1):
+            if item["score"] != last_score:
+                curr_rank = idx
+                last_score = item["score"]
+            top20.append({**item, "rank": curr_rank})
+
+        prev_raw = baselines.get("artificial_analysis_top20")
+        prev_top20: Dict[str, Dict[str, Any]] = {
+            str(k): dict(v) for k, v in prev_raw.items() if isinstance(v, dict)
+        } if isinstance(prev_raw, dict) else {}
+        is_bootstrap = len(prev_top20) == 0
+
+        next_top20 = {
+            r["slug"]: {"rank": r["rank"], "score": r["score"], "name": r["name"]}
+            for r in top20
+        }
+        changed = (next_top20 != prev_top20) or is_bootstrap
+        baselines["artificial_analysis_top20"] = next_top20
+
+        if is_bootstrap:
+            return cards, True
+
+        new_entries = [r for r in top20 if r["slug"] not in prev_top20]
+        if not new_entries:
+            return cards, changed
+
+        try:
+            ver_num = float(idx_ver_raw) if idx_ver_raw is not None else 5.0
+            ver_str = f"v{ver_num:.1f}"
+        except (TypeError, ValueError):
+            ver_str = f"v{idx_ver_raw}" if idx_ver_raw else "v5.0"
+
+        lb_rows: List[Dict[str, Any]] = []
+        for r in top20:
+            prev_rec = prev_top20.get(r["slug"])
+            is_new = prev_rec is None
+            delta = 0 if is_new else (int(prev_rec.get("rank", r["rank"])) - r["rank"])
+            lb_rows.append({
+                "rank": r["rank"],
+                "name": r["name"],
+                "slug": r["slug"],
+                "score": r["score"],
+                "delta": delta,
+                "is_new": is_new,
+            })
+
+        top_new = new_entries[0]
+        inf = infer_provider(f"{top_new.get('creator', '')} {top_new['name']} {top_new['slug']}")
+        p_slug = inf.get("slug") if inf.get("slug") not in ("", "unknown", "openrouter", "modelsdev") else "opensource"
+        p_upper = inf.get("name", "ARTIFICIAL ANALYSIS").upper() if p_slug != "opensource" else (top_new.get("creator") or "ARTIFICIAL ANALYSIS").upper()
+        lb_title = f"Artificial Analysis — Intelligence Index {ver_str} · Top 20"
+        sig = hashlib.sha256(
+            ",".join(sorted(f"{r['slug']}:{r['score']}" for r in new_entries)).encode("utf-8")
+        ).hexdigest()[:8]
+
+        cards.append(
+            {
+                "id": f"aa-top20-{sig}",
+                "category": "cli-sdk-diff",
+                "scanner": "artificial-analysis",
+                "header": f"ARTIFICIAL ANALYSIS TOP 20 · {p_upper}",
+                "title": lb_title,
+                "subtitle": f"New Top 20 entry: {top_new['name']} (#{top_new['rank']} · {top_new['score']:.2f})",
+                "build_label": "Artificial Analysis",
+                "build_transition": f"#{top_new['rank']} ({top_new['score']:.2f})",
+                "models": [
+                    {
+                        "id": r["name"],
+                        "name": f"{r['name']} (#{r['rank']} · {r['score']:.2f})",
+                    }
+                    for r in new_entries
+                ],
+                "leaderboard_title": lb_title,
+                "leaderboard_top20": lb_rows,
+                "evidence": "artificialanalysis.ai/api/v2/language/models",
+                "source_text": "official Artificial Analysis Intelligence Index API v2.",
+                "disclaimer_1": "Data attribution: Artificial Analysis (artificialanalysis.ai).",
+                "disclaimer_2": "",
+                "provider_name": p_upper,
+                "provider_slug": p_slug,
+                "accent_color": "#7c3aed",
+                "links": [
+                    {"label": "Artificial Analysis Leaderboard", "url": "https://artificialanalysis.ai/leaderboards/models"},
+                ],
+                "detected_at": now_iso,
+            }
+        )
+        return cards, True
+
     @staticmethod
     def _short_boq_hash(build_key: str) -> str:
         # e.g. "boq-makersuite.MakerSuite.en_US.AdEI_nf8080.2018.O" -> "AdEI_nf8080"
@@ -6438,6 +6645,7 @@ class HighAlphaLeakChannelsScanner:
             ("factory-droid-cli", lambda: self._scan_factory_droid_cli(baselines, known_canon)),
             ("provider-apis", lambda: self._scan_live_provider_apis(baselines)),
             ("design-arena", lambda: self._scan_design_arena(baselines)),
+            ("artificial-analysis", lambda: self._scan_artificial_analysis(baselines)),
             ("vertex-ai-quotas", lambda: self._scan_vertex_ai_quotas(baselines, known_canon)),
             ("web-bundles", lambda: self._scan_google_web_bundles(baselines)),
             ("gateways", lambda: self._scan_public_gateways(baselines, known_canon)),

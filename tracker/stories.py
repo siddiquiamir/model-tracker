@@ -12,7 +12,7 @@ from tracker.novelty import RELEASE_GRACE, ReleasedCatalog, extract_embedded_dat
 from tracker.pricing import PricingCatalog, get_pricing_catalog
 
 # Scanners whose sighting means the model is publicly usable (a release, not a leak)
-RELEASE_SCANNERS: Set[str] = {"openrouter", "huggingface", "gateway-radar", "provider-openapi", "pricing-radar"}
+RELEASE_SCANNERS: Set[str] = {"openrouter", "huggingface", "gateway-radar", "provider-openapi", "pricing-radar", "artificial-analysis"}
 UNVERIFIED_SCANNERS: Set[str] = {"github-code-leak"}
 OPEN_WEIGHT_SCANNERS: Set[str] = {"huggingface", "engine-pr-leak"}
 EXCLUDED_SCANNERS: Set[str] = {"cert-transparency", "cert-transparency-snapshot"}
@@ -72,6 +72,7 @@ SCANNER_LABELS: Dict[str, str] = {
     "antigravity-acp": "Antigravity ACP config",
     "lmarena": "LMArena",
     "design-arena": "Design Arena",
+    "artificial-analysis": "Artificial Analysis",
     "git-forensics": "SDK git history",
     "kimi-code": "Kimi Code",
     "vllm-registry": "vLLM registry",
@@ -205,6 +206,10 @@ def _fmt_delta(seconds: float) -> str:
 
 
 def _card_keys(card: Dict[str, Any]) -> List[Tuple[str, Dict[str, Any]]]:
+    if card.get("leaderboard_top20"):
+        key = str(card.get("id") or "aa-top20")
+        models = card.get("models") or [{"id": card.get("title", "Top 20"), "name": card.get("title", "Top 20")}]
+        return [(key, model) for model in models]
     if card.get("intelligence") and card.get("family"):
         fam_key = story_key(card["family"]) or card["family"]
         return [(fam_key, model) for model in card.get("models", [])]
@@ -583,6 +588,7 @@ def _make_story(
                 out_mods.append(tok)
     account_visible = any(bool(c.get("account_visible")) for c in cards)
     pulled_from_api = bool(cards) and all(bool(c.get("pulled_from_api")) for c in cards)
+    lb_card = next((c for c in reversed(cards) if c.get("leaderboard_top20")), None)
 
     story_out: Dict[str, Any] = {
         "id": f"story-{key}",
@@ -621,6 +627,11 @@ def _make_story(
         story_out["account_visible"] = True
     if pulled_from_api:
         story_out["pulled_from_api"] = True
+    if lb_card:
+        story_out["leaderboard_top20"] = lb_card["leaderboard_top20"]
+        story_out["leaderboard_title"] = lb_card.get("leaderboard_title") or lb_card.get("title") or "Artificial Analysis — Intelligence Index · Top 20"
+        story_out["title"] = story_out["leaderboard_title"]
+        story_out["accent_color"] = "#7c3aed"
     return story_out
 
 

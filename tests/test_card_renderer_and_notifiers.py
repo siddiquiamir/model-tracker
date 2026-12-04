@@ -587,6 +587,122 @@ class TestProviderAttributionAndCards(unittest.TestCase):
         self.assertEqual(stories[0]["kind"], "leak")
         self.assertEqual(stories[0]["provider_slug"], "anthropic")
 
+    def test_artificial_analysis_top20_bootstrap_entry_cooldown_and_rendering(self) -> None:
+        import io
+        import os
+        from PIL import Image
+        from tracker import scanners as sc_mod
+
+        scanner = sc_mod.HighAlphaLeakChannelsScanner()
+        baselines: dict = {}
+
+        # 1. Missing credentials -> disabled, 0 cards
+        with patch.dict(os.environ, {"ARTIFICIAL_ANALYSIS_API_KEY": ""}, clear=False):
+            c0, ch0 = scanner._scan_artificial_analysis(baselines)
+        self.assertEqual(c0, [])
+        self.assertFalse(ch0)
+        self.assertEqual(scanner.source_health["artificial-analysis"]["status"], "disabled")
+        self.assertEqual(scanner.source_health["artificial-analysis"]["reason"], "missing_credentials")
+
+        # Build 20 models with a tie at rank #2 (62.00) -> competition ranks: 1, 2, 2, 4, ...
+        scores = [65.0, 62.0, 62.0, 60.0, 59.0, 57.0, 56.0, 55.0, 54.0, 53.0,
+                  52.0, 51.0, 50.0, 49.0, 46.0, 45.0, 44.0, 43.0, 42.0, 41.0]
+        base_rows = [
+            {
+                "id": f"uuid-{i}",
+                "slug": f"model-{i}",
+                "name": f"Model {i}",
+                "model_creator": {"name": "OpenAI"},
+                "evaluations": {"artificial_analysis_intelligence_index": sc},
+            }
+            for i, sc in enumerate(scores, start=1)
+        ]
+        page1 = {
+            "intelligence_index_version": 5,
+            "pagination": {"page": 1, "has_more": True},
+            "data": base_rows[:10],
+        }
+        page2 = {
+            "intelligence_index_version": 5,
+            "pagination": {"page": 2, "has_more": False},
+            "data": base_rows[10:],
+        }
+
+        def fake_fetch_boot(url, timeout=15, extra_headers=None):
+            return page1 if "page=1" in url else page2
+
+        # 2. First scan bootstraps baseline cleanly (0 cards, ok) with tie rank 1, 2, 2, 4
+        with patch.dict(os.environ, {"ARTIFICIAL_ANALYSIS_API_KEY": "aa-test-key"}, clear=False):
+            with patch.object(sc_mod, "_http_get_json", side_effect=fake_fetch_boot):
+                c1, ch1 = scanner._scan_artificial_analysis(baselines)
+        self.assertTrue(ch1)
+        self.assertEqual(c1, [])
+        self.assertEqual(scanner.source_health["artificial-analysis"]["status"], "ok")
+        top20_bl = baselines["artificial_analysis_top20"]
+        self.assertEqual(len(top20_bl), 20)
+        self.assertEqual(top20_bl["model-1"]["rank"], 1)
+        self.assertEqual(top20_bl["model-2"]["rank"], 2)
+        self.assertEqual(top20_bl["model-3"]["rank"], 2)
+        self.assertEqual(top20_bl["model-4"]["rank"], 4)
+
+        # 3. Cooldown prevents immediate re-fetch (0 HTTP calls)
+        with patch.dict(os.environ, {"ARTIFICIAL_ANALYSIS_API_KEY": "aa-test-key"}, clear=False):
+            with patch.object(sc_mod, "_http_get_json", side_effect=AssertionError("should not fetch during cooldown")):
+                c_cool, ch_cool = scanner._scan_artificial_analysis(baselines)
+        self.assertEqual(c_cool, [])
+        self.assertFalse(ch_cool)
+
+        # 4. MiniMax-M4 enters at #15 (47.00), pushing model-15..model-19 down by 1 (delta=-1)
+        baselines.pop("aa_last_checked", None)
+        step2_rows = list(base_rows) + [
+            {
+                "id": "uuid-mm4",
+                "slug": "minimax-m4",
+                "name": "MiniMax-M4",
+                "model_creator": {"name": "MiniMax"},
+                "evaluations": {"artificial_analysis_intelligence_index": 47.0},
+            }
+        ]
+        with patch.dict(os.environ, {"ARTIFICIAL_ANALYSIS_API_KEY": "aa-test-key"}, clear=False):
+            with patch.object(
+                sc_mod,
+                "_http_get_json",
+                return_value={"intelligence_index_version": 5, "pagination": {"has_more": False}, "data": step2_rows},
+            ):
+                c2, ch2 = scanner._scan_artificial_analysis(baselines)
+        self.assertTrue(ch2)
+        self.assertEqual(len(c2), 1)
+        card = c2[0]
+        self.assertEqual(card["scanner"], "artificial-analysis")
+        self.assertEqual(card["provider_slug"], "minimax")
+        lb = card["leaderboard_top20"]
+        self.assertEqual(len(lb), 20)
+        mm_row = next(r for r in lb if r["slug"] == "minimax-m4")
+        self.assertEqual(mm_row["rank"], 15)
+        self.assertTrue(mm_row["is_new"])
+        m15_row = next(r for r in lb if r["slug"] == "model-15")
+        self.assertEqual(m15_row["rank"], 16)
+        self.assertEqual(m15_row["delta"], -1)
+        self.assertFalse(m15_row["is_new"])
+
+        # 5. Story grouping, Discord embed, and 1200x760 PNG rendering
+        stories = build_stories(c2, pricing_catalog=PricingCatalog({}))
+        self.assertEqual(len(stories), 1)
+        st = stories[0]
+        self.assertEqual(st["title"], "Artificial Analysis — Intelligence Index v5.0 · Top 20")
+        self.assertEqual(len(st["leaderboard_top20"]), 20)
+
+        embed = build_story_embed(st)
+        self.assertIn("Artificial Analysis — Intelligence Index v5.0 · Top 20", embed["title"])
+        self.assertIn("NEW ENTRY", embed["description"])
+        self.assertIn("artificialanalysis.ai", embed["description"])
+        self.assertIn("47.00", embed["description"])
+
+        png = render_alert_card_png(st)
+        self.assertIsNotNone(png)
+        img = Image.open(io.BytesIO(png))
+        self.assertEqual(img.size, (1200, 760))
+
 
 if __name__ == "__main__":
     unittest.main()

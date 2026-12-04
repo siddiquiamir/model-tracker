@@ -257,6 +257,46 @@ PROVIDER_DISCORD_COLORS: Dict[str, int] = {
 
 def build_story_embed(story: Dict[str, Any], github_user: str = "siddiquiamir") -> Dict[str, Any]:
     """Authentic live-drop tracker Discord embed: bold New <Provider> Model + raw bullets + relative timestamp."""
+    if story.get("leaderboard_top20"):
+        lb_title = str(story.get("leaderboard_title") or story.get("title") or "Artificial Analysis — Intelligence Index · Top 20")
+        lb_lines: List[str] = []
+        medals = {1: "🥇", 2: "🥈", 3: "🥉"}
+        for r in story["leaderboard_top20"][:20]:
+            try:
+                rank = int(r.get("rank", 0))
+            except (TypeError, ValueError):
+                rank = 0
+            name = str(r.get("name") or r.get("slug") or "").strip()
+            try:
+                score = float(r.get("score") or 0.0)
+            except (TypeError, ValueError):
+                score = 0.0
+            try:
+                delta = int(r.get("delta") or 0)
+            except (TypeError, ValueError):
+                delta = 0
+            prefix = medals.get(rank, f"**{rank}.**")
+            if r.get("is_new"):
+                suffix = " · **NEW ENTRY**"
+            elif delta > 0:
+                suffix = f" · ↑{delta}"
+            elif delta < 0:
+                suffix = f" · ↓{abs(delta)}"
+            else:
+                suffix = ""
+            lb_lines.append(f"{prefix} {name} — `{score:.2f}`{suffix}")
+        lb_lines.extend([
+            "",
+            f"Data: [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models) · Developed by [@StatsWire](https://x.com/StatsWire) on X · [Live Tracker](https://{github_user}.github.io/model-tracker/)",
+        ])
+        return {
+            "title": lb_title[:256],
+            "description": "\n".join(lb_lines)[:4000],
+            "color": 0x7C3AED,
+            "url": "https://artificialanalysis.ai/leaderboards/models",
+            "timestamp": story.get("updated_at") or story.get("detected_at"),
+        }
+
     ckpt_items = [v for v in story.get("models", [])[:6] if v.get("uuid")]
     slug = str(story.get("provider_slug") or "opensource").lower().strip()
     prov_name = str(story.get("provider_name") or slug.title() or "AI").strip()

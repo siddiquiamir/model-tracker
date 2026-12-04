@@ -313,6 +313,31 @@
       font-size: 0.74rem; color: var(--muted);
     }
 
+    /* Top-20 Benchmark Leaderboard Grid */
+    .lb-grid {
+      list-style: none; padding: 0; margin: 4px 0 0;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 18px;
+    }
+    .lb-row {
+      display: flex; align-items: center; gap: 7px; min-width: 0;
+      font-size: 0.84rem; line-height: 1.35; padding: 2px 0;
+    }
+    .lb-rank { min-width: 24px; font-weight: 800; color: var(--muted); text-align: right; flex-shrink: 0; }
+    .lb-name { font-weight: 700; color: #f1f5f9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+    .lb-score {
+      font-family: "JetBrains Mono", monospace; font-size: 0.76rem; font-weight: 700;
+      background: var(--bg-pill); border: 1px solid #35373d; color: #e2e8f0;
+      padding: 1px 6px; border-radius: 5px; flex-shrink: 0;
+    }
+    .lb-new {
+      font-size: 0.68rem; font-weight: 800; letter-spacing: 0.03em;
+      background: rgba(35, 165, 90, 0.2); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.4);
+      padding: 1px 6px; border-radius: 4px; flex-shrink: 0;
+    }
+    .lb-delta { font-size: 0.74rem; font-weight: 700; flex-shrink: 0; }
+    .lb-delta.up { color: #4ade80; }
+    .lb-delta.down { color: #f87171; }
+
     /* Arena Checkpoint Blockquote */
     .ckpt-quote {
       border-left: 3px solid #4e5058; padding: 4px 0 4px 12px;
@@ -407,7 +432,7 @@
       .m-id { font-size: 1.04rem; }
       .embed-top { flex-direction: column-reverse; align-items: flex-start; gap: 10px; }
       .embed-logo, .embed-logo svg, .embed-logo img { width: 64px; height: 64px; }
-      .model-list.two-col { grid-template-columns: 1fr; }
+      .model-list.two-col, .lb-grid { grid-template-columns: 1fr; }
       .feed.grid-mode { grid-template-columns: 1fr; }
       input[type="search"] { min-width: 0; width: 100%; }
     }
@@ -744,6 +769,9 @@
       return "";
     }
     function dropHeadline(s, models, isCkpt) {
+      if (Array.isArray(s.leaderboard_top20) && s.leaderboard_top20.length) {
+        return s.leaderboard_title || s.title || "Artificial Analysis — Intelligence Index · Top 20";
+      }
       const disp = providerDisplay(s.provider_slug, s.provider_name);
       if (s.pulled_from_api) return `Pulled ${disp} ${models.length > 1 ? "Models" : "Model"}`;
       if (isCkpt) return `New ${disp} Checkpoint`;
@@ -790,7 +818,22 @@
       const relAgo = ago(displayIso);
 
       let bodyHtml = "";
-      if (isCkpt) {
+      const isLb = Array.isArray(s.leaderboard_top20) && s.leaderboard_top20.length;
+      if (isLb) {
+        const medals = { 1: "🥇", 2: "🥈", 3: "🥉" };
+        const rowsHtml = s.leaderboard_top20.slice(0, 20).map(r => {
+          const rankNum = Number(r.rank || 0);
+          const rankTok = medals[rankNum] || `${rankNum}.`;
+          const scoreTxt = Number(r.score || 0).toFixed(2);
+          const deltaNum = Number(r.delta || 0);
+          let badge = "";
+          if (r.is_new) badge = '<span class="lb-new">NEW ENTRY</span>';
+          else if (deltaNum > 0) badge = `<span class="lb-delta up">↑${deltaNum}</span>`;
+          else if (deltaNum < 0) badge = `<span class="lb-delta down">↓${Math.abs(deltaNum)}</span>`;
+          return `<li class="lb-row"><span class="lb-rank">${rankTok}</span><span class="lb-name" title="${escapeHtml(r.name || "")}">${escapeHtml(r.name || r.slug || "")}</span><span class="lb-score">${scoreTxt}</span>${badge}</li>`;
+        }).join("");
+        bodyHtml = `<ul class="lb-grid">${rowsHtml}</ul>`;
+      } else if (isCkpt) {
         const first = models[0] || {};
         const lines = [];
         if (first.host_slot || s.title) lines.push(`<div><b>${escapeHtml(first.host_slot || s.title)}</b></div>`);
@@ -826,6 +869,7 @@
       if (s.title && !models.some(m => String(m.id || "").toLowerCase() === s.title.toLowerCase()) && !headline.toLowerCase().includes(s.title.toLowerCase())) {
         noteParts.push(s.title);
       }
+      if (isLb) noteParts.push("Data: artificialanalysis.ai");
       if (s.pricing) noteParts.push(`Pricing: ${s.pricing}`);
       if (minted && !isCkpt) noteParts.push(`DB minted ${minted}`);
       if ((s.codenames || []).length) noteParts.push(`Codename: ${s.codenames.join(", ")}`);
@@ -1047,6 +1091,21 @@
       const models = modelsFor(s);
       const isCkpt = models.some(m => m && m.uuid);
       const headline = dropHeadline(s, models, isCkpt);
+      if (Array.isArray(s.leaderboard_top20) && s.leaderboard_top20.length) {
+        const lines = [headline, ""];
+        const medals = { 1: "🥇", 2: "🥈", 3: "🥉" };
+        const shown = new Set();
+        s.leaderboard_top20.slice(0, 5).forEach(r => {
+          shown.add(r.slug || r.name);
+          const rk = medals[r.rank] || `${r.rank}.`;
+          lines.push(`${rk} ${r.name} — ${Number(r.score || 0).toFixed(2)}${r.is_new ? " · NEW ENTRY" : ""}`);
+        });
+        s.leaderboard_top20.filter(r => r.is_new && !shown.has(r.slug || r.name)).forEach(r => {
+          lines.push(`${r.rank}. ${r.name} — ${Number(r.score || 0).toFixed(2)} · NEW ENTRY`);
+        });
+        lines.push("", "Data: artificialanalysis.ai", "Tracked by @StatsWire");
+        return lines.join("\n");
+      }
       const lines = [headline, ""];
       models.slice(0, 6).forEach(m => {
         const id = String(m.id || m.name || "").trim();
