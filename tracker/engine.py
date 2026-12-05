@@ -436,6 +436,19 @@ class TrackerEngine:
                 carried.append(pc)
 
         # Deduplicate by card ID and by (scanner, header, model_ids); fresh cards win over carried ones
+        previous_feed_data = _load_json(FEED_FILE, {})
+        previous_stories = previous_feed_data.get("stories", [])
+        prev_story_card_alerted: Dict[str, str] = {}
+        for ps in previous_stories:
+            if not isinstance(ps, dict) or ps.get("kind") == "registry":
+                continue
+            ps_alerted = ps.get("discord_alerted_at")
+            if not ps_alerted:
+                continue
+            for cid in ps.get("card_ids", []):
+                if cid and cid not in prev_story_card_alerted:
+                    prev_story_card_alerted[cid] = ps_alerted
+
         all_cards: List[Dict[str, Any]] = []
         seen_card_keys: Set[str] = set()
         for card in [*fresh_cards, *carried]:
@@ -485,6 +498,8 @@ class TrackerEngine:
                 card["codenames"] = sorted(set(card.get("codenames") or []) | set(prev_codenames[cid]))
             if cid in early_delivery_times:
                 card["discord_alerted_at"] = early_delivery_times[cid]
+            elif not card.get("discord_alerted_at") and cid in prev_story_card_alerted:
+                card["discord_alerted_at"] = prev_story_card_alerted[cid]
 
             all_cards.append(card)
 
@@ -514,7 +529,6 @@ class TrackerEngine:
 
         # One story per model across all sources; notify once per story (and once more when a leak ships)
         stories = story_mod.build_stories(all_cards, catalog, now=now, pricing_catalog=pricing_catalog)
-        previous_stories = _load_json(FEED_FILE, {}).get("stories", [])
         deliveries = {story["id"]: story["discord_alerted_at"] for story in previous_stories if story.get("discord_alerted_at")}
         for s in stories:
             if s["id"] in deliveries:
@@ -580,8 +594,12 @@ class TrackerEngine:
                 )
                 if notified_ok:
                     delivered_at = datetime.now(timezone.utc).isoformat()
+                    card_by_id = {c["id"]: c for c in all_cards}
                     for story in notify_stories[:20]:
                         story["discord_alerted_at"] = delivered_at
+                        for cid in story.get("card_ids", []):
+                            if cid in card_by_id:
+                                card_by_id[cid].setdefault("discord_alerted_at", delivered_at)
                 print(f"[ModelPulse] Discord: {'sent' if notified_ok else 'not sent'} {min(len(notify_stories), 20)} story alert(s).")
             except Exception as exc:
                 notified_ok = False

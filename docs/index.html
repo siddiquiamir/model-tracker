@@ -703,7 +703,7 @@
     function storiesFromFeed(feed) {
       if (Array.isArray(feed.stories)) return feed.stories.filter(s => {
         if (String(s.id || "").startsWith("story-ct-")) return false;
-        if (s.kind === "registry" || s.event_label === "Registry update") return false;
+        if (s.kind === "registry" || (s.intelligence_only && s.event_label === "Registry update")) return false;
         const sources = s.sources || [];
         const liteLlmOnly = sources.length && sources.every(src => ["litellm", "litellm-intelligence"].includes(src.scanner));
         if (liteLlmOnly) return false;

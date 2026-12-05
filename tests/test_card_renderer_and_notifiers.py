@@ -716,6 +716,64 @@ class TestProviderAttributionAndCards(unittest.TestCase):
         img = Image.open(io.BytesIO(png))
         self.assertEqual(img.size, (1200, 760))
 
+    def test_mixed_leak_and_registry_update_never_poisons_event_label_and_alerted_cards_survive_novelty(self) -> None:
+        from tracker import novelty
+
+        # Test A: Mixed leak + later models-dev-git Registry update must preserve kind=='leak' and event_label==''
+        cards = [
+            {
+                "id": "ag-gemini-4-live-diff",
+                "scanner": "antigravity",
+                "title": "Gemini 4 Live",
+                "header": "ANTIGRAVITY DESKTOP DIFF · GOOGLE",
+                "provider_slug": "google",
+                "provider_name": "GOOGLE",
+                "models": [{"id": "gemini-4-live", "name": "Gemini 4 Live"}],
+                "links": [],
+                "detected_at": "2026-12-02T17:00:00+00:00",
+            },
+            {
+                "id": "intel-gemini-4-live-reg",
+                "scanner": "models-dev-git",
+                "intelligence": True,
+                "registry_update": True,
+                "family": "gemini-4-live",
+                "event_label": "Registry update",
+                "title": "gemini-4-live",
+                "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+                "provider_slug": "unknown",
+                "provider_name": "Unattributed",
+                "models": [{"id": "gemini-4-live", "name": "gemini-4-live", "registry_update": True}],
+                "links": [],
+                "detected_at": "2026-12-03T12:00:00+00:00",
+            },
+        ]
+        stories = build_stories(cards, pricing_catalog=PricingCatalog({}))
+        self.assertEqual(len(stories), 1)
+        self.assertEqual(stories[0]["kind"], "leak")
+        self.assertFalse(stories[0]["intelligence_only"])
+        self.assertEqual(stories[0]["event_label"], "")
+
+        # Test B: novelty.apply preserves cards that already alerted Discord even when models.dev later backdates them
+        catalog = novelty.ReleasedCatalog({"claude-mythos-5-1": "2026-11-15"})
+        alerted_card = {
+            "id": "openrouter-model-anthropic_claude-mythos-5.1",
+            "scanner": "openrouter",
+            "title": "Anthropic: Claude Mythos 5.1",
+            "models": [{"id": "anthropic/claude-mythos-5.1", "name": "Claude Mythos 5.1"}],
+            "detected_at": "2026-12-04T19:50:14+00:00",
+            "discord_alerted_at": "2026-12-04T19:53:38+00:00",
+        }
+        unalerted_old_card = {
+            "id": "openrouter-model-old",
+            "scanner": "openrouter",
+            "title": "Anthropic: Claude Mythos 5.1",
+            "models": [{"id": "anthropic/claude-mythos-5.1", "name": "Claude Mythos 5.1"}],
+            "detected_at": "2026-12-04T19:50:14+00:00",
+        }
+        kept = novelty.apply([alerted_card, unalerted_old_card], catalog)
+        self.assertEqual([c["id"] for c in kept], ["openrouter-model-anthropic_claude-mythos-5.1"])
+
 
 if __name__ == "__main__":
     unittest.main()

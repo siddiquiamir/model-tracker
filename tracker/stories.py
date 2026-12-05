@@ -536,7 +536,10 @@ def _make_story(
     event_label = ""
     intelligence_cards = [card for card in cards if card.get("intelligence")]
     if intelligence_cards:
-        event_label = "Released" if kind == "release" else intelligence_cards[-1].get("event_label", "New identifier")
+        if kind == "release":
+            event_label = "Released"
+        elif intelligence_only or kind == "registry":
+            event_label = intelligence_cards[-1].get("event_label", "New identifier")
         if intelligence_only:
             stage_word = event_label.upper()
 

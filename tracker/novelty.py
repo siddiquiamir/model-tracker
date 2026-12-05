@@ -339,7 +339,11 @@ def apply(cards: Iterable[Dict[str, Any]], catalog: Optional[ReleasedCatalog] = 
     watch = load_watchlist()
     out: List[Dict[str, Any]] = []
     for card in cards:
-        if card.get("scanner") in NON_MODEL_SCANNERS or not card.get("models"):
+        if (
+            card.get("scanner") in NON_MODEL_SCANNERS
+            or not card.get("models")
+            or (card.get("discord_alerted_at") and card.get("scanner") != "litellm")
+        ):
             out.append(card)
             continue
         det = _parse_dt(card.get("detected_at") or "")
