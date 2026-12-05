@@ -4,6 +4,7 @@ Automated 24/7 archive of 100% verbatim release notes for **Google Antigravity**
 
 | Captured (UTC) | Product | Version | Items | Signals | Full Notes | Upstream |
 | :--- | :--- | :--- | ---: | :--- | :--- | :--- |
+| 2026-12-05 09:43 | OpenAI Codex Alpha Radar | `rust-v0.176.0-alpha.16` | 248 | `skills`, `mcp`, `voice`, `auto-mode` | [Full notes](codex-alpha-radar/rust-v0.176.0-alpha.16.md) | [Source](https://github.com/openai/codex/compare/rust-v0.174.0...rust-v0.176.0-alpha.16) |
 | 2026-12-05 01:30 | OpenCode | `v2.4.5` | 42 | `mcp`, `code-mode`, `worktrees` | [Full notes](opencode/v2.4.5.md) | [Source](https://github.com/anomalyco/opencode/releases/tag/v2.4.5) |
 | 2026-12-05 01:30 | Anthropic Claude Code | `v2.1.337` | 120 | `skills`, `mcp`, `voice`, `auto-mode` | [Full notes](claude-code/v2.1.337.md) | [Source](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21337) |
 | 2026-12-05 01:30 | Google Antigravity IDE | `v2.10.0` | 30 | `mcp`, `voice`, `auto-mode`, `swarms` | [Full notes](antigravity-ide/v2.10.0.md) | [Source](https://antigravity.google/releases?tab=ide&version=2.10.0) |
