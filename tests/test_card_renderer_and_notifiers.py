@@ -617,21 +617,16 @@ class TestProviderAttributionAndCards(unittest.TestCase):
             }
             for i, sc in enumerate(scores, start=1)
         ]
-        page1 = {
+        # 2. First scan uses single-request /api/v2/data/llms/models cleanly (0 cards, ok) with tie rank 1, 2, 2, 4
+        single_resp = {
             "intelligence_index_version": 5,
-            "pagination": {"page": 1, "has_more": True},
-            "data": base_rows[:10],
-        }
-        page2 = {
-            "intelligence_index_version": 5,
-            "pagination": {"page": 2, "has_more": False},
-            "data": base_rows[10:],
+            "data": base_rows,
         }
 
         def fake_fetch_boot(url, timeout=15, extra_headers=None):
-            return page1 if "page=1" in url else page2
+            self.assertIn("/api/v2/data/llms/models", url)
+            return single_resp
 
-        # 2. First scan bootstraps baseline cleanly (0 cards, ok) with tie rank 1, 2, 2, 4
         with patch.dict(os.environ, {"ARTIFICIAL_ANALYSIS_API_KEY": "aa-test-key"}, clear=False):
             with patch.object(sc_mod, "_http_get_json", side_effect=fake_fetch_boot):
                 c1, ch1 = scanner._scan_artificial_analysis(baselines)
@@ -651,6 +646,24 @@ class TestProviderAttributionAndCards(unittest.TestCase):
                 c_cool, ch_cool = scanner._scan_artificial_analysis(baselines)
         self.assertEqual(c_cool, [])
         self.assertFalse(ch_cool)
+
+        # 3b. HTTP 429 rate-limit records failed + persists aa_last_checked backoff so next poll skips cleanly
+        import urllib.error
+        baselines.pop("aa_last_checked", None)
+        err_429 = urllib.error.HTTPError("https://artificialanalysis.ai/api/v2/data/llms/models", 429, "Too Many Requests", {}, None)
+        with patch.dict(os.environ, {"ARTIFICIAL_ANALYSIS_API_KEY": "aa-test-key"}, clear=False):
+            with patch.object(sc_mod, "_http_get_json", side_effect=err_429):
+                c_429, ch_429 = scanner._scan_artificial_analysis(baselines)
+        self.assertEqual(c_429, [])
+        self.assertTrue(ch_429)
+        self.assertIn("aa_last_checked", baselines)
+        self.assertEqual(scanner.source_health["artificial-analysis"]["status"], "failed")
+        self.assertEqual(scanner.source_health["artificial-analysis"]["reason"], "HTTPError (HTTP 429)")
+        with patch.dict(os.environ, {"ARTIFICIAL_ANALYSIS_API_KEY": "aa-test-key"}, clear=False):
+            with patch.object(sc_mod, "_http_get_json", side_effect=AssertionError("should back off after 429")):
+                c_after_429, ch_after_429 = scanner._scan_artificial_analysis(baselines)
+        self.assertEqual(c_after_429, [])
+        self.assertFalse(ch_after_429)
 
         # 4. MiniMax-M4 enters at #15 (47.00), pushing model-15..model-19 down by 1 (delta=-1)
         baselines.pop("aa_last_checked", None)

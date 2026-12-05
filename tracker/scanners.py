@@ -4973,10 +4973,10 @@ class HighAlphaLeakChannelsScanner:
         return cards, changed
 
     ARTIFICIAL_ANALYSIS_URLS = (
-        "https://artificialanalysis.ai/api/v2/language/models",
         "https://artificialanalysis.ai/api/v2/data/llms/models",
+        "https://artificialanalysis.ai/api/v2/language/models",
     )
-    ARTIFICIAL_ANALYSIS_POLL_SECONDS = 600  # <= 144 checks/day (well inside free 1,000 req/day quota)
+    ARTIFICIAL_ANALYSIS_POLL_SECONDS = 1800  # 30-min cooldown (~48 req/day, <5% of 1,000/day free quota)
 
     def _scan_artificial_analysis(
         self,
@@ -5050,6 +5050,9 @@ class HighAlphaLeakChannelsScanner:
             reason = f"{type(last_err).__name__} (HTTP {code})" if (last_err and code) else (type(last_err).__name__ if last_err else "empty_response")
             self._record_source_health("artificial-analysis", "failed", reason)
             print(f"[HighAlphaScanner] Artificial Analysis warning: {reason}")
+            if code == 429:
+                baselines["aa_last_checked"] = now_iso
+                return cards, True
             return cards, False
 
         self._record_source_health("artificial-analysis", "ok")
