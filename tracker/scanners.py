@@ -4086,7 +4086,11 @@ class HighAlphaLeakChannelsScanner:
         "minimax": ("MiniMax", "https://platform.minimax.io"),
         "minimax-cn": ("MiniMax", "https://platform.minimaxi.com"),
     }
-    MODELSCOPE_API_URL = "https://modelscope.cn/api/v1/models"
+    MODELSCOPE_API_URL = "https://www.modelscope.cn/api/v1/models/"
+    MODELSCOPE_API_ENDPOINTS: Tuple[str, ...] = (
+        "https://www.modelscope.cn/api/v1/models/",
+        "https://www.modelscope.ai/api/v1/models/",
+    )
     MODELSCOPE_POLL_SECONDS = 600
     MODELSCOPE_MAX_AGE_DAYS = 90
     MODELSCOPE_MAX_CARDS_PER_ORG = 4
@@ -4296,13 +4300,14 @@ class HighAlphaLeakChannelsScanner:
         r"(?:cactus|kraken|silicon)-(?:low|medium|high|xhigh|max)|"
         r"claude-(?:fable|opus|sonnet)-[56][a-z0-9._-]{0,22}|"
         r"gemini-4-[a-z0-9._-]{2,22}|"
-        r"grok-(?:4\.[89]|5)[a-z0-9._-]{0,22}|"
+        r"grok-(?:4\.[389]|5)[a-z0-9._-]{0,22}|"
         r"qwen3\.[89][a-z0-9._-]{0,22}|qwen4[a-z0-9._-]{0,22}|"
         r"glm-5\.[4-9][a-z0-9._-]{0,22}|glm-6[a-z0-9._-]{0,22}|"
         r"gemma-?4[a-z0-9._-]{0,22}|diffusiongemma[a-z0-9._-]{0,18}|embeddinggemma[23][a-z0-9._-]{0,18}|"
         r"minimax-m3\.[1-9][a-z0-9._-]{0,22}|minimax-m4[a-z0-9._-]{0,22}|"
         r"mimo-v2\.[7-9][a-z0-9._-]{0,22}|mimo-v3[a-z0-9._-]{0,22}|"
-        r"minicpm-(?:ocr|v|o)-?[0-9][a-z0-9._-]{0,20}"
+        r"minicpm-?[56][a-z0-9._-]{0,20}|minicpm-(?:ocr|v|o)-?[0-9][a-z0-9._-]{0,20}|"
+        r"ernie[- ]?(?:5\.[5-9]|6)[a-z0-9._-]{0,20}"
         r")\b",
         re.IGNORECASE,
     )
@@ -4898,34 +4903,46 @@ class HighAlphaLeakChannelsScanner:
         return cards, changed
 
     def _fetch_modelscope_org_models(self, org: str) -> List[Dict[str, Any]]:
-        """Query Alibaba ModelScope Hub's public v1 models endpoint for a single organization."""
+        """Query Alibaba ModelScope Hub's public v1 models endpoint (matching official modelscope SDK list_models)."""
         hdrs = {
-            "User-Agent": "ModelPulse-Tracker/2.0 (+https://github.com/siddiquiamir)",
+            "User-Agent": (
+                "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                "(KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36"
+            ),
             "Accept": "application/json",
             "Content-Type": "application/json",
         }
-        payload = json.dumps(
-            {
-                "Path": org,
-                "PageNumber": 1,
-                "PageSize": 25,
-                "SortBy": "gmt_created",
-                "SingleCriterion": [],
-            }
-        ).encode("utf-8")
+        payload_bytes = json.dumps({"Path": org, "PageNumber": 1, "PageSize": 25}).encode("utf-8")
         doc: Any = None
-        try:
-            req = urllib.request.Request(self.MODELSCOPE_API_URL, data=payload, headers=hdrs, method="PUT")
-            with urllib.request.urlopen(req, timeout=12) as resp:
-                doc = json.loads(_decode_http_body(resp).decode("utf-8", "ignore"))
-        except Exception:
-            q_url = f"{self.MODELSCOPE_API_URL}?Path={urllib.parse.quote(org)}&PageNumber=1&PageSize=25&SortBy=gmt_created"
-            doc = _http_get_json(q_url, timeout=12)
+        last_exc: Optional[Exception] = None
+        for api_url in self.MODELSCOPE_API_ENDPOINTS:
+            try:
+                req = urllib.request.Request(api_url, data=payload_bytes, headers=hdrs, method="PUT")
+                with urllib.request.urlopen(req, timeout=12) as resp:
+                    doc = json.loads(_decode_http_body(resp).decode("utf-8", "ignore"))
+                if isinstance(doc, dict) and (doc.get("Success") is not False):
+                    break
+            except Exception as exc:
+                last_exc = exc
+                try:
+                    from curl_cffi import requests as cffi_requests  # type: ignore
+
+                    c_resp = cffi_requests.put(api_url, data=payload_bytes, headers=hdrs, impersonate="chrome", timeout=12)
+                    if c_resp.status_code < 400:
+                        doc = c_resp.json()
+                        if isinstance(doc, dict):
+                            break
+                except Exception:
+                    pass
+        if doc is None and last_exc is not None:
+            raise last_exc
 
         if not isinstance(doc, dict):
             return []
         data_obj = doc.get("Data") if isinstance(doc.get("Data"), dict) else doc
         rows = data_obj.get("Models") if isinstance(data_obj, dict) else None
+        if not isinstance(rows, list) and isinstance(data_obj, dict):
+            rows = data_obj.get("models")
         if not isinstance(rows, list):
             rows = doc.get("data") if isinstance(doc.get("data"), list) else []
         out: List[Dict[str, Any]] = []
@@ -5600,7 +5617,7 @@ class HighAlphaLeakChannelsScanner:
                         ):
                             candidates.append(m)
                     for m in self.PR_UNRELEASED_ID_RE.findall(title):
-                        m_clean = m.rstrip(".")
+                        m_clean = re.sub(r"\s+", "-", m.rstrip("."))
                         if m_clean and not is_legacy_model_id(m_clean) and "_" not in m_clean:
                             candidates.append(m_clean)
 
