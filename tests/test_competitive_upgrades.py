@@ -545,6 +545,236 @@ class Phase3SyndicationFeedTests(unittest.TestCase):
             self.assertEqual(len(qwen_atom.findall("a:entry", ns)), 1)
             self.assertTrue((docs_dir / "feeds/index.json").is_file())
 
+    def test_vercel_gateway_extracts_pricing_cached_input_context_and_propagates_to_story(self) -> None:
+        from tracker import notifiers as nf_mod, pricing as pr_mod, scanners as sc_mod
+        from tracker.stories import build_stories
+
+        today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        scanner = sc_mod.HighAlphaLeakChannelsScanner()
+        baselines = {
+            "vercel_gateway_models": ["openai/gpt-4o"],
+            "mdev_recent_canonical": {"minimaxm4": today_str},
+            "mdev_provider_discoveries_last_checked": datetime.now(timezone.utc).isoformat(),
+            "public_gateways_last_checked_at": "2026-12-06T08:00:00+00:00",
+        }
+
+        def fake_get_json(url: str, timeout: int = 12, **kwargs):
+            if "ai-gateway.vercel.sh" in url:
+                return {
+                    "data": [
+                        {"id": "openai/gpt-4o", "name": "GPT-4o"},
+                        {
+                            "id": "minimax/minimax-m4",
+                            "name": "MiniMax M4",
+                            "context_window": 1000000,
+                            "max_tokens": 65536,
+                            "modalities": {"input": ["text", "image"], "output": ["text"]},
+                            "pricing": {
+                                "input": "0.0000008",
+                                "output": "0.0000031",
+                                "input_cache_read": "0.00000005",
+                            },
+                        },
+                    ]
+                }
+            return {"data": []}
+
+        # Even if minimaxm4 entered known_canon via models_dev earlier today, mdev_recent_canonical keeps it eligible
+        with patch.object(sc_mod, "_http_get_json", side_effect=fake_get_json):
+            cards, changed = scanner._scan_public_gateways(baselines, known_canon={"minimaxm4"})
+
+        self.assertTrue(changed)
+        vg_cards = [c for c in cards if c["id"].startswith("vercel-gateway-diff-")]
+        self.assertEqual(len(vg_cards), 1)
+        vc = vg_cards[0]
+        self.assertEqual(vc["gateway_name"], "Vercel AI Gateway")
+        self.assertEqual(vc["pricing"], "$0.80 / $3.10 per 1M ($0.05 cached)")
+        self.assertEqual(vc["context_length"], 1000000)
+        self.assertEqual(vc["input_modalities"], ["text", "image"])
+        self.assertEqual(vc["output_modalities"], ["text"])
+
+        leak_card = {
+            "id": "leak-test-1",
+            "scanner": "vertex-ai-quotas",
+            "detected_at": datetime.now(timezone.utc).isoformat(),
+            "pricing": "$9.99 / $19.99 per 1M",
+            "models": [{"id": "gemini-4-secret", "name": "Gemini 4 Secret", "pricing": "$9.99 / $19.99 per 1M"}],
+        }
+        pr_mod.enrich_cards_with_pricing([vc, leak_card], pr_mod.PricingCatalog({}))
+        self.assertEqual(vc["pricing"], "$0.80 / $3.10 per 1M ($0.05 cached)")
+        self.assertIsNone(leak_card["pricing"])
+        self.assertNotIn("pricing", leak_card["models"][0])
+
+        stories = build_stories([vc], pricing_catalog=pr_mod.PricingCatalog({}))
+        self.assertEqual(len(stories), 1)
+        st = stories[0]
+        self.assertEqual(st["first_source"], "Vercel AI Gateway")
+        self.assertEqual(st["pricing"], "$0.80 / $3.10 per 1M ($0.05 cached)")
+        embed = nf_mod.build_story_embed(st)
+        self.assertIn("Vercel AI Gateway", embed["description"])
+        self.assertIn("$0.80 / $3.10 per 1M ($0.05 cached)", embed["description"])
+        self.assertIn("Context: **1,000,000**", embed["description"])
+
+    def test_chutes_and_keyless_provider_discoveries_seed_silently_and_emit_diffs(self) -> None:
+        from tracker import pricing as pr_mod, scanners as sc_mod
+        from tracker.stories import build_stories
+
+        today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        scanner = sc_mod.HighAlphaLeakChannelsScanner()
+        baselines: dict = {}
+
+        state = {
+            "chutes": [{"id": "Qwen/Qwen3.5-397B-A17B", "context_length": 131072}],
+            "mdev": {
+                "togetherai": {
+                    "name": "Together AI",
+                    "models": {
+                        "meta-llama/Llama-3.3-70B": {"name": "Llama 3.3 70B", "release_date": "2024-12-06"},
+                    },
+                },
+                "opencode-go": {
+                    "name": "OpenCode Go",
+                    "models": {
+                        "gpt-5.6-luna": {"name": "GPT-5.6 Luna", "release_date": "2026-07-09"},
+                    },
+                },
+            },
+        }
+
+        def fake_get_json(url: str, timeout: int = 12, **kwargs):
+            if "llm.chutes.ai" in url:
+                return {"data": state["chutes"]}
+            if "models.dev/api.json" in url:
+                return state["mdev"]
+            return {"data": []}
+
+        # Run 1: must seed silently with 0 cards emitted
+        with patch.object(sc_mod, "_http_get_json", side_effect=fake_get_json):
+            seed_cards, seed_changed = scanner._scan_public_gateways(baselines, known_canon={"qwen35397ba17b"})
+        self.assertTrue(seed_changed)
+        self.assertEqual(seed_cards, [])
+        self.assertIn("chutes_models", baselines)
+        self.assertIn("togetherai", baselines["mdev_provider_discoveries"])
+        self.assertIn("opencode-go", baselines["mdev_provider_discoveries"])
+
+        # Expire 180s provider cooldown for Run 2
+        baselines["mdev_provider_discoveries_last_checked"] = "2026-12-01T00:00:00+00:00"
+        state["chutes"] = [
+            {"id": "Qwen/Qwen3.5-397B-A17B", "context_length": 131072},
+            {"id": "Qwen/Qwen3.5-397B-A17B-TEE", "context_length": 131072},  # TEE wrapper of already-known model -> ignore
+            {
+                "id": "Qwen/Qwen4-35B-A3B-TEE",
+                "context_length": 262144,
+                "input_modalities": ["text"],
+                "output_modalities": ["text"],
+                "pricing": {"prompt": 0.04, "completion": 0.25},
+            },
+        ]
+        state["mdev"]["togetherai"]["models"]["stepfun-ai/step-5"] = {
+            "name": "Step-5",
+            "release_date": today_str,
+            "canonical_model_id": "stepfun-ai/step-5",
+            "limit": {"context": 256000, "output": 32768},
+            "modalities": {"input": ["text", "image"], "output": ["text"]},
+            "cost": {"input": 1.0, "output": 2.7, "cache_read": 0.05},
+        }
+        state["mdev"]["togetherai"]["models"]["old-org/ancient-2025-model"] = {
+            "name": "Ancient 2025 Model",
+            "release_date": "2025-05-01",
+        }
+        state["mdev"]["opencode-go"]["models"]["minimax-m4"] = {
+            "name": "MiniMax M4",
+            "release_date": today_str,
+            "canonical_model_id": "minimax/minimax-m4",
+            "cost": {"input": 0.8, "output": 3.1, "cache_read": 0.05},
+        }
+
+        with patch.object(sc_mod, "_http_get_json", side_effect=fake_get_json):
+            diff_cards, diff_changed = scanner._scan_public_gateways(baselines, known_canon={"qwen35397ba17b"})
+
+        self.assertTrue(diff_changed)
+        by_gw = {c.get("gateway_name"): c for c in diff_cards}
+        self.assertIn("Chutes", by_gw)
+        self.assertIn("Together AI", by_gw)
+        self.assertIn("OpenCode Go", by_gw)
+
+        ch_card = by_gw["Chutes"]
+        self.assertEqual([m["id"] for m in ch_card["models"]], ["Qwen/Qwen4-35B-A3B-TEE"])
+        self.assertEqual(ch_card["pricing"], "$0.04 / $0.25 per 1M")
+        self.assertEqual(ch_card["context_length"], 262144)
+
+        tg_card = by_gw["Together AI"]
+        self.assertEqual([m["id"] for m in tg_card["models"]], ["stepfun-ai/step-5"])
+        self.assertEqual(tg_card["pricing"], "$1.00 / $2.70 per 1M ($0.05 cached)")
+
+        og_card = by_gw["OpenCode Go"]
+        self.assertEqual([m["id"] for m in og_card["models"]], ["minimax-m4"])
+        self.assertEqual(og_card["pricing"], "$0.80 / $3.10 per 1M ($0.05 cached)")
+
+        stories = {s["first_source"]: s for s in build_stories(diff_cards, pricing_catalog=pr_mod.PricingCatalog({}))}
+        self.assertIn("Together AI", stories)
+        self.assertIn("OpenCode Go", stories)
+        self.assertIn("Chutes", stories)
+        self.assertEqual(stories["Together AI"]["pricing"], "$1.00 / $2.70 per 1M ($0.05 cached)")
+
+    def test_modelscope_org_scanner_seeds_silently_and_detects_new_open_weight_repo(self) -> None:
+        from tracker import pricing as pr_mod, scanners as sc_mod
+        from tracker.stories import build_stories
+
+        now_ts = int(datetime.now(timezone.utc).timestamp())
+        scanner = sc_mod.HighAlphaLeakChannelsScanner()
+        baselines: dict = {}
+
+        org_payloads = {
+            "Qwen": [
+                {"id": "Qwen/Qwen3-32B", "name": "Qwen3-32B", "raw": {"CreatedTime": now_ts - 86400}},
+            ]
+        }
+
+        def fake_fetch(org: str):
+            return list(org_payloads.get(org, []))
+
+        # Run 1: silent seed -> 0 cards
+        with patch.object(scanner, "_fetch_modelscope_org_models", side_effect=fake_fetch):
+            seed_cards, seed_changed = scanner._scan_modelscope_orgs(baselines, known_canon=set())
+        self.assertTrue(seed_changed)
+        self.assertEqual(seed_cards, [])
+        self.assertIn("Qwen", baselines["modelscope_seen_repos"])
+        self.assertEqual(scanner.source_health["modelscope-hub"]["status"], "ok")
+
+        # Expire 600s cooldown and publish new repo + GGUF noise repo
+        baselines["modelscope_last_checked_at"] = "2026-12-01T00:00:00+00:00"
+        org_payloads["Qwen"].extend(
+            [
+                {
+                    "id": "Qwen/Qwen4-VL-72B-Instruct",
+                    "name": "Qwen4-VL-72B-Instruct",
+                    "raw": {"CreatedTime": now_ts - 120, "Tasks": [{"Name": "image-text-to-text"}]},
+                },
+                {
+                    "id": "Qwen/Qwen4-VL-72B-Instruct-GGUF",
+                    "name": "Qwen4-VL-72B-Instruct-GGUF",
+                    "raw": {"CreatedTime": now_ts - 60},
+                },
+            ]
+        )
+
+        with patch.object(scanner, "_fetch_modelscope_org_models", side_effect=fake_fetch):
+            diff_cards, diff_changed = scanner._scan_modelscope_orgs(baselines, known_canon=set())
+        self.assertTrue(diff_changed)
+        self.assertEqual(len(diff_cards), 1)
+        mc = diff_cards[0]
+        self.assertEqual(mc["scanner"], "modelscope")
+        self.assertEqual(mc["id"], "modelscope-Qwen_Qwen4-VL-72B-Instruct")
+        self.assertEqual(mc["links"][0]["url"], "https://modelscope.cn/models/Qwen/Qwen4-VL-72B-Instruct")
+
+        stories = build_stories([mc], pricing_catalog=pr_mod.PricingCatalog({}))
+        self.assertEqual(len(stories), 1)
+        st = stories[0]
+        self.assertEqual(st["kind"], "release")
+        self.assertTrue(st["open_weights"])
+        self.assertEqual(st["first_source"], "ModelScope Hub")
+
 
 if __name__ == "__main__":
     unittest.main()

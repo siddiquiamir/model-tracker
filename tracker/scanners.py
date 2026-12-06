@@ -192,6 +192,65 @@ def _format_evidence_diff(
     return "\n".join(lines)
 
 
+def _format_gateway_pricing(pricing_obj: Any, per_million: Optional[bool] = None) -> str:
+    """Format router/gateway token pricing (input, output, optional cached input) into USD per 1M."""
+    if not isinstance(pricing_obj, dict):
+        return ""
+
+    def _num(keys: Tuple[str, ...]) -> float:
+        for k in keys:
+            raw = pricing_obj.get(k)
+            if raw is None or raw == "":
+                continue
+            try:
+                val = float(raw)
+                if val > 0:
+                    return val
+            except (TypeError, ValueError):
+                continue
+        return 0.0
+
+    raw_inp = _num(("input", "prompt", "input_cost_per_token"))
+    raw_out = _num(("output", "completion", "output_cost_per_token"))
+    raw_cache = _num(("input_cache_read", "cache_read", "cached_input", "cache_read_input_token_cost"))
+    if raw_inp <= 0 and raw_out <= 0:
+        return ""
+
+    if per_million is True:
+        scale = 1.0
+    elif per_million is False:
+        scale = 1_000_000.0
+    else:
+        scale = 1_000_000.0 if 0 < max(raw_inp, raw_out) < 0.001 else 1.0
+
+    inp = raw_inp * scale
+    out = raw_out * scale
+    cache = raw_cache * scale
+
+    def _fmt(val: float) -> str:
+        if val <= 0:
+            return "$0.00"
+        if val < 0.01:
+            return f"${val:.4f}".rstrip("0").rstrip(".")
+        return f"${val:.2f}"
+
+    base = f"{_fmt(inp)} / {_fmt(out)} per 1M"
+    if cache > 0:
+        return f"{base} ({_fmt(cache)} cached)"
+    return base
+
+
+def _extract_gateway_modalities(row: Dict[str, Any]) -> Tuple[List[str], List[str]]:
+    """Extract normalized (input_modalities, output_modalities) from gateway model metadata."""
+    mods = row.get("modalities") if isinstance(row.get("modalities"), dict) else {}
+    arch = row.get("architecture") if isinstance(row.get("architecture"), dict) else {}
+    raw_in = mods.get("input") or arch.get("input_modalities") or row.get("input_modalities") or []
+    raw_out = mods.get("output") or arch.get("output_modalities") or row.get("output_modalities") or []
+    in_mods = [str(x).lower().strip() for x in raw_in if str(x).strip()] if isinstance(raw_in, list) else []
+    out_mods = [str(x).lower().strip() for x in raw_out if str(x).strip()] if isinstance(raw_out, list) else []
+    return in_mods, out_mods
+
+
 BASELINES_FILE = pathlib.Path(__file__).resolve().parent.parent / "data" / "source_baselines.json"
 
 
@@ -1657,20 +1716,7 @@ class KimiCodeAndRouterScanner:
 
     @staticmethod
     def _format_openrouter_pricing(pricing_obj: Any) -> str:
-        if not isinstance(pricing_obj, dict):
-            return ""
-        try:
-            inp = float(pricing_obj.get("prompt") or 0) * 1_000_000
-            out = float(pricing_obj.get("completion") or 0) * 1_000_000
-        except (TypeError, ValueError):
-            return ""
-        if inp <= 0 and out <= 0:
-            return ""
-        def _fmt(val: float) -> str:
-            if val < 0.01:
-                return f"${val:.4f}".rstrip("0").rstrip(".")
-            return f"${val:.2f}"
-        return f"{_fmt(inp)} / {_fmt(out)} per 1M"
+        return _format_gateway_pricing(pricing_obj, per_million=False)
 
     @staticmethod
     def _extract_openrouter_modalities(m: Dict[str, Any]) -> Tuple[List[str], List[str]]:
@@ -4025,6 +4071,47 @@ class HighAlphaLeakChannelsScanner:
     OPENCODE_ZEN_URL = "https://opencode.ai/zen/v1/models"
     VERCEL_GATEWAY_URL = "https://ai-gateway.vercel.sh/v1/models"
     DEEPINFRA_MODELS_URL = "https://api.deepinfra.com/v1/openai/models"
+    CHUTES_MODELS_URL = "https://llm.chutes.ai/v1/models"
+    MODELS_DEV_CATALOG_URL = "https://models.dev/api.json?type=all"
+    KEYLESS_PROVIDER_POLL_SECONDS = 180
+    KEYLESS_DISCOVERY_PROVIDERS: Dict[str, Tuple[str, str]] = {
+        "togetherai": ("Together AI", "https://api.together.xyz/models"),
+        "opencode-go": ("OpenCode Go", "https://opencode.ai/docs/go/"),
+        "baseten": ("Baseten", "https://www.baseten.co/library/"),
+        "fireworks-ai": ("Fireworks AI", "https://fireworks.ai/models"),
+        "siliconflow": ("SiliconFlow", "https://siliconflow.com/models"),
+        "thinkingmachines": ("Thinking Machines", "https://thinkingmachines.ai"),
+        "stepfun": ("StepFun", "https://platform.stepfun.com"),
+        "stepfun-ai": ("StepFun", "https://platform.stepfun.com"),
+        "minimax": ("MiniMax", "https://platform.minimax.io"),
+        "minimax-cn": ("MiniMax", "https://platform.minimaxi.com"),
+    }
+    MODELSCOPE_API_URL = "https://modelscope.cn/api/v1/models"
+    MODELSCOPE_POLL_SECONDS = 600
+    MODELSCOPE_MAX_AGE_DAYS = 90
+    MODELSCOPE_MAX_CARDS_PER_ORG = 4
+    MODELSCOPE_MAX_SEEN_PER_ORG = 300
+    MODELSCOPE_ORGS: List[Tuple[str, str, str, str]] = [
+        ("Qwen", "QWEN · ALIBABA", "qwen", "#a855f7"),
+        ("deepseek-ai", "DEEPSEEK AI", "deepseek", "#06b6d4"),
+        ("ZhipuAI", "Z.AI · ZHIPU GLM", "zai", "#14b8a6"),
+        ("MiniMax", "MINIMAX", "minimax", "#ec4899"),
+        ("stepfun-ai", "STEPFUN AI", "opensource", "#0ea5e9"),
+        ("XiaomiMiMo", "XIAOMI MIMO", "opensource", "#f97316"),
+        ("MoonshotAI", "MOONSHOT · KIMI", "kimi", "#6366f1"),
+        ("Tencent-Hunyuan", "TENCENT HUNYUAN", "opensource", "#3b82f6"),
+        ("PaddlePaddle", "BAIDU · ERNIE", "opensource", "#2932e1"),
+        ("ByteDance-Seed", "BYTEDANCE SEED", "opensource", "#06b6d4"),
+        ("InclusionAI", "ANT GROUP", "opensource", "#1677ff"),
+        ("OpenBMB", "OPENBMB · MINICPM", "opensource", "#f97316"),
+        ("01ai", "01.AI · YI", "opensource", "#10b981"),
+        ("SenseTime", "SENSETIME", "opensource", "#8b5cf6"),
+        ("BAAI", "BAAI", "opensource", "#2563eb"),
+    ]
+    MODELSCOPE_NOISE_RE = re.compile(
+        r"(?:sdg-export|libero|laughter|prompt-guard|test-repo|dummy|probe|dataset|benchmark|-gguf$|-awq$|-gptq$)",
+        re.IGNORECASE,
+    )
 
     def __init__(self) -> None:
         self.source_health: Dict[str, Any] = {}
@@ -4231,6 +4318,213 @@ class HighAlphaLeakChannelsScanner:
             hdrs["Authorization"] = f"Bearer {tok}"
         return hdrs
 
+    def _scan_keyless_provider_discoveries(
+        self,
+        baselines: Dict[str, Any],
+        known_canon: Set[str],
+        now_dt: Optional[datetime] = None,
+    ) -> Tuple[List[Dict[str, Any]], bool]:
+        """
+        Keyless discovery of brand-new models landing on inference & coding providers
+        (Together AI, OpenCode Go, Baseten, Fireworks AI, SiliconFlow, Thinking Machines,
+        StepFun, MiniMax) via models.dev/api.json without requiring paid provider API keys.
+        Seeds per-provider baselines silently on first sight.
+        """
+        now_dt = now_dt or datetime.now(timezone.utc)
+        now_iso = now_dt.isoformat()
+        last_iso = str(baselines.get("mdev_provider_discoveries_last_checked") or "").strip()
+        if last_iso:
+            try:
+                last_dt = datetime.fromisoformat(last_iso.replace("Z", "+00:00"))
+                if last_dt.tzinfo is None:
+                    last_dt = last_dt.replace(tzinfo=timezone.utc)
+                if (now_dt - last_dt).total_seconds() < self.KEYLESS_PROVIDER_POLL_SECONDS:
+                    self._record_source_health("keyless-provider-catalogs", "ok", "cooldown")
+                    return [], False
+            except Exception:
+                pass
+
+        try:
+            mdev_doc = _http_get_json(self.MODELS_DEV_CATALOG_URL, timeout=15)
+        except Exception as exc:
+            self._record_source_health("keyless-provider-catalogs", "failed", type(exc).__name__)
+            return [], False
+        if not isinstance(mdev_doc, dict) or not mdev_doc:
+            self._record_source_health("keyless-provider-catalogs", "failed", "empty_response")
+            return [], False
+
+        cards: List[Dict[str, Any]] = []
+        changed = False
+        cutoff_14d = (now_dt - timedelta(days=14)).strftime("%Y-%m-%d")
+        cutoff_7d = (now_dt - timedelta(days=7)).strftime("%Y-%m-%d")
+        community_re = re.compile(r"(?:uncensored|abliterat|heretic|roleplay|nsfw|venice-edition)", re.IGNORECASE)
+
+        # Track recently released canonical slugs (<=7d) so multi-gateway rollouts (e.g. OpenCode Go -> Vercel)
+        # aren't prematurely suppressed by models_dev entering known_canon earlier the same day.
+        recent_canon_map: Dict[str, str] = {
+            str(k): str(v)
+            for k, v in (baselines.get("mdev_recent_canonical") or {}).items()
+            if str(v) >= cutoff_7d
+        }
+        for prov_obj in mdev_doc.values():
+            if not isinstance(prov_obj, dict) or not isinstance(prov_obj.get("models"), dict):
+                continue
+            for mid, minfo in prov_obj["models"].items():
+                if not isinstance(minfo, dict):
+                    continue
+                rdate = str(minfo.get("release_date") or "").strip()[:10]
+                if re.match(r"^\d{4}-\d{2}-\d{2}$", rdate) and rdate >= cutoff_7d:
+                    canon_raw = str(minfo.get("canonical_model_id") or mid).strip()
+                    c_slug = _canonical_model_slug(canon_raw)
+                    if c_slug:
+                        prev_d = recent_canon_map.get(c_slug, "")
+                        if not prev_d or rdate < prev_d:
+                            recent_canon_map[c_slug] = rdate
+        if recent_canon_map != (baselines.get("mdev_recent_canonical") or {}):
+            baselines["mdev_recent_canonical"] = recent_canon_map
+            changed = True
+
+        stale_canon = known_canon - set(recent_canon_map.keys())
+        prov_baselines: Dict[str, List[str]] = {
+            str(k): list(v)
+            for k, v in (baselines.get("mdev_provider_discoveries") or {}).items()
+            if isinstance(v, list)
+        }
+
+        for prov_id, (prov_label, prov_url) in self.KEYLESS_DISCOVERY_PROVIDERS.items():
+            prov_obj = mdev_doc.get(prov_id)
+            if not isinstance(prov_obj, dict) or not isinstance(prov_obj.get("models"), dict):
+                continue
+            models_dict = prov_obj["models"]
+            if not models_dict:
+                continue
+            curr_ids = sorted(str(mid).strip() for mid in models_dict.keys() if str(mid).strip())
+            had_seed = prov_id in prov_baselines
+            prev_set = set(prov_baselines.get(prov_id, []))
+            prev_canon_set = {_canonical_model_slug(x) for x in prev_set}
+
+            if had_seed:
+                added_entries: List[Dict[str, Any]] = []
+                card_prices: List[str] = []
+                max_ctx = 0
+                in_mods_union: List[str] = []
+                out_mods_union: List[str] = []
+                diff_lines: List[str] = []
+
+                for mid in curr_ids:
+                    if mid in prev_set:
+                        continue
+                    minfo = models_dict.get(mid)
+                    if not isinstance(minfo, dict):
+                        continue
+                    mname = str(minfo.get("name") or mid).strip()
+                    tail = mid.split("/")[-1]
+                    if is_legacy_model_id(tail) or community_re.search(f"{mid} {mname}"):
+                        continue
+                    rdate = str(minfo.get("release_date") or "").strip()[:10]
+                    if re.match(r"^\d{4}-\d{2}-\d{2}$", rdate) and rdate < cutoff_14d:
+                        continue
+                    canon_raw = str(minfo.get("canonical_model_id") or mid).strip()
+                    c_slug = _canonical_model_slug(canon_raw)
+                    if not c_slug or c_slug in prev_canon_set or c_slug in stale_canon:
+                        continue
+
+                    limit_obj = minfo.get("limit") if isinstance(minfo.get("limit"), dict) else {}
+                    ctx_len = int(limit_obj.get("context") or 0)
+                    max_out = int(limit_obj.get("output") or 0)
+                    in_mods, out_mods = _extract_gateway_modalities(minfo)
+                    price_str = _format_gateway_pricing(minfo.get("cost"), per_million=True)
+
+                    m_entry: Dict[str, Any] = {"id": mid, "name": mname}
+                    if ctx_len > 0:
+                        m_entry["context_length"] = ctx_len
+                        max_ctx = max(max_ctx, ctx_len)
+                    if max_out > 0:
+                        m_entry["max_completion_tokens"] = max_out
+                    if in_mods:
+                        m_entry["input_modalities"] = in_mods
+                        for tok in in_mods:
+                            if tok not in in_mods_union:
+                                in_mods_union.append(tok)
+                    if out_mods:
+                        m_entry["output_modalities"] = out_mods
+                        for tok in out_mods:
+                            if tok not in out_mods_union:
+                                out_mods_union.append(tok)
+                    if price_str:
+                        m_entry["pricing"] = price_str
+                        if price_str not in card_prices:
+                            card_prices.append(price_str)
+                    if re.match(r"^\d{4}-\d{2}-\d{2}$", rdate):
+                        m_entry["released_on"] = rdate
+
+                    added_entries.append(m_entry)
+                    diff_bit = f"id: {prov_id}/{mid}"
+                    if price_str:
+                        diff_bit += f" ({price_str})"
+                    diff_lines.append(diff_bit)
+
+                if added_entries:
+                    sig = hashlib.sha256(
+                        f"{prov_id}:{','.join(e['id'] for e in added_entries[:8])}".encode("utf-8")
+                    ).hexdigest()[:8]
+                    first_ref = str(
+                        (models_dict.get(added_entries[0]["id"]) or {}).get("canonical_model_id")
+                        or added_entries[0]["id"]
+                    )
+                    inferred = infer_provider(first_ref)
+                    if inferred["slug"] in ("openrouter", "opensource"):
+                        inferred = infer_provider(f"{prov_id}/{added_entries[0]['id']}")
+                    card: Dict[str, Any] = {
+                        "id": f"provider-discovery-{prov_id}-{sig}",
+                        "category": "cli-sdk-diff",
+                        "scanner": "gateway-radar",
+                        "gateway_name": prov_label,
+                        "header": f"{prov_label.upper()} DISCOVERY · LIVE CATALOG",
+                        "title": f"New Model on {prov_label}: {added_entries[0]['name']}",
+                        "subtitle": f"Newly exposed model on {prov_label} (+{len(added_entries)} new)",
+                        "build_label": f"{prov_label} Diff",
+                        "build_transition": f"+{len(added_entries)} new model(s)",
+                        "models": added_entries[:8],
+                        "evidence": f"models.dev/api.json ({prov_id})",
+                        "source_text": f"public {prov_label} model catalog definition.",
+                        "disclaimer_1": "",
+                        "disclaimer_2": "",
+                        "provider_name": inferred["name"] if inferred["slug"] not in ("openrouter", "opensource") else prov_label.upper(),
+                        "provider_slug": inferred["slug"],
+                        "accent_color": inferred["color"],
+                        "links": [
+                            {"label": f"{prov_label} Catalog", "url": prov_url},
+                            {"label": "models.dev API", "url": self.MODELS_DEV_CATALOG_URL},
+                        ],
+                        "detected_at": now_iso,
+                        "evidence_diff": _format_evidence_diff(
+                            f"models.dev/{prov_id}", last_iso, now_iso, diff_lines[:8]
+                        ),
+                    }
+                    if last_iso:
+                        card["prior_absent_at"] = last_iso
+                    if max_ctx > 0:
+                        card["context_length"] = max_ctx
+                    if in_mods_union:
+                        card["input_modalities"] = in_mods_union
+                    if out_mods_union:
+                        card["output_modalities"] = out_mods_union
+                    if len(card_prices) == 1:
+                        card["pricing"] = card_prices[0]
+                    cards.append(card)
+
+            merged_ids = sorted(prev_set | set(curr_ids))
+            if not had_seed or merged_ids != prov_baselines.get(prov_id):
+                prov_baselines[prov_id] = merged_ids
+                changed = True
+
+        baselines["mdev_provider_discoveries"] = prov_baselines
+        baselines["mdev_provider_discoveries_last_checked"] = now_iso
+        changed = True
+        self._record_source_health("keyless-provider-catalogs", "ok")
+        return cards, changed
+
     def _scan_public_gateways(
         self,
         baselines: Dict[str, Any],
@@ -4238,12 +4532,30 @@ class HighAlphaLeakChannelsScanner:
     ) -> tuple[List[Dict[str, Any]], bool]:
         cards: List[Dict[str, Any]] = []
         changed = False
+        now_dt = datetime.now(timezone.utc)
+        now_iso = now_dt.isoformat()
+        prev_gw_checked = str(baselines.get("public_gateways_last_checked_at") or "").strip()
+
+        # 1e (run first so mdev_recent_canonical is fresh): Keyless Together AI / OpenCode Go / Baseten / Fireworks / SiliconFlow
+        kp_cards, kp_changed = self._scan_keyless_provider_discoveries(baselines, known_canon, now_dt=now_dt)
+        cards.extend(kp_cards)
+        if kp_changed:
+            changed = True
+
+        cutoff_7d = (now_dt - timedelta(days=7)).strftime("%Y-%m-%d")
+        recent_canon = {
+            str(k)
+            for k, v in (baselines.get("mdev_recent_canonical") or {}).items()
+            if str(v) >= cutoff_7d
+        }
+        effective_stale_canon = known_canon - recent_canon
 
         # 1a. OpenCode Zen Gateway (frequently hosts stealth anonymous codenames + day-0 frontier models)
         try:
             oz_doc = _http_get_json(self.OPENCODE_ZEN_URL, timeout=12, extra_headers={"User-Agent": "Mozilla/5.0"})
             oz_rows = oz_doc.get("data", []) if isinstance(oz_doc, dict) else []
             if oz_rows:
+                self._record_source_health("opencode-zen-gateway", "ok")
                 curr_oz = sorted(
                     {
                         str(r.get("id", "")).strip()
@@ -4262,80 +4574,142 @@ class HighAlphaLeakChannelsScanner:
                 if added_oz:
                     sig = hashlib.sha256(",".join(added_oz[:8]).encode("utf-8")).hexdigest()[:8]
                     inferred = infer_provider(added_oz[0])
-                    cards.append(
-                        {
-                            "id": f"opencode-zen-diff-{sig}",
-                            "category": "cli-sdk-diff",
-                            "scanner": "gateway-radar",
-                            "header": "OPENCODE ZEN STEALTH & MODEL GATEWAY · LIVE DIFF",
-                            "title": f"New Model on OpenCode Zen: {added_oz[0]}",
-                            "subtitle": f"Newly exposed model / stealth codename in opencode.ai/zen/v1/models (+{len(added_oz)} new)",
-                            "build_label": "Gateway Diff",
-                            "build_transition": f"+{len(added_oz)} model(s) ({len(curr_oz)} active)",
-                            "models": [{"id": m, "name": humanize_model_id(m)} for m in added_oz[:8]],
-                            "evidence": "opencode.ai/zen/v1/models",
-                            "source_text": "public OpenCode Zen /v1/models catalog.",
-                            "disclaimer_1": "",
-                            "disclaimer_2": "",
-                            "provider_name": inferred["name"] if inferred["slug"] != "openrouter" else "OPENCODE ZEN",
-                            "provider_slug": inferred["slug"],
-                            "accent_color": inferred["color"],
-                            "links": [{"label": "OpenCode Zen Models JSON", "url": self.OPENCODE_ZEN_URL}],
-                            "detected_at": datetime.now(timezone.utc).isoformat(),
-                        }
-                    )
+                    oz_card: Dict[str, Any] = {
+                        "id": f"opencode-zen-diff-{sig}",
+                        "category": "cli-sdk-diff",
+                        "scanner": "gateway-radar",
+                        "gateway_name": "OpenCode Zen",
+                        "header": "OPENCODE ZEN STEALTH & MODEL GATEWAY · LIVE DIFF",
+                        "title": f"New Model on OpenCode Zen: {added_oz[0]}",
+                        "subtitle": f"Newly exposed model / stealth codename in opencode.ai/zen/v1/models (+{len(added_oz)} new)",
+                        "build_label": "Gateway Diff",
+                        "build_transition": f"+{len(added_oz)} model(s) ({len(curr_oz)} active)",
+                        "models": [{"id": m, "name": humanize_model_id(m)} for m in added_oz[:8]],
+                        "evidence": "opencode.ai/zen/v1/models",
+                        "source_text": "public OpenCode Zen /v1/models catalog.",
+                        "disclaimer_1": "",
+                        "disclaimer_2": "",
+                        "provider_name": inferred["name"] if inferred["slug"] != "openrouter" else "OPENCODE ZEN",
+                        "provider_slug": inferred["slug"],
+                        "accent_color": inferred["color"],
+                        "links": [{"label": "OpenCode Zen Models JSON", "url": self.OPENCODE_ZEN_URL}],
+                        "detected_at": now_iso,
+                        "evidence_diff": _format_evidence_diff(
+                            "opencode.ai/zen/v1/models", prev_gw_checked, now_iso, [f"id: {m}" for m in added_oz[:8]]
+                        ),
+                    }
+                    if prev_gw_checked:
+                        oz_card["prior_absent_at"] = prev_gw_checked
+                    cards.append(oz_card)
         except Exception as exc:
+            self._record_source_health("opencode-zen-gateway", "failed", type(exc).__name__)
             print(f"[HighAlphaScanner] OpenCode Zen warning: {exc}")
 
-        # 1b. Vercel AI Gateway (/v1/models)
+        # 1b. Vercel AI Gateway (/v1/models) — extracts input/output/cached pricing, context_window, max_tokens & modalities
         try:
             vg_doc = _http_get_json(self.VERCEL_GATEWAY_URL, timeout=15, extra_headers={"User-Agent": "Mozilla/5.0"})
             vg_rows = vg_doc.get("data", []) if isinstance(vg_doc, dict) else []
             if vg_rows:
-                vg_meta: Dict[str, str] = {}
+                self._record_source_health("vercel-ai-gateway", "ok")
+                vg_by_id: Dict[str, Dict[str, Any]] = {}
                 for r in vg_rows:
                     if isinstance(r, dict) and r.get("id"):
                         mid = str(r["id"]).strip()
-                        vg_meta[mid] = str(r.get("name") or mid).strip()
-                curr_vg = sorted(vg_meta.keys())
+                        vg_by_id[mid] = r
+                curr_vg = sorted(vg_by_id.keys())
                 prev_vg = set(baselines.get("vercel_gateway_models", []))
                 prev_vg_canon = {_canonical_model_slug(x) for x in prev_vg}
                 added_vg = [
                     m for m in curr_vg
                     if m not in prev_vg
                     and _canonical_model_slug(m) not in prev_vg_canon
-                    and _canonical_model_slug(m) not in known_canon
+                    and _canonical_model_slug(m) not in effective_stale_canon
                     and not is_legacy_model_id(m.split("/")[-1])
                 ] if prev_vg else []
                 if set(curr_vg) != prev_vg:
                     baselines["vercel_gateway_models"] = curr_vg
                     changed = True
                 if added_vg:
+                    vg_entries: List[Dict[str, Any]] = []
+                    vg_prices: List[str] = []
+                    vg_max_ctx = 0
+                    vg_in_mods: List[str] = []
+                    vg_out_mods: List[str] = []
+                    vg_diff_lines: List[str] = []
+                    for m in added_vg[:8]:
+                        r = vg_by_id[m]
+                        mname = str(r.get("name") or m).strip()
+                        ctx_len = int(r.get("context_window") or r.get("context_length") or 0)
+                        max_tok = int(r.get("max_tokens") or 0)
+                        in_mods, out_mods = _extract_gateway_modalities(r)
+                        price_str = _format_gateway_pricing(r.get("pricing"), per_million=False)
+                        m_entry: Dict[str, Any] = {"id": m, "name": mname}
+                        if ctx_len > 0:
+                            m_entry["context_length"] = ctx_len
+                            vg_max_ctx = max(vg_max_ctx, ctx_len)
+                        if max_tok > 0:
+                            m_entry["max_completion_tokens"] = max_tok
+                        if in_mods:
+                            m_entry["input_modalities"] = in_mods
+                            for tok in in_mods:
+                                if tok not in vg_in_mods:
+                                    vg_in_mods.append(tok)
+                        if out_mods:
+                            m_entry["output_modalities"] = out_mods
+                            for tok in out_mods:
+                                if tok not in vg_out_mods:
+                                    vg_out_mods.append(tok)
+                        if price_str:
+                            m_entry["pricing"] = price_str
+                            if price_str not in vg_prices:
+                                vg_prices.append(price_str)
+                        vg_entries.append(m_entry)
+                        vg_diff_lines.append(f"id: {m}")
+                        if ctx_len > 0:
+                            vg_diff_lines.append(f"  context_window: {ctx_len:,}")
+                        if price_str:
+                            vg_diff_lines.append(f"  pricing: {price_str}")
+
                     sig = hashlib.sha256(",".join(added_vg[:8]).encode("utf-8")).hexdigest()[:8]
                     inferred = infer_provider(added_vg[0])
-                    cards.append(
-                        {
-                            "id": f"vercel-gateway-diff-{sig}",
-                            "category": "cli-sdk-diff",
-                            "scanner": "gateway-radar",
-                            "header": "VERCEL AI GATEWAY CATALOG DIFF · LIVE MODELS",
-                            "title": f"New Model on Vercel AI Gateway: {vg_meta.get(added_vg[0], added_vg[0])}",
-                            "subtitle": f"Detected in ai-gateway.vercel.sh/v1/models (+{len(added_vg)} new)",
-                            "build_label": "Gateway Diff",
-                            "build_transition": f"+{len(added_vg)} new model(s)",
-                            "models": [{"id": m, "name": vg_meta.get(m, m)} for m in added_vg[:8]],
-                            "evidence": "ai-gateway.vercel.sh/v1/models",
-                            "source_text": "public Vercel AI Gateway /v1/models catalog.",
-                            "disclaimer_1": "",
-                            "disclaimer_2": "",
-                            "provider_name": inferred["name"],
-                            "provider_slug": inferred["slug"],
-                            "accent_color": inferred["color"],
-                            "links": [{"label": "Vercel AI Gateway Models", "url": self.VERCEL_GATEWAY_URL}],
-                            "detected_at": datetime.now(timezone.utc).isoformat(),
-                        }
-                    )
+                    first_name = str(vg_by_id[added_vg[0]].get("name") or added_vg[0]).strip()
+                    vg_card: Dict[str, Any] = {
+                        "id": f"vercel-gateway-diff-{sig}",
+                        "category": "cli-sdk-diff",
+                        "scanner": "gateway-radar",
+                        "gateway_name": "Vercel AI Gateway",
+                        "header": "VERCEL AI GATEWAY CATALOG DIFF · LIVE MODELS",
+                        "title": f"New Model on Vercel AI Gateway: {first_name}",
+                        "subtitle": f"Detected in ai-gateway.vercel.sh/v1/models (+{len(added_vg)} new)",
+                        "build_label": "Gateway Diff",
+                        "build_transition": f"+{len(added_vg)} new model(s)",
+                        "models": vg_entries,
+                        "evidence": "ai-gateway.vercel.sh/v1/models",
+                        "source_text": "public Vercel AI Gateway /v1/models catalog.",
+                        "disclaimer_1": "",
+                        "disclaimer_2": "",
+                        "provider_name": inferred["name"],
+                        "provider_slug": inferred["slug"],
+                        "accent_color": inferred["color"],
+                        "links": [{"label": "Vercel AI Gateway Models", "url": self.VERCEL_GATEWAY_URL}],
+                        "detected_at": now_iso,
+                        "evidence_diff": _format_evidence_diff(
+                            "ai-gateway.vercel.sh/v1/models", prev_gw_checked, now_iso, vg_diff_lines[:12]
+                        ),
+                    }
+                    if prev_gw_checked:
+                        vg_card["prior_absent_at"] = prev_gw_checked
+                    if vg_max_ctx > 0:
+                        vg_card["context_length"] = vg_max_ctx
+                    if vg_in_mods:
+                        vg_card["input_modalities"] = vg_in_mods
+                    if vg_out_mods:
+                        vg_card["output_modalities"] = vg_out_mods
+                    if len(vg_prices) == 1:
+                        vg_card["pricing"] = vg_prices[0]
+                    cards.append(vg_card)
         except Exception as exc:
+            self._record_source_health("vercel-ai-gateway", "failed", type(exc).__name__)
             print(f"[HighAlphaScanner] Vercel AI Gateway warning: {exc}")
 
         # 1c. DeepInfra Public OpenAI-Compatible Catalog (keyless day-0 open-weights & frontier drops)
@@ -4343,6 +4717,7 @@ class HighAlphaLeakChannelsScanner:
             di_doc = _http_get_json(self.DEEPINFRA_MODELS_URL, timeout=12, extra_headers={"User-Agent": "Mozilla/5.0"})
             di_rows = di_doc.get("data", []) if isinstance(di_doc, dict) else []
             if len(di_rows) >= 20:
+                self._record_source_health("deepinfra-gateway", "ok")
                 di_meta: Dict[str, str] = {}
                 for r in di_rows:
                     if isinstance(r, dict) and r.get("id"):
@@ -4356,7 +4731,7 @@ class HighAlphaLeakChannelsScanner:
                     m for m in curr_di
                     if m not in prev_di
                     and _canonical_model_slug(m) not in prev_di_canon
-                    and _canonical_model_slug(m) not in known_canon
+                    and _canonical_model_slug(m) not in effective_stale_canon
                     and not is_legacy_model_id(m.split("/")[-1])
                 ] if prev_di else []
                 if set(curr_di) != prev_di:
@@ -4365,31 +4740,357 @@ class HighAlphaLeakChannelsScanner:
                 if added_di:
                     sig = hashlib.sha256(",".join(added_di[:8]).encode("utf-8")).hexdigest()[:8]
                     inferred = infer_provider(added_di[0])
-                    cards.append(
-                        {
-                            "id": f"deepinfra-gateway-diff-{sig}",
-                            "category": "cli-sdk-diff",
-                            "scanner": "gateway-radar",
-                            "header": "DEEPINFRA LIVE CATALOG DIFF · PUBLIC MODELS",
-                            "title": f"New Model on DeepInfra: {added_di[0]}",
-                            "subtitle": f"Detected in api.deepinfra.com/v1/openai/models (+{len(added_di)} new)",
-                            "build_label": "Gateway Diff",
-                            "build_transition": f"+{len(added_di)} new model(s)",
-                            "models": [{"id": m, "name": humanize_model_id(m.split('/')[-1])} for m in added_di[:8]],
-                            "evidence": "api.deepinfra.com/v1/openai/models",
-                            "source_text": "public DeepInfra /v1/openai/models catalog.",
-                            "disclaimer_1": "",
-                            "disclaimer_2": "",
-                            "provider_name": inferred["name"],
-                            "provider_slug": inferred["slug"],
-                            "accent_color": inferred["color"],
-                            "links": [{"label": "DeepInfra Models", "url": "https://deepinfra.com/models"}],
-                            "detected_at": datetime.now(timezone.utc).isoformat(),
-                        }
-                    )
-        except Exception:
-            pass
+                    di_card: Dict[str, Any] = {
+                        "id": f"deepinfra-gateway-diff-{sig}",
+                        "category": "cli-sdk-diff",
+                        "scanner": "gateway-radar",
+                        "gateway_name": "DeepInfra",
+                        "header": "DEEPINFRA LIVE CATALOG DIFF · PUBLIC MODELS",
+                        "title": f"New Model on DeepInfra: {added_di[0]}",
+                        "subtitle": f"Detected in api.deepinfra.com/v1/openai/models (+{len(added_di)} new)",
+                        "build_label": "Gateway Diff",
+                        "build_transition": f"+{len(added_di)} new model(s)",
+                        "models": [{"id": m, "name": humanize_model_id(m.split("/")[-1])} for m in added_di[:8]],
+                        "evidence": "api.deepinfra.com/v1/openai/models",
+                        "source_text": "public DeepInfra /v1/openai/models catalog.",
+                        "disclaimer_1": "",
+                        "disclaimer_2": "",
+                        "provider_name": inferred["name"],
+                        "provider_slug": inferred["slug"],
+                        "accent_color": inferred["color"],
+                        "links": [{"label": "DeepInfra Models", "url": "https://deepinfra.com/models"}],
+                        "detected_at": now_iso,
+                        "evidence_diff": _format_evidence_diff(
+                            "api.deepinfra.com/v1/openai/models", prev_gw_checked, now_iso, [f"id: {m}" for m in added_di[:8]]
+                        ),
+                    }
+                    if prev_gw_checked:
+                        di_card["prior_absent_at"] = prev_gw_checked
+                    cards.append(di_card)
+        except Exception as exc:
+            self._record_source_health("deepinfra-gateway", "failed", type(exc).__name__)
 
+        # 1d. Chutes Public OpenAI-Compatible Catalog (llm.chutes.ai/v1/models — keyless open-weight & TEE frontier drops)
+        try:
+            ch_doc = _http_get_json(self.CHUTES_MODELS_URL, timeout=12, extra_headers={"User-Agent": "Mozilla/5.0"})
+            ch_rows = ch_doc.get("data", []) if isinstance(ch_doc, dict) else []
+            if ch_rows:
+                self._record_source_health("chutes-gateway", "ok")
+                ch_by_id: Dict[str, Dict[str, Any]] = {}
+                for r in ch_rows:
+                    if isinstance(r, dict) and r.get("id"):
+                        mid = str(r["id"]).strip()
+                        if not re.search(r"(?:uncensored|abliterat|heretic|roleplay|nsfw)", mid, re.I):
+                            ch_by_id[mid] = r
+                curr_ch = sorted(ch_by_id.keys())
+                has_ch_seed = "chutes_models" in baselines
+                prev_ch = set(baselines.get("chutes_models", []))
+                prev_ch_canon = {
+                    _canonical_model_slug(re.sub(r"-tee$", "", x, flags=re.I)) for x in prev_ch
+                } | {_canonical_model_slug(x) for x in prev_ch}
+                added_ch: List[str] = []
+                if has_ch_seed and prev_ch:
+                    for m in curr_ch:
+                        if m in prev_ch:
+                            continue
+                        base_no_tee = re.sub(r"-tee$", "", m, flags=re.I)
+                        c_raw = _canonical_model_slug(m)
+                        c_notee = _canonical_model_slug(base_no_tee)
+                        if (
+                            c_raw in prev_ch_canon
+                            or c_notee in prev_ch_canon
+                            or c_raw in effective_stale_canon
+                            or c_notee in effective_stale_canon
+                            or is_legacy_model_id(base_no_tee.split("/")[-1])
+                        ):
+                            continue
+                        added_ch.append(m)
+                if not has_ch_seed or set(curr_ch) != prev_ch:
+                    baselines["chutes_models"] = sorted(prev_ch | set(curr_ch))
+                    changed = True
+                if added_ch:
+                    ch_entries: List[Dict[str, Any]] = []
+                    ch_prices: List[str] = []
+                    ch_max_ctx = 0
+                    ch_in_mods: List[str] = []
+                    ch_out_mods: List[str] = []
+                    ch_diff_lines: List[str] = []
+                    for m in added_ch[:8]:
+                        r = ch_by_id[m]
+                        ctx_len = int(r.get("context_length") or r.get("max_model_len") or 0)
+                        max_out = int(r.get("max_output_length") or r.get("max_tokens") or 0)
+                        in_mods, out_mods = _extract_gateway_modalities(r)
+                        price_str = _format_gateway_pricing(r.get("pricing") or r.get("price"), per_million=None)
+                        m_entry: Dict[str, Any] = {
+                            "id": m,
+                            "name": humanize_model_id(m.split("/")[-1]),
+                        }
+                        if ctx_len > 0:
+                            m_entry["context_length"] = ctx_len
+                            ch_max_ctx = max(ch_max_ctx, ctx_len)
+                        if max_out > 0:
+                            m_entry["max_completion_tokens"] = max_out
+                        if in_mods:
+                            m_entry["input_modalities"] = in_mods
+                            for tok in in_mods:
+                                if tok not in ch_in_mods:
+                                    ch_in_mods.append(tok)
+                        if out_mods:
+                            m_entry["output_modalities"] = out_mods
+                            for tok in out_mods:
+                                if tok not in ch_out_mods:
+                                    ch_out_mods.append(tok)
+                        if price_str:
+                            m_entry["pricing"] = price_str
+                            if price_str not in ch_prices:
+                                ch_prices.append(price_str)
+                        ch_entries.append(m_entry)
+                        ch_diff_lines.append(f"id: {m}" + (f" ({price_str})" if price_str else ""))
+
+                    sig = hashlib.sha256(",".join(added_ch[:8]).encode("utf-8")).hexdigest()[:8]
+                    inferred = infer_provider(added_ch[0])
+                    ch_card: Dict[str, Any] = {
+                        "id": f"chutes-gateway-diff-{sig}",
+                        "category": "cli-sdk-diff",
+                        "scanner": "gateway-radar",
+                        "gateway_name": "Chutes",
+                        "header": "CHUTES PUBLIC CATALOG DIFF · LIVE MODELS",
+                        "title": f"New Model on Chutes: {added_ch[0]}",
+                        "subtitle": f"Detected in llm.chutes.ai/v1/models (+{len(added_ch)} new)",
+                        "build_label": "Gateway Diff",
+                        "build_transition": f"+{len(added_ch)} new model(s)",
+                        "models": ch_entries,
+                        "evidence": "llm.chutes.ai/v1/models",
+                        "source_text": "public Chutes /v1/models OpenAI-compatible catalog.",
+                        "disclaimer_1": "",
+                        "disclaimer_2": "",
+                        "provider_name": inferred["name"] if inferred["slug"] != "openrouter" else "CHUTES",
+                        "provider_slug": inferred["slug"],
+                        "accent_color": inferred["color"],
+                        "links": [
+                            {"label": "Chutes Models API", "url": self.CHUTES_MODELS_URL},
+                            {"label": "Chutes Hub", "url": "https://chutes.ai"},
+                        ],
+                        "detected_at": now_iso,
+                        "evidence_diff": _format_evidence_diff(
+                            "llm.chutes.ai/v1/models", prev_gw_checked, now_iso, ch_diff_lines[:10]
+                        ),
+                    }
+                    if prev_gw_checked:
+                        ch_card["prior_absent_at"] = prev_gw_checked
+                    if ch_max_ctx > 0:
+                        ch_card["context_length"] = ch_max_ctx
+                    if ch_in_mods:
+                        ch_card["input_modalities"] = ch_in_mods
+                    if ch_out_mods:
+                        ch_card["output_modalities"] = ch_out_mods
+                    if len(ch_prices) == 1:
+                        ch_card["pricing"] = ch_prices[0]
+                    cards.append(ch_card)
+        except Exception as exc:
+            self._record_source_health("chutes-gateway", "failed", type(exc).__name__)
+            print(f"[HighAlphaScanner] Chutes gateway warning: {exc}")
+
+        if cards or not prev_gw_checked:
+            baselines["public_gateways_last_checked_at"] = now_iso
+            changed = True
+
+        return cards, changed
+
+    def _fetch_modelscope_org_models(self, org: str) -> List[Dict[str, Any]]:
+        """Query Alibaba ModelScope Hub's public v1 models endpoint for a single organization."""
+        hdrs = {
+            "User-Agent": "ModelPulse-Tracker/2.0 (+https://github.com/siddiquiamir)",
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        payload = json.dumps(
+            {
+                "Path": org,
+                "PageNumber": 1,
+                "PageSize": 25,
+                "SortBy": "gmt_created",
+                "SingleCriterion": [],
+            }
+        ).encode("utf-8")
+        doc: Any = None
+        try:
+            req = urllib.request.Request(self.MODELSCOPE_API_URL, data=payload, headers=hdrs, method="PUT")
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                doc = json.loads(_decode_http_body(resp).decode("utf-8", "ignore"))
+        except Exception:
+            q_url = f"{self.MODELSCOPE_API_URL}?Path={urllib.parse.quote(org)}&PageNumber=1&PageSize=25&SortBy=gmt_created"
+            doc = _http_get_json(q_url, timeout=12)
+
+        if not isinstance(doc, dict):
+            return []
+        data_obj = doc.get("Data") if isinstance(doc.get("Data"), dict) else doc
+        rows = data_obj.get("Models") if isinstance(data_obj, dict) else None
+        if not isinstance(rows, list):
+            rows = doc.get("data") if isinstance(doc.get("data"), list) else []
+        out: List[Dict[str, Any]] = []
+        for item in rows:
+            if not isinstance(item, dict):
+                continue
+            owner = str(item.get("Path") or org).strip()
+            name = str(item.get("Name") or item.get("name") or "").strip()
+            if "/" in name and not item.get("Path"):
+                owner, name = name.split("/", 1)
+            if not name or owner.lower() != org.lower():
+                continue
+            out.append({"id": f"{owner}/{name}", "name": name, "raw": item})
+        return out
+
+    def _scan_modelscope_orgs(
+        self,
+        baselines: Dict[str, Any],
+        known_canon: Set[str],
+    ) -> Tuple[List[Dict[str, Any]], bool]:
+        """
+        Monitor premier open-weight labs on Alibaba ModelScope Hub (modelscope.cn).
+        Seeds silently per organization on first run so existing repos never trigger rollout spam.
+        """
+        now_dt = datetime.now(timezone.utc)
+        now_iso = now_dt.isoformat()
+        last_iso = str(baselines.get("modelscope_last_checked_at") or "").strip()
+        if last_iso:
+            try:
+                last_dt = datetime.fromisoformat(last_iso.replace("Z", "+00:00"))
+                if last_dt.tzinfo is None:
+                    last_dt = last_dt.replace(tzinfo=timezone.utc)
+                if (now_dt - last_dt).total_seconds() < self.MODELSCOPE_POLL_SECONDS:
+                    self._record_source_health("modelscope-hub", "ok", "cooldown")
+                    return [], False
+            except Exception:
+                pass
+
+        seen_by_org: Dict[str, List[str]] = {
+            str(k): list(v)
+            for k, v in (baselines.get("modelscope_seen_repos") or {}).items()
+            if isinstance(v, list)
+        }
+        cards: List[Dict[str, Any]] = []
+        changed = False
+        orgs_ok = 0
+        last_err = "unreachable"
+        age_cutoff_ts = (now_dt - timedelta(days=self.MODELSCOPE_MAX_AGE_DAYS)).timestamp()
+
+        for org, label, slug, color in self.MODELSCOPE_ORGS:
+            try:
+                items = self._fetch_modelscope_org_models(org)
+                orgs_ok += 1
+            except Exception as exc:
+                last_err = type(exc).__name__
+                continue
+            if not items:
+                continue
+
+            had_seed = org in seen_by_org
+            seen_list = list(seen_by_org.get(org, []))
+            seen_set = set(seen_list)
+            seen_canon = {_canonical_model_slug(x) for x in seen_set}
+
+            if had_seed:
+                emitted = 0
+                for entry in items:
+                    repo_id = entry["id"]
+                    short_name = entry["name"]
+                    raw = entry["raw"]
+                    if (
+                        repo_id in seen_set
+                        or self.MODELSCOPE_NOISE_RE.search(short_name)
+                        or is_legacy_model_id(short_name)
+                        or _canonical_model_slug(short_name) in seen_canon
+                        or _canonical_model_slug(short_name) in known_canon
+                    ):
+                        continue
+
+                    raw_ts = raw.get("CreatedTime") or raw.get("LastUpdatedTime") or 0
+                    created_iso = ""
+                    org_flip = False
+                    try:
+                        ts_val = float(raw_ts)
+                        if ts_val > 1e12:
+                            ts_val /= 1000.0
+                        if ts_val > 0:
+                            if ts_val < age_cutoff_ts:
+                                seen_list.append(repo_id)
+                                seen_set.add(repo_id)
+                                continue
+                            created_dt = datetime.fromtimestamp(ts_val, timezone.utc)
+                            created_iso = created_dt.isoformat()
+                            if (now_dt - created_dt).total_seconds() > 6 * 3600:
+                                org_flip = True
+                    except (TypeError, ValueError, OSError):
+                        pass
+
+                    tasks = raw.get("Tasks") if isinstance(raw.get("Tasks"), list) else []
+                    task_name = (
+                        str(tasks[0].get("Name") or "model")
+                        if tasks and isinstance(tasks[0], dict)
+                        else "model"
+                    )
+                    created_date = created_iso[:10] if created_iso else now_iso[:10]
+                    ms_card: Dict[str, Any] = {
+                        "id": re.sub(r"[^a-zA-Z0-9._-]", "_", f"modelscope-{repo_id}"),
+                        "category": "open-source",
+                        "scanner": "modelscope",
+                        "header": f"MODELSCOPE NEW REPO · {label}",
+                        "title": short_name.replace("-", " "),
+                        "subtitle": f"Newly published public model repository on ModelScope ({org})",
+                        "build_label": "ModelScope Repo",
+                        "build_transition": f"Created {created_date} ({task_name})",
+                        "models": [{"id": repo_id, "name": f"{short_name} ({task_name})"}],
+                        "evidence": "modelscope.cn/api/v1/models",
+                        "source_text": f"official {org} ModelScope Hub organization feed.",
+                        "disclaimer_1": "Repository became publicly visible on ModelScope since the previous scan.",
+                        "disclaimer_2": "Public open-weight model repository published by the organization.",
+                        "provider_name": label,
+                        "provider_slug": slug,
+                        "accent_color": color,
+                        "links": [
+                            {"label": "ModelScope Repo", "url": f"https://modelscope.cn/models/{repo_id}"},
+                            {"label": f"{org} ModelScope", "url": f"https://modelscope.cn/organization/{org}"},
+                        ],
+                        "detected_at": now_iso,
+                        "evidence_diff": _format_evidence_diff(
+                            f"modelscope.cn/organization/{org}",
+                            last_iso,
+                            now_iso,
+                            [f"repo: {repo_id} ({task_name})"],
+                        ),
+                    }
+                    if created_iso:
+                        ms_card["created_at"] = created_iso
+                    if last_iso:
+                        ms_card["prior_absent_at"] = last_iso
+                    if org_flip:
+                        ms_card["org_listing_flip"] = True
+                    cards.append(ms_card)
+                    emitted += 1
+                    seen_list.append(repo_id)
+                    seen_set.add(repo_id)
+                    seen_canon.add(_canonical_model_slug(short_name))
+                    if emitted >= self.MODELSCOPE_MAX_CARDS_PER_ORG:
+                        break
+
+            for entry in items:
+                rid = entry["id"]
+                if rid not in seen_set:
+                    seen_list.append(rid)
+                    seen_set.add(rid)
+            trimmed = seen_list[-self.MODELSCOPE_MAX_SEEN_PER_ORG:]
+            if not had_seed or trimmed != seen_by_org.get(org):
+                seen_by_org[org] = trimmed
+                changed = True
+
+        if orgs_ok > 0:
+            baselines["modelscope_seen_repos"] = seen_by_org
+            baselines["modelscope_last_checked_at"] = now_iso
+            changed = True
+            self._record_source_health("modelscope-hub", "ok")
+        else:
+            self._record_source_health("modelscope-hub", "failed", last_err)
         return cards, changed
 
     _GENERIC_TIER_STEMS = {
@@ -4899,8 +5600,9 @@ class HighAlphaLeakChannelsScanner:
                         ):
                             candidates.append(m)
                     for m in self.PR_UNRELEASED_ID_RE.findall(title):
-                        if not is_legacy_model_id(m) and "_" not in m:
-                            candidates.append(m)
+                        m_clean = m.rstrip(".")
+                        if m_clean and not is_legacy_model_id(m_clean) and "_" not in m_clean:
+                            candidates.append(m_clean)
 
                     if not candidates:
                         continue
@@ -7843,6 +8545,7 @@ class HighAlphaLeakChannelsScanner:
             ("cloud-catalogs", lambda: self._scan_cloud_model_catalogs(baselines, known_canon)),
             ("media-benchmarks", lambda: self._scan_media_labs_and_benchmarks(baselines, known_canon)),
             ("lab-newsrooms", lambda: self._scan_lab_newsrooms(baselines)),
+            ("modelscope-hub", lambda: self._scan_modelscope_orgs(baselines, known_canon)),
         ):
             try:
                 c_list, ch = fn()

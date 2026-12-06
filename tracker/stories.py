@@ -12,9 +12,9 @@ from tracker.novelty import RELEASE_GRACE, ReleasedCatalog, extract_embedded_dat
 from tracker.pricing import PricingCatalog, get_pricing_catalog
 
 # Scanners whose sighting means the model is publicly usable (a release, not a leak)
-RELEASE_SCANNERS: Set[str] = {"openrouter", "huggingface", "gateway-radar", "provider-openapi", "pricing-radar", "artificial-analysis", "newsroom-rss", "cloud-catalog", "media-labs", "benchmark-radar"}
+RELEASE_SCANNERS: Set[str] = {"openrouter", "huggingface", "modelscope", "gateway-radar", "provider-openapi", "pricing-radar", "artificial-analysis", "newsroom-rss", "cloud-catalog", "media-labs", "benchmark-radar"}
 UNVERIFIED_SCANNERS: Set[str] = {"github-code-leak"}
-OPEN_WEIGHT_SCANNERS: Set[str] = {"huggingface", "engine-pr-leak", "docker-hub"}
+OPEN_WEIGHT_SCANNERS: Set[str] = {"huggingface", "modelscope", "engine-pr-leak", "docker-hub"}
 BENCHMARK_SCANNERS: Set[str] = {"artificial-analysis", "lmarena", "design-arena", "benchmark-radar"}
 EXCLUDED_SCANNERS: Set[str] = {"cert-transparency", "cert-transparency-snapshot"}
 GENERIC_PROVIDERS: Set[str] = {"modelsdev", "openrouter", "opensource", "unknown", ""}
@@ -65,6 +65,7 @@ ARENA_ORGS: Dict[str, str] = {
 SCANNER_LABELS: Dict[str, str] = {
     "openrouter": "OpenRouter",
     "huggingface": "Hugging Face",
+    "modelscope": "ModelScope Hub",
     "litellm": "LiteLLM registry",
     "models-dev": "models.dev",
     "npm": "npm SDK release",
@@ -159,6 +160,8 @@ def story_key(raw: str) -> str:
 
 def source_label(card: Dict[str, Any]) -> str:
     scanner = card.get("scanner", "")
+    if scanner == "gateway-radar" and card.get("gateway_name"):
+        return str(card["gateway_name"])
     if scanner in SCANNER_LABELS:
         return SCANNER_LABELS[scanner]
     if scanner == "engine-pr-leak":
@@ -387,7 +390,7 @@ def _make_story(
     # Display name: the most-used clean catalog name that maps back to this story
     names: Counter = Counter()
     for c in cards:
-        bonus = 2 if c.get("scanner") in ("openrouter", "models-dev", "gateway-radar", "huggingface") else 1
+        bonus = 2 if c.get("scanner") in ("openrouter", "models-dev", "gateway-radar", "huggingface", "modelscope") else 1
         for m in c.get("models") or []:
             label = _model_label(m)
             if c.get("scanner") in OPEN_WEIGHT_SCANNERS and "/" in label:
@@ -409,6 +412,24 @@ def _make_story(
     elif key == "hyperion":
         title = "Hyperion"
 
+    explicit_pricing_scanners = {"openrouter", "gateway-radar"}
+    explicit_model_prices: Dict[str, str] = {}
+    card_explicit_prices: List[str] = []
+    for c in cards:
+        if c.get("scanner") not in explicit_pricing_scanners:
+            continue
+        cp = str(c.get("pricing") or "").strip()
+        if cp and cp not in card_explicit_prices:
+            card_explicit_prices.append(cp)
+        for cm in c.get("models") or []:
+            mp = str(cm.get("pricing") or "").strip()
+            if mp:
+                cm_lbl = _model_label(cm)
+                if cm_lbl:
+                    explicit_model_prices.setdefault(cm_lbl, mp)
+                if mp not in card_explicit_prices:
+                    card_explicit_prices.append(mp)
+
     variants: List[Dict[str, str]] = []
     by_norm: Dict[str, Dict[str, str]] = {}
     story_prices: List[str] = []
@@ -421,7 +442,7 @@ def _make_story(
         vk = vid.lower() if is_litellm_registry_group else re.sub(r"^introducing-", "", normalize(vid))
         if not vid:
             continue
-        price = str(m.get("pricing") or (pricing_catalog.lookup(label) if pricing_catalog else "") or (pricing_catalog.lookup(vid) if pricing_catalog else "")).strip()
+        price = explicit_model_prices.get(label, "")
         if price and price not in story_prices:
             story_prices.append(price)
         rel_hit = catalog.released_on(label) if catalog is not None else None
@@ -437,6 +458,8 @@ def _make_story(
             # Strip trailing pricing suffix from clean_n if pricing_radar put it in name
             clean_n = re.sub(r"\s+—\s+\$[0-9].*$", "", clean_n).strip()
             entry: Dict[str, str] = {"id": vid, "name": clean_n}
+            if price:
+                entry["pricing"] = price
             if m_rel:
                 entry["released_on"] = m_rel
             for extra_k in ("host_slot", "uuid", "minted_at", "prev_uuid", "prev_minted_at", "org", "arena_provider"):
@@ -447,6 +470,8 @@ def _make_story(
         else:
             if len(vid) < len(by_norm[vk]["id"]):
                 by_norm[vk]["id"] = vid
+            if price and not by_norm[vk].get("pricing"):
+                by_norm[vk]["pricing"] = price
             if m_rel and not by_norm[vk].get("released_on"):
                 by_norm[vk]["released_on"] = m_rel
     if not is_litellm_registry_group:
@@ -460,7 +485,8 @@ def _make_story(
             title = _DISPLAY_SIZE.sub("", title)
         title = re.sub(r"\s+—\s+\$[0-9].*$", "", title)
         title = _DISPLAY_NOISE.sub("", title).strip(" -_") or title
-    story_pricing = ""
+    effective_prices = story_prices or card_explicit_prices
+    story_pricing = effective_prices[0] if (not is_litellm_registry_group and len(effective_prices) == 1) else ""
 
     sources: List[Dict[str, Any]] = []
     seen_src: Set[str] = set()

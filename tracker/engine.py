@@ -193,7 +193,7 @@ SCANNER_RUNS_FILE = ROOT_DIR / ".cache" / "scanner_runs.json"
 # so a codename that first shows up in this very scan is still flagged)
 PUBLIC_NAME_BASELINES = (
     "litellm_keys", "models_dev", "arena_leaderboard_models", "arena_leaderboard_models_v2", "openrouter_models_v2",
-    "vercel_gateway_models", "opencode_zen_models",
+    "vercel_gateway_models", "opencode_zen_models", "chutes_models",
 )
 
 
