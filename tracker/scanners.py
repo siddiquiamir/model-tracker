@@ -4874,8 +4874,15 @@ class HighAlphaLeakChannelsScanner:
                     combined = f"{title}\n{body_head}"
 
                     candidates: List[str] = []
-                    for m in self.PR_HF_SLUG_RE.findall(combined):
+                    for match in self.PR_HF_SLUG_RE.finditer(combined):
+                        m = match.group(1)
                         if m.lower() == repo.lower():
+                            continue
+                        prefix = combined[max(0, match.start() - 24) : match.start()].lower()
+                        is_hf_url = prefix.endswith(("huggingface.co/", "hf.co/"))
+                        if prefix.endswith("/") and not is_hf_url:
+                            continue
+                        if not is_hf_url and combined[match.end() : match.end() + 1] == "/":
                             continue
                         tail = m.split("/")[-1]
                         if (
@@ -4883,7 +4890,11 @@ class HighAlphaLeakChannelsScanner:
                             and "_" not in tail
                             and not tail.lower().endswith((
                                 "-tokenizer", "-processor", "-config",
-                                ".py", ".js", ".jsx", ".ts", ".tsx", ".md", ".json", ".yaml", ".yml", ".cu", ".h",
+                                ".py", ".pyc", ".pyi", ".p", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx",
+                                ".rs", ".go", ".c", ".cc", ".cpp", ".cxx", ".h", ".hpp", ".cu", ".cuh",
+                                ".java", ".kt", ".swift", ".rb", ".sh", ".bash", ".md", ".rst", ".txt",
+                                ".json", ".jsonl", ".yaml", ".yml", ".toml", ".ini", ".cfg", ".proto",
+                                ".html", ".css", ".sql", ".lock", ".safetensors", ".bin", ".pt", ".pth", ".onnx",
                             ))
                         ):
                             candidates.append(m)

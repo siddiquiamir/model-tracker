@@ -329,6 +329,49 @@ class Phase2ExpansionAndDiffTests(unittest.TestCase):
             decoded_json = sc_mod._http_get_json("https://example.invalid/catalog.json")
         self.assertEqual(decoded_json, {"ok": True, "count": 2})
 
+    def test_engine_pr_scanner_ignores_source_file_paths_like_chat_rs(self) -> None:
+        from tracker import engine as eng_mod, scanners as sc_mod
+
+        self.assertIn("engine-pr-sgl-project_sglang-55763", eng_mod.RETIRED_CARD_IDS)
+        self.assertIn("engine-pr-vllm-project_vllm-71965", eng_mod.RETIRED_CARD_IDS)
+
+        scanner = sc_mod.HighAlphaLeakChannelsScanner()
+        baselines = {"engine_seen_prs": {"sgl-project/sglang": [1]}}
+
+        def _fake_prs(url: str, **kwargs):
+            if "sgl-project/sglang/pulls" not in url:
+                return []
+            return [
+                {
+                    "number": 55764,
+                    "state": "open",
+                    "title": "[Feat] Add support for Qwen4-Next-72B",
+                    "body": (
+                        "Touches sgl-model-gateway/src/protocols/openai/chat.rs and google/config.toml "
+                        "to onboard https://huggingface.co/Qwen/Qwen4-Next-72B/tree/main"
+                    ),
+                    "html_url": "https://github.com/sgl-project/sglang/pull/55764",
+                    "created_at": "2026-12-06T09:30:00Z",
+                },
+                {
+                    "number": 55763,
+                    "state": "open",
+                    "title": "[Feat] rust: Add Beam support to sglang-processor and sglang-server",
+                    "body": "Refactors sgl-model-gateway/src/protocols/openai/chat.rs, openai/chat.rs, and nvidia/model.p",
+                    "html_url": "https://github.com/sgl-project/sglang/pull/55763",
+                    "created_at": "2026-12-06T09:24:11Z",
+                },
+            ]
+
+        with patch.object(sc_mod, "_http_get_json", side_effect=_fake_prs), \
+             patch.object(scanner, "_hf_repo_public_since", return_value=False):
+            cards, changed = scanner._scan_inference_engine_prs(baselines, set())
+
+        self.assertTrue(changed)
+        self.assertEqual(len(cards), 1)
+        self.assertEqual(cards[0]["id"], "engine-pr-sgl-project_sglang-55764")
+        self.assertEqual([m["id"] for m in cards[0]["models"]], ["Qwen/Qwen4-Next-72B"])
+
     def test_openrouter_metadata_diff_confirmed_removal_and_discord_skip(self) -> None:
         from tracker import engine as eng_mod, novelty as nov_mod, pricing as pr_mod, scanners as sc_mod
         from tracker.stories import build_stories
