@@ -17,6 +17,9 @@ on:
     paths-ignore:
       - "data/**"
       - "docs/data/**"
+      - "docs/feed.xml"
+      - "docs/feed.json"
+      - "docs/feeds/**"
 
 concurrency:
   group: model-tracker
@@ -108,6 +111,9 @@ jobs:
 
           publish() {
             git add data/feed.json data/seen_ids.json data/source_baselines.json data/hints.json docs/data/feed.json
+            for f in docs/feed.xml docs/feed.json docs/feeds; do
+              if [ -e "$f" ]; then git add "$f"; fi
+            done
             if git diff --cached --quiet; then return 0; fi
             PRE_COMMIT_SHA=$(git rev-parse HEAD)
             git commit -q -m "chore(feed): update detected model diffs"
@@ -125,7 +131,7 @@ jobs:
           # Single-commit orphan branch, force-pushed after every scan: no Pages build, no history growth.
           # Also includes full feed.json so the live site reads new cards at the exact second Discord notifies.
           heartbeat() {
-            STATUS=$(python -c "import json; f=json.load(open('data/feed.json', encoding='utf-8')); s=f.get('stats', {}); print(json.dumps({'last_scan': f.get('generated_at'), 'sources_ok': s.get('sources_ok'), 'stories': s.get('stories'), 'mode': s.get('scan_mode', 'full')}))" 2>/dev/null) || return 0
+            STATUS=$(python -c "import json; f=json.load(open('data/feed.json', encoding='utf-8')); s=f.get('stats', {}); sh=f.get('source_health') or {}; items=[v for val in sh.values() if isinstance(val, dict) for v in ([val]+list((val.get('subsources') or {}).values()))]; active=[v for v in items if v.get('status') not in ('disabled','skipped')]; ok_cnt=sum(1 for v in active if v.get('status')=='ok' and not v.get('stale')); print(json.dumps({'last_scan': f.get('generated_at'), 'scan_completed_at': f.get('scan_completed_at'), 'sources_ok': s.get('sources_ok'), 'health_ok': ok_cnt, 'health_total': len(active), 'stories': s.get('stories'), 'mode': s.get('scan_mode', 'full')}))" 2>/dev/null) || return 0
             BLOB_STATUS=$(printf '%s' "$STATUS" | git hash-object -w --stdin)
             BLOB_FEED=$(git hash-object -w data/feed.json)
             TREE=$(printf '100644 blob %s\tstatus.json\n100644 blob %s\tfeed.json\n' "$BLOB_STATUS" "$BLOB_FEED" | git mktree)

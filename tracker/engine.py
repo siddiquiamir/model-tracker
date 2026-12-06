@@ -16,6 +16,7 @@ from tracker.extractor import is_legacy_model_id
 from tracker.intelligence import DevinCliScanner, DevinDesktopScanner, LiteLlmRegistryScanner, ModelsDevApiScanner, ModelsDevGitScanner, IdentityLedger, classify_known, intelligence_metrics, reconcile_identities
 from tracker.extractor import is_legacy_model_id
 from tracker.notifiers import build_intelligence_embed, build_story_embed, build_x_post_text, send_discord_webhook
+from tracker.feeds import write_syndication_feeds
 from tracker.scanners import (
     BASELINES_FILE,
     AntigravityAcpScanner,
@@ -553,7 +554,7 @@ class TrackerEngine:
             story_seen_ids |= marks
             if marks <= seen_ids or s["backfill"] or s.get("candidate_only"):
                 continue
-            if s.get("kind") == "registry" or s.get("event_label") == "Registry update":
+            if s.get("kind") == "registry" or s.get("event_label") == "Registry update" or s.get("skip_discord") or s.get("is_metadata_diff"):
                 continue
             s_models = s.get("models") or []
             if s_models and not s.get("leaderboard_top20"):
@@ -644,6 +645,10 @@ class TrackerEngine:
         feed_json = json.dumps(feed_payload, indent=2, ensure_ascii=False)
         FEED_FILE.write_text(feed_json, encoding="utf-8", newline="\n")
         DOCS_FEED_FILE.write_text(feed_json, encoding="utf-8", newline="\n")
+        try:
+            write_syndication_feeds(feed_payload, DOCS_DATA_DIR.parent)
+        except Exception as exc:
+            print(f"[ModelPulse] Syndication feed generation warning: {exc}")
 
         return feed_payload
 

@@ -14,8 +14,10 @@ import subprocess
 import tarfile
 import time
 from typing import Any, Dict, List, Optional, Set, Tuple
+import urllib.error
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 import zlib
 
 from tracker.extractor import (
@@ -87,13 +89,85 @@ def _http_get_json(url: str, timeout: int = 12, extra_headers: Optional[Dict[str
         return json.loads(resp.read().decode("utf-8", "ignore"))
 
 
-def _http_get_text(url: str, timeout: int = 12) -> str:
-    req = urllib.request.Request(
-        url,
-        headers={"User-Agent": "ModelPulse-Tracker/2.0 (+https://github.com/siddiquiamir)"},
-    )
+def _http_get_text(url: str, timeout: int = 12, extra_headers: Optional[Dict[str, str]] = None) -> str:
+    hdrs = {"User-Agent": "ModelPulse-Tracker/2.0 (+https://github.com/siddiquiamir)"}
+    if extra_headers:
+        hdrs.update(extra_headers)
+    req = urllib.request.Request(url, headers=hdrs)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read().decode("utf-8", "ignore")
+
+
+def _http_get_bytes(
+    url: str,
+    timeout: int = 20,
+    max_bytes: int = 16 * 1024 * 1024,
+    extra_headers: Optional[Dict[str, str]] = None,
+) -> bytes:
+    hdrs = {"User-Agent": "ModelPulse-Tracker/2.0 (+https://github.com/siddiquiamir)"}
+    if extra_headers:
+        hdrs.update(extra_headers)
+    req = urllib.request.Request(url, headers=hdrs)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        clen = int(resp.headers.get("Content-Length") or 0)
+        if clen > max_bytes:
+            raise ValueError(f"Response too large ({clen} bytes)")
+        buf = bytearray()
+        while True:
+            chunk = resp.read(min(262144, max_bytes + 1 - len(buf)))
+            if not chunk:
+                break
+            buf.extend(chunk)
+            if len(buf) > max_bytes:
+                raise ValueError(f"Response exceeded {max_bytes} byte limit")
+        return bytes(buf)
+
+
+def _http_get_json_browser(url: str, timeout: int = 15, extra_headers: Optional[Dict[str, str]] = None) -> Any:
+    """Fetch JSON via curl_cffi TLS impersonation (for Cloudflare-fronted JSON APIs)."""
+    from curl_cffi import requests as cffi_requests  # type: ignore
+
+    hdrs = {
+        "Accept": "application/json",
+        "Accept-Language": "en-US,en;q=0.9",
+    }
+    if extra_headers:
+        hdrs.update(extra_headers)
+    last_exc: Optional[Exception] = None
+    for imp in ("chrome", "chrome124", "safari17_0"):
+        try:
+            resp = cffi_requests.get(url, headers=hdrs, impersonate=imp, timeout=timeout)
+            if resp.status_code >= 400:
+                raise urllib.error.HTTPError(url, resp.status_code, f"HTTP {resp.status_code}", dict(resp.headers), None)
+            return resp.json()
+        except urllib.error.HTTPError as exc:
+            last_exc = exc
+            if exc.code not in (403, 429):
+                raise
+        except Exception as exc:
+            last_exc = exc
+    if last_exc is not None:
+        raise last_exc
+    raise RuntimeError("curl_cffi request failed")
+
+
+def _format_evidence_diff(
+    source_ref: str,
+    prior_at: str,
+    now_iso: str,
+    added_lines: Optional[List[str]] = None,
+    removed_lines: Optional[List[str]] = None,
+) -> str:
+    """Render a compact unified +/- forensic diff snippet for card & dossier inspection."""
+    lines = [
+        f"--- {source_ref} ({prior_at or 'prior scan'})",
+        f"+++ {source_ref} ({now_iso})",
+    ]
+    for ln in (removed_lines or [])[:12]:
+        lines.append(f"- {ln}")
+    for ln in (added_lines or [])[:12]:
+        lines.append(f"+ {ln}")
+    return "\n".join(lines)
 
 
 BASELINES_FILE = pathlib.Path(__file__).resolve().parent.parent / "data" / "source_baselines.json"
@@ -1022,6 +1096,26 @@ class NpmCliAndSdkScanner:
             "provider_slug": "openai",
             "accent_color": "#10b981",
         },
+        {
+            "pkg": "@qwen-code/qwen-code",
+            "mode": "js_sdk",
+            "header": "QWEN CODE CLI DIFF · ALIBABA QWEN",
+            "subtitle": "Verified Qwen Code CLI npm package model registry comparison",
+            "evidence": "@qwen-code/qwen-code published package",
+            "source_text": "official public npm registry tarball (@qwen-code/qwen-code).",
+            "provider_slug": "qwen",
+            "accent_color": "#3b82f6",
+        },
+        {
+            "pkg": "@anthropic-ai/claude-agent-sdk",
+            "mode": "js_sdk",
+            "header": "CLAUDE AGENT SDK DIFF · ANTHROPIC",
+            "subtitle": "Verified Anthropic Claude Agent SDK TypeScript/JS bundle comparison",
+            "evidence": "@anthropic-ai/claude-agent-sdk published package",
+            "source_text": "official public npm registry tarball (@anthropic-ai/claude-agent-sdk).",
+            "provider_slug": "anthropic",
+            "accent_color": "#f97316",
+        },
     ]
 
     def _extract_npm_tarball_models(self, pkg: str, version: str, tarball_url: str, mode: str, bin_cache: Dict[str, List[str]]) -> Set[str]:
@@ -1345,6 +1439,18 @@ class HuggingFaceOpenSourceScanner:
         ("openbmb", "OPENBMB · MINICPM", "opensource", "#f97316"),
         ("Wan-AI", "ALIBABA WAN", "opensource", "#7c3aed"),
         ("rednote-hilab", "REDNOTE", "opensource", "#ef4444"),
+        ("cloudflare", "CLOUDFLARE", "opensource", "#f38020"),
+        ("NousResearch", "NOUS RESEARCH", "opensource", "#a855f7"),
+        ("Lightricks", "LIGHTRICKS · LTX", "opensource", "#f43f5e"),
+        ("BAAI", "BAAI", "opensource", "#2563eb"),
+        ("fishaudio", "FISH AUDIO", "opensource", "#06b6d4"),
+        ("arcee-ai", "ARCEE AI", "opensource", "#10b981"),
+        ("RekaAI", "REKA AI", "opensource", "#6366f1"),
+        ("kyutai", "KYUTAI", "opensource", "#ec4899"),
+        ("reflectionai", "REFLECTION AI", "opensource", "#8b5cf6"),
+        ("poolsideai", "POOLSIDE AI", "opensource", "#0ea5e9"),
+        ("thinkingmachines", "THINKING MACHINES", "thinkingmachines", "#e2e8f0"),
+        ("EssentialAI", "ESSENTIAL AI", "opensource", "#14b8a6"),
     ]
 
     NOISE_REPO_RE = re.compile(
@@ -1371,12 +1477,36 @@ class HuggingFaceOpenSourceScanner:
                     repos.setdefault(rid, entry)
         return repos
 
-    def _repo_card(self, org: str, label: str, slug: str, color: str, entry: Dict[str, Any], now_iso: str) -> Dict[str, Any]:
+    def _repo_card(
+        self,
+        org: str,
+        label: str,
+        slug: str,
+        color: str,
+        entry: Dict[str, Any],
+        now_iso: str,
+        prev_checked_at: str = "",
+        first_run: bool = False,
+        now_dt: Optional[datetime] = None,
+    ) -> Dict[str, Any]:
         repo_id = entry["id"]
         short_name = repo_id.split("/")[-1]
-        created_date = (entry.get("createdAt") or "")[:10]
+        created_at = str(entry.get("createdAt") or "")
+        created_date = created_at[:10]
         pipeline = entry.get("pipeline_tag") or "model"
-        return {
+        org_flip = False
+        notes: List[str] = []
+        if not first_run and created_at and now_dt is not None:
+            try:
+                created_dt = datetime.fromisoformat(created_at.replace("Z", "+00:00"))
+                if created_dt.tzinfo is None:
+                    created_dt = created_dt.replace(tzinfo=timezone.utc)
+                if (now_dt - created_dt).total_seconds() > 6 * 3600:
+                    org_flip = True
+                    notes.append(f"Private repository flipped public (created {created_date}, first listed {now_iso[:10]}).")
+            except Exception:
+                pass
+        card: Dict[str, Any] = {
             "id": re.sub(r"[^a-zA-Z0-9._-]", "_", f"hf-{repo_id}"),
             "category": "open-source",
             "scanner": "huggingface",
@@ -1399,6 +1529,22 @@ class HuggingFaceOpenSourceScanner:
             ],
             "detected_at": now_iso,
         }
+        if created_at:
+            card["created_at"] = created_at
+        if not first_run:
+            if prev_checked_at:
+                card["prior_absent_at"] = prev_checked_at
+            if org_flip:
+                card["org_listing_flip"] = True
+            if notes:
+                card["card_notes"] = notes
+            card["evidence_diff"] = _format_evidence_diff(
+                f"huggingface.co/{org}",
+                prev_checked_at,
+                now_iso,
+                [f"repo: {repo_id}", f"pipeline: {pipeline}", f"createdAt: {created_at or created_date}"],
+            )
+        return card
 
     def scan(self) -> List[Dict[str, Any]]:
         listings: Dict[str, Dict[str, Dict[str, Any]]] = {}
@@ -1415,6 +1561,7 @@ class HuggingFaceOpenSourceScanner:
         seen_all: Dict[str, List[str]] = baselines.setdefault("hf_seen_repos_v2", {})
         now = datetime.now(timezone.utc)
         now_iso = now.isoformat()
+        prev_checked_at = str(baselines.get("hf_last_checked_at") or "").strip()
         cutoff = (now - timedelta(days=self.MAX_AGE_DAYS)).isoformat()
         backfill_cutoff = (now - timedelta(days=self.BACKFILL_DAYS)).isoformat()
         cards: List[Dict[str, Any]] = []
@@ -1435,17 +1582,35 @@ class HuggingFaceOpenSourceScanner:
             fresh.sort(key=lambda e: e.get("createdAt") or "", reverse=True)
             deferred: Set[str] = set()
             if not first_run:
-                cards.extend(self._repo_card(org, label, slug, color, e, now_iso) for e in fresh[: self.MAX_CARDS_PER_ORG])
+                cards.extend(
+                    self._repo_card(
+                        org, label, slug, color, e, now_iso,
+                        prev_checked_at=prev_checked_at, first_run=False, now_dt=now,
+                    )
+                    for e in fresh[: self.MAX_CARDS_PER_ORG]
+                )
                 # Over the cap: leave unseen so the next scan shows them instead of dropping them
                 deferred = {e["id"] for e in fresh[self.MAX_CARDS_PER_ORG:]}
             else:
                 # First sight: show the last 14 days of repos with their real creation time, without alerting
                 for e in [e for e in fresh if (e.get("createdAt") or "") >= backfill_cutoff][: self.MAX_CARDS_PER_ORG]:
-                    card = self._repo_card(org, label, slug, color, e, e["createdAt"])
+                    card = self._repo_card(org, label, slug, color, e, e["createdAt"], first_run=True, now_dt=now)
                     card["backfill"] = True
                     cards.append(card)
             seen.extend(rid for rid in repos if rid not in seen_set and rid not in deferred)
             seen_all[org] = seen[-self.MAX_SEEN_PER_ORG:]
+
+        should_stamp = bool(cards) or not prev_checked_at
+        if not should_stamp and prev_checked_at:
+            try:
+                prev_dt = datetime.fromisoformat(prev_checked_at.replace("Z", "+00:00"))
+                if prev_dt.tzinfo is None:
+                    prev_dt = prev_dt.replace(tzinfo=timezone.utc)
+                should_stamp = (now - prev_dt).total_seconds() >= 900
+            except Exception:
+                should_stamp = True
+        if should_stamp and listings:
+            baselines["hf_last_checked_at"] = now_iso
 
         _save_baselines(baselines)
         return cards
@@ -1499,9 +1664,10 @@ class KimiCodeAndRouterScanner:
         return in_mods, out_mods
 
     def _scan_openrouter(self, baselines: Dict[str, Any], now_iso: str) -> List[Dict[str, Any]]:
-        """Poll OpenRouter /api/v1/models?output_modalities=all (+ /api/frontend/models for early slugs)."""
+        """Poll OpenRouter /api/v1/models?output_modalities=all (+ /api/frontend/models for early slugs, metadata diffs, and confirmed removals)."""
         cards: List[Dict[str, Any]] = []
         by_id: Dict[str, Dict[str, Any]] = {}
+        prev_checked_at = str(baselines.get("openrouter_last_checked_at") or "").strip()
         try:
             or_key = (os.environ.get("OPENROUTER_API_KEY") or "").strip()
             or_hdrs = {"Authorization": f"Bearer {or_key}"} if or_key else None
@@ -1518,6 +1684,13 @@ class KimiCodeAndRouterScanner:
             }
             baselines.pop("openrouter_models", None)
             all_mod_seeded = bool(baselines.get("openrouter_all_modalities_seeded"))
+            prev_live = list(baselines.get("openrouter_live_prev") or [])
+            prev_live_set = set(prev_live)
+            prev_meta: Dict[str, Dict[str, Any]] = {
+                str(k): dict(v) for k, v in (baselines.get("openrouter_model_meta") or {}).items()
+                if isinstance(v, dict)
+            }
+            is_meta_seed = "openrouter_model_meta" not in baselines
             added = self._new_ids(baselines, "openrouter_models_v2", set(by_id))
             baselines["openrouter_all_modalities_seeded"] = True
             backfill = added is None
@@ -1579,6 +1752,17 @@ class KimiCodeAndRouterScanner:
                     "detected_at": datetime.fromtimestamp(m["created"], timezone.utc).isoformat() if backfill else now_iso,
                     **({"backfill": True} if backfill else {}),
                 }
+                if not backfill:
+                    if prev_checked_at:
+                        card["prior_absent_at"] = prev_checked_at
+                    diff_added = [f"id: {mid}"]
+                    if ctx_len > 0:
+                        diff_added.append(f"context_length: {ctx_len:,}")
+                    if price_str:
+                        diff_added.append(f"pricing: {price_str}")
+                    if in_mods or out_mods:
+                        diff_added.append(f"modalities: {'+'.join(in_mods or ['text'])} -> {'+'.join(out_mods or ['text'])}")
+                    card["evidence_diff"] = _format_evidence_diff("openrouter.ai/api/v1/models", prev_checked_at, now_iso, diff_added)
                 if ctx_len > 0:
                     card["context_length"] = ctx_len
                 if in_mods:
@@ -1588,6 +1772,193 @@ class KimiCodeAndRouterScanner:
                 if price_str:
                     card["pricing"] = price_str
                 cards.append(card)
+
+            # Build compact metadata snapshot & emit metadata diffs (context length, pricing, modalities)
+            curr_meta: Dict[str, Dict[str, Any]] = {}
+            diff_cards = 0
+            for mid, m in by_id.items():
+                ctx_len = int(m.get("context_length") or 0)
+                in_mods, out_mods = self._extract_openrouter_modalities(m)
+                price_str = self._format_openrouter_pricing(m.get("pricing"))
+                curr_meta[mid] = {
+                    "context_length": ctx_len,
+                    "pricing": price_str,
+                    "in": in_mods,
+                    "out": out_mods,
+                }
+                if (
+                    not is_meta_seed
+                    and not backfill
+                    and diff_cards < 10
+                    and mid in prev_meta
+                    and not is_legacy_model_id(mid.split("/")[-1])
+                ):
+                    pm = prev_meta[mid]
+                    changes: List[Dict[str, str]] = []
+                    rem_lines: List[str] = []
+                    add_lines: List[str] = []
+                    old_ctx = int(pm.get("context_length") or 0)
+                    if old_ctx > 0 and ctx_len > 0 and ctx_len != old_ctx:
+                        changes.append({"field": "context_length", "before": f"{old_ctx:,}", "after": f"{ctx_len:,}"})
+                        rem_lines.append(f"context_length: {old_ctx:,}")
+                        add_lines.append(f"context_length: {ctx_len:,}")
+                    old_price = str(pm.get("pricing") or "")
+                    if old_price and price_str and price_str != old_price:
+                        changes.append({"field": "pricing", "before": old_price, "after": price_str})
+                        rem_lines.append(f"pricing: {old_price}")
+                        add_lines.append(f"pricing: {price_str}")
+                    old_out = [str(x) for x in (pm.get("out") or [])]
+                    added_out = [x for x in out_mods if x not in old_out]
+                    if old_out and added_out:
+                        changes.append({"field": "output_modalities", "before": ",".join(old_out), "after": ",".join(out_mods)})
+                        rem_lines.append(f"output_modalities: {', '.join(old_out)}")
+                        add_lines.append(f"output_modalities: {', '.join(out_mods)}")
+                    if changes:
+                        diff_cards += 1
+                        mname = m.get("name", mid)
+                        prov_prefix = mid.split("/")[0].upper() if "/" in mid else "OPENROUTER"
+                        prov_meta = infer_provider(mid)
+                        sig = hashlib.sha256(f"{mid}|{'|'.join(add_lines)}".encode("utf-8")).hexdigest()[:8]
+                        summary_chg = ", ".join(f"{c['field']}: {c['before']} -> {c['after']}" for c in changes)
+                        diff_card: Dict[str, Any] = {
+                            "id": re.sub(r"[^a-zA-Z0-9._-]", "_", f"openrouter-diff-{mid}-{sig}"),
+                            "category": "cli-sdk-diff",
+                            "scanner": "openrouter-diff",
+                            "header": f"OPENROUTER SPEC & PRICING DIFF · {prov_prefix}",
+                            "title": f"{mname} Spec Diff",
+                            "subtitle": f"Model specification or pricing changed on OpenRouter ({summary_chg})",
+                            "build_label": "Metadata Diff",
+                            "build_transition": summary_chg[:120],
+                            "models": [{
+                                "id": mid,
+                                "name": mname,
+                                **({"context_length": ctx_len} if ctx_len > 0 else {}),
+                                **({"pricing": price_str} if price_str else {}),
+                                **({"input_modalities": in_mods} if in_mods else {}),
+                                **({"output_modalities": out_mods} if out_mods else {}),
+                            }],
+                            "evidence": "openrouter.ai/api/v1/models?output_modalities=all",
+                            "source_text": "official public OpenRouter /api/v1/models JSON registry.",
+                            "disclaimer_1": "",
+                            "disclaimer_2": "",
+                            "provider_name": prov_prefix,
+                            "provider_slug": prov_meta["slug"],
+                            "accent_color": prov_meta["color"],
+                            "is_metadata_diff": True,
+                            "skip_discord": True,
+                            "metadata_changes": changes,
+                            "evidence_diff": _format_evidence_diff(
+                                f"openrouter.ai/api/v1/models ({mid})",
+                                prev_checked_at,
+                                now_iso,
+                                add_lines,
+                                rem_lines,
+                            ),
+                            **({"prior_absent_at": prev_checked_at} if prev_checked_at else {}),
+                            "links": [{"label": "OpenRouter Model Page", "url": f"https://openrouter.ai/{mid}"}],
+                            "detected_at": now_iso,
+                        }
+                        if ctx_len > 0:
+                            diff_card["context_length"] = ctx_len
+                        if in_mods:
+                            diff_card["input_modalities"] = in_mods
+                        if out_mods:
+                            diff_card["output_modalities"] = out_mods
+                        if price_str:
+                            diff_card["pricing"] = price_str
+                        cards.append(diff_card)
+
+            if curr_meta != prev_meta:
+                baselines["openrouter_model_meta"] = curr_meta
+
+            # Confirmed model removals (requires 2 consecutive misses + >=85% payload completeness guard)
+            missing_counts: Dict[str, int] = {
+                str(k): int(v) for k, v in (baselines.get("openrouter_missing_counts") or {}).items()
+            }
+            removed_seen: Set[str] = set(baselines.get("openrouter_removed_seen") or [])
+            curr_live_sorted = sorted(by_id.keys())
+            curr_live_set = set(curr_live_sorted)
+            if not backfill and prev_live_set and len(by_id) >= max(50, int(len(prev_live_set) * 0.85)):
+                for mid in curr_live_set:
+                    missing_counts.pop(mid, None)
+                rem_emitted = 0
+                absent_candidates = (prev_live_set | set(missing_counts.keys())) - curr_live_set
+                for mid in sorted(absent_candidates):
+                    if mid in removed_seen:
+                        missing_counts.pop(mid, None)
+                        continue
+                    cnt = missing_counts.get(mid, 0) + 1
+                    missing_counts[mid] = cnt
+                    if (
+                        cnt >= 2
+                        and not is_legacy_model_id(mid.split("/")[-1])
+                        and rem_emitted < 10
+                    ):
+                        rem_emitted += 1
+                        removed_seen.add(mid)
+                        missing_counts.pop(mid, None)
+                        pm = prev_meta.get(mid, {})
+                        prov_prefix = mid.split("/")[0].upper() if "/" in mid else "OPENROUTER"
+                        prov_meta = infer_provider(mid)
+                        sig = hashlib.sha256(f"rem:{mid}:{now_iso[:10]}".encode("utf-8")).hexdigest()[:8]
+                        rem_lines = [f"id: {mid}", "status: removed (confirmed across 2 scans)"]
+                        if pm.get("context_length"):
+                            rem_lines.append(f"last_context_length: {int(pm['context_length']):,}")
+                        if pm.get("pricing"):
+                            rem_lines.append(f"last_pricing: {pm['pricing']}")
+                        cards.append({
+                            "id": re.sub(r"[^a-zA-Z0-9._-]", "_", f"openrouter-removed-{mid}-{sig}"),
+                            "category": "cli-sdk-diff",
+                            "scanner": "openrouter-removal",
+                            "header": f"OPENROUTER MODEL REMOVED · {prov_prefix}",
+                            "title": f"Removed OpenRouter Model: {mid}",
+                            "subtitle": "Model endpoint removed from live OpenRouter /api/v1/models catalog",
+                            "build_label": "Catalog Removal",
+                            "build_transition": mid,
+                            "models": [{"id": mid, "name": humanize_model_id(mid.split('/')[-1])}],
+                            "evidence": "openrouter.ai/api/v1/models?output_modalities=all",
+                            "source_text": "official public OpenRouter /api/v1/models JSON registry.",
+                            "disclaimer_1": "",
+                            "disclaimer_2": "",
+                            "provider_name": prov_prefix,
+                            "provider_slug": prov_meta["slug"],
+                            "accent_color": prov_meta["color"],
+                            "is_removal": True,
+                            "pulled_from_api": True,
+                            "skip_discord": True,
+                            "removed_models": [mid],
+                            "evidence_diff": _format_evidence_diff(
+                                "openrouter.ai/api/v1/models",
+                                prev_checked_at,
+                                now_iso,
+                                added_lines=[],
+                                removed_lines=rem_lines,
+                            ),
+                            **({"prior_absent_at": prev_checked_at} if prev_checked_at else {}),
+                            "links": [{"label": "OpenRouter Models API", "url": self.OPENROUTER_MODELS_URL}],
+                            "detected_at": now_iso,
+                        })
+                baselines["openrouter_live_prev"] = curr_live_sorted
+                if missing_counts:
+                    baselines["openrouter_missing_counts"] = {k: v for k, v in missing_counts.items() if v < 5}
+                else:
+                    baselines.pop("openrouter_missing_counts", None)
+                if removed_seen:
+                    baselines["openrouter_removed_seen"] = sorted(removed_seen)[-500:]
+            elif not prev_live_set:
+                baselines["openrouter_live_prev"] = curr_live_sorted
+
+            should_stamp = bool(cards) or not prev_checked_at
+            if not should_stamp and prev_checked_at:
+                try:
+                    prev_dt = datetime.fromisoformat(prev_checked_at.replace("Z", "+00:00"))
+                    if prev_dt.tzinfo is None:
+                        prev_dt = prev_dt.replace(tzinfo=timezone.utc)
+                    should_stamp = (datetime.fromisoformat(now_iso.replace("Z", "+00:00")) - prev_dt).total_seconds() >= 900
+                except Exception:
+                    should_stamp = True
+            if should_stamp:
+                baselines["openrouter_last_checked_at"] = now_iso
         except Exception as exc:
             print(f"[OpenRouterScanner] Note (cloud-only if behind corporate proxy): {exc}")
 
@@ -1642,6 +2013,13 @@ class KimiCodeAndRouterScanner:
                             "accent_color": prov_meta["color"],
                             "links": [{"label": "OpenRouter Model Page", "url": f"https://openrouter.ai/{slug}"}],
                             "detected_at": now_iso,
+                            **({"prior_absent_at": prev_checked_at} if prev_checked_at else {}),
+                            "evidence_diff": _format_evidence_diff(
+                                "openrouter.ai/api/frontend/models",
+                                prev_checked_at,
+                                now_iso,
+                                [f"slug: {slug}", f"name: {mname}"],
+                            ),
                         }
                         if ctx_len > 0:
                             card["context_length"] = ctx_len
@@ -3654,7 +4032,69 @@ class HighAlphaLeakChannelsScanner:
         ("huggingface/transformers", "HF Transformers PR"),
         ("ggml-org/llama.cpp", "llama.cpp PR"),
         ("ollama/ollama", "Ollama PR"),
+        ("NVIDIA-NeMo/NeMo", "NVIDIA NeMo PR"),
+        ("mistralai/mistral-vibe", "Mistral Vibe PR"),
+        ("Physical-Intelligence/openpi", "Physical Intelligence PR"),
     ]
+
+    SLOW_POLL_LIVE_API_PROVIDERS: Dict[str, int] = {
+        "cohere": 900,  # 15-min cooldown: prevents 25s fast-lane polls from tripping HTTP 429
+    }
+
+    DOCKER_HUB_REPOS = [
+        ("vllm/vllm-openai", "vLLM Docker"),
+        ("lmsysorg/sglang", "SGLang Docker"),
+    ]
+    DOCKER_HUB_POLL_SECONDS = 900
+    DOCKER_HUB_MODEL_TAG_RE = re.compile(
+        r"(?:qwen|glm|deepseek|minimax|gemma|llama|kimi|gpt-?oss|mistral|nemotron|phi|flux|wan|step|mimo|hunyuan|ernie|seed|claude|gemini|grok|olmo|molmo)",
+        re.IGNORECASE,
+    )
+
+    CLOUD_CATALOGS_POLL_SECONDS = 1800
+    AZURE_GH_MODELS_CATALOG_URL = "https://models.github.ai/catalog/models"
+    AWS_BEDROCK_PRICING_URL = "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json"
+
+    MEDIA_BENCH_POLL_SECONDS = 1800
+    MEDIA_LAB_TARGETS = [
+        ("bfl", "https://api.bfl.ai/openapi.json", re.compile(r"\b(flux-(?:pro|dev|schnell|kontext|ultra|[12])[a-z0-9._-]{0,30})\b", re.IGNORECASE), "BLACK FOREST LABS", "opensource", "#e5e7eb", "BFL OpenAPI"),
+        ("recraft", "https://www.recraft.ai/docs/api-reference/models", re.compile(r"\b(recraftv[2-9][a-z0-9._-]{0,24})\b", re.IGNORECASE), "RECRAFT", "opensource", "#f43f5e", "Recraft Docs"),
+        ("luma", "https://docs.lumalabs.ai/docs/video-generation", re.compile(r"\b((?:ray|photon)-[1-9][a-z0-9._-]{0,24})\b", re.IGNORECASE), "LUMA LABS", "opensource", "#38bdf8", "Luma Docs"),
+        ("ideogram", "https://developer.ideogram.ai/api-reference/api-reference/generate-v3", re.compile(r"\b((?:ideogram-[v0-9]|V_[2-9])[a-zA-Z0-9._-]{0,24})\b", re.IGNORECASE), "IDEOGRAM", "opensource", "#a855f7", "Ideogram Docs"),
+    ]
+    SWEBENCH_LEADERBOARD_URL = "https://raw.githubusercontent.com/SWE-bench/swe-bench.github.io/master/data/leaderboards.json"
+    SWEBENCH_MODEL_RE = re.compile(
+        r"\b("
+        r"claude-(?:opus|sonnet|haiku|mythos|fable)-[456](?:\.[0-9]+)?[a-z0-9._-]*|"
+        r"gpt-[56](?:\.[0-9]+)?[a-z0-9._-]*|"
+        r"gemini-[34](?:\.[0-9]+)?[a-z0-9._-]*|"
+        r"deepseek-[vr][345](?:\.[0-9]+)?[a-z0-9._-]*|"
+        r"qwen[34](?:\.[0-9]+)?[a-z0-9._-]*|"
+        r"glm-[56](?:\.[0-9]+)?[a-z0-9._-]*|"
+        r"grok-[45](?:\.[0-9]+)?[a-z0-9._-]*|"
+        r"kimi-k[234](?:\.[0-9]+)?[a-z0-9._-]*"
+        r")\b",
+        re.IGNORECASE,
+    )
+
+    NEWSROOM_POLL_SECONDS = 900
+    NEWSROOM_FEEDS = [
+        ("openai", "OPENAI", "openai", "#10b981", "https://openai.com/news/rss.xml"),
+        ("deepmind", "GOOGLE DEEPMIND", "google", "#eab308", "https://deepmind.google/blog/rss.xml"),
+        ("google-ai", "GOOGLE AI", "google", "#eab308", "https://blog.google/technology/ai/rss/"),
+    ]
+    NEWSROOM_MODEL_RE = re.compile(
+        r"\b(?:"
+        r"gpt-[456](?:\.[0-9]+)?|o[345](?:-mini|-pro)?|"
+        r"sora\s*[2-9]|"
+        r"claude\s*(?:opus|sonnet|haiku|fable|mythos)?\s*[3456](?:\.[0-9]+)?|"
+        r"gemini\s*[2345](?:\.[0-9]+)?|gemma\s*[345](?:\.[0-9]+)?|veo\s*[2345]|imagen\s*[345]|lyria\s*[234]|genie\s*[234]|"
+        r"grok\s*[345](?:\.[0-9]+)?|"
+        r"qwen\s*[345](?:\.[0-9]+)?|"
+        r"deepseek\s*[vr]?[345]|kimi\s*k?[234]|glm-[456]|minimax\s*m?[234]"
+        r")\b",
+        re.IGNORECASE,
+    )
 
     _IDE_RODATA_SPLIT_RE = re.compile(
         rb"(?=(?:"
@@ -3711,7 +4151,8 @@ class HighAlphaLeakChannelsScanner:
     )
     PR_HF_SLUG_RE = re.compile(
         r"\b((?:moonshotai|deepseek-ai|Qwen|zai-org|THUDM|MiniMaxAI|openbmb|nvidia|google|meta-llama|mistralai|XiaomiMiMo|stepfun-ai|inclusionAI|CohereLabs"
-        r"|openai|xai-org|microsoft|ibm-granite|meituan-longcat|baidu|tencent|ByteDance-Seed|LiquidAI|ai21labs|internlm|allenai|apple|Wan-AI|rednote-hilab)"
+        r"|openai|xai-org|microsoft|ibm-granite|meituan-longcat|baidu|tencent|ByteDance-Seed|LiquidAI|ai21labs|internlm|allenai|apple|Wan-AI|rednote-hilab"
+        r"|cloudflare|NousResearch|Lightricks|BAAI|fishaudio|arcee-ai|RekaAI|kyutai|reflectionai|poolsideai|thinkingmachines|EssentialAI)"
         r"/[A-Za-z0-9][A-Za-z0-9._-]{2,48})\b"
     )
     PR_UNRELEASED_ID_RE = re.compile(
@@ -4464,6 +4905,7 @@ class HighAlphaLeakChannelsScanner:
     def _scan_live_provider_apis(
         self,
         baselines: Dict[str, Any],
+        fast_only: bool = False,
     ) -> tuple[List[Dict[str, Any]], bool]:
         """
         RAGtrack-style direct polling of official provider /models endpoints for every
@@ -4481,6 +4923,9 @@ class HighAlphaLeakChannelsScanner:
         }
         api_first_seen: Dict[str, str] = dict(baselines.get("live_provider_api_first_seen") or {})
         api_pulled_seen: Set[str] = set(baselines.get("live_provider_api_pulled") or [])
+        api_last_checked: Dict[str, str] = dict(baselines.get("live_provider_api_last_checked") or {})
+        api_backoff_until: Dict[str, str] = dict(baselines.get("live_provider_api_backoff_until") or {})
+        prev_poll_at = str(baselines.get("live_api_last_poll_at") or "").strip()
         staging_pull_re = re.compile(
             r"(?:^rc-|[-_](?:vm|exp|alpha|beta|canary|preview|staging|test|dev|live)\b|(?:gpt-[56]|gemini-[45]|claude-.*-[56]|glm-5\.[3-9]|glm-6|minimax-m[45]|qwen[45]|grok-[45]))",
             re.IGNORECASE,
@@ -4494,6 +4939,7 @@ class HighAlphaLeakChannelsScanner:
             p_color: str,
             url: str,
             docs_url: str,
+            prior_at: str = "",
         ) -> None:
             nonlocal changed
             prev_live = set(api_current.get(pkey, []))
@@ -4523,31 +4969,41 @@ class HighAlphaLeakChannelsScanner:
                     changed = True
             if pulled:
                 sig = hashlib.sha256(f"pull:{pkey}:{','.join(pulled[:8])}".encode("utf-8")).hexdigest()[:8]
-                cards.append(
-                    {
-                        "id": f"live-api-pull-{pkey}-{sig}",
-                        "category": "cli-sdk-diff",
-                        "scanner": "live-api-diff",
-                        "header": f"PULLED FROM LIVE API · {p_upper}",
-                        "title": f"Pulled {p_upper} Staging Model: {pulled[0]}",
-                        "subtitle": f"Model vanished from live {url.split('?')[0]} response (transient staging ID)",
-                        "build_label": "API Pull Diff",
-                        "build_transition": f"-{len(pulled)} model(s) pulled",
-                        "models": [{"id": m, "name": humanize_model_id(m)} for m in pulled[:8]],
-                        "evidence": url.replace("https://", "").split("?")[0],
-                        "source_text": f"official {p_upper} live /models API endpoint.",
-                        "disclaimer_1": "",
-                        "disclaimer_2": "",
-                        "provider_name": p_upper,
-                        "provider_slug": p_slug,
-                        "accent_color": p_color,
-                        "account_visible": True,
-                        "pulled_from_api": True,
-                        "card_notes": ["Pulled from account-visible API (transient staging ID)"],
-                        "links": [{"label": f"{p_upper} Models Docs", "url": docs_url}],
-                        "detected_at": now_iso,
-                    }
-                )
+                ev_str = url.replace("https://", "").split("?")[0]
+                card_p: Dict[str, Any] = {
+                    "id": f"live-api-pull-{pkey}-{sig}",
+                    "category": "cli-sdk-diff",
+                    "scanner": "live-api-diff",
+                    "header": f"PULLED FROM LIVE API · {p_upper}",
+                    "title": f"Pulled {p_upper} Staging Model: {pulled[0]}",
+                    "subtitle": f"Model vanished from live {url.split('?')[0]} response (transient staging ID)",
+                    "build_label": "API Pull Diff",
+                    "build_transition": f"-{len(pulled)} model(s) pulled",
+                    "models": [{"id": m, "name": humanize_model_id(m)} for m in pulled[:8]],
+                    "evidence": ev_str,
+                    "source_text": f"official {p_upper} live /models API endpoint.",
+                    "disclaimer_1": "",
+                    "disclaimer_2": "",
+                    "provider_name": p_upper,
+                    "provider_slug": p_slug,
+                    "accent_color": p_color,
+                    "account_visible": True,
+                    "pulled_from_api": True,
+                    "is_removal": True,
+                    "card_notes": ["Pulled from account-visible API (transient staging ID)"],
+                    "links": [{"label": f"{p_upper} Models Docs", "url": docs_url}],
+                    "detected_at": now_iso,
+                    "evidence_diff": _format_evidence_diff(
+                        ev_str,
+                        prior_at,
+                        now_iso,
+                        added_lines=[],
+                        removed_lines=[f"id: {m} (transient staging pull)" for m in pulled[:8]],
+                    ),
+                }
+                if prior_at:
+                    card_p["prior_absent_at"] = prior_at
+                cards.append(card_p)
 
         # 5a. Google Gemini AI Studio: poll BOTH v1alpha/models AND v1beta/models
         gem_key = (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
@@ -4610,6 +5066,7 @@ class HighAlphaLeakChannelsScanner:
                         "gemini", sorted(gem_models.keys()), "GOOGLE", "google", "#eab308",
                         "https://generativelanguage.googleapis.com/v1beta/models",
                         "https://ai.google.dev/gemini-api/docs/models",
+                        prior_at=prev_poll_at,
                     )
                 if added_g:
                     sig = hashlib.sha256(",".join(added_g).encode("utf-8")).hexdigest()[:8]
@@ -4645,7 +5102,15 @@ class HighAlphaLeakChannelsScanner:
                         "card_notes": notes,
                         "links": [{"label": "Gemini Models Docs", "url": "https://ai.google.dev/gemini-api/docs/models"}],
                         "detected_at": now_iso,
+                        "evidence_diff": _format_evidence_diff(
+                            "generativelanguage.googleapis.com/v1alpha/models",
+                            prev_poll_at,
+                            now_iso,
+                            added_lines=[f"id: {m}" for m in added_g[:8]],
+                        ),
                     }
+                    if prev_poll_at:
+                        card_g["prior_absent_at"] = prev_poll_at
                     if first_ctx > 0:
                         card_g["context_length"] = first_ctx
                     cards.append(card_g)
@@ -4675,6 +5140,33 @@ class HighAlphaLeakChannelsScanner:
             api_key = (os.environ.get(env_name) or "").strip()
             if not api_key:
                 continue
+            if fast_only and pkey in self.SLOW_POLL_LIVE_API_PROVIDERS:
+                self._record_source_health(f"live-api-{pkey}", "ok", "cooldown")
+                continue
+            backoff_iso = str(api_backoff_until.get(pkey) or "").strip()
+            if backoff_iso:
+                try:
+                    b_dt = datetime.fromisoformat(backoff_iso.replace("Z", "+00:00"))
+                    if b_dt.tzinfo is None:
+                        b_dt = b_dt.replace(tzinfo=timezone.utc)
+                    if now_dt < b_dt:
+                        self._record_source_health(f"live-api-{pkey}", "ok", "rate_limit_cooldown")
+                        continue
+                except Exception:
+                    pass
+            min_gap = self.SLOW_POLL_LIVE_API_PROVIDERS.get(pkey, 0)
+            last_p_iso = str(api_last_checked.get(pkey) or "").strip()
+            if min_gap > 0 and last_p_iso:
+                try:
+                    lp_dt = datetime.fromisoformat(last_p_iso.replace("Z", "+00:00"))
+                    if lp_dt.tzinfo is None:
+                        lp_dt = lp_dt.replace(tzinfo=timezone.utc)
+                    if (now_dt - lp_dt).total_seconds() < min_gap:
+                        self._record_source_health(f"live-api-{pkey}", "ok", "cooldown")
+                        continue
+                except Exception:
+                    pass
+            prior_p_at = last_p_iso or prev_poll_at
             try:
                 hdrs = {"User-Agent": "ModelPulse-Tracker/2.0"}
                 if auth_kind == "anthropic":
@@ -4695,6 +5187,12 @@ class HighAlphaLeakChannelsScanner:
                 if not id_map:
                     continue
                 self._record_source_health(f"live-api-{pkey}", "ok")
+                if pkey in api_backoff_until:
+                    api_backoff_until.pop(pkey, None)
+                    changed = True
+                if pkey in self.SLOW_POLL_LIVE_API_PROVIDERS:
+                    api_last_checked[pkey] = now_iso
+                    changed = True
                 curr_ids = sorted(id_map.keys())
                 prev_ids = set(api_baselines.get(pkey, []))
                 union_ids = sorted(prev_ids | set(curr_ids))
@@ -4705,38 +5203,58 @@ class HighAlphaLeakChannelsScanner:
                 for m in added_ids:
                     api_first_seen.setdefault(f"{pkey}:{m}", now_iso)
                     changed = True
-                _detect_transient_pulls(pkey, curr_ids, p_upper, p_slug, p_color, url, docs_url)
+                _detect_transient_pulls(pkey, curr_ids, p_upper, p_slug, p_color, url, docs_url, prior_at=prior_p_at)
                 if added_ids:
                     sig = hashlib.sha256(",".join(added_ids[:8]).encode("utf-8")).hexdigest()[:8]
-                    cards.append(
-                        {
-                            "id": f"live-api-{pkey}-{sig}",
-                            "category": "cli-sdk-diff",
-                            "scanner": "live-api-diff",
-                            "header": f"LIVE OFFICIAL API CATALOG DIFF · {p_upper}",
-                            "title": f"New {p_upper} API Model: {added_ids[0]}",
-                            "subtitle": f"Account-visible listing in live {url.split('?')[0]} response",
-                            "build_label": "Live API Diff",
-                            "build_transition": f"+{len(added_ids)} new model(s)",
-                            "models": [{"id": m, "name": id_map.get(m, m)} for m in added_ids[:8]],
-                            "evidence": url.replace("https://", "").split("?")[0],
-                            "source_text": f"official {p_upper} live /models API endpoint.",
-                            "disclaimer_1": "",
-                            "disclaimer_2": "",
-                            "provider_name": p_upper,
-                            "provider_slug": p_slug,
-                            "accent_color": p_color,
-                            "account_visible": True,
-                            "card_notes": ["Account-visible listing."],
-                            "links": [{"label": f"{p_upper} Models Docs", "url": docs_url}],
-                            "detected_at": now_iso,
-                        }
-                    )
+                    ev_str = url.replace("https://", "").split("?")[0]
+                    card_b: Dict[str, Any] = {
+                        "id": f"live-api-{pkey}-{sig}",
+                        "category": "cli-sdk-diff",
+                        "scanner": "live-api-diff",
+                        "header": f"LIVE OFFICIAL API CATALOG DIFF · {p_upper}",
+                        "title": f"New {p_upper} API Model: {added_ids[0]}",
+                        "subtitle": f"Account-visible listing in live {url.split('?')[0]} response",
+                        "build_label": "Live API Diff",
+                        "build_transition": f"+{len(added_ids)} new model(s)",
+                        "models": [{"id": m, "name": id_map.get(m, m)} for m in added_ids[:8]],
+                        "evidence": ev_str,
+                        "source_text": f"official {p_upper} live /models API endpoint.",
+                        "disclaimer_1": "",
+                        "disclaimer_2": "",
+                        "provider_name": p_upper,
+                        "provider_slug": p_slug,
+                        "accent_color": p_color,
+                        "account_visible": True,
+                        "card_notes": ["Account-visible listing."],
+                        "links": [{"label": f"{p_upper} Models Docs", "url": docs_url}],
+                        "detected_at": now_iso,
+                        "evidence_diff": _format_evidence_diff(
+                            ev_str,
+                            prior_p_at,
+                            now_iso,
+                            added_lines=[f"id: {m}" for m in added_ids[:8]],
+                        ),
+                    }
+                    if prior_p_at:
+                        card_b["prior_absent_at"] = prior_p_at
+                    cards.append(card_b)
             except Exception as exc:
                 code = getattr(exc, "code", None)
                 reason = f"{type(exc).__name__} (HTTP {code})" if code else type(exc).__name__
                 self._record_source_health(f"live-api-{pkey}", "failed", reason)
                 print(f"[HighAlphaScanner] Live API poll warning ({pkey}): {reason}")
+                if code == 429:
+                    wait_s = 1800
+                    hdr_obj = getattr(exc, "headers", None)
+                    ra_raw = hdr_obj.get("Retry-After") if hdr_obj and hasattr(hdr_obj, "get") else None
+                    if ra_raw is not None:
+                        try:
+                            wait_s = max(300, min(3600, int(float(str(ra_raw).strip()))))
+                        except (TypeError, ValueError):
+                            pass
+                    api_backoff_until[pkey] = (now_dt + timedelta(seconds=wait_s)).isoformat()
+                    api_last_checked[pkey] = now_iso
+                    changed = True
 
         if changed:
             baselines["live_provider_api_models"] = api_baselines
@@ -4746,6 +5264,14 @@ class HighAlphaLeakChannelsScanner:
                 baselines["live_provider_api_first_seen"] = api_first_seen
             if api_pulled_seen:
                 baselines["live_provider_api_pulled"] = sorted(api_pulled_seen)[-500:]
+            if api_last_checked:
+                baselines["live_provider_api_last_checked"] = api_last_checked
+            if api_backoff_until:
+                baselines["live_provider_api_backoff_until"] = api_backoff_until
+            else:
+                baselines.pop("live_provider_api_backoff_until", None)
+            if cards:
+                baselines["live_api_last_poll_at"] = now_iso
 
         return cards, changed
 
@@ -5009,8 +5535,9 @@ class HighAlphaLeakChannelsScanner:
 
         hdrs = {
             "x-api-key": api_key,
-            "User-Agent": "ModelPulse-Tracker/2.0",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
             "Accept": "application/json",
+            "Accept-Language": "en-US,en;q=0.9",
         }
         all_rows: List[Dict[str, Any]] = []
         idx_ver_raw: Any = None
@@ -5022,7 +5549,16 @@ class HighAlphaLeakChannelsScanner:
                 page = 1
                 for _ in range(10):
                     url = f"{base_url}?page={page}&page_size=100" if "language/models" in base_url else base_url
-                    doc = _http_get_json(url, timeout=15, extra_headers=hdrs)
+                    try:
+                        doc = _http_get_json(url, timeout=15, extra_headers=hdrs)
+                    except Exception as exc:
+                        if getattr(exc, "code", None) == 403:
+                            try:
+                                doc = _http_get_json_browser(url, timeout=15, extra_headers=hdrs)
+                            except ImportError:
+                                raise exc
+                        else:
+                            raise
                     if not isinstance(doc, dict):
                         raise ValueError("Invalid Artificial Analysis payload")
                     if idx_ver_raw is None and doc.get("intelligence_index_version") is not None:
@@ -5041,7 +5577,7 @@ class HighAlphaLeakChannelsScanner:
             except Exception as exc:
                 last_err = exc
                 code = getattr(exc, "code", None)
-                if code in (404, 410):
+                if code in (403, 404, 410):
                     continue
                 break
 
@@ -5050,7 +5586,7 @@ class HighAlphaLeakChannelsScanner:
             reason = f"{type(last_err).__name__} (HTTP {code})" if (last_err and code) else (type(last_err).__name__ if last_err else "empty_response")
             self._record_source_health("artificial-analysis", "failed", reason)
             print(f"[HighAlphaScanner] Artificial Analysis warning: {reason}")
-            if code == 429:
+            if code in (403, 429):
                 baselines["aa_last_checked"] = now_iso
                 return cards, True
             return cards, False
@@ -5181,6 +5717,554 @@ class HighAlphaLeakChannelsScanner:
             }
         )
         return cards, True
+
+    def _scan_docker_hub_tags(
+        self,
+        baselines: Dict[str, Any],
+        known_canon: Set[str],
+    ) -> Tuple[List[Dict[str, Any]], bool]:
+        """Monitor Docker Hub image tags on vLLM & SGLang for day-0 model serving images."""
+        cards: List[Dict[str, Any]] = []
+        now_dt = datetime.now(timezone.utc)
+        now_iso = now_dt.isoformat()
+        last_checked = str(baselines.get("docker_hub_last_checked") or "").strip()
+        if last_checked:
+            try:
+                prev_dt = datetime.fromisoformat(last_checked.replace("Z", "+00:00"))
+                if prev_dt.tzinfo is None:
+                    prev_dt = prev_dt.replace(tzinfo=timezone.utc)
+                if (now_dt - prev_dt).total_seconds() < self.DOCKER_HUB_POLL_SECONDS:
+                    self._record_source_health("docker-hub-tags", "ok")
+                    return cards, False
+            except Exception:
+                pass
+
+        seen_map: Dict[str, List[str]] = {
+            str(k): list(v) for k, v in (baselines.get("docker_hub_seen_tags") or {}).items()
+            if isinstance(v, list)
+        }
+        changed = False
+        any_ok = False
+        last_reason = "empty_response"
+
+        for repo, label in self.DOCKER_HUB_REPOS:
+            url = f"https://hub.docker.com/v2/repositories/{repo}/tags?page_size=25&ordering=last_updated"
+            try:
+                doc = _http_get_json(url, timeout=12)
+                rows = doc.get("results") if isinstance(doc, dict) else []
+                if not isinstance(rows, list) or not rows:
+                    continue
+                any_ok = True
+                curr_names = [str(r.get("name") or "").strip() for r in rows if isinstance(r, dict) and r.get("name")]
+                had_seed = repo in seen_map
+                prev_set = set(seen_map.get(repo, []))
+                new_tags = [t for t in curr_names if t not in prev_set]
+                if new_tags or not had_seed:
+                    seen_map[repo] = sorted(prev_set | set(curr_names))[-250:]
+                    changed = True
+                if not had_seed:
+                    continue
+                model_tags = [
+                    t for t in new_tags
+                    if self.DOCKER_HUB_MODEL_TAG_RE.search(t)
+                    and not is_legacy_model_id(t)
+                    and _canonical_model_slug(t) not in known_canon
+                ]
+                if model_tags:
+                    inferred = infer_provider(model_tags[0])
+                    sig = hashlib.sha256(f"{repo}:{','.join(model_tags[:6])}".encode("utf-8")).hexdigest()[:8]
+                    card: Dict[str, Any] = {
+                        "id": re.sub(r"[^a-zA-Z0-9._-]", "_", f"docker-hub-{repo}-{sig}"),
+                        "category": "open-source",
+                        "scanner": "docker-hub",
+                        "header": f"{label.upper()} TAG DIFF · {inferred['name']}",
+                        "title": f"{label}: {model_tags[0]}",
+                        "subtitle": f"New model-specific image tag pushed to Docker Hub ({repo})",
+                        "build_label": "Docker Tag",
+                        "build_transition": model_tags[0],
+                        "models": [{"id": t, "name": t} for t in model_tags[:8]],
+                        "evidence": f"hub.docker.com/r/{repo}/tags",
+                        "source_text": f"official Docker Hub repository tags for {repo}.",
+                        "disclaimer_1": "",
+                        "disclaimer_2": "",
+                        "provider_name": inferred["name"],
+                        "provider_slug": inferred["slug"],
+                        "accent_color": inferred["color"],
+                        "links": [{"label": "Docker Hub Tags", "url": f"https://hub.docker.com/r/{repo}/tags"}],
+                        "detected_at": now_iso,
+                        "evidence_diff": _format_evidence_diff(
+                            f"hub.docker.com/r/{repo}/tags",
+                            last_checked,
+                            now_iso,
+                            added_lines=[f"tag: {t}" for t in model_tags[:8]],
+                        ),
+                    }
+                    if last_checked:
+                        card["prior_absent_at"] = last_checked
+                    cards.append(card)
+            except Exception as exc:
+                last_reason = f"{type(exc).__name__} (HTTP {getattr(exc, 'code', None)})" if getattr(exc, "code", None) else type(exc).__name__
+
+        if any_ok:
+            self._record_source_health("docker-hub-tags", "ok")
+            baselines["docker_hub_last_checked"] = now_iso
+            baselines["docker_hub_seen_tags"] = seen_map
+            changed = True
+        else:
+            self._record_source_health("docker-hub-tags", "failed", last_reason)
+        return cards, changed
+
+    def _scan_cloud_model_catalogs(
+        self,
+        baselines: Dict[str, Any],
+        known_canon: Set[str],
+    ) -> Tuple[List[Dict[str, Any]], bool]:
+        """Monitor keyless public cloud catalogs: Azure AI Foundry / GitHub Models & AWS Bedrock pricing JSON."""
+        cards: List[Dict[str, Any]] = []
+        now_dt = datetime.now(timezone.utc)
+        now_iso = now_dt.isoformat()
+        last_checked = str(baselines.get("cloud_catalogs_last_checked") or "").strip()
+        if last_checked:
+            try:
+                prev_dt = datetime.fromisoformat(last_checked.replace("Z", "+00:00"))
+                if prev_dt.tzinfo is None:
+                    prev_dt = prev_dt.replace(tzinfo=timezone.utc)
+                if (now_dt - prev_dt).total_seconds() < self.CLOUD_CATALOGS_POLL_SECONDS:
+                    self._record_source_health("cloud-catalog-azure", "ok")
+                    self._record_source_health("cloud-catalog-bedrock", "ok")
+                    return cards, False
+            except Exception:
+                pass
+
+        changed = False
+        any_ok = False
+
+        # 1. Azure AI Foundry / GitHub Models public JSON catalog
+        try:
+            az_rows = _http_get_json(self.AZURE_GH_MODELS_CATALOG_URL, timeout=15)
+            if not isinstance(az_rows, list) or len(az_rows) < 5:
+                raise ValueError("Invalid GitHub Models catalog payload")
+            az_by_id: Dict[str, Dict[str, Any]] = {}
+            for row in az_rows:
+                if not isinstance(row, dict):
+                    continue
+                mid = str(row.get("id") or row.get("name") or "").strip()
+                if mid:
+                    az_by_id[mid] = row
+            had_seed = "cloud_catalog_azure_gh" in baselines
+            prev_az = set(baselines.get("cloud_catalog_azure_gh") or [])
+            curr_az = sorted(az_by_id.keys())
+            new_az = [
+                m for m in curr_az
+                if m not in prev_az and not is_legacy_model_id(m.split("/")[-1]) and _canonical_model_slug(m) not in known_canon
+            ]
+            if not had_seed or set(prev_az | set(curr_az)) != prev_az:
+                baselines["cloud_catalog_azure_gh"] = sorted(prev_az | set(curr_az))
+                changed = True
+            self._record_source_health("cloud-catalog-azure", "ok")
+            any_ok = True
+            if had_seed and new_az:
+                for mid in new_az[:6]:
+                    row = az_by_id[mid]
+                    name = str(row.get("name") or mid).strip()
+                    limits = row.get("limits") if isinstance(row.get("limits"), dict) else {}
+                    ctx_len = int(limits.get("max_input_tokens") or 0)
+                    in_mods = [str(x).lower() for x in (row.get("supported_input_modalities") or []) if x]
+                    out_mods = [str(x).lower() for x in (row.get("supported_output_modalities") or []) if x]
+                    prov_meta = infer_provider(f"{row.get('publisher', '')} {mid}")
+                    if prov_meta["slug"] in ("unknown", "openrouter", ""):
+                        prov_meta = {"slug": "azure", "name": "AZURE AI", "color": "#38bdf8"}
+                    card_az: Dict[str, Any] = {
+                        "id": re.sub(r"[^a-zA-Z0-9._-]", "_", f"cloud-catalog-azure-{mid}"),
+                        "category": "cli-sdk-diff",
+                        "scanner": "cloud-catalog",
+                        "header": f"AZURE AI / GITHUB MODELS CATALOG · {prov_meta['name'].upper()}",
+                        "title": name,
+                        "subtitle": "New model listed on public Azure / GitHub Models catalog (models.github.ai)",
+                        "build_label": "Azure / GH Catalog",
+                        "build_transition": mid,
+                        "models": [{
+                            "id": mid,
+                            "name": name,
+                            **({"context_length": ctx_len} if ctx_len > 0 else {}),
+                            **({"input_modalities": in_mods} if in_mods else {}),
+                            **({"output_modalities": out_mods} if out_mods else {}),
+                        }],
+                        "evidence": "models.github.ai/catalog/models",
+                        "source_text": "public Azure AI Foundry / GitHub Models JSON catalog.",
+                        "disclaimer_1": "",
+                        "disclaimer_2": "",
+                        "provider_name": prov_meta["name"],
+                        "provider_slug": prov_meta["slug"],
+                        "accent_color": prov_meta["color"],
+                        "links": [{"label": "Azure / GitHub Models API", "url": self.AZURE_GH_MODELS_CATALOG_URL}],
+                        "detected_at": now_iso,
+                        "evidence_diff": _format_evidence_diff(
+                            "models.github.ai/catalog/models",
+                            last_checked,
+                            now_iso,
+                            added_lines=[f"id: {mid}", f"publisher: {row.get('publisher') or prov_meta['name']}"],
+                        ),
+                    }
+                    if last_checked:
+                        card_az["prior_absent_at"] = last_checked
+                    if ctx_len > 0:
+                        card_az["context_length"] = ctx_len
+                    if in_mods:
+                        card_az["input_modalities"] = in_mods
+                    if out_mods:
+                        card_az["output_modalities"] = out_mods
+                    cards.append(card_az)
+        except Exception as exc:
+            code = getattr(exc, "code", None)
+            self._record_source_health("cloud-catalog-azure", "failed", f"{type(exc).__name__} (HTTP {code})" if code else type(exc).__name__)
+
+        # 2. AWS Bedrock public pricing JSON catalog
+        try:
+            raw_bedrock = _http_get_bytes(self.AWS_BEDROCK_PRICING_URL, timeout=20, max_bytes=20 * 1024 * 1024)
+            bed_doc = json.loads(raw_bedrock.decode("utf-8", "ignore"))
+            products = bed_doc.get("products") if isinstance(bed_doc, dict) else None
+            if not isinstance(products, dict) or not products:
+                raise ValueError("Invalid AWS Bedrock pricing payload")
+            bed_models: Dict[str, str] = {}
+            for prod in products.values():
+                if not isinstance(prod, dict):
+                    continue
+                attrs = prod.get("attributes") if isinstance(prod.get("attributes"), dict) else {}
+                raw_m = str(attrs.get("model") or attrs.get("modelName") or "").strip()
+                if not raw_m or len(raw_m) < 3 or raw_m.lower() in {"na", "n/a", "other", "all"}:
+                    continue
+                m_slug = re.sub(r"[^a-z0-9._-]+", "-", raw_m.lower()).strip("-")
+                if m_slug:
+                    bed_models.setdefault(m_slug, raw_m)
+            if len(bed_models) < 5:
+                raise ValueError(f"Bedrock pricing returned too few models ({len(bed_models)})")
+            had_seed_b = "cloud_catalog_bedrock" in baselines
+            prev_b = set(baselines.get("cloud_catalog_bedrock") or [])
+            curr_b = sorted(bed_models.keys())
+            new_b = [m for m in curr_b if m not in prev_b and not is_legacy_model_id(m) and _canonical_model_slug(m) not in known_canon]
+            if not had_seed_b or set(prev_b | set(curr_b)) != prev_b:
+                baselines["cloud_catalog_bedrock"] = sorted(prev_b | set(curr_b))
+                changed = True
+            self._record_source_health("cloud-catalog-bedrock", "ok")
+            any_ok = True
+            if had_seed_b and new_b:
+                top_m = new_b[0]
+                prov_meta = infer_provider(top_m)
+                if prov_meta["slug"] in ("unknown", "openrouter", ""):
+                    prov_meta = {"slug": "amazon", "name": "AWS BEDROCK", "color": "#f59e0b"}
+                sig = hashlib.sha256(",".join(new_b[:8]).encode("utf-8")).hexdigest()[:8]
+                card_b: Dict[str, Any] = {
+                    "id": f"cloud-catalog-bedrock-{sig}",
+                    "category": "cli-sdk-diff",
+                    "scanner": "cloud-catalog",
+                    "header": f"AWS BEDROCK PRICING CATALOG · {prov_meta['name'].upper()}",
+                    "title": f"AWS Bedrock Catalog: {bed_models.get(top_m, top_m)}",
+                    "subtitle": "New model entry spotted in official AWS Bedrock pricing catalog",
+                    "build_label": "AWS Bedrock Catalog",
+                    "build_transition": f"+{len(new_b)} model SKU(s)",
+                    "models": [{"id": m, "name": bed_models.get(m, m)} for m in new_b[:8]],
+                    "evidence": "pricing.us-east-1.amazonaws.com/.../AmazonBedrock/current/us-east-1/index.json",
+                    "source_text": "public AWS Bedrock US-East-1 pricing JSON catalog.",
+                    "disclaimer_1": "",
+                    "disclaimer_2": "",
+                    "provider_name": prov_meta["name"],
+                    "provider_slug": prov_meta["slug"],
+                    "accent_color": prov_meta["color"],
+                    "links": [{"label": "AWS Bedrock Pricing JSON", "url": self.AWS_BEDROCK_PRICING_URL}],
+                    "detected_at": now_iso,
+                    "evidence_diff": _format_evidence_diff(
+                        "pricing.us-east-1.amazonaws.com/AmazonBedrock",
+                        last_checked,
+                        now_iso,
+                        added_lines=[f"model: {bed_models.get(m, m)} ({m})" for m in new_b[:8]],
+                    ),
+                }
+                if last_checked:
+                    card_b["prior_absent_at"] = last_checked
+                cards.append(card_b)
+        except Exception as exc:
+            code = getattr(exc, "code", None)
+            self._record_source_health("cloud-catalog-bedrock", "failed", f"{type(exc).__name__} (HTTP {code})" if code else type(exc).__name__)
+
+        if any_ok:
+            baselines["cloud_catalogs_last_checked"] = now_iso
+            changed = True
+        return cards, changed
+
+    def _scan_media_labs_and_benchmarks(
+        self,
+        baselines: Dict[str, Any],
+        known_canon: Set[str],
+    ) -> Tuple[List[Dict[str, Any]], bool]:
+        """Monitor direct image/video lab docs/OpenAPI specs (BFL, Recraft, Luma, Ideogram) + SWE-bench."""
+        cards: List[Dict[str, Any]] = []
+        now_dt = datetime.now(timezone.utc)
+        now_iso = now_dt.isoformat()
+        last_checked = str(baselines.get("media_bench_last_checked") or "").strip()
+        if last_checked:
+            try:
+                prev_dt = datetime.fromisoformat(last_checked.replace("Z", "+00:00"))
+                if prev_dt.tzinfo is None:
+                    prev_dt = prev_dt.replace(tzinfo=timezone.utc)
+                if (now_dt - prev_dt).total_seconds() < self.MEDIA_BENCH_POLL_SECONDS:
+                    self._record_source_health("media-labs-radar", "ok")
+                    self._record_source_health("benchmark-radar", "ok")
+                    return cards, False
+            except Exception:
+                pass
+
+        changed = False
+        media_seen: Dict[str, List[str]] = {
+            str(k): list(v) for k, v in (baselines.get("media_labs_seen_models") or {}).items()
+            if isinstance(v, list)
+        }
+        media_ok = False
+        media_err = "empty_response"
+
+        for lab_key, url, pattern, p_upper, p_slug, p_color, build_lbl in self.MEDIA_LAB_TARGETS:
+            try:
+                txt = _http_get_text(
+                    url,
+                    timeout=14,
+                    extra_headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/134.0.0.0 Safari/537.36"},
+                )
+                found = sorted({m.strip() for m in pattern.findall(txt or "") if not is_legacy_model_id(m)})
+                if not found:
+                    continue
+                media_ok = True
+                had_seed = lab_key in media_seen
+                prev_set = set(media_seen.get(lab_key, []))
+                new_mids = [m for m in found if m not in prev_set and _canonical_model_slug(m) not in known_canon]
+                if not had_seed or set(prev_set | set(found)) != prev_set:
+                    media_seen[lab_key] = sorted(prev_set | set(found))
+                    changed = True
+                if had_seed and new_mids:
+                    sig = hashlib.sha256(f"{lab_key}:{','.join(new_mids[:6])}".encode("utf-8")).hexdigest()[:8]
+                    card_m: Dict[str, Any] = {
+                        "id": f"media-lab-{lab_key}-{sig}",
+                        "category": "cli-sdk-diff",
+                        "scanner": "media-labs",
+                        "header": f"DIRECT MEDIA LAB DIFF · {p_upper}",
+                        "title": f"{p_upper}: {humanize_model_id(new_mids[0])}",
+                        "subtitle": f"New model identifier spotted in official {build_lbl} ({url.replace('https://', '')})",
+                        "build_label": build_lbl,
+                        "build_transition": f"+{len(new_mids)} model(s)",
+                        "models": [{"id": m, "name": humanize_model_id(m)} for m in new_mids[:8]],
+                        "evidence": url.replace("https://", ""),
+                        "source_text": f"official {p_upper} public API docs / OpenAPI schema.",
+                        "disclaimer_1": "",
+                        "disclaimer_2": "",
+                        "provider_name": p_upper,
+                        "provider_slug": p_slug,
+                        "accent_color": p_color,
+                        "links": [{"label": build_lbl, "url": url}],
+                        "detected_at": now_iso,
+                        "evidence_diff": _format_evidence_diff(
+                            url.replace("https://", ""),
+                            last_checked,
+                            now_iso,
+                            added_lines=[f"id: {m}" for m in new_mids[:8]],
+                        ),
+                    }
+                    if last_checked:
+                        card_m["prior_absent_at"] = last_checked
+                    cards.append(card_m)
+            except Exception as exc:
+                media_err = f"{type(exc).__name__} (HTTP {getattr(exc, 'code', None)})" if getattr(exc, "code", None) else type(exc).__name__
+
+        if media_ok:
+            self._record_source_health("media-labs-radar", "ok")
+            baselines["media_labs_seen_models"] = media_seen
+        else:
+            self._record_source_health("media-labs-radar", "failed", media_err)
+
+        bench_ok = False
+        try:
+            sb_doc = _http_get_json(self.SWEBENCH_LEADERBOARD_URL, timeout=14)
+            boards = sb_doc.get("leaderboards") if isinstance(sb_doc, dict) else []
+            if not isinstance(boards, list) or not boards:
+                raise ValueError("Invalid SWE-bench leaderboard JSON")
+            sb_found: Dict[str, str] = {}
+            for board in boards:
+                if not isinstance(board, dict):
+                    continue
+                bname = str(board.get("name") or "SWE-bench").strip()
+                for row in (board.get("results") or []):
+                    if not isinstance(row, dict):
+                        continue
+                    rname = str(row.get("name") or "").strip()
+                    if not rname:
+                        continue
+                    for m in self.SWEBENCH_MODEL_RE.findall(rname):
+                        ml = m.lower()
+                        if not is_legacy_model_id(ml):
+                            sb_found.setdefault(ml, f"{m} ({bname})")
+            had_sb_seed = "benchmark_swebench_seen" in baselines
+            prev_sb = set(baselines.get("benchmark_swebench_seen") or [])
+            curr_sb = sorted(sb_found.keys())
+            new_sb = [m for m in curr_sb if m not in prev_sb and _canonical_model_slug(m) not in known_canon]
+            if not had_sb_seed or set(prev_sb | set(curr_sb)) != prev_sb:
+                baselines["benchmark_swebench_seen"] = sorted(prev_sb | set(curr_sb))
+                changed = True
+            self._record_source_health("benchmark-radar", "ok")
+            bench_ok = True
+            if had_sb_seed and new_sb:
+                top_s = new_sb[0]
+                inferred = infer_provider(top_s)
+                sig = hashlib.sha256(",".join(new_sb[:6]).encode("utf-8")).hexdigest()[:8]
+                card_sb: Dict[str, Any] = {
+                    "id": f"benchmark-swebench-{sig}",
+                    "category": "cli-sdk-diff",
+                    "scanner": "benchmark-radar",
+                    "header": f"SWE-BENCH LEADERBOARD · {inferred['name']}",
+                    "title": f"SWE-bench Submission: {humanize_model_id(top_s)}",
+                    "subtitle": "New model identifier detected in official SWE-bench leaderboards.json",
+                    "build_label": "SWE-bench",
+                    "build_transition": sb_found.get(top_s, top_s),
+                    "models": [{"id": m, "name": sb_found.get(m, m)} for m in new_sb[:6]],
+                    "evidence": "github.com/SWE-bench/swe-bench.github.io",
+                    "source_text": "official SWE-bench GitHub leaderboard JSON.",
+                    "disclaimer_1": "",
+                    "disclaimer_2": "",
+                    "provider_name": inferred["name"],
+                    "provider_slug": inferred["slug"],
+                    "accent_color": inferred["color"],
+                    "is_benchmark": True,
+                    "links": [{"label": "SWE-bench Leaderboard", "url": "https://www.swebench.com/"}],
+                    "detected_at": now_iso,
+                    "evidence_diff": _format_evidence_diff(
+                        "SWE-bench/leaderboards.json",
+                        last_checked,
+                        now_iso,
+                        added_lines=[f"submission: {sb_found.get(m, m)}" for m in new_sb[:6]],
+                    ),
+                }
+                if last_checked:
+                    card_sb["prior_absent_at"] = last_checked
+                cards.append(card_sb)
+        except Exception as exc:
+            code = getattr(exc, "code", None)
+            self._record_source_health("benchmark-radar", "failed", f"{type(exc).__name__} (HTTP {code})" if code else type(exc).__name__)
+
+        if media_ok or bench_ok:
+            baselines["media_bench_last_checked"] = now_iso
+            changed = True
+        return cards, changed
+
+    def _scan_lab_newsrooms(
+        self,
+        baselines: Dict[str, Any],
+    ) -> Tuple[List[Dict[str, Any]], bool]:
+        """Monitor official OpenAI, DeepMind, and Google AI RSS/Atom feeds for explicit model announcements."""
+        cards: List[Dict[str, Any]] = []
+        now_dt = datetime.now(timezone.utc)
+        now_iso = now_dt.isoformat()
+        last_checked = str(baselines.get("newsroom_last_checked") or "").strip()
+        if last_checked:
+            try:
+                prev_dt = datetime.fromisoformat(last_checked.replace("Z", "+00:00"))
+                if prev_dt.tzinfo is None:
+                    prev_dt = prev_dt.replace(tzinfo=timezone.utc)
+                if (now_dt - prev_dt).total_seconds() < self.NEWSROOM_POLL_SECONDS:
+                    self._record_source_health("lab-newsrooms-rss", "ok")
+                    return cards, False
+            except Exception:
+                pass
+
+        seen_links: Dict[str, List[str]] = {
+            str(k): list(v) for k, v in (baselines.get("lab_newsroom_seen_links") or {}).items()
+            if isinstance(v, list)
+        }
+        changed = False
+        any_ok = False
+        last_err = "empty_response"
+
+        for fkey, p_upper, p_slug, p_color, feed_url in self.NEWSROOM_FEEDS:
+            try:
+                xml_txt = _http_get_text(
+                    feed_url,
+                    timeout=14,
+                    extra_headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/134.0.0.0 Safari/537.36"},
+                )
+                root = ET.fromstring(xml_txt.strip())
+                entries: List[Tuple[str, str, str]] = []
+                # Support RSS 2.0 (<item>) and Atom (<entry>)
+                for item in root.findall(".//item")[:25]:
+                    t = (item.findtext("title") or "").strip()
+                    l = (item.findtext("link") or item.findtext("guid") or "").strip()
+                    d = (item.findtext("pubDate") or "").strip()
+                    if t and l:
+                        entries.append((t, l, d))
+                atom_ns = "{http://www.w3.org/2005/Atom}"
+                for entry in root.findall(f".//{atom_ns}entry")[:25]:
+                    t = (entry.findtext(f"{atom_ns}title") or "").strip()
+                    lnk_el = entry.find(f"{atom_ns}link")
+                    l = (lnk_el.attrib.get("href", "") if lnk_el is not None else "") or (entry.findtext(f"{atom_ns}id") or "").strip()
+                    d = (entry.findtext(f"{atom_ns}published") or entry.findtext(f"{atom_ns}updated") or "").strip()
+                    if t and l:
+                        entries.append((t, l, d))
+                if not entries:
+                    continue
+                any_ok = True
+                had_seed = fkey in seen_links
+                prev_set = set(seen_links.get(fkey, []))
+                curr_urls = [l for _, l, _ in entries]
+                new_items = [(t, l, d) for t, l, d in entries if l not in prev_set]
+                if not had_seed or new_items:
+                    seen_links[fkey] = sorted(prev_set | set(curr_urls))[-300:]
+                    changed = True
+                if not had_seed:
+                    continue
+                for title, link, pub_raw in new_items[:5]:
+                    m_hit = self.NEWSROOM_MODEL_RE.search(title)
+                    if not m_hit:
+                        continue
+                    model_slug = re.sub(r"\s+", "-", m_hit.group(0).strip().lower())
+                    if is_legacy_model_id(model_slug):
+                        continue
+                    sig = hashlib.sha256(link.encode("utf-8")).hexdigest()[:8]
+                    card_n: Dict[str, Any] = {
+                        "id": f"newsroom-{fkey}-{sig}",
+                        "category": "official-release",
+                        "scanner": "newsroom-rss",
+                        "header": f"OFFICIAL LAB ANNOUNCEMENT · {p_upper}",
+                        "title": title[:120],
+                        "subtitle": f"Official {p_upper} newsroom / blog announcement ({feed_url.replace('https://', '')})",
+                        "build_label": "Official Newsroom",
+                        "build_transition": title[:80],
+                        "models": [{"id": model_slug, "name": title[:90]}],
+                        "evidence": feed_url.replace("https://", ""),
+                        "source_text": f"official {p_upper} newsroom RSS/Atom feed.",
+                        "disclaimer_1": "",
+                        "disclaimer_2": "",
+                        "provider_name": p_upper,
+                        "provider_slug": p_slug,
+                        "accent_color": p_color,
+                        "links": [{"label": "Official Announcement", "url": link}],
+                        "detected_at": now_iso,
+                        "evidence_diff": _format_evidence_diff(
+                            feed_url.replace("https://", ""),
+                            last_checked,
+                            now_iso,
+                            added_lines=[f"title: {title}", f"url: {link}", *([f"published: {pub_raw}"] if pub_raw else [])],
+                        ),
+                    }
+                    if last_checked:
+                        card_n["prior_absent_at"] = last_checked
+                    cards.append(card_n)
+            except Exception as exc:
+                code = getattr(exc, "code", None)
+                last_err = f"{type(exc).__name__} (HTTP {code})" if code else type(exc).__name__
+
+        if any_ok:
+            self._record_source_health("lab-newsrooms-rss", "ok")
+            baselines["newsroom_last_checked"] = now_iso
+            baselines["lab_newsroom_seen_links"] = seen_links
+            changed = True
+        else:
+            self._record_source_health("lab-newsrooms-rss", "failed", last_err)
+        return cards, changed
 
     @staticmethod
     def _short_boq_hash(build_key: str) -> str:
@@ -6616,7 +7700,7 @@ class HighAlphaLeakChannelsScanner:
         all_cards: List[Dict[str, Any]] = []
         any_changed = False
         for name, fn in (
-            ("provider-apis", lambda: self._scan_live_provider_apis(baselines)),
+            ("provider-apis", lambda: self._scan_live_provider_apis(baselines, fast_only=True)),
             ("design-arena", lambda: self._scan_design_arena(baselines)),
             ("gateways", lambda: self._scan_public_gateways(baselines, known_canon)),
         ):
@@ -6657,6 +7741,10 @@ class HighAlphaLeakChannelsScanner:
             ("engine-prs", lambda: self._scan_inference_engine_prs(baselines, known_canon)),
             ("github-code-leaks", lambda: self._scan_github_global_code_leaks(baselines, known_canon)),
             ("provider-openapi", lambda: self._scan_provider_openapi_specs(baselines, known_canon)),
+            ("docker-hub-tags", lambda: self._scan_docker_hub_tags(baselines, known_canon)),
+            ("cloud-catalogs", lambda: self._scan_cloud_model_catalogs(baselines, known_canon)),
+            ("media-benchmarks", lambda: self._scan_media_labs_and_benchmarks(baselines, known_canon)),
+            ("lab-newsrooms", lambda: self._scan_lab_newsrooms(baselines)),
         ):
             try:
                 c_list, ch = fn()

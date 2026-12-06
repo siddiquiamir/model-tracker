@@ -584,6 +584,7 @@ class ModelRegistryScanner:
     max_members = MAX_MEMBERS
     member_limit = MAX_MEMBER
     registry_only = False
+    allow_empty_registry = False
     poll_interval = 300
 
     def __init__(self, state_dir: pathlib.Path = STATE_DIR):
@@ -631,7 +632,7 @@ class ModelRegistryScanner:
                 elif record["provider"] not in ("unknown", old["provider"]):
                     records[identifier]["provider"] = "unknown"
                     records[identifier]["provider_evidence"] = "Conflicting registry metadata"
-        if not records:
+        if not records and not self.allow_empty_registry:
             raise ValueError("No model registry candidates extracted; baseline unchanged")
         return records, sha256, verification
 
@@ -731,7 +732,10 @@ class ModelRegistryScanner:
         if not latest or published_at >= latest.get("published_at", ""):
             state["latest"] = {**build, "published_at": published_at, "artifact_sha256": sha256, "registry_ids": sorted(registry)}
         state["known"] = known
-        state.setdefault("builds", {})[build["version"]] = {"published_at": published_at, "artifact_sha256": sha256, "evidence_path": evidence_path, "url": build["url"], "integrity": build.get("integrity", "")}
+        build_entry = {"published_at": published_at, "artifact_sha256": sha256, "evidence_path": evidence_path, "url": build["url"], "integrity": build.get("integrity", "")}
+        if not registry:
+            build_entry["empty_registry"] = True
+        state.setdefault("builds", {})[build["version"]] = build_entry
         existing_events = {event["id"]: event for event in state.get("events", []) if not event.get("backfill")}
         existing_events.update({event["id"]: event for event in events if not event.get("backfill")})
         cutoff = (datetime.now(timezone.utc) - timedelta(days=14)).isoformat()
@@ -763,6 +767,8 @@ class ModelRegistryScanner:
             self.ingest(build, registry, sha256, verification, history or bootstrap)
             state = _read(state_path)
         self.status = {"status": "ok", "latest_build": state.get("latest", {}).get("version"), "builds_retained": len(state.get("builds", {})), "identifiers": len(state.get("known", {}))}
+        if self.allow_empty_registry and state.get("latest", {}).get("registry_ids") == []:
+            self.status["note"] = "latest build has no static embedded model table (server-side catalog)"
         return [event for event in state.get("events", []) if not event.get("backfill")]
 
 
@@ -806,6 +812,7 @@ def classify_known(cards: list[Dict[str, Any]], public_names: Iterable[str]) -> 
 class DevinCliScanner(ModelRegistryScanner):
     source = "devin-cli"
     label = "Devin CLI"
+    allow_empty_registry = True
     download_limit = 512 * 1024 * 1024
     expanded_limit = 1536 * 1024 * 1024
     member_limit = 512 * 1024 * 1024

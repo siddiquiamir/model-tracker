@@ -12,9 +12,10 @@ from tracker.novelty import RELEASE_GRACE, ReleasedCatalog, extract_embedded_dat
 from tracker.pricing import PricingCatalog, get_pricing_catalog
 
 # Scanners whose sighting means the model is publicly usable (a release, not a leak)
-RELEASE_SCANNERS: Set[str] = {"openrouter", "huggingface", "gateway-radar", "provider-openapi", "pricing-radar", "artificial-analysis"}
+RELEASE_SCANNERS: Set[str] = {"openrouter", "huggingface", "gateway-radar", "provider-openapi", "pricing-radar", "artificial-analysis", "newsroom-rss", "cloud-catalog", "media-labs", "benchmark-radar"}
 UNVERIFIED_SCANNERS: Set[str] = {"github-code-leak"}
-OPEN_WEIGHT_SCANNERS: Set[str] = {"huggingface", "engine-pr-leak"}
+OPEN_WEIGHT_SCANNERS: Set[str] = {"huggingface", "engine-pr-leak", "docker-hub"}
+BENCHMARK_SCANNERS: Set[str] = {"artificial-analysis", "lmarena", "design-arena", "benchmark-radar"}
 EXCLUDED_SCANNERS: Set[str] = {"cert-transparency", "cert-transparency-snapshot"}
 GENERIC_PROVIDERS: Set[str] = {"modelsdev", "openrouter", "opensource", "unknown", ""}
 STORY_WINDOW = timedelta(days=21)
@@ -87,6 +88,13 @@ SCANNER_LABELS: Dict[str, str] = {
     "devin-cli": "Devin CLI binary",
     "devin-desktop": "Devin Desktop bundle",
     "litellm-intelligence": "LiteLLM commit-pinned registry",
+    "docker-hub": "Docker Hub",
+    "cloud-catalog": "Cloud Model Catalog",
+    "media-labs": "Direct Media Lab",
+    "benchmark-radar": "SWE-bench Leaderboard",
+    "newsroom-rss": "Official Newsroom",
+    "openrouter-diff": "OpenRouter Spec Diff",
+    "openrouter-removal": "OpenRouter Removal",
 }
 _WORD_FIX = {
     "Openai": "OpenAI", "Ai": "AI", "Sdk": "SDK", "Github": "GitHub", "Vllm": "vLLM", "Sglang": "SGLang",
@@ -213,6 +221,11 @@ def _card_keys(card: Dict[str, Any]) -> List[Tuple[str, Dict[str, Any]]]:
     if card.get("intelligence") and card.get("family"):
         fam_key = story_key(card["family"]) or card["family"]
         return [(fam_key, model) for model in card.get("models", [])]
+    key_prefix = ""
+    if card.get("is_metadata_diff"):
+        key_prefix = "diff-"
+    elif card.get("is_removal") and card.get("scanner") == "openrouter-removal":
+        key_prefix = "removed-"
     out: List[Tuple[str, Dict[str, Any]]] = []
     models = card.get("models") or []
     if card.get("scanner") == "engine-pr-leak":
@@ -222,10 +235,10 @@ def _card_keys(card: Dict[str, Any]) -> List[Tuple[str, Dict[str, Any]]]:
     for m in models:
         k = story_key(_model_label(m))
         if k:
-            out.append((k, m))
+            out.append((key_prefix + k, m))
     if not out:
         k = story_key(str(card.get("title", ""))) or f"card-{card.get('id')}"
-        out.append((k, {"id": card.get("title", ""), "name": card.get("title", "")}))
+        out.append((key_prefix + k, {"id": card.get("title", ""), "name": card.get("title", "")}))
     return out
 
 
@@ -495,6 +508,9 @@ def _make_story(
             or (provider_slug in GENERIC_PROVIDERS and not released)
         )
     )
+    pulled_from_api_all = bool(cards) and all(bool(c.get("pulled_from_api")) for c in cards)
+    is_removal_story = pulled_from_api_all or any(bool(c.get("is_removal")) for c in cards)
+    is_meta_diff_story = bool(cards) and all(bool(c.get("is_metadata_diff")) for c in cards)
     if intelligence_only:
         kind = (
             "registry"
@@ -503,7 +519,7 @@ def _make_story(
         )
     elif is_litellm_registry_group or scanners <= {"litellm", "litellm-intelligence"} or (
         scanners <= {"litellm", "litellm-intelligence", "models-dev"} and is_previously_released
-    ):
+    ) or is_meta_diff_story or scanners == {"openrouter-removal"}:
         kind = "registry"
     elif scanners <= UNVERIFIED_SCANNERS or is_anonymous or is_stealth_gateway:
         kind = "unverified"
@@ -533,6 +549,10 @@ def _make_story(
         "unverified": "UNVERIFIED",
     }
     stage_word = stage_map.get(kind, "LEAK")
+    if is_meta_diff_story:
+        stage_word = "SPEC DIFF"
+    elif is_removal_story:
+        stage_word = "REMOVED"
     event_label = ""
     intelligence_cards = [card for card in cards if card.get("intelligence")]
     if intelligence_cards:
@@ -635,6 +655,49 @@ def _make_story(
         story_out["leaderboard_title"] = lb_card.get("leaderboard_title") or lb_card.get("title") or "Artificial Analysis — Intelligence Index · Top 20"
         story_out["title"] = story_out["leaderboard_title"]
         story_out["accent_color"] = "#7c3aed"
+    is_removal = pulled_from_api or any(bool(c.get("is_removal")) for c in cards)
+    is_metadata_diff = bool(cards) and all(bool(c.get("is_metadata_diff")) for c in cards)
+    is_benchmark = bool(lb_card) or bool(scanners & BENCHMARK_SCANNERS) or any(bool(c.get("is_benchmark")) for c in cards)
+    org_listing_flip = any(bool(c.get("org_listing_flip")) for c in cards)
+    skip_discord = (bool(cards) and all(bool(c.get("skip_discord")) for c in cards)) or is_metadata_diff
+    prior_absent_at = next((str(c.get("prior_absent_at") or "").strip() for c in cards if c.get("prior_absent_at")), "")
+    evidence_diffs = [
+        {
+            "source": source_label(c),
+            "scanner": c.get("scanner", ""),
+            "detected_at": c.get("detected_at", ""),
+            "prior_absent_at": c.get("prior_absent_at", ""),
+            "diff": str(c["evidence_diff"]),
+        }
+        for c in cards
+        if c.get("evidence_diff")
+    ][:12]
+    meta_changes = [
+        dict(chg)
+        for c in cards
+        for chg in (c.get("metadata_changes") or [])
+        if isinstance(chg, dict)
+    ][:12]
+    if is_removal:
+        story_out["is_removal"] = True
+        if scanners == {"openrouter-removal"} and first.get("title"):
+            story_out["title"] = str(first["title"])
+    if is_metadata_diff:
+        story_out["is_metadata_diff"] = True
+        if first.get("title"):
+            story_out["title"] = str(first["title"])
+    if is_benchmark:
+        story_out["is_benchmark"] = True
+    if org_listing_flip:
+        story_out["org_listing_flip"] = True
+    if skip_discord:
+        story_out["skip_discord"] = True
+    if prior_absent_at:
+        story_out["prior_absent_at"] = prior_absent_at
+    if evidence_diffs:
+        story_out["evidence_diffs"] = evidence_diffs
+    if meta_changes:
+        story_out["metadata_changes"] = meta_changes
     return story_out
 
 

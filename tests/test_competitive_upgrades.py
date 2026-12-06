@@ -1,0 +1,441 @@
+from contextlib import ExitStack
+from datetime import datetime, timedelta, timezone
+import hashlib
+import io
+import json
+import os
+import pathlib
+import tarfile
+import tempfile
+import unittest
+from unittest.mock import patch
+import urllib.error
+import xml.etree.ElementTree as ET
+
+
+class Phase1ScannerFixTests(unittest.TestCase):
+    def test_live_api_cohere_fast_lane_cooldown_and_429_backoff(self) -> None:
+        from tracker import scanners as sc_mod
+
+        scanner = sc_mod.HighAlphaLeakChannelsScanner()
+        baselines = {"live_provider_api_models": {"cohere": ["command-a-03-2025"]}}
+        env = {"COHERE_API_KEY": "cohere-test-key"}
+
+        # 1. fast_only=True skips Cohere without any network call
+        with patch.dict(os.environ, env, clear=True), \
+             patch.object(sc_mod, "_http_get_json", side_effect=AssertionError("Cohere must skip on fast lane")):
+            cards, changed = scanner._scan_live_provider_apis(baselines, fast_only=True)
+        self.assertEqual((cards, changed), ([], False))
+        self.assertEqual(scanner.source_health["live-api-cohere"]["status"], "ok")
+        self.assertEqual(scanner.source_health["live-api-cohere"]["reason"], "cooldown")
+
+        # 2. Full scan polls Cohere once and records live_provider_api_last_checked["cohere"]
+        with patch.dict(os.environ, env, clear=True), \
+             patch.object(sc_mod, "_http_get_json", return_value={"models": [{"name": "command-a-03-2025"}, {"name": "command-next-preview"}]}) as fetch:
+            cards, changed = scanner._scan_live_provider_apis(baselines, fast_only=False)
+        self.assertTrue(changed)
+        self.assertEqual(fetch.call_count, 1)
+        self.assertEqual(cards[0]["models"][0]["id"], "command-next-preview")
+        self.assertIn("evidence_diff", cards[0])
+        self.assertIn("cohere", baselines["live_provider_api_last_checked"])
+
+        # 3. Second full scan immediately after hits 900s cooldown -> 0 network calls
+        with patch.dict(os.environ, env, clear=True), \
+             patch.object(sc_mod, "_http_get_json", side_effect=AssertionError("Cohere cooldown should prevent immediate repoll")):
+            cards2, _ = scanner._scan_live_provider_apis(baselines, fast_only=False)
+        self.assertEqual(cards2, [])
+        self.assertEqual(scanner.source_health["live-api-cohere"]["reason"], "cooldown")
+
+        # 4. HTTP 429 records Retry-After backoff and blocks next poll
+        baselines["live_provider_api_last_checked"]["cohere"] = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+        err_429 = urllib.error.HTTPError("https://api.cohere.com/v1/models", 429, "Too Many Requests", {"Retry-After": "600"}, None)
+        try:
+            with patch.dict(os.environ, env, clear=True), \
+                 patch.object(sc_mod, "_http_get_json", side_effect=err_429):
+                cards_429, ch_429 = scanner._scan_live_provider_apis(baselines, fast_only=False)
+            self.assertEqual(cards_429, [])
+            self.assertTrue(ch_429)
+            self.assertIn("cohere", baselines["live_provider_api_backoff_until"])
+            self.assertEqual(scanner.source_health["live-api-cohere"]["status"], "failed")
+            with patch.dict(os.environ, env, clear=True), \
+                 patch.object(sc_mod, "_http_get_json", side_effect=AssertionError("Backoff must suppress request")):
+                scanner._scan_live_provider_apis(baselines, fast_only=False)
+            self.assertEqual(scanner.source_health["live-api-cohere"]["reason"], "rate_limit_cooldown")
+        finally:
+            err_429.close()
+
+    def test_artificial_analysis_403_browser_fallback_and_backoff(self) -> None:
+        from tracker import scanners as sc_mod
+
+        scanner = sc_mod.HighAlphaLeakChannelsScanner()
+        rows = [
+            {
+                "slug": f"m-{i}",
+                "name": f"Model {i}",
+                "model_creator": {"name": "OpenAI"},
+                "evaluations": {"artificial_analysis_intelligence_index": 70.0 - i},
+            }
+            for i in range(15)
+        ]
+        err_403 = urllib.error.HTTPError("https://artificialanalysis.ai/api/v2/data/llms/models", 403, "Forbidden", {}, None)
+        try:
+            baselines: dict = {}
+            with patch.dict(os.environ, {"ARTIFICIAL_ANALYSIS_API_KEY": "aa-key"}, clear=False), \
+                 patch.object(sc_mod, "_http_get_json", side_effect=err_403), \
+                 patch.object(sc_mod, "_http_get_json_browser", return_value={"intelligence_index_version": 5, "data": rows}) as browser_fetch:
+                cards, changed = scanner._scan_artificial_analysis(baselines)
+            self.assertTrue(changed)
+            self.assertEqual(cards, [])
+            self.assertEqual(browser_fetch.call_count, 1)
+            self.assertEqual(scanner.source_health["artificial-analysis"]["status"], "ok")
+            self.assertEqual(len(baselines["artificial_analysis_top20"]), 15)
+
+            # Both urllib and browser fallback failing with 403 persists 30-min backoff
+            baselines_fail: dict = {}
+            with patch.dict(os.environ, {"ARTIFICIAL_ANALYSIS_API_KEY": "aa-key"}, clear=False), \
+                 patch.object(sc_mod, "_http_get_json", side_effect=err_403), \
+                 patch.object(sc_mod, "_http_get_json_browser", side_effect=err_403):
+                cards_f, ch_f = scanner._scan_artificial_analysis(baselines_fail)
+            self.assertEqual(cards_f, [])
+            self.assertTrue(ch_f)
+            self.assertIn("aa_last_checked", baselines_fail)
+            self.assertEqual(scanner.source_health["artificial-analysis"]["reason"], "HTTPError (HTTP 403)")
+        finally:
+            err_403.close()
+
+    def test_devin_cli_empty_registry_build_preserves_known_and_reports_ok(self) -> None:
+        from tracker.intelligence import DevinCliScanner, ModelRegistryScanner, extract_registry, _read
+
+        buf = io.BytesIO()
+        binary_blob = b"stripped-devin-cli-binary-no-static-models-" + (b"x" * 256)
+        with tarfile.open(fileobj=buf, mode="w:gz") as tf:
+            ti = tarfile.TarInfo("package/bin/devin")
+            ti.size = len(binary_blob)
+            tf.addfile(ti, io.BytesIO(binary_blob))
+        tgz = buf.getvalue()
+        digest = hashlib.sha256(tgz).hexdigest()
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = pathlib.Path(tmpdir)
+            # Generic ModelRegistryScanner must still fail closed on empty registry
+            generic = ModelRegistryScanner(root)
+            generic.source = "other-cli"
+            with patch("tracker.intelligence.fetch", return_value=tgz):
+                with self.assertRaises(ValueError):
+                    generic.get_registry({"version": "1.0.0", "url": "https://registry.npmjs.org/other.tgz", "sha256": digest})
+
+            # Seed prior known identifier, then ingest newer empty-registry build via DevinCliScanner
+            devin = DevinCliScanner(root)
+            old_build = {
+                "version": "3000.12.28",
+                "url": "https://static.devin.ai/old.tgz",
+                "published_at": "2026-11-10T00:00:00+00:00",
+                "manifest_url": "https://registry.npmjs.org/devin",
+            }
+            devin.ingest(old_build, extract_registry(b'modelId:"hyperion-low"', "r.js"), "a" * 64, "verified", history=True)
+
+            new_build = {
+                "version": "3000.16.16",
+                "url": "https://registry.npmjs.org/devin/-/devin-3000.16.16-linux-x64.tgz",
+                "published_at": "2026-12-05T00:00:00+00:00",
+                "manifest_url": "https://registry.npmjs.org/devin",
+                "sha256": digest,
+            }
+            with patch.object(devin, "list_builds", return_value=[old_build, new_build]), \
+                 patch("tracker.intelligence.fetch", return_value=tgz) as fetch_mock:
+                events = devin.scan()
+                self.assertEqual(fetch_mock.call_count, 1)
+                self.assertEqual(devin.status["status"], "ok")
+                self.assertEqual(devin.status["latest_build"], "3000.16.16")
+                self.assertIn("no static embedded model table", devin.status.get("note", ""))
+                state = _read(root / "devin-cli.json")
+                self.assertIn("hyperion-low", state["known"])
+                self.assertTrue(state["builds"]["3000.16.16"]["empty_registry"])
+                self.assertEqual(events, [])
+
+                # Second scan skips re-downloading already ingested 3000.16.16 build
+                events2 = devin.scan()
+                self.assertEqual(fetch_mock.call_count, 1)
+                self.assertEqual(events2, [])
+
+
+class Phase2ExpansionAndDiffTests(unittest.TestCase):
+    def test_hf_expanded_orgs_org_listing_flip_and_evidence_diff(self) -> None:
+        from tracker import scanners as sc_mod
+
+        orgs = {o[0] for o in sc_mod.HuggingFaceOpenSourceScanner.WATCHED_ORGS}
+        self.assertTrue({"cloudflare", "NousResearch", "Lightricks", "thinkingmachines", "BAAI"} <= orgs)
+
+        scanner = sc_mod.HuggingFaceOpenSourceScanner()
+        now = datetime.now(timezone.utc)
+        old_created = (now - timedelta(days=5)).isoformat()
+        with tempfile.TemporaryDirectory() as tmpdir:
+            bl_file = pathlib.Path(tmpdir) / "source_baselines.json"
+            bl_file.write_text(json.dumps({
+                "hf_last_checked_at": (now - timedelta(minutes=10)).isoformat(),
+                "hf_seen_repos_v2": {"moonshotai": ["moonshotai/seed-repo"]},
+            }), encoding="utf-8")
+            listings = {
+                "moonshotai": {
+                    "moonshotai/seed-repo": {"id": "moonshotai/seed-repo", "createdAt": old_created},
+                    "moonshotai/Kimi-K4-Preview": {"id": "moonshotai/Kimi-K4-Preview", "createdAt": old_created, "pipeline_tag": "text-generation"},
+                }
+            }
+            with patch.object(sc_mod, "BASELINES_FILE", bl_file), \
+                 patch.object(scanner, "_list_org_repos", side_effect=lambda org: listings.get(org, {})):
+                cards = scanner.scan()
+        self.assertEqual(len(cards), 1)
+        c = cards[0]
+        self.assertTrue(c["org_listing_flip"])
+        self.assertIn("prior_absent_at", c)
+        self.assertIn("+ repo: moonshotai/Kimi-K4-Preview", c["evidence_diff"])
+
+    def test_new_keyless_scanners_seed_silently_and_emit_diffs(self) -> None:
+        from tracker import scanners as sc_mod
+
+        scanner = sc_mod.HighAlphaLeakChannelsScanner()
+
+        # 1. Docker Hub tags: first run seeds silently; second run catches model tag
+        bl_docker: dict = {}
+        with patch.object(sc_mod, "_http_get_json", return_value={"results": [{"name": "v0.11.0"}, {"name": "latest"}]}):
+            c0, ch0 = scanner._scan_docker_hub_tags(bl_docker, set())
+        self.assertEqual(c0, [])
+        self.assertTrue(ch0)
+        bl_docker.pop("docker_hub_last_checked", None)
+        with patch.object(sc_mod, "_http_get_json", return_value={"results": [{"name": "v0.11.0"}, {"name": "qwen4-max-fp8"}]}):
+            c1, _ = scanner._scan_docker_hub_tags(bl_docker, set())
+        self.assertEqual(len(c1), 2)
+        self.assertEqual(c1[0]["scanner"], "docker-hub")
+        self.assertIn("+ tag: qwen4-max-fp8", c1[0]["evidence_diff"])
+
+        # 2. Cloud Model Catalogs (Azure/GH + AWS Bedrock): seed silently, then detect new
+        bl_cloud: dict = {}
+        az_rows_1 = [{"id": f"vendor/m-{i}", "name": f"M {i}", "publisher": "OpenAI"} for i in range(6)]
+        bed_json_1 = json.dumps({"products": {f"sku{i}": {"attributes": {"model": f"Model {i}"}} for i in range(6)}}).encode()
+        with patch.object(sc_mod, "_http_get_json", return_value=az_rows_1), \
+             patch.object(sc_mod, "_http_get_bytes", return_value=bed_json_1):
+            c0, _ = scanner._scan_cloud_model_catalogs(bl_cloud, set())
+        self.assertEqual(c0, [])
+        bl_cloud["cloud_catalogs_last_checked"] = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+        az_rows_2 = [*az_rows_1, {"id": "openai/gpt-6.2-preview", "name": "GPT-6.2 Preview", "publisher": "OpenAI", "limits": {"max_input_tokens": 256000}}]
+        bed_json_2 = json.dumps({"products": {
+            **{f"sku{i}": {"attributes": {"model": f"Model {i}"}} for i in range(6)},
+            "sku_new": {"attributes": {"model": "Claude Mythos 5.1"}},
+        }}).encode()
+        with patch.object(sc_mod, "_http_get_json", return_value=az_rows_2), \
+             patch.object(sc_mod, "_http_get_bytes", return_value=bed_json_2):
+            c1, _ = scanner._scan_cloud_model_catalogs(bl_cloud, set())
+        self.assertEqual(len(c1), 2)
+        self.assertEqual({c["scanner"] for c in c1}, {"cloud-catalog"})
+        self.assertIn("prior_absent_at", c1[0])
+
+        # 3. Media labs + SWE-bench: seed silently, then emit only new entries
+        bl_mb: dict = {}
+        with patch.object(sc_mod, "_http_get_text", return_value="flux-1-pro recraftv3 ray-2 ideogram-v3"), \
+             patch.object(sc_mod, "_http_get_json", return_value={"leaderboards": [{"name": "Verified", "results": [{"name": "gpt-5.1"}]}]}):
+            c0, _ = scanner._scan_media_labs_and_benchmarks(bl_mb, set())
+        self.assertEqual(c0, [])
+        bl_mb.pop("media_bench_last_checked", None)
+        with patch.object(sc_mod, "_http_get_text", return_value="flux-1-pro flux-2-ultra recraftv3 ray-2 ideogram-v3"), \
+             patch.object(sc_mod, "_http_get_json", return_value={"leaderboards": [{"name": "Verified", "results": [{"name": "claude-mythos-5-1"}]}]}):
+            c1, _ = scanner._scan_media_labs_and_benchmarks(bl_mb, set())
+        scanners_hit = {c["scanner"] for c in c1}
+        self.assertEqual(scanners_hit, {"media-labs", "benchmark-radar"})
+        sb_card = next(c for c in c1 if c["scanner"] == "benchmark-radar")
+        self.assertTrue(sb_card["is_benchmark"])
+
+        # 4. Lab Newsrooms RSS/Atom: seed silently, filter out non-model policy posts
+        bl_rss: dict = {}
+        rss_1 = '<rss><channel><item><title>AI Safety Principles</title><link>https://openai.com/index/safety</link></item></channel></rss>'
+        with patch.object(sc_mod, "_http_get_text", return_value=rss_1):
+            c0, _ = scanner._scan_lab_newsrooms(bl_rss)
+        self.assertEqual(c0, [])
+        bl_rss.pop("newsroom_last_checked", None)
+        rss_2 = (
+            '<rss><channel>'
+            '<item><title>AI Governance Update</title><link>https://openai.com/index/gov</link></item>'
+            '<item><title>Introducing GPT-6.2</title><link>https://openai.com/index/gpt-6-2</link><pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate></item>'
+            '</channel></rss>'
+        )
+        with patch.object(sc_mod, "_http_get_text", return_value=rss_2):
+            c1, _ = scanner._scan_lab_newsrooms(bl_rss)
+        self.assertEqual(len(c1), 3)  # same mock XML matches all 3 newsroom feeds on step 2
+        self.assertTrue(all(c["scanner"] == "newsroom-rss" for c in c1))
+        self.assertTrue(all("gpt-6.2" in c["models"][0]["id"] for c in c1))
+
+    def test_openrouter_metadata_diff_confirmed_removal_and_discord_skip(self) -> None:
+        from tracker import engine as eng_mod, novelty as nov_mod, pricing as pr_mod, scanners as sc_mod
+        from tracker.stories import build_stories
+
+        scanner = sc_mod.KimiCodeAndRouterScanner()
+        now_ts = int(__import__("time").time())
+        base_models = [
+            {
+                "id": f"vendor/model-{i}",
+                "name": f"Model {i}",
+                "created": now_ts - 86400 * 30,
+                "context_length": 128000,
+                "pricing": {"prompt": "0.000001", "completion": "0.000004"},
+            }
+            for i in range(60)
+        ]
+        # Seed initial snapshot cleanly
+        baselines: dict = {
+            "openrouter_models_v2": [m["id"] for m in base_models],
+            "openrouter_all_modalities_seeded": True,
+        }
+        with patch.object(sc_mod, "_http_get_json", side_effect=[{"data": base_models}, {"data": []}]):
+            c0 = scanner._scan_openrouter(baselines, "2026-12-06T01:00:00+00:00")
+        self.assertEqual(c0, [])
+
+        # Truncated response (<85%) must NOT emit removals
+        with patch.object(sc_mod, "_http_get_json", side_effect=[{"data": base_models[:50]}, {"data": []}]):
+            c_trunc = scanner._scan_openrouter(baselines, "2026-12-06T01:05:00+00:00")
+        self.assertEqual(c_trunc, [])
+
+        # Update model-0 context length & drop model-1 (1st miss -> no removal yet)
+        step2 = [dict(m) for m in base_models if m["id"] != "vendor/model-1"]
+        step2[0]["context_length"] = 256000
+        with patch.object(sc_mod, "_http_get_json", side_effect=[{"data": step2}, {"data": []}]):
+            c2 = scanner._scan_openrouter(baselines, "2026-12-06T01:10:00+00:00")
+        self.assertEqual(len(c2), 1)
+        self.assertEqual(c2[0]["scanner"], "openrouter-diff")
+        self.assertTrue(c2[0]["is_metadata_diff"])
+        self.assertTrue(c2[0]["skip_discord"])
+        self.assertIn("- context_length: 128,000", c2[0]["evidence_diff"])
+        self.assertIn("+ context_length: 256,000", c2[0]["evidence_diff"])
+
+        # 2nd consecutive miss for vendor/model-1 confirms removal
+        with patch.object(sc_mod, "_http_get_json", side_effect=[{"data": step2}, {"data": []}]):
+            c3 = scanner._scan_openrouter(baselines, "2026-12-06T01:15:00+00:00")
+        self.assertEqual(len(c3), 1)
+        self.assertEqual(c3[0]["scanner"], "openrouter-removal")
+        self.assertTrue(c3[0]["is_removal"])
+        self.assertTrue(c3[0]["skip_discord"])
+
+        # Survive novelty.apply() even when catalog has old dates
+        cat = nov_mod.ReleasedCatalog({"vendor-model-0": "2025-01-01", "vendor-model-1": "2025-01-01"})
+        kept = nov_mod.apply([c2[0], c3[0]], cat)
+        self.assertEqual(len(kept), 2)
+
+        # Build stories -> separate diff- and removed- stories, both marked skip_discord
+        stories = build_stories(kept, catalog=cat, pricing_catalog=pr_mod.PricingCatalog({}))
+        self.assertEqual(len(stories), 2)
+        self.assertEqual(sorted(s["group"].split("-")[0] for s in stories), ["diff", "removed"])
+        self.assertTrue(all(s["skip_discord"] for s in stories))
+
+        # Engine must NOT call send_discord_webhook for skip_discord / is_metadata_diff stories
+        with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
+            root = pathlib.Path(tmp)
+            (root / "data").mkdir()
+            (root / "data/seen_ids.json").write_text('["alerts:evidence:v1","seed-id"]', encoding="utf-8")
+            engine = eng_mod.TrackerEngine()
+            engine.intelligence_scanners = []
+            for name, path in {
+                "ROOT_DIR": root,
+                "DATA_DIR": root / "data",
+                "DOCS_DATA_DIR": root / "docs/data",
+                "FEED_FILE": root / "data/feed.json",
+                "DOCS_FEED_FILE": root / "docs/data/feed.json",
+                "SEEN_FILE": root / "data/seen_ids.json",
+                "SCANNER_RUNS_FILE": root / "cache/runs.json",
+            }.items():
+                stack.enter_context(patch("tracker.engine." + name, path))
+            for attr in ("ag_scanner", "ag_cli_scanner", "ag_acp_scanner", "npm_scanner", "docs_scanner", "arena_scanner", "hf_scanner", "high_alpha_scanner", "openai_spec_scanner"):
+                stack.enter_context(patch.object(getattr(engine, attr), "scan", return_value=[]))
+            stack.enter_context(patch.object(engine.kimi_router_scanner, "scan", return_value=[c2[0], c3[0]]))
+            stack.enter_context(patch("tracker.engine._public_names_snapshot", return_value=[]))
+            stack.enter_context(patch("tracker.engine.novelty.get_catalog", return_value=cat))
+            stack.enter_context(patch("tracker.engine.pricing_mod.get_pricing_catalog", return_value=pr_mod.PricingCatalog({})))
+            stack.enter_context(patch("tracker.engine.pricing_mod.enrich_cards_with_pricing"))
+            send = stack.enter_context(patch("tracker.engine.send_discord_webhook", return_value=True))
+            stack.enter_context(patch.dict(os.environ, {"DISCORD_WEBHOOK_URL": "https://example.invalid/webhook"}))
+
+            feed = engine.run_all_scans()
+            send.assert_not_called()
+            self.assertEqual(len(feed["stories"]), 2)
+            # Phase 3 check inside engine: syndication feeds were generated under root / "docs"
+            self.assertTrue((root / "docs/feed.xml").exists())
+            self.assertTrue((root / "docs/feed.json").exists())
+
+
+class Phase3SyndicationFeedTests(unittest.TestCase):
+    def test_write_syndication_feeds_generates_valid_atom_json_and_per_lab_feeds(self) -> None:
+        from tracker.feeds import write_syndication_feeds
+
+        payload = {
+            "generated_at": "2026-12-06T03:00:00+00:00",
+            "scan_completed_at": "2026-12-06T03:00:05+00:00",
+            "github_user": "siddiquiamir",
+            "stories": [
+                {
+                    "id": "story-gpt-6-2-astra",
+                    "group": "gpt-6-2-astra",
+                    "kind": "leak",
+                    "open_weights": False,
+                    "title": "GPT-6.2 Astra & <Preview>",
+                    "provider_slug": "openai",
+                    "provider_name": "OpenAI",
+                    "detected_at": "2026-12-06T02:55:00+00:00",
+                    "updated_at": "2026-12-06T02:59:00+00:00",
+                    "first_source": "Live Provider API",
+                    "lead": "2 h before OpenRouter",
+                    "context_length": 256000,
+                    "pricing": "$2 / $8 per 1M",
+                    "prior_absent_at": "2026-12-06T02:50:00+00:00",
+                    "models": [{"id": "gpt-6.2-astra", "name": "GPT-6.2 Astra"}],
+                    "sources": [{"label": "Live Provider API", "scanner": "live-api-diff", "detected_at": "2026-12-06T02:55:00+00:00", "url": "https://platform.openai.com/docs/models"}],
+                    "evidence_diffs": [{"source": "Live Provider API", "diff": "+ id: gpt-6.2-astra"}],
+                },
+                {
+                    "id": "story-routine-litellm",
+                    "group": "litellm-registry-openai-1",
+                    "kind": "registry",
+                    "title": "Routine Registry Update",
+                    "provider_slug": "openai",
+                    "provider_name": "OpenAI",
+                    "detected_at": "2026-12-06T02:00:00+00:00",
+                    "updated_at": "2026-12-06T02:00:00+00:00",
+                    "models": [{"id": "old-model"}],
+                    "sources": [],
+                },
+                {
+                    "id": "story-removed-vendor",
+                    "group": "removed-qwen-test",
+                    "kind": "registry",
+                    "is_removal": True,
+                    "title": "Removed OpenRouter Model: qwen/qwen-test",
+                    "provider_slug": "qwen",
+                    "provider_name": "Qwen",
+                    "detected_at": "2026-12-06T02:30:00+00:00",
+                    "updated_at": "2026-12-06T02:30:00+00:00",
+                    "models": [{"id": "qwen/qwen-test"}],
+                    "sources": [{"label": "OpenRouter Removal", "scanner": "openrouter-removal", "detected_at": "2026-12-06T02:30:00+00:00", "url": "https://openrouter.ai/api/v1/models"}],
+                },
+            ],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            docs_dir = pathlib.Path(tmp)
+            index = write_syndication_feeds(payload, docs_dir)
+            self.assertEqual(index["global"]["count"], 2)  # excludes routine non-removal registry update
+
+            atom_root = ET.fromstring((docs_dir / "feed.xml").read_text(encoding="utf-8"))
+            ns = {"a": "http://www.w3.org/2005/Atom"}
+            entries = atom_root.findall("a:entry", ns)
+            self.assertEqual(len(entries), 2)
+            self.assertIn("GPT-6.2 Astra & <Preview>", entries[0].findtext("a:title", namespaces=ns))
+
+            jf = json.loads((docs_dir / "feed.json").read_text(encoding="utf-8"))
+            self.assertEqual(jf["version"], "https://jsonfeed.org/version/1.1")
+            self.assertEqual(len(jf["items"]), 2)
+            self.assertEqual(jf["items"][0]["_modelpulse"]["prior_absent_at"], "2026-12-06T02:50:00+00:00")
+
+            openai_atom = ET.fromstring((docs_dir / "feeds/openai.xml").read_text(encoding="utf-8"))
+            self.assertEqual(len(openai_atom.findall("a:entry", ns)), 1)
+            qwen_atom = ET.fromstring((docs_dir / "feeds/qwen.xml").read_text(encoding="utf-8"))
+            self.assertEqual(len(qwen_atom.findall("a:entry", ns)), 1)
+            self.assertTrue((docs_dir / "feeds/index.json").is_file())
+
+
+if __name__ == "__main__":
+    unittest.main()
