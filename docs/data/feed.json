@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-06T00:56:52.460736+00:00",
-  "scan_completed_at": "2026-12-06T00:58:42.933740+00:00",
+  "generated_at": "2026-12-06T01:03:00.526537+00:00",
+  "scan_completed_at": "2026-12-06T01:04:39.157257+00:00",
   "github_user": "siddiquiamir",
   "stats": {
     "stories": 357,
     "leaks": 32,
-    "releases": 124,
+    "releases": 123,
     "stories_24h": 13,
-    "sources_ok": 16,
-    "total_cards": 853,
-    "new_in_this_scan": 2,
+    "sources_ok": 15,
+    "total_cards": 851,
+    "new_in_this_scan": 0,
     "scan_mode": "full"
   },
   "stories": [
@@ -25102,6 +25102,93 @@
       "x_post_text": "Registry Update b1cd59dd94d6: namazu\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/b1cd59dd94d68f5caaaad01ae8b74bdc8a5044ed"
     },
     {
+      "id": "story-gpt-live-1-1",
+      "group": "gpt-live-1-1",
+      "kind": "registry",
+      "open_weights": false,
+      "title": "GPT Live 1.1",
+      "provider_slug": "openai",
+      "provider_name": "OpenAI",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-11-22T08:11:25.692685+00:00",
+      "updated_at": "2026-11-24T18:05:10.174760+00:00",
+      "first_source": "LiteLLM commit-pinned registry",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "gpt-live-1.1",
+          "name": "vercel/openai/gpt-live-1.1"
+        }
+      ],
+      "sources": [
+        {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-11-22T08:11:25.692685+00:00",
+          "title": "gpt-live-1.1",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/18fe30f31d0b94683efa3b494e8da920f6b02f47/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "18fe30f31d0b94683efa3b494e8da920f6b02f47",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/6d01a4f5d5135c3a0830dbd543c4b25e4aa438891360c3ecae7608db7d257b97.json.gz"
+        },
+        {
+          "label": "Registry Update",
+          "scanner": "models-dev-git",
+          "detected_at": "2026-11-24T18:05:10.174760+00:00",
+          "title": "gpt-live-1.1",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/b1cd59dd94d68f5caaaad01ae8b74bdc8a5044ed",
+          "backfill": false,
+          "build": "b1cd59dd94d68f5caaaad01ae8b74bdc8a5044ed",
+          "evidence_path": "data/intelligence/evidence/models-dev-git/4f687834aa18c5b76b12f247e2b2d712217ccbd52944707980aaa13b806b2ee9.json.gz"
+        }
+      ],
+      "source_count": 2,
+      "backfill": false,
+      "header": "REGISTRY UPDATE · OPENAI",
+      "card_ids": [
+        "intel-d1120f0b90ccc9dd3baa",
+        "intel-888d84952918732380f5"
+      ],
+      "event_label": "Registry update",
+      "intelligence_only": true,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "gpt-live-1.1",
+          "family": "gpt-live-1.1",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"gpt-live-1.1\": {\"input_cost_per_second\": 0.000833333333333, \"litellm_provider\": \"openai\", \"mode\": \"realtime\", \"source\": \"https://developers.openai.com/api/docs/pricing\", \"supported_endpoints\": [\"/v1/live/sessions\"], \"supported_modalities\": [\"text\", \"audio\"], \"supported_output_modalities\": [\"text\", \"audio\"], \"supports_audio_input\": true, \"supports_audio_output\": true, \"supports_function_calling\": true}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "6d01a4f5d5135c3a0830dbd543c4b25e4aa438891360c3ecae7608db7d257b97",
+          "method": "structured registry",
+          "build": "18fe30f31d0b94683efa3b494e8da920f6b02f47",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/18fe30f31d0b94683efa3b494e8da920f6b02f47/model_prices_and_context_window.json",
+          "first_seen": "2026-11-22T08:11:06+00:00"
+        },
+        {
+          "id": "vercel/openai/gpt-live-1.1",
+          "family": "gpt-live-1.1",
+          "file_path": "providers/vercel/models/openai/gpt-live-1.1.toml",
+          "file_sha256": "20fdd224ed287a7a846d6b609ea87e52e13854cded028790de37f0370b39aba8",
+          "excerpt": "{\"vercel/openai/gpt-live-1.1\": {\"schema\": 2, \"v2_only\": true, \"base_model\": \"openai/gpt-live-1.1\", \"capabilities\": {\"temperature\": true}, \"api\": {\"live\": {\"base_url\": \"https://ai-gateway.vercel.sh/v4/ai\", \"sdk\": {\"aisdk\": \"none\", \"opencodeai\": \"none\"}}}, \"cost\": {\"audio\": {\"input\": {\"unit\": \"second\", \"price\": 0.0008334}}, \"web_search\": {\"price\": 10}}}}",
+          "canonical_id": "openai/gpt-live-1.1",
+          "provider": "openai",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/b1cd59dd94d68f5caaaad01ae8b74bdc8a5044ed/providers/vercel/models/openai/gpt-live-1.1.toml",
+          "build": "b1cd59dd94d68f5caaaad01ae8b74bdc8a5044ed",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/b1cd59dd94d68f5caaaad01ae8b74bdc8a5044ed",
+          "first_seen": "2026-11-24T18:04:12+00:00"
+        }
+      ],
+      "discord_alerted_at": "2026-11-22T00:58:30.698691+00:00",
+      "x_post_text": "registry evidence, not a launch: gpt-live-1.1\nhttps://raw.githubusercontent.com/BerriAI/litellm/18fe30f31d0b94683efa3b494e8da920f6b02f47/model_prices_and_context_window.json"
+    },
+    {
       "id": "story-kimi-latest",
       "group": "kimi-latest",
       "kind": "registry",
@@ -29859,120 +29946,6 @@
       "x_post_text": "registry evidence, not a launch: gpt-realtime-translate\nhttps://raw.githubusercontent.com/BerriAI/litellm/18fe30f31d0b94683efa3b494e8da920f6b02f47/model_prices_and_context_window.json"
     },
     {
-      "id": "story-gpt-live-1-1",
-      "group": "gpt-live-1-1",
-      "kind": "release",
-      "open_weights": false,
-      "title": "GPT Live 1.1",
-      "provider_slug": "openai",
-      "provider_name": "OpenAI",
-      "accent_color": "#10b981",
-      "detected_at": "2026-11-22T00:57:28.910692+00:00",
-      "updated_at": "2026-11-22T00:57:28.910692+00:00",
-      "first_source": "Live API Gateway",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "gpt-live-1.1",
-          "name": "vercel/openai/gpt-live-1.1"
-        }
-      ],
-      "sources": [
-        {
-          "label": "Live API Gateway",
-          "scanner": "gateway-radar",
-          "detected_at": "2026-11-22T00:57:28.910692+00:00",
-          "title": "New Model on OpenCode Zen: gpt-live-1.1",
-          "url": "https://opencode.ai/zen/v1/models",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        },
-        {
-          "label": "Registry Update",
-          "scanner": "models-dev-git",
-          "detected_at": "2026-11-22T01:00:36.061065+00:00",
-          "title": "gpt-live-1.1",
-          "url": "https://codeload.github.com/anomalyco/models.dev/zip/19c36b920ebce836bf23a5f28013506d25506ccf",
-          "backfill": false,
-          "build": "19c36b920ebce836bf23a5f28013506d25506ccf",
-          "evidence_path": "data/intelligence/evidence/models-dev-git/f18f82e5adfd4346813f633402305ac5716024db02c9cb04f2b264380dd6681e.json.gz"
-        },
-        {
-          "label": "LiteLLM commit-pinned registry",
-          "scanner": "litellm-intelligence",
-          "detected_at": "2026-11-22T08:11:25.692685+00:00",
-          "title": "gpt-live-1.1",
-          "url": "https://raw.githubusercontent.com/BerriAI/litellm/18fe30f31d0b94683efa3b494e8da920f6b02f47/model_prices_and_context_window.json",
-          "backfill": false,
-          "build": "18fe30f31d0b94683efa3b494e8da920f6b02f47",
-          "evidence_path": "data/intelligence/evidence/litellm-intelligence/6d01a4f5d5135c3a0830dbd543c4b25e4aa438891360c3ecae7608db7d257b97.json.gz"
-        }
-      ],
-      "source_count": 3,
-      "backfill": false,
-      "header": "NEW MODEL · OPENAI",
-      "card_ids": [
-        "opencode-zen-diff-6e623441",
-        "intel-e5cf66acf47dc2be40dc",
-        "intel-d1120f0b90ccc9dd3baa",
-        "intel-888d84952918732380f5"
-      ],
-      "event_label": "Released",
-      "intelligence_only": false,
-      "candidate_only": false,
-      "registry_evidence": [
-        {
-          "id": "opencode/gpt-live-1.1",
-          "family": "gpt-live-1.1",
-          "file_path": "providers/opencode/models/gpt-live-1.1.toml",
-          "file_sha256": "345d5d12ea8b44099c357ebca8a1cc89390292979dc9adc7c4f682b05f3b3154",
-          "excerpt": "{\"opencode/gpt-live-1.1\": {\"schema\": 2, \"v2_only\": true, \"base_model\": \"openai/gpt-live-1.1\", \"api\": {\"live\": {\"base_url\": \"https://opencode.ai/inference/openai/v1\", \"sdk\": {\"aisdk\": \"none\", \"opencodeai\": \"none\"}}}, \"cost\": {\"audio\": {\"input\": {\"unit\": \"minute\", \"price\": 0.05}}}}}",
-          "canonical_id": "openai/gpt-live-1.1",
-          "provider": "openai",
-          "provider_evidence": "Explicit canonical catalog mapping",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/19c36b920ebce836bf23a5f28013506d25506ccf/providers/opencode/models/gpt-live-1.1.toml",
-          "build": "19c36b920ebce836bf23a5f28013506d25506ccf",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/19c36b920ebce836bf23a5f28013506d25506ccf",
-          "first_seen": "2026-11-22T00:52:47+00:00"
-        },
-        {
-          "id": "gpt-live-1.1",
-          "family": "gpt-live-1.1",
-          "file_path": "model_prices_and_context_window.json",
-          "excerpt": "{\"gpt-live-1.1\": {\"input_cost_per_second\": 0.000833333333333, \"litellm_provider\": \"openai\", \"mode\": \"realtime\", \"source\": \"https://developers.openai.com/api/docs/pricing\", \"supported_endpoints\": [\"/v1/live/sessions\"], \"supported_modalities\": [\"text\", \"audio\"], \"supported_output_modalities\": [\"text\", \"audio\"], \"supports_audio_input\": true, \"supports_audio_output\": true, \"supports_function_calling\": true}}",
-          "provider": "unknown",
-          "provider_evidence": "Integration route is not lab ownership",
-          "file_sha256": "6d01a4f5d5135c3a0830dbd543c4b25e4aa438891360c3ecae7608db7d257b97",
-          "method": "structured registry",
-          "build": "18fe30f31d0b94683efa3b494e8da920f6b02f47",
-          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/18fe30f31d0b94683efa3b494e8da920f6b02f47/model_prices_and_context_window.json",
-          "first_seen": "2026-11-22T08:11:06+00:00"
-        },
-        {
-          "id": "vercel/openai/gpt-live-1.1",
-          "family": "gpt-live-1.1",
-          "file_path": "providers/vercel/models/openai/gpt-live-1.1.toml",
-          "file_sha256": "20fdd224ed287a7a846d6b609ea87e52e13854cded028790de37f0370b39aba8",
-          "excerpt": "{\"vercel/openai/gpt-live-1.1\": {\"schema\": 2, \"v2_only\": true, \"base_model\": \"openai/gpt-live-1.1\", \"capabilities\": {\"temperature\": true}, \"api\": {\"live\": {\"base_url\": \"https://ai-gateway.vercel.sh/v4/ai\", \"sdk\": {\"aisdk\": \"none\", \"opencodeai\": \"none\"}}}, \"cost\": {\"audio\": {\"input\": {\"unit\": \"second\", \"price\": 0.0008334}}, \"web_search\": {\"price\": 10}}}}",
-          "canonical_id": "openai/gpt-live-1.1",
-          "provider": "openai",
-          "provider_evidence": "Explicit canonical catalog mapping",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/b1cd59dd94d68f5caaaad01ae8b74bdc8a5044ed/providers/vercel/models/openai/gpt-live-1.1.toml",
-          "build": "b1cd59dd94d68f5caaaad01ae8b74bdc8a5044ed",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/b1cd59dd94d68f5caaaad01ae8b74bdc8a5044ed",
-          "first_seen": "2026-11-24T18:04:12+00:00"
-        }
-      ],
-      "discord_alerted_at": "2026-11-22T00:58:30.698691+00:00",
-      "x_post_text": "🟢 NEW MODEL: GPT Live 1.1 by OpenAI\n\nFirst detected 22 Nov 00:57 UTC in Live API Gateway\nConfirmed by Registry Update, LiteLLM commit-pinned registry\n\nvia @StatsWire"
-    },
-    {
       "id": "story-gemini-4-hydrogen",
       "group": "gemini-4-hydrogen",
       "kind": "leak",
@@ -30106,7 +30079,8 @@
       ],
       "tracker_observed_at": "2026-12-06T00:58:01.213781+00:00",
       "pricing": null,
-      "x_post_text": "models.dev source definitions bada5313d013: llmgateway-providers/morph/ergo-1.0\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/bada5313d0137d75333e38e9dd309435ec903b14"
+      "x_post_text": "models.dev source definitions bada5313d013: llmgateway-providers/morph/ergo-1.0\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/bada5313d0137d75333e38e9dd309435ec903b14",
+      "discord_alerted_at": "2026-12-01T17:54:25.195333+00:00"
     },
     {
       "id": "intel-e57b3a463b07d7cbe414",
@@ -30191,6 +30165,7 @@
         }
       ],
       "tracker_observed_at": "2026-12-06T00:57:45.953899+00:00",
+      "discord_alerted_at": "2026-12-01T17:54:25.195333+00:00",
       "pricing": null,
       "x_post_text": "models.dev full catalog e03546a11ba1: llmgateway-providers/morph/ergo-1.0\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
     },
@@ -98561,134 +98536,6 @@
       "discord_alerted_at": "2026-11-26T17:23:25.312329+00:00"
     },
     {
-      "id": "intel-e5cf66acf47dc2be40dc",
-      "scanner": "models-dev-git",
-      "intelligence": true,
-      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
-      "title": "gpt-live-1.1",
-      "event_label": "Registry update",
-      "registry_update": true,
-      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
-      "confidence": {
-        "existence": {
-          "level": "high",
-          "basis": "Identifier present in retained static evidence; not proof of a serving model"
-        },
-        "attribution": {
-          "level": "medium",
-          "basis": "Explicit source metadata only; not independently verified lab ownership"
-        },
-        "availability": {
-          "level": "unknown",
-          "basis": "No authenticated inference or official launch verification performed"
-        },
-        "novelty": {
-          "level": "registry update",
-          "basis": "Never-forget source baseline; registry changes are not launches"
-        }
-      },
-      "candidate_only": false,
-      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
-      "family": "gpt-live-1.1",
-      "provider_slug": "openai",
-      "provider_name": "OpenAI",
-      "provider_evidence": "Registry metadata",
-      "models": [
-        {
-          "id": "opencode/gpt-live-1.1",
-          "name": "opencode/gpt-live-1.1",
-          "registry_update": true
-        }
-      ],
-      "detected_at": "2026-11-22T01:00:36.061065+00:00",
-      "first_seen": "2026-11-22T00:52:47+00:00",
-      "observed_at": "2026-11-22T01:00:36.061065+00:00",
-      "backfill": false,
-      "build_label": "models.dev source definitions",
-      "build_transition": "cec96bab5b8cdea8a9f3e29d999cc9e1160308d3 -> 19c36b920ebce836bf23a5f28013506d25506ccf",
-      "build": "19c36b920ebce836bf23a5f28013506d25506ccf",
-      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/19c36b920ebce836bf23a5f28013506d25506ccf",
-      "artifact_sha256": "f18f82e5adfd4346813f633402305ac5716024db02c9cb04f2b264380dd6681e",
-      "verification": "Commit-pinned source definitions; local SHA-256 retained",
-      "evidence": "data/intelligence/evidence/models-dev-git/f18f82e5adfd4346813f633402305ac5716024db02c9cb04f2b264380dd6681e.json.gz",
-      "evidence_path": "data/intelligence/evidence/models-dev-git/f18f82e5adfd4346813f633402305ac5716024db02c9cb04f2b264380dd6681e.json.gz",
-      "evidence_retained": true,
-      "registry_evidence": [
-        {
-          "id": "opencode/gpt-live-1.1",
-          "family": "gpt-live-1.1",
-          "file_path": "providers/opencode/models/gpt-live-1.1.toml",
-          "file_sha256": "345d5d12ea8b44099c357ebca8a1cc89390292979dc9adc7c4f682b05f3b3154",
-          "excerpt": "{\"opencode/gpt-live-1.1\": {\"schema\": 2, \"v2_only\": true, \"base_model\": \"openai/gpt-live-1.1\", \"api\": {\"live\": {\"base_url\": \"https://opencode.ai/inference/openai/v1\", \"sdk\": {\"aisdk\": \"none\", \"opencodeai\": \"none\"}}}, \"cost\": {\"audio\": {\"input\": {\"unit\": \"minute\", \"price\": 0.05}}}}}",
-          "canonical_id": "openai/gpt-live-1.1",
-          "provider": "openai",
-          "provider_evidence": "Explicit canonical catalog mapping",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/19c36b920ebce836bf23a5f28013506d25506ccf/providers/opencode/models/gpt-live-1.1.toml",
-          "build": "19c36b920ebce836bf23a5f28013506d25506ccf",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/19c36b920ebce836bf23a5f28013506d25506ccf",
-          "first_seen": "2026-11-22T00:52:47+00:00"
-        }
-      ],
-      "sightings": [
-        {
-          "source": "litellm-intelligence",
-          "identifier": "gpt-live-1.1",
-          "first_seen": "2026-11-19T20:18:05+00:00",
-          "evidence_path": "data/intelligence/evidence/litellm-intelligence/8335a7bdfaeece5e4347caa54e9ccd64ff9a4544bbdb6d4c41369b7d51c421e0.json.gz"
-        }
-      ],
-      "accent_color": "#0891b2",
-      "links": [
-        {
-          "label": "models.dev source definitions",
-          "url": "https://codeload.github.com/anomalyco/models.dev/zip/19c36b920ebce836bf23a5f28013506d25506ccf"
-        },
-        {
-          "label": "Release metadata",
-          "url": "https://github.com/anomalyco/models.dev/commit/19c36b920ebce836bf23a5f28013506d25506ccf"
-        }
-      ],
-      "tracker_observed_at": "2026-11-22T01:00:39.177401+00:00",
-      "discord_alerted_at": "2026-11-22T00:58:30.698691+00:00",
-      "pricing": null,
-      "x_post_text": "models.dev source definitions 19c36b920ebc: opencode/gpt-live-1.1\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/19c36b920ebce836bf23a5f28013506d25506ccf"
-    },
-    {
-      "id": "opencode-zen-diff-6e623441",
-      "category": "cli-sdk-diff",
-      "scanner": "gateway-radar",
-      "header": "OPENCODE ZEN STEALTH & MODEL GATEWAY · LIVE DIFF",
-      "title": "New Model on OpenCode Zen: gpt-live-1.1",
-      "subtitle": "Newly exposed model / stealth codename in opencode.ai/zen/v1/models (+1 new)",
-      "build_label": "Gateway Diff",
-      "build_transition": "+1 model(s) (105 active)",
-      "models": [
-        {
-          "id": "gpt-live-1.1",
-          "name": "GPT Live 1.1"
-        }
-      ],
-      "evidence": "opencode.ai/zen/v1/models",
-      "source_text": "public OpenCode Zen /v1/models catalog.",
-      "disclaimer_1": "",
-      "disclaimer_2": "",
-      "provider_name": "OPENAI",
-      "provider_slug": "openai",
-      "accent_color": "#10b981",
-      "links": [
-        {
-          "label": "OpenCode Zen Models JSON",
-          "url": "https://opencode.ai/zen/v1/models"
-        }
-      ],
-      "detected_at": "2026-11-22T00:57:28.910692+00:00",
-      "tracker_observed_at": "2026-11-22T00:57:54.784913+00:00",
-      "pricing": null,
-      "x_post_text": "🚨 OPENCODE ZEN STEALTH & MODEL GATEWAY · LIVE DIFF\nNew Model on OpenCode Zen: gpt-live-1.1 spotted in Gateway Diff +1 model(s) (105 active)!\n\n• GPT Live 1.1 (gpt-live-1.1)\n\nEvidence: opencode.ai/zen/v1/models\nSource: public OpenCode Zen /v1/models catalog.\n\nTracked by @StatsWire",
-      "discord_alerted_at": "2026-11-22T00:58:30.698691+00:00"
-    },
-    {
       "id": "ag-acp-1.5.0-1.5.2-diff",
       "category": "desktop-diff",
       "scanner": "antigravity-acp",
@@ -98936,12 +98783,12 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-06T00:57:42.573262+00:00",
+      "last_attempt": "2026-12-06T01:03:51.397800+00:00",
       "status": "ok",
-      "last_success": "2026-12-06T00:57:45.953899+00:00",
+      "last_success": "2026-12-06T01:03:51.785905+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 3.381,
+      "duration_seconds": 0.388,
       "latest_build": "e03546a11ba11c899da3e69c81a54fdde95d74db32d69d78d292e0e9f1b43c45",
       "builds_retained": 427,
       "identifiers": 10880,
@@ -98950,14 +98797,14 @@
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-06T00:57:46.103498+00:00",
+      "last_attempt": "2026-12-06T01:03:51.929538+00:00",
       "status": "ok",
-      "last_success": "2026-12-06T00:57:46.653105+00:00",
+      "last_success": "2026-12-06T01:03:54.680542+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.55,
-      "latest_build": "05b07b6c02ae77e010a4b08d1e843e1c897bac80",
-      "builds_retained": 177,
+      "duration_seconds": 2.752,
+      "latest_build": "311ff90e2df5e4b73a1b8833df851107c737c8df",
+      "builds_retained": 178,
       "identifiers": 7248,
       "error_detail": null
     },
@@ -98978,11 +98825,11 @@
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": true,
-      "last_attempt": "2026-12-06T00:58:01.363754+00:00",
+      "last_attempt": "2026-12-06T01:03:54.824524+00:00",
       "status": "failed",
       "error_type": "ValueError",
-      "consecutive_failures": 7589,
-      "duration_seconds": 16.464,
+      "consecutive_failures": 7590,
+      "duration_seconds": 16.499,
       "error_detail": "No model registry candidates extracted; baseline unchanged"
     },
     "devin-desktop": {
@@ -99004,109 +98851,109 @@
     "npm": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-06T00:56:52.460816+00:00",
+      "last_attempt": "2026-12-06T01:03:00.526615+00:00",
       "status": "ok",
-      "last_success": "2026-12-06T00:56:54.379918+00:00",
+      "last_success": "2026-12-06T01:03:02.606210+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.919,
+      "duration_seconds": 2.08,
       "error_detail": null
     },
     "antigravity-acp": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-06T00:56:54.379990+00:00",
+      "last_attempt": "2026-12-06T01:03:02.606301+00:00",
       "status": "ok",
-      "last_success": "2026-12-06T00:56:54.627897+00:00",
+      "last_success": "2026-12-06T01:03:02.895662+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.248,
+      "duration_seconds": 0.289,
       "error_detail": null
     },
     "docs-registries": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-06T00:56:54.627935+00:00",
+      "last_attempt": "2026-12-06T01:03:02.895702+00:00",
       "status": "ok",
-      "last_success": "2026-12-06T00:57:00.943108+00:00",
+      "last_success": "2026-12-06T01:03:09.605015+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 6.315,
+      "duration_seconds": 6.709,
       "error_detail": null
     },
     "high-alpha": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-06T00:57:00.943190+00:00",
+      "last_attempt": "2026-12-06T01:03:09.605091+00:00",
       "status": "ok",
-      "last_success": "2026-12-06T00:57:42.573186+00:00",
+      "last_success": "2026-12-06T01:03:51.397729+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 41.63,
+      "duration_seconds": 41.793,
       "subsources": {
         "cloud-billing": {
           "status": "ok",
-          "checked_at": "2026-12-06T00:57:10.431878+00:00",
+          "checked_at": "2026-12-06T01:03:18.467331+00:00",
           "reason": "fallback via public SKU catalog (HTTP 403)"
         },
         "cloud-billing-public": {
           "status": "ok",
-          "checked_at": "2026-12-06T00:57:10.431857+00:00",
+          "checked_at": "2026-12-06T01:03:18.467278+00:00",
           "reason": ""
         },
         "gemini-v1alpha": {
           "status": "ok",
-          "checked_at": "2026-12-06T00:57:10.658367+00:00",
+          "checked_at": "2026-12-06T01:03:18.706500+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "checked_at": "2026-12-06T00:57:10.737570+00:00",
+          "checked_at": "2026-12-06T01:03:18.788392+00:00",
           "reason": ""
         },
         "live-api-openai": {
           "status": "ok",
-          "checked_at": "2026-12-06T00:57:11.379567+00:00",
+          "checked_at": "2026-12-06T01:03:19.356921+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "checked_at": "2026-12-06T00:57:11.538394+00:00",
+          "checked_at": "2026-12-06T01:03:19.471312+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "checked_at": "2026-12-06T00:57:12.019948+00:00",
+          "checked_at": "2026-12-06T01:03:20.017378+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "checked_at": "2026-12-06T00:57:12.344734+00:00",
+          "checked_at": "2026-12-06T01:03:20.336529+00:00",
           "reason": ""
         },
         "live-api-moonshot": {
           "status": "ok",
-          "checked_at": "2026-12-06T00:57:12.596460+00:00",
+          "checked_at": "2026-12-06T01:03:20.578336+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "checked_at": "2026-12-06T00:57:12.710263+00:00",
+          "checked_at": "2026-12-06T01:03:20.687225+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "failed",
-          "checked_at": "2026-12-06T00:57:12.814031+00:00",
+          "checked_at": "2026-12-06T01:03:20.784545+00:00",
           "reason": "HTTPError (HTTP 429)"
         },
         "design-arena": {
           "status": "ok",
-          "checked_at": "2026-12-06T00:57:13.058552+00:00",
+          "checked_at": "2026-12-06T01:03:20.899081+00:00",
           "reason": ""
         },
         "artificial-analysis": {
           "status": "failed",
-          "checked_at": "2026-12-06T00:57:13.487453+00:00",
+          "checked_at": "2026-12-06T01:03:21.462968+00:00",
           "reason": "HTTPError (HTTP 403)"
         }
       },
@@ -99115,12 +98962,12 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-06T00:57:42.573262+00:00",
+      "last_attempt": "2026-12-06T01:03:51.397800+00:00",
       "status": "ok",
-      "last_success": "2026-12-06T00:57:45.953899+00:00",
+      "last_success": "2026-12-06T01:03:51.785905+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 3.381,
+      "duration_seconds": 0.388,
       "latest_build": "e03546a11ba11c899da3e69c81a54fdde95d74db32d69d78d292e0e9f1b43c45",
       "builds_retained": 427,
       "identifiers": 10880,
@@ -99129,14 +98976,14 @@
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-06T00:57:46.103498+00:00",
+      "last_attempt": "2026-12-06T01:03:51.929538+00:00",
       "status": "ok",
-      "last_success": "2026-12-06T00:57:46.653105+00:00",
+      "last_success": "2026-12-06T01:03:54.680542+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.55,
-      "latest_build": "05b07b6c02ae77e010a4b08d1e843e1c897bac80",
-      "builds_retained": 177,
+      "duration_seconds": 2.752,
+      "latest_build": "311ff90e2df5e4b73a1b8833df851107c737c8df",
+      "builds_retained": 178,
       "identifiers": 7248,
       "error_detail": null
     },
@@ -99157,11 +99004,11 @@
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": true,
-      "last_attempt": "2026-12-06T00:58:01.363754+00:00",
+      "last_attempt": "2026-12-06T01:03:54.824524+00:00",
       "status": "failed",
       "error_type": "ValueError",
-      "consecutive_failures": 7589,
-      "duration_seconds": 16.464,
+      "consecutive_failures": 7590,
+      "duration_seconds": 16.499,
       "error_detail": "No model registry candidates extracted; baseline unchanged"
     },
     "devin-desktop": {
@@ -99181,128 +99028,128 @@
     "antigravity": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-06T00:58:17.835449+00:00",
+      "last_attempt": "2026-12-06T01:04:11.330391+00:00",
       "status": "ok",
-      "last_success": "2026-12-06T00:58:31.292311+00:00",
+      "last_success": "2026-12-06T01:04:24.891849+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 13.457,
+      "duration_seconds": 13.561,
       "error_detail": null
     },
     "kimi-vllm-openrouter": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-06T00:58:31.357272+00:00",
+      "last_attempt": "2026-12-06T01:04:24.995333+00:00",
       "status": "ok",
-      "last_success": "2026-12-06T00:58:33.113166+00:00",
+      "last_success": "2026-12-06T01:04:27.128307+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.756,
+      "duration_seconds": 2.133,
       "error_detail": null
     },
     "arena": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-06T00:58:33.113224+00:00",
+      "last_attempt": "2026-12-06T01:04:27.128364+00:00",
       "status": "ok",
-      "last_success": "2026-12-06T00:58:41.714181+00:00",
+      "last_success": "2026-12-06T01:04:36.895278+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 8.601,
+      "duration_seconds": 9.767,
       "error_detail": null
     },
     "huggingface": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-06T00:58:41.714234+00:00",
+      "last_attempt": "2026-12-06T01:04:36.895351+00:00",
       "status": "ok",
-      "last_success": "2026-12-06T00:58:42.351559+00:00",
+      "last_success": "2026-12-06T01:04:37.534430+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.637,
+      "duration_seconds": 0.639,
       "error_detail": null
     },
     "openai-spec": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-06T00:58:42.351610+00:00",
+      "last_attempt": "2026-12-06T01:04:37.534484+00:00",
       "status": "ok",
-      "last_success": "2026-12-06T00:58:42.428309+00:00",
+      "last_success": "2026-12-06T01:04:37.650568+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.077,
+      "duration_seconds": 0.116,
       "error_detail": null
     },
     "antigravity-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-06T00:58:31.292363+00:00",
+      "last_attempt": "2026-12-06T01:04:24.891910+00:00",
       "status": "ok",
-      "last_success": "2026-12-06T00:58:31.357224+00:00",
+      "last_success": "2026-12-06T01:04:24.995270+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.065,
+      "duration_seconds": 0.103,
       "error_detail": null
     },
     "high-alpha-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-06T00:56:27.601934+00:00",
+      "last_attempt": "2026-12-06T01:02:35.710757+00:00",
       "status": "ok",
-      "last_success": "2026-12-06T00:56:30.821386+00:00",
+      "last_success": "2026-12-06T01:02:38.908194+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 3.219,
+      "duration_seconds": 3.197,
       "subsources": {
         "gemini-v1alpha": {
           "status": "ok",
-          "checked_at": "2026-12-06T00:56:27.814731+00:00",
+          "checked_at": "2026-12-06T01:02:35.919186+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "checked_at": "2026-12-06T00:56:27.897513+00:00",
+          "checked_at": "2026-12-06T01:02:36.006228+00:00",
           "reason": ""
         },
         "live-api-openai": {
           "status": "ok",
-          "checked_at": "2026-12-06T00:56:28.505569+00:00",
+          "checked_at": "2026-12-06T01:02:36.590701+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "checked_at": "2026-12-06T00:56:28.646061+00:00",
+          "checked_at": "2026-12-06T01:02:36.714253+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "checked_at": "2026-12-06T00:56:29.222194+00:00",
+          "checked_at": "2026-12-06T01:02:37.312024+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "checked_at": "2026-12-06T00:56:29.618341+00:00",
+          "checked_at": "2026-12-06T01:02:37.678353+00:00",
           "reason": ""
         },
         "live-api-moonshot": {
           "status": "ok",
-          "checked_at": "2026-12-06T00:56:29.862708+00:00",
+          "checked_at": "2026-12-06T01:02:37.933456+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "checked_at": "2026-12-06T00:56:29.948173+00:00",
+          "checked_at": "2026-12-06T01:02:38.026536+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "failed",
-          "checked_at": "2026-12-06T00:56:30.057656+00:00",
+          "checked_at": "2026-12-06T01:02:38.124387+00:00",
           "reason": "HTTPError (HTTP 429)"
         },
         "design-arena": {
           "status": "ok",
-          "checked_at": "2026-12-06T00:56:30.232514+00:00",
+          "checked_at": "2026-12-06T01:02:38.262503+00:00",
           "reason": ""
         }
       }
@@ -99310,13 +99157,13 @@
     "openrouter-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-06T00:56:30.821461+00:00",
+      "last_attempt": "2026-12-06T01:02:38.908266+00:00",
       "status": "ok",
-      "last_success": "2026-12-06T00:56:30.925934+00:00",
+      "last_success": "2026-12-06T01:02:38.999703+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.104
+      "duration_seconds": 0.091
     }
   },
   "identities": {
@@ -99327,8 +99174,8 @@
   "intelligence_metrics": {
     "window": "Retained non-backfill cards; not an all-time performance claim",
     "detection_lag": {
-      "samples": 459,
-      "seconds_mean": 3843.9910740675377,
+      "samples": 458,
+      "seconds_mean": 3851.359916882096,
       "basis": "Observation minus first inspected build timestamp; upper-bound publication lag, not exact introduction time"
     },
     "missed_discoveries": {
@@ -99342,9 +99189,9 @@
       "rate": null
     },
     "evidence_completeness": {
-      "complete": 577,
-      "events": 613,
-      "rate": 0.9412724306688418
+      "complete": 576,
+      "events": 612,
+      "rate": 0.9411764705882353
     },
     "source_health": {
       "sources": 17,
