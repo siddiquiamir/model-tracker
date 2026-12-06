@@ -1,5 +1,6 @@
 from contextlib import ExitStack
 from datetime import datetime, timedelta, timezone
+import gzip
 import hashlib
 import io
 import json
@@ -208,16 +209,29 @@ class Phase2ExpansionAndDiffTests(unittest.TestCase):
         self.assertEqual(c1[0]["scanner"], "docker-hub")
         self.assertIn("+ tag: qwen4-max-fp8", c1[0]["evidence_diff"])
 
-        # 2. Cloud Model Catalogs (Azure/GH + AWS Bedrock): seed silently, then detect new
+        # 2. Cloud Model Catalogs (Azure Foundry Retail Prices + AWS Bedrock): seed silently, then detect new
         bl_cloud: dict = {}
-        az_rows_1 = [{"id": f"vendor/m-{i}", "name": f"M {i}", "publisher": "OpenAI"} for i in range(6)]
+        az_rows_1 = {
+            "Items": [{"productName": "Azure OpenAI GPT6", "skuName": f"6-m{i} Inp Gl"} for i in range(6)],
+            "NextPageLink": None,
+        }
         bed_json_1 = json.dumps({"products": {f"sku{i}": {"attributes": {"model": f"Model {i}"}} for i in range(6)}}).encode()
         with patch.object(sc_mod, "_http_get_json", return_value=az_rows_1), \
              patch.object(sc_mod, "_http_get_bytes", return_value=bed_json_1):
             c0, _ = scanner._scan_cloud_model_catalogs(bl_cloud, set())
         self.assertEqual(c0, [])
-        bl_cloud["cloud_catalogs_last_checked"] = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
-        az_rows_2 = [*az_rows_1, {"id": "openai/gpt-6.2-preview", "name": "GPT-6.2 Preview", "publisher": "OpenAI", "limits": {"max_input_tokens": 256000}}]
+        self.assertIn("cloud_catalog_azure_foundry", bl_cloud)
+        self.assertIn("cloud_catalog_bedrock", bl_cloud)
+        expired = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+        bl_cloud["cloud_catalog_azure_last_checked"] = expired
+        bl_cloud["cloud_catalog_bedrock_last_checked"] = expired
+        az_rows_2 = {
+            "Items": [
+                *az_rows_1["Items"],
+                {"productName": "Azure OpenAI GPT6", "skuName": "6.2-astra Inp Gl"},
+            ],
+            "NextPageLink": None,
+        }
         bed_json_2 = json.dumps({"products": {
             **{f"sku{i}": {"attributes": {"model": f"Model {i}"}} for i in range(6)},
             "sku_new": {"attributes": {"model": "Claude Mythos 5.1"}},
@@ -227,7 +241,24 @@ class Phase2ExpansionAndDiffTests(unittest.TestCase):
             c1, _ = scanner._scan_cloud_model_catalogs(bl_cloud, set())
         self.assertEqual(len(c1), 2)
         self.assertEqual({c["scanner"] for c in c1}, {"cloud-catalog"})
-        self.assertIn("prior_absent_at", c1[0])
+        self.assertTrue(all("prior_absent_at" in c and "evidence_diff" in c for c in c1))
+
+        # Independent cooldown check: Azure failure must not be masked by Bedrock success on subsequent cycle
+        bl_split: dict = {}
+        with patch.object(sc_mod, "_http_get_json", side_effect=ValueError("bad azure json")), \
+             patch.object(sc_mod, "_http_get_bytes", return_value=bed_json_1):
+            scanner._scan_cloud_model_catalogs(bl_split, set())
+        self.assertEqual(scanner.source_health["cloud-catalog-azure"]["status"], "failed")
+        self.assertEqual(scanner.source_health["cloud-catalog-bedrock"]["status"], "ok")
+        self.assertNotIn("cloud_catalog_azure_last_checked", bl_split)
+        # Immediately re-run: Bedrock skips on cooldown (0 _http_get_bytes calls), Azure retries and succeeds
+        with patch.object(sc_mod, "_http_get_json", return_value=az_rows_1) as az_fetch, \
+             patch.object(sc_mod, "_http_get_bytes", side_effect=AssertionError("Bedrock cooldown must hold")):
+            c_retry, _ = scanner._scan_cloud_model_catalogs(bl_split, set())
+        self.assertEqual(c_retry, [])
+        self.assertEqual(az_fetch.call_count, 1)
+        self.assertEqual(scanner.source_health["cloud-catalog-azure"]["status"], "ok")
+        self.assertIn("cloud_catalog_azure_foundry", bl_split)
 
         # 3. Media labs + SWE-bench: seed silently, then emit only new entries
         bl_mb: dict = {}
@@ -262,6 +293,41 @@ class Phase2ExpansionAndDiffTests(unittest.TestCase):
         self.assertEqual(len(c1), 3)  # same mock XML matches all 3 newsroom feeds on step 2
         self.assertTrue(all(c["scanner"] == "newsroom-rss" for c in c1))
         self.assertTrue(all("gpt-6.2" in c["models"][0]["id"] for c in c1))
+
+    def test_http_helpers_decompress_gzip_for_newsroom_rss(self) -> None:
+        from tracker import scanners as sc_mod
+
+        class _FakeResp:
+            def __init__(self, body: bytes, headers=None) -> None:
+                self._body = body
+                self.headers = headers
+
+            def read(self) -> bytes:
+                return self._body
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args) -> None:
+                return None
+
+        rss_xml = (
+            '<?xml version="1.0" encoding="utf-8"?>'
+            '<rss version="2.0"><channel><item>'
+            '<title>Introducing Gemini 3 Ultra</title>'
+            '<link>https://deepmind.google/blog/gemini-3-ultra/</link>'
+            '</item></channel></rss>'
+        ).encode("utf-8")
+        gz_rss = gzip.compress(rss_xml)
+        with patch.object(sc_mod.urllib.request, "urlopen", return_value=_FakeResp(gz_rss, {"Content-Encoding": "gzip"})):
+            decoded_xml = sc_mod._http_get_text("https://deepmind.google/blog/rss.xml")
+        root = ET.fromstring(decoded_xml.strip())
+        self.assertEqual(root.findtext(".//item/title"), "Introducing Gemini 3 Ultra")
+
+        gz_json = gzip.compress(b'{"ok": true, "count": 2}')
+        with patch.object(sc_mod.urllib.request, "urlopen", return_value=_FakeResp(gz_json, None)):
+            decoded_json = sc_mod._http_get_json("https://example.invalid/catalog.json")
+        self.assertEqual(decoded_json, {"ok": True, "count": 2})
 
     def test_openrouter_metadata_diff_confirmed_removal_and_discord_skip(self) -> None:
         from tracker import engine as eng_mod, novelty as nov_mod, pricing as pr_mod, scanners as sc_mod

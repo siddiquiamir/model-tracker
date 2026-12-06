@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
+import gzip
 import hashlib
 import io
 import json
@@ -77,6 +78,27 @@ def _decompress_brotli(comp_bytes: bytes) -> bytes:
         return proc.stdout
 
 
+def _decode_http_body(resp: Any) -> bytes:
+    """Read an HTTP response body and transparently decompress gzip/deflate payloads."""
+    raw = resp.read()
+    headers = getattr(resp, "headers", None)
+    enc = str((headers.get("Content-Encoding") if headers else None) or "").strip().lower()
+    if "gzip" in enc or raw[:2] == b"\x1f\x8b":
+        try:
+            return gzip.decompress(raw)
+        except Exception:
+            return raw
+    if "deflate" in enc:
+        try:
+            return zlib.decompress(raw)
+        except Exception:
+            try:
+                return zlib.decompress(raw, -zlib.MAX_WBITS)
+            except Exception:
+                return raw
+    return raw
+
+
 def _http_get_json(url: str, timeout: int = 12, extra_headers: Optional[Dict[str, str]] = None) -> Any:
     hdrs = {
         "User-Agent": "ModelPulse-Tracker/2.0 (+https://github.com/siddiquiamir)",
@@ -86,7 +108,7 @@ def _http_get_json(url: str, timeout: int = 12, extra_headers: Optional[Dict[str
         hdrs.update(extra_headers)
     req = urllib.request.Request(url, headers=hdrs)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8", "ignore"))
+        return json.loads(_decode_http_body(resp).decode("utf-8", "ignore"))
 
 
 def _http_get_text(url: str, timeout: int = 12, extra_headers: Optional[Dict[str, str]] = None) -> str:
@@ -95,7 +117,7 @@ def _http_get_text(url: str, timeout: int = 12, extra_headers: Optional[Dict[str
         hdrs.update(extra_headers)
     req = urllib.request.Request(url, headers=hdrs)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read().decode("utf-8", "ignore")
+        return _decode_http_body(resp).decode("utf-8", "ignore")
 
 
 def _http_get_bytes(
@@ -4052,7 +4074,30 @@ class HighAlphaLeakChannelsScanner:
     )
 
     CLOUD_CATALOGS_POLL_SECONDS = 1800
-    AZURE_GH_MODELS_CATALOG_URL = "https://models.github.ai/catalog/models"
+    AZURE_FOUNDRY_PRICES_URL = (
+        "https://prices.azure.com/api/retail/prices"
+        "?$filter=serviceName%20eq%20%27Foundry%20Models%27%20and%20armRegionName%20eq%20%27eastus2%27"
+    )
+    AZURE_FOUNDRY_SKIP_PRODUCTS = {
+        "Azure AI Foundry Provisioned Throughput Reservation",
+        "Managed Compute",
+        "Azure OpenAI Embedding",
+    }
+    AZURE_FOUNDRY_NOISE_RE = re.compile(
+        r"^(?:inp(?:ut)?|inpt|in|outp(?:ut)?|out|opt|cd|cached|cchd|batch|flex|std|dev|wr|longco|"
+        r"dz|dzone|datazone|gl|glbl|global|regnl|rgnl|regional|us|finetuned|ft|prefill|hosting|hstng|"
+        r"pp|mp|ref|initial|aud|vc|off|on|img|im|txt|to|vd|sq|ep|grader|provisioned|managed|priority|"
+        r"standard|dedicated|paygo|ptu|per|1m|tokens?|unit|hour|hr|day|mo|month|yr|year|l|s|m|new|ws|"
+        r"480p|720p|1080p|1440|4k|480|720|768|1080|\d+(?:-\d+)?s)$",
+        re.IGNORECASE,
+    )
+    AZURE_FOUNDRY_SKIP_SKU_RE = re.compile(
+        r"(?:^(?:Assistants-|(?:Batch|Data[-\s_]+Zone|Global|Regional)\b)|"
+        r"\b(?:Provisioned|Throughput|Mngd|File[-\s_]+Search|Web[-\s_]+Search|Code[-\s_]+Interpreter|"
+        r"Computer[-\s_]+Use|Speech[-\s_]+Text|Text[-\s_]+Embedding|Embedding|"
+        r"Az[-\s_]+Throughput|Davinci|Whisper|tool[-\s_]+calls)\b)",
+        re.IGNORECASE,
+    )
     AWS_BEDROCK_PRICING_URL = "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json"
 
     MEDIA_BENCH_POLL_SECONDS = 1800
@@ -5814,182 +5859,224 @@ class HighAlphaLeakChannelsScanner:
             self._record_source_health("docker-hub-tags", "failed", last_reason)
         return cards, changed
 
+    def _normalize_azure_foundry_sku(self, prod: str, sku: str) -> str:
+        """Collapse Azure Foundry billing meters (region/tier/input/output) to a canonical model name."""
+        p = prod.strip()
+        s = sku.strip()
+        if not s or p in self.AZURE_FOUNDRY_SKIP_PRODUCTS or self.AZURE_FOUNDRY_SKIP_SKU_RE.search(s):
+            return ""
+        s_clean = re.sub(r"\b\d+(?:-\d+)?s\b", " ", s, flags=re.IGNORECASE)
+        cleaned = re.sub(r"[-_/]+", " ", s_clean)
+        toks = [t for t in cleaned.split() if not self.AZURE_FOUNDRY_NOISE_RE.fullmatch(t)]
+        base = " ".join(toks).strip(" -_+")
+        if len(base) < 2:
+            return ""
+        p_low = p.lower()
+        b_low = base.lower()
+        if ("openai gpt6" in p_low or "openai gpt5" in p_low or "openai pp ft gpt4" in p_low) and not b_low.startswith("gpt"):
+            base = f"GPT-{base}"
+        elif "openai oss" in p_low and not b_low.startswith("gpt"):
+            base = f"GPT-OSS {base}"
+        elif "deepseek" in p_low and "ds" not in b_low and "deepseek" not in b_low:
+            base = f"DeepSeek {base}"
+        elif "grok" in p_low and not b_low.startswith("grok"):
+            base = f"Grok {base}"
+        elif "llama" in p_low and not b_low.startswith("llama"):
+            base = f"Llama {base}"
+        elif "kimi" in p_low and not b_low.startswith("kimi"):
+            base = f"Kimi {base}"
+        elif "mai models" in p_low and not b_low.startswith("mai"):
+            base = f"MAI {base}"
+        elif "bfl flux" in p_low and "flux" not in b_low:
+            base = f"Flux {base}"
+        elif "openai media" in p_low and not any(k in b_low for k in ("gpt", "sora", "dall", "whisper", "tts")):
+            base = f"GPT {base}"
+        return re.sub(r"\s+", " ", base).strip()
+
     def _scan_cloud_model_catalogs(
         self,
         baselines: Dict[str, Any],
         known_canon: Set[str],
     ) -> Tuple[List[Dict[str, Any]], bool]:
-        """Monitor keyless public cloud catalogs: Azure AI Foundry / GitHub Models & AWS Bedrock pricing JSON."""
+        """Monitor keyless public cloud catalogs: Azure AI Foundry Retail Prices & AWS Bedrock pricing JSON."""
         cards: List[Dict[str, Any]] = []
         now_dt = datetime.now(timezone.utc)
         now_iso = now_dt.isoformat()
-        last_checked = str(baselines.get("cloud_catalogs_last_checked") or "").strip()
-        if last_checked:
+
+        def _is_fresh(ts_str: str) -> bool:
+            if not ts_str:
+                return False
             try:
-                prev_dt = datetime.fromisoformat(last_checked.replace("Z", "+00:00"))
+                prev_dt = datetime.fromisoformat(ts_str.replace("Z", "+00:00"))
                 if prev_dt.tzinfo is None:
                     prev_dt = prev_dt.replace(tzinfo=timezone.utc)
-                if (now_dt - prev_dt).total_seconds() < self.CLOUD_CATALOGS_POLL_SECONDS:
-                    self._record_source_health("cloud-catalog-azure", "ok")
-                    self._record_source_health("cloud-catalog-bedrock", "ok")
-                    return cards, False
+                return (now_dt - prev_dt).total_seconds() < self.CLOUD_CATALOGS_POLL_SECONDS
             except Exception:
-                pass
+                return False
 
         changed = False
-        any_ok = False
 
-        # 1. Azure AI Foundry / GitHub Models public JSON catalog
-        try:
-            az_rows = _http_get_json(self.AZURE_GH_MODELS_CATALOG_URL, timeout=15)
-            if not isinstance(az_rows, list) or len(az_rows) < 5:
-                raise ValueError("Invalid GitHub Models catalog payload")
-            az_by_id: Dict[str, Dict[str, Any]] = {}
-            for row in az_rows:
-                if not isinstance(row, dict):
-                    continue
-                mid = str(row.get("id") or row.get("name") or "").strip()
-                if mid:
-                    az_by_id[mid] = row
-            had_seed = "cloud_catalog_azure_gh" in baselines
-            prev_az = set(baselines.get("cloud_catalog_azure_gh") or [])
-            curr_az = sorted(az_by_id.keys())
-            new_az = [
-                m for m in curr_az
-                if m not in prev_az and not is_legacy_model_id(m.split("/")[-1]) and _canonical_model_slug(m) not in known_canon
-            ]
-            if not had_seed or set(prev_az | set(curr_az)) != prev_az:
-                baselines["cloud_catalog_azure_gh"] = sorted(prev_az | set(curr_az))
-                changed = True
+        # 1. Azure AI Foundry Retail Prices public JSON catalog (keyless)
+        az_last = str(baselines.get("cloud_catalog_azure_last_checked") or "").strip()
+        if _is_fresh(az_last) and "cloud_catalog_azure_foundry" in baselines:
             self._record_source_health("cloud-catalog-azure", "ok")
-            any_ok = True
-            if had_seed and new_az:
-                for mid in new_az[:6]:
-                    row = az_by_id[mid]
-                    name = str(row.get("name") or mid).strip()
-                    limits = row.get("limits") if isinstance(row.get("limits"), dict) else {}
-                    ctx_len = int(limits.get("max_input_tokens") or 0)
-                    in_mods = [str(x).lower() for x in (row.get("supported_input_modalities") or []) if x]
-                    out_mods = [str(x).lower() for x in (row.get("supported_output_modalities") or []) if x]
-                    prov_meta = infer_provider(f"{row.get('publisher', '')} {mid}")
+        else:
+            try:
+                az_models: Dict[str, Tuple[str, str]] = {}
+                page_url = self.AZURE_FOUNDRY_PRICES_URL
+                for _ in range(8):
+                    doc = _http_get_json(page_url, timeout=15)
+                    items = doc.get("Items") if isinstance(doc, dict) else None
+                    if not isinstance(items, list):
+                        raise ValueError("Invalid Azure Foundry Retail Prices payload")
+                    for item in items:
+                        if not isinstance(item, dict):
+                            continue
+                        prod_name = str(item.get("productName") or "").strip()
+                        sku_name = str(item.get("skuName") or "").strip()
+                        norm_name = self._normalize_azure_foundry_sku(prod_name, sku_name)
+                        if not norm_name:
+                            continue
+                        slug = re.sub(r"[^a-z0-9._-]+", "-", norm_name.lower()).strip("-")
+                        if len(slug) >= 3:
+                            az_models.setdefault(slug, (norm_name, prod_name))
+                    nxt = str(doc.get("NextPageLink") or "").strip()
+                    if not nxt or nxt == page_url:
+                        break
+                    page_url = nxt
+
+                if len(az_models) < 5:
+                    raise ValueError(f"Azure Foundry Retail Prices returned too few models ({len(az_models)})")
+
+                had_seed = "cloud_catalog_azure_foundry" in baselines
+                prev_az = set(baselines.get("cloud_catalog_azure_foundry") or [])
+                curr_az = sorted(az_models.keys())
+                new_az = [
+                    m for m in curr_az
+                    if m not in prev_az and not is_legacy_model_id(m) and _canonical_model_slug(m) not in known_canon
+                ]
+                if not had_seed or set(prev_az | set(curr_az)) != prev_az:
+                    baselines["cloud_catalog_azure_foundry"] = sorted(prev_az | set(curr_az))
+                baselines["cloud_catalog_azure_last_checked"] = now_iso
+                changed = True
+                self._record_source_health("cloud-catalog-azure", "ok")
+
+                if had_seed and new_az:
+                    top_m = new_az[0]
+                    top_name, top_prod = az_models[top_m]
+                    prov_meta = infer_provider(f"{top_prod} {top_m}")
                     if prov_meta["slug"] in ("unknown", "openrouter", ""):
-                        prov_meta = {"slug": "azure", "name": "AZURE AI", "color": "#38bdf8"}
+                        prov_meta = {"slug": "azure", "name": "AZURE AI FOUNDRY", "color": "#38bdf8"}
+                    sig = hashlib.sha256(",".join(new_az[:8]).encode("utf-8")).hexdigest()[:8]
                     card_az: Dict[str, Any] = {
-                        "id": re.sub(r"[^a-zA-Z0-9._-]", "_", f"cloud-catalog-azure-{mid}"),
+                        "id": f"cloud-catalog-azure-{sig}",
                         "category": "cli-sdk-diff",
                         "scanner": "cloud-catalog",
-                        "header": f"AZURE AI / GITHUB MODELS CATALOG · {prov_meta['name'].upper()}",
-                        "title": name,
-                        "subtitle": "New model listed on public Azure / GitHub Models catalog (models.github.ai)",
-                        "build_label": "Azure / GH Catalog",
-                        "build_transition": mid,
-                        "models": [{
-                            "id": mid,
-                            "name": name,
-                            **({"context_length": ctx_len} if ctx_len > 0 else {}),
-                            **({"input_modalities": in_mods} if in_mods else {}),
-                            **({"output_modalities": out_mods} if out_mods else {}),
-                        }],
-                        "evidence": "models.github.ai/catalog/models",
-                        "source_text": "public Azure AI Foundry / GitHub Models JSON catalog.",
+                        "header": f"AZURE AI FOUNDRY BILLING SKUs · {prov_meta['name'].upper()}",
+                        "title": f"Azure Foundry Billing SKU: {top_name}",
+                        "subtitle": "New model entry spotted in public Azure AI Foundry Retail Prices API",
+                        "build_label": "Azure Foundry Prices",
+                        "build_transition": f"+{len(new_az)} model SKU(s)",
+                        "models": [{"id": m, "name": az_models[m][0]} for m in new_az[:8]],
+                        "evidence": "prices.azure.com/api/retail/prices (Foundry Models · eastus2)",
+                        "source_text": "public Azure AI Foundry Retail Prices API (eastus2).",
                         "disclaimer_1": "",
                         "disclaimer_2": "",
                         "provider_name": prov_meta["name"],
                         "provider_slug": prov_meta["slug"],
                         "accent_color": prov_meta["color"],
-                        "links": [{"label": "Azure / GitHub Models API", "url": self.AZURE_GH_MODELS_CATALOG_URL}],
+                        "links": [{"label": "Azure Foundry Retail Prices API", "url": self.AZURE_FOUNDRY_PRICES_URL}],
                         "detected_at": now_iso,
                         "evidence_diff": _format_evidence_diff(
-                            "models.github.ai/catalog/models",
-                            last_checked,
+                            "prices.azure.com/api/retail/prices (Foundry Models)",
+                            az_last,
                             now_iso,
-                            added_lines=[f"id: {mid}", f"publisher: {row.get('publisher') or prov_meta['name']}"],
+                            added_lines=[f"model: {az_models[m][0]} ({m})" for m in new_az[:8]],
                         ),
                     }
-                    if last_checked:
-                        card_az["prior_absent_at"] = last_checked
-                    if ctx_len > 0:
-                        card_az["context_length"] = ctx_len
-                    if in_mods:
-                        card_az["input_modalities"] = in_mods
-                    if out_mods:
-                        card_az["output_modalities"] = out_mods
+                    if az_last:
+                        card_az["prior_absent_at"] = az_last
                     cards.append(card_az)
-        except Exception as exc:
-            code = getattr(exc, "code", None)
-            self._record_source_health("cloud-catalog-azure", "failed", f"{type(exc).__name__} (HTTP {code})" if code else type(exc).__name__)
+            except Exception as exc:
+                code = getattr(exc, "code", None)
+                self._record_source_health("cloud-catalog-azure", "failed", f"{type(exc).__name__} (HTTP {code})" if code else type(exc).__name__)
 
         # 2. AWS Bedrock public pricing JSON catalog
-        try:
-            raw_bedrock = _http_get_bytes(self.AWS_BEDROCK_PRICING_URL, timeout=20, max_bytes=20 * 1024 * 1024)
-            bed_doc = json.loads(raw_bedrock.decode("utf-8", "ignore"))
-            products = bed_doc.get("products") if isinstance(bed_doc, dict) else None
-            if not isinstance(products, dict) or not products:
-                raise ValueError("Invalid AWS Bedrock pricing payload")
-            bed_models: Dict[str, str] = {}
-            for prod in products.values():
-                if not isinstance(prod, dict):
-                    continue
-                attrs = prod.get("attributes") if isinstance(prod.get("attributes"), dict) else {}
-                raw_m = str(attrs.get("model") or attrs.get("modelName") or "").strip()
-                if not raw_m or len(raw_m) < 3 or raw_m.lower() in {"na", "n/a", "other", "all"}:
-                    continue
-                m_slug = re.sub(r"[^a-z0-9._-]+", "-", raw_m.lower()).strip("-")
-                if m_slug:
-                    bed_models.setdefault(m_slug, raw_m)
-            if len(bed_models) < 5:
-                raise ValueError(f"Bedrock pricing returned too few models ({len(bed_models)})")
-            had_seed_b = "cloud_catalog_bedrock" in baselines
-            prev_b = set(baselines.get("cloud_catalog_bedrock") or [])
-            curr_b = sorted(bed_models.keys())
-            new_b = [m for m in curr_b if m not in prev_b and not is_legacy_model_id(m) and _canonical_model_slug(m) not in known_canon]
-            if not had_seed_b or set(prev_b | set(curr_b)) != prev_b:
-                baselines["cloud_catalog_bedrock"] = sorted(prev_b | set(curr_b))
-                changed = True
+        bed_last = str(
+            baselines.get("cloud_catalog_bedrock_last_checked")
+            or (baselines.get("cloud_catalogs_last_checked") if "cloud_catalog_bedrock" in baselines else "")
+            or ""
+        ).strip()
+        if _is_fresh(bed_last) and "cloud_catalog_bedrock" in baselines:
             self._record_source_health("cloud-catalog-bedrock", "ok")
-            any_ok = True
-            if had_seed_b and new_b:
-                top_m = new_b[0]
-                prov_meta = infer_provider(top_m)
-                if prov_meta["slug"] in ("unknown", "openrouter", ""):
-                    prov_meta = {"slug": "amazon", "name": "AWS BEDROCK", "color": "#f59e0b"}
-                sig = hashlib.sha256(",".join(new_b[:8]).encode("utf-8")).hexdigest()[:8]
-                card_b: Dict[str, Any] = {
-                    "id": f"cloud-catalog-bedrock-{sig}",
-                    "category": "cli-sdk-diff",
-                    "scanner": "cloud-catalog",
-                    "header": f"AWS BEDROCK PRICING CATALOG · {prov_meta['name'].upper()}",
-                    "title": f"AWS Bedrock Catalog: {bed_models.get(top_m, top_m)}",
-                    "subtitle": "New model entry spotted in official AWS Bedrock pricing catalog",
-                    "build_label": "AWS Bedrock Catalog",
-                    "build_transition": f"+{len(new_b)} model SKU(s)",
-                    "models": [{"id": m, "name": bed_models.get(m, m)} for m in new_b[:8]],
-                    "evidence": "pricing.us-east-1.amazonaws.com/.../AmazonBedrock/current/us-east-1/index.json",
-                    "source_text": "public AWS Bedrock US-East-1 pricing JSON catalog.",
-                    "disclaimer_1": "",
-                    "disclaimer_2": "",
-                    "provider_name": prov_meta["name"],
-                    "provider_slug": prov_meta["slug"],
-                    "accent_color": prov_meta["color"],
-                    "links": [{"label": "AWS Bedrock Pricing JSON", "url": self.AWS_BEDROCK_PRICING_URL}],
-                    "detected_at": now_iso,
-                    "evidence_diff": _format_evidence_diff(
-                        "pricing.us-east-1.amazonaws.com/AmazonBedrock",
-                        last_checked,
-                        now_iso,
-                        added_lines=[f"model: {bed_models.get(m, m)} ({m})" for m in new_b[:8]],
-                    ),
-                }
-                if last_checked:
-                    card_b["prior_absent_at"] = last_checked
-                cards.append(card_b)
-        except Exception as exc:
-            code = getattr(exc, "code", None)
-            self._record_source_health("cloud-catalog-bedrock", "failed", f"{type(exc).__name__} (HTTP {code})" if code else type(exc).__name__)
+        else:
+            try:
+                raw_bedrock = _http_get_bytes(self.AWS_BEDROCK_PRICING_URL, timeout=20, max_bytes=20 * 1024 * 1024)
+                bed_doc = json.loads(raw_bedrock.decode("utf-8", "ignore"))
+                products = bed_doc.get("products") if isinstance(bed_doc, dict) else None
+                if not isinstance(products, dict) or not products:
+                    raise ValueError("Invalid AWS Bedrock pricing payload")
+                bed_models: Dict[str, str] = {}
+                for prod in products.values():
+                    if not isinstance(prod, dict):
+                        continue
+                    attrs = prod.get("attributes") if isinstance(prod.get("attributes"), dict) else {}
+                    raw_m = str(attrs.get("model") or attrs.get("modelName") or "").strip()
+                    if not raw_m or len(raw_m) < 3 or raw_m.lower() in {"na", "n/a", "other", "all"}:
+                        continue
+                    m_slug = re.sub(r"[^a-z0-9._-]+", "-", raw_m.lower()).strip("-")
+                    if m_slug:
+                        bed_models.setdefault(m_slug, raw_m)
+                if len(bed_models) < 5:
+                    raise ValueError(f"Bedrock pricing returned too few models ({len(bed_models)})")
+                had_seed_b = "cloud_catalog_bedrock" in baselines
+                prev_b = set(baselines.get("cloud_catalog_bedrock") or [])
+                curr_b = sorted(bed_models.keys())
+                new_b = [m for m in curr_b if m not in prev_b and not is_legacy_model_id(m) and _canonical_model_slug(m) not in known_canon]
+                if not had_seed_b or set(prev_b | set(curr_b)) != prev_b:
+                    baselines["cloud_catalog_bedrock"] = sorted(prev_b | set(curr_b))
+                baselines["cloud_catalog_bedrock_last_checked"] = now_iso
+                changed = True
+                self._record_source_health("cloud-catalog-bedrock", "ok")
+                if had_seed_b and new_b:
+                    top_m = new_b[0]
+                    prov_meta = infer_provider(top_m)
+                    if prov_meta["slug"] in ("unknown", "openrouter", ""):
+                        prov_meta = {"slug": "amazon", "name": "AWS BEDROCK", "color": "#f59e0b"}
+                    sig = hashlib.sha256(",".join(new_b[:8]).encode("utf-8")).hexdigest()[:8]
+                    card_b: Dict[str, Any] = {
+                        "id": f"cloud-catalog-bedrock-{sig}",
+                        "category": "cli-sdk-diff",
+                        "scanner": "cloud-catalog",
+                        "header": f"AWS BEDROCK PRICING CATALOG · {prov_meta['name'].upper()}",
+                        "title": f"AWS Bedrock Catalog: {bed_models.get(top_m, top_m)}",
+                        "subtitle": "New model entry spotted in official AWS Bedrock pricing catalog",
+                        "build_label": "AWS Bedrock Catalog",
+                        "build_transition": f"+{len(new_b)} model SKU(s)",
+                        "models": [{"id": m, "name": bed_models.get(m, m)} for m in new_b[:8]],
+                        "evidence": "pricing.us-east-1.amazonaws.com/.../AmazonBedrock/current/us-east-1/index.json",
+                        "source_text": "public AWS Bedrock US-East-1 pricing JSON catalog.",
+                        "disclaimer_1": "",
+                        "disclaimer_2": "",
+                        "provider_name": prov_meta["name"],
+                        "provider_slug": prov_meta["slug"],
+                        "accent_color": prov_meta["color"],
+                        "links": [{"label": "AWS Bedrock Pricing JSON", "url": self.AWS_BEDROCK_PRICING_URL}],
+                        "detected_at": now_iso,
+                        "evidence_diff": _format_evidence_diff(
+                            "pricing.us-east-1.amazonaws.com/AmazonBedrock",
+                            bed_last,
+                            now_iso,
+                            added_lines=[f"model: {bed_models.get(m, m)} ({m})" for m in new_b[:8]],
+                        ),
+                    }
+                    if bed_last:
+                        card_b["prior_absent_at"] = bed_last
+                    cards.append(card_b)
+            except Exception as exc:
+                code = getattr(exc, "code", None)
+                self._record_source_health("cloud-catalog-bedrock", "failed", f"{type(exc).__name__} (HTTP {code})" if code else type(exc).__name__)
 
-        if any_ok:
-            baselines["cloud_catalogs_last_checked"] = now_iso
-            changed = True
         return cards, changed
 
     def _scan_media_labs_and_benchmarks(
