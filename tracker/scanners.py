@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
+import copy
 from datetime import datetime, timedelta, timezone
 import gzip
 import hashlib
@@ -13,11 +14,13 @@ import pathlib
 import re
 import subprocess
 import tarfile
+import threading
 import time
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 import xml.etree.ElementTree as ET
 import zlib
 
@@ -99,6 +102,71 @@ def _decode_http_body(resp: Any) -> bytes:
     return raw
 
 
+_HTTP_CACHE_DIR = CACHE_DIR / "http_etag"
+_HTTP_CACHE_LOCK = threading.RLock()
+_HTTP_MEM_CACHE: Dict[str, Tuple[float, bytes]] = {}
+_HTTP_MEM_TTL_SECONDS = 15.0
+
+
+def _http_get_cached_bytes(
+    url: str,
+    timeout: int = 12,
+    headers: Optional[Dict[str, str]] = None,
+) -> bytes:
+    """Fetch GET bytes with ETag/Last-Modified 304 support and 15s in-scan deduplication."""
+    hdrs = dict(headers or {})
+    auth_raw = str(hdrs.get("Authorization") or hdrs.get("x-api-key") or "")
+    auth_fp = hashlib.sha256(auth_raw.encode("utf-8")).hexdigest()[:12] if auth_raw else ""
+    ckey = hashlib.sha256(f"{url}|{auth_fp}".encode("utf-8")).hexdigest()[:24]
+
+    now_m = time.monotonic()
+    with _HTTP_CACHE_LOCK:
+        mem_hit = _HTTP_MEM_CACHE.get(ckey)
+        if mem_hit is not None and (now_m - mem_hit[0]) <= _HTTP_MEM_TTL_SECONDS:
+            return mem_hit[1]
+
+    meta_file = _HTTP_CACHE_DIR / f"{ckey}.json"
+    body_file = _HTTP_CACHE_DIR / f"{ckey}.gz"
+    if meta_file.is_file() and body_file.is_file():
+        try:
+            cmeta = json.loads(meta_file.read_text(encoding="utf-8"))
+            if cmeta.get("etag") and "If-None-Match" not in hdrs:
+                hdrs["If-None-Match"] = str(cmeta["etag"])
+            if cmeta.get("last_modified") and "If-Modified-Since" not in hdrs:
+                hdrs["If-Modified-Since"] = str(cmeta["last_modified"])
+        except Exception:
+            pass
+
+    req = urllib.request.Request(url, headers=hdrs)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            decoded = _decode_http_body(resp)
+            resp_hdrs = getattr(resp, "headers", None)
+            etag = str(resp_hdrs.get("ETag") or "").strip() if resp_hdrs and hasattr(resp_hdrs, "get") else ""
+            lmod = str(resp_hdrs.get("Last-Modified") or "").strip() if resp_hdrs and hasattr(resp_hdrs, "get") else ""
+            # Only cache responses carrying explicit validator headers so synthetic unit-test mocks never collide
+            if (etag or lmod) and len(decoded) <= 24 * 1024 * 1024:
+                with _HTTP_CACHE_LOCK:
+                    _HTTP_MEM_CACHE[ckey] = (time.monotonic(), decoded)
+                    if len(_HTTP_MEM_CACHE) > 256:
+                        oldest_k = min(_HTTP_MEM_CACHE, key=lambda k: _HTTP_MEM_CACHE[k][0])
+                        _HTTP_MEM_CACHE.pop(oldest_k, None)
+                    try:
+                        _HTTP_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+                        body_file.write_bytes(gzip.compress(decoded, compresslevel=1))
+                        meta_file.write_text(json.dumps({"etag": etag, "last_modified": lmod}), encoding="utf-8")
+                    except Exception:
+                        pass
+            return decoded
+    except urllib.error.HTTPError as exc:
+        if exc.code == 304 and body_file.is_file():
+            cached_bytes = gzip.decompress(body_file.read_bytes())
+            with _HTTP_CACHE_LOCK:
+                _HTTP_MEM_CACHE[ckey] = (time.monotonic(), cached_bytes)
+            return cached_bytes
+        raise
+
+
 def _http_get_json(url: str, timeout: int = 12, extra_headers: Optional[Dict[str, str]] = None) -> Any:
     hdrs = {
         "User-Agent": "ModelPulse-Tracker/2.0 (+https://github.com/siddiquiamir)",
@@ -106,18 +174,14 @@ def _http_get_json(url: str, timeout: int = 12, extra_headers: Optional[Dict[str
     }
     if extra_headers:
         hdrs.update(extra_headers)
-    req = urllib.request.Request(url, headers=hdrs)
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(_decode_http_body(resp).decode("utf-8", "ignore"))
+    return json.loads(_http_get_cached_bytes(url, timeout=timeout, headers=hdrs).decode("utf-8", "ignore"))
 
 
 def _http_get_text(url: str, timeout: int = 12, extra_headers: Optional[Dict[str, str]] = None) -> str:
     hdrs = {"User-Agent": "ModelPulse-Tracker/2.0 (+https://github.com/siddiquiamir)"}
     if extra_headers:
         hdrs.update(extra_headers)
-    req = urllib.request.Request(url, headers=hdrs)
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return _decode_http_body(resp).decode("utf-8", "ignore")
+    return _http_get_cached_bytes(url, timeout=timeout, headers=hdrs).decode("utf-8", "ignore")
 
 
 def _http_get_bytes(
@@ -223,9 +287,9 @@ def _format_gateway_pricing(pricing_obj: Any, per_million: Optional[bool] = None
     else:
         scale = 1_000_000.0 if 0 < max(raw_inp, raw_out) < 0.001 else 1.0
 
-    inp = raw_inp * scale
-    out = raw_out * scale
-    cache = raw_cache * scale
+    inp = round(raw_inp * scale, 6)
+    out = round(raw_out * scale, 6)
+    cache = round(raw_cache * scale, 6)
 
     def _fmt(val: float) -> str:
         if val <= 0:
@@ -252,23 +316,59 @@ def _extract_gateway_modalities(row: Dict[str, Any]) -> Tuple[List[str], List[st
 
 
 BASELINES_FILE = pathlib.Path(__file__).resolve().parent.parent / "data" / "source_baselines.json"
+_BASELINES_LOCK = threading.RLock()
+_BASELINE_SNAPSHOTS: Dict[int, Tuple[pathlib.Path, Dict[str, str]]] = {}
+
+
+def _json_key_digest(val: Any) -> str:
+    return hashlib.sha256(json.dumps(val, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
 def _load_baselines() -> Dict[str, Any]:
-    if BASELINES_FILE.exists():
-        try:
-            return json.loads(BASELINES_FILE.read_text(encoding="utf-8"))
-        except Exception as exc:
-            raise RuntimeError(f"source_baselines.json is unreadable, refusing to overwrite it: {exc}") from exc
-    return {}
+    with _BASELINES_LOCK:
+        target = BASELINES_FILE
+        if target.exists():
+            try:
+                loaded = json.loads(target.read_text(encoding="utf-8"))
+            except Exception as exc:
+                raise RuntimeError(f"source_baselines.json is unreadable, refusing to overwrite it: {exc}") from exc
+        else:
+            loaded = {}
+        if len(_BASELINE_SNAPSHOTS) > 128:
+            _BASELINE_SNAPSHOTS.clear()
+        _BASELINE_SNAPSHOTS[id(loaded)] = (target, {k: _json_key_digest(v) for k, v in loaded.items()})
+        return loaded
 
 
 def _save_baselines(data: Dict[str, Any]) -> None:
-    """Atomic write so a killed run can never leave a truncated baseline file behind."""
-    BASELINES_FILE.parent.mkdir(parents=True, exist_ok=True)
-    tmp = BASELINES_FILE.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(data, indent=2), encoding="utf-8", newline="\n")
-    os.replace(tmp, BASELINES_FILE)
+    """Thread-safe delta-merging atomic write so concurrent scanners never clobber disjoint keys."""
+    with _BASELINES_LOCK:
+        target = BASELINES_FILE
+        target.parent.mkdir(parents=True, exist_ok=True)
+        snap_rec = _BASELINE_SNAPSHOTS.get(id(data))
+        snap = snap_rec[1] if (snap_rec is not None and snap_rec[0] == target) else None
+
+        to_write = data
+        if snap is not None and target.exists():
+            try:
+                disk = json.loads(target.read_text(encoding="utf-8"))
+                if isinstance(disk, dict):
+                    for removed_k in set(snap.keys()) - set(data.keys()):
+                        disk.pop(removed_k, None)
+                    for k, v in data.items():
+                        if _json_key_digest(v) != snap.get(k):
+                            disk[k] = v
+                    to_write = disk
+            except Exception:
+                to_write = data
+
+        tmp = target.with_name(f"{target.name}.{uuid.uuid4().hex}.tmp")
+        try:
+            tmp.write_text(json.dumps(to_write, indent=2), encoding="utf-8", newline="\n")
+            os.replace(tmp, target)
+        finally:
+            tmp.unlink(missing_ok=True)
+        _BASELINE_SNAPSHOTS[id(data)] = (target, {k: _json_key_digest(v) for k, v in data.items()})
 
 
 def group_models_by_family(model_ids: Set[str]) -> Dict[str, List[str]]:
@@ -4119,13 +4219,15 @@ class HighAlphaLeakChannelsScanner:
 
     def __init__(self) -> None:
         self.source_health: Dict[str, Any] = {}
+        self._health_lock = threading.RLock()
 
     def _record_source_health(self, name: str, status: str, reason: str = "") -> None:
-        self.source_health[name] = {
-            "status": status,
-            "checked_at": datetime.now(timezone.utc).isoformat(),
-            "reason": reason,
-        }
+        with self._health_lock:
+            self.source_health[name] = {
+                "status": status,
+                "checked_at": datetime.now(timezone.utc).isoformat(),
+                "reason": reason,
+            }
 
     CURSOR_TRACKS = [
         ("stable", "https://www.cursor.com/api/download?platform=linux-x64&releaseTrack=stable"),
@@ -4555,9 +4657,35 @@ class HighAlphaLeakChannelsScanner:
         }
         effective_stale_canon = known_canon - recent_canon
 
+        # Pre-fetch all 4 live gateway catalogs concurrently (~4x faster than sequential waterfall)
+        gw_targets = (
+            ("oz", self.OPENCODE_ZEN_URL, 12),
+            ("vg", self.VERCEL_GATEWAY_URL, 15),
+            ("di", self.DEEPINFRA_MODELS_URL, 12),
+            ("ch", self.CHUTES_MODELS_URL, 12),
+        )
+        gw_results: Dict[str, Tuple[Any, Optional[Exception]]] = {}
+
+        def _fetch_gw(item: Tuple[str, str, int]) -> Tuple[str, Any, Optional[Exception]]:
+            gkey, gurl, gto = item
+            try:
+                return gkey, _http_get_json(gurl, timeout=gto, extra_headers={"User-Agent": "Mozilla/5.0"}), None
+            except Exception as exc:
+                return gkey, None, exc
+
+        with ThreadPoolExecutor(max_workers=4) as gw_pool:
+            for gkey, gdoc, gexc in gw_pool.map(_fetch_gw, gw_targets):
+                gw_results[gkey] = (gdoc, gexc)
+
+        def _unwrap_gw(gkey: str) -> Any:
+            gdoc, gexc = gw_results[gkey]
+            if gexc is not None:
+                raise gexc
+            return gdoc
+
         # 1a. OpenCode Zen Gateway (frequently hosts stealth anonymous codenames + day-0 frontier models)
         try:
-            oz_doc = _http_get_json(self.OPENCODE_ZEN_URL, timeout=12, extra_headers={"User-Agent": "Mozilla/5.0"})
+            oz_doc = _unwrap_gw("oz")
             oz_rows = oz_doc.get("data", []) if isinstance(oz_doc, dict) else []
             if oz_rows:
                 self._record_source_health("opencode-zen-gateway", "ok")
@@ -4612,7 +4740,7 @@ class HighAlphaLeakChannelsScanner:
 
         # 1b. Vercel AI Gateway (/v1/models) — extracts input/output/cached pricing, context_window, max_tokens & modalities
         try:
-            vg_doc = _http_get_json(self.VERCEL_GATEWAY_URL, timeout=15, extra_headers={"User-Agent": "Mozilla/5.0"})
+            vg_doc = _unwrap_gw("vg")
             vg_rows = vg_doc.get("data", []) if isinstance(vg_doc, dict) else []
             if vg_rows:
                 self._record_source_health("vercel-ai-gateway", "ok")
@@ -4719,7 +4847,7 @@ class HighAlphaLeakChannelsScanner:
 
         # 1c. DeepInfra Public OpenAI-Compatible Catalog (keyless day-0 open-weights & frontier drops)
         try:
-            di_doc = _http_get_json(self.DEEPINFRA_MODELS_URL, timeout=12, extra_headers={"User-Agent": "Mozilla/5.0"})
+            di_doc = _unwrap_gw("di")
             di_rows = di_doc.get("data", []) if isinstance(di_doc, dict) else []
             if len(di_rows) >= 20:
                 self._record_source_health("deepinfra-gateway", "ok")
@@ -4777,7 +4905,7 @@ class HighAlphaLeakChannelsScanner:
 
         # 1d. Chutes Public OpenAI-Compatible Catalog (llm.chutes.ai/v1/models — keyless open-weight & TEE frontier drops)
         try:
-            ch_doc = _http_get_json(self.CHUTES_MODELS_URL, timeout=12, extra_headers={"User-Agent": "Mozilla/5.0"})
+            ch_doc = _unwrap_gw("ch")
             ch_rows = ch_doc.get("data", []) if isinstance(ch_doc, dict) else []
             if ch_rows:
                 self._record_source_health("chutes-gateway", "ok")
@@ -4902,7 +5030,7 @@ class HighAlphaLeakChannelsScanner:
 
         return cards, changed
 
-    def _fetch_modelscope_org_models(self, org: str) -> List[Dict[str, Any]]:
+    def _fetch_modelscope_org_models(self, org: str, timeout: int = 8) -> List[Dict[str, Any]]:
         """Query Alibaba ModelScope Hub's public v1 models endpoint (matching official modelscope SDK list_models)."""
         hdrs = {
             "User-Agent": (
@@ -4918,7 +5046,7 @@ class HighAlphaLeakChannelsScanner:
         for api_url in self.MODELSCOPE_API_ENDPOINTS:
             try:
                 req = urllib.request.Request(api_url, data=payload_bytes, headers=hdrs, method="PUT")
-                with urllib.request.urlopen(req, timeout=12) as resp:
+                with urllib.request.urlopen(req, timeout=timeout) as resp:
                     doc = json.loads(_decode_http_body(resp).decode("utf-8", "ignore"))
                 if isinstance(doc, dict) and (doc.get("Success") is not False):
                     break
@@ -4927,7 +5055,7 @@ class HighAlphaLeakChannelsScanner:
                 try:
                     from curl_cffi import requests as cffi_requests  # type: ignore
 
-                    c_resp = cffi_requests.put(api_url, data=payload_bytes, headers=hdrs, impersonate="chrome", timeout=12)
+                    c_resp = cffi_requests.put(api_url, data=payload_bytes, headers=hdrs, impersonate="chrome", timeout=timeout)
                     if c_resp.status_code < 400:
                         doc = c_resp.json()
                         if isinstance(doc, dict):
@@ -4992,13 +5120,37 @@ class HighAlphaLeakChannelsScanner:
         last_err = "unreachable"
         age_cutoff_ts = (now_dt - timedelta(days=self.MODELSCOPE_MAX_AGE_DAYS)).timestamp()
 
+        # Fast-fail canary probe on first org before fanning out across all 15 orgs:
+        # avoids 77s sequential WAF timeouts on datacenter egress IPs when Alibaba WAF blocks PUTs.
+        fetched_by_org: Dict[str, List[Dict[str, Any]]] = {}
+        canary_org = self.MODELSCOPE_ORGS[0][0]
+        try:
+            fetched_by_org[canary_org] = self._fetch_modelscope_org_models(canary_org)
+            orgs_ok += 1
+        except Exception as exc:
+            last_err = type(exc).__name__
+            baselines["modelscope_last_checked_at"] = now_iso
+            self._record_source_health("modelscope-hub", "skipped", f"waf_egress ({last_err})")
+            return [], True
+
+        rest_orgs = [spec[0] for spec in self.MODELSCOPE_ORGS[1:]]
+        if rest_orgs:
+            def _ms_worker(o_name: str) -> Tuple[str, Optional[List[Dict[str, Any]]], Optional[str]]:
+                try:
+                    return o_name, self._fetch_modelscope_org_models(o_name), None
+                except Exception as exc:
+                    return o_name, None, type(exc).__name__
+
+            with ThreadPoolExecutor(max_workers=5) as ms_pool:
+                for o_name, o_items, o_err in ms_pool.map(_ms_worker, rest_orgs):
+                    if o_err is None and o_items is not None:
+                        fetched_by_org[o_name] = o_items
+                        orgs_ok += 1
+                    elif o_err:
+                        last_err = o_err
+
         for org, label, slug, color in self.MODELSCOPE_ORGS:
-            try:
-                items = self._fetch_modelscope_org_models(org)
-                orgs_ok += 1
-            except Exception as exc:
-                last_err = type(exc).__name__
-                continue
+            items = fetched_by_org.get(org)
             if not items:
                 continue
 
@@ -5569,10 +5721,26 @@ class HighAlphaLeakChannelsScanner:
         }
         seen_slugs: Set[str] = set(baselines.get("engine_seen_model_slugs", []))
 
+        gh_hdrs = self._gh_headers()
+
+        def _fetch_pr_repo(spec: Tuple[str, str]) -> Tuple[str, Any, Optional[Exception]]:
+            r_name, _ = spec
+            url = f"https://api.github.com/repos/{r_name}/pulls?state=all&sort=created&direction=desc&per_page=40"
+            try:
+                return r_name, _http_get_json(url, timeout=12, extra_headers=gh_hdrs), None
+            except Exception as exc:
+                return r_name, None, exc
+
+        pr_docs: Dict[str, Tuple[Any, Optional[Exception]]] = {}
+        with ThreadPoolExecutor(max_workers=4) as pr_pool:
+            for r_name, r_doc, r_exc in pr_pool.map(_fetch_pr_repo, self.ENGINE_PR_REPOS):
+                pr_docs[r_name] = (r_doc, r_exc)
+
         for repo, repo_label in self.ENGINE_PR_REPOS:
             try:
-                url = f"https://api.github.com/repos/{repo}/pulls?state=all&sort=created&direction=desc&per_page=40"
-                prs = _http_get_json(url, timeout=12, extra_headers=self._gh_headers())
+                prs, pr_exc = pr_docs.get(repo, (None, None))
+                if pr_exc is not None:
+                    raise pr_exc
                 if not isinstance(prs, list) or not prs:
                     continue
                 repo_seen = set(seen_prs.get(repo, []))
@@ -5911,6 +6079,8 @@ class HighAlphaLeakChannelsScanner:
             ("sambanova", "SAMBANOVA_API_KEY", "https://api.sambanova.ai/v1/models", "SAMBANOVA", "opensource", "#f97316", "https://docs.sambanova.ai/", "bearer"),
         ]
 
+        # Pre-filter eligible live provider APIs and fan out HTTP /models polls concurrently
+        eligible_providers: List[Tuple[str, str, str, str, str, str, str, str, str]] = []
         for pkey, env_name, url, p_upper, p_slug, p_color, docs_url, auth_kind in bearer_providers:
             api_key = (os.environ.get(env_name) or "").strip()
             if not api_key:
@@ -5941,15 +6111,32 @@ class HighAlphaLeakChannelsScanner:
                         continue
                 except Exception:
                     pass
-            prior_p_at = last_p_iso or prev_poll_at
+            eligible_providers.append((pkey, api_key, url, p_upper, p_slug, p_color, docs_url, auth_kind, last_p_iso or prev_poll_at))
+
+        def _poll_bearer(spec: Tuple[str, str, str, str, str, str, str, str, str]) -> Tuple[str, Any, Optional[Exception]]:
+            pkey, api_key, url, _, _, _, _, auth_kind, _ = spec
+            hdrs = {"User-Agent": "ModelPulse-Tracker/2.0"}
+            if auth_kind == "anthropic":
+                hdrs["x-api-key"] = api_key
+                hdrs["anthropic-version"] = "2023-06-01"
+            else:
+                hdrs["Authorization"] = f"Bearer {api_key}"
             try:
-                hdrs = {"User-Agent": "ModelPulse-Tracker/2.0"}
-                if auth_kind == "anthropic":
-                    hdrs["x-api-key"] = api_key
-                    hdrs["anthropic-version"] = "2023-06-01"
-                else:
-                    hdrs["Authorization"] = f"Bearer {api_key}"
-                doc = _http_get_json(url, timeout=12, extra_headers=hdrs)
+                return pkey, _http_get_json(url, timeout=12, extra_headers=hdrs), None
+            except Exception as exc:
+                return pkey, None, exc
+
+        polled_docs: Dict[str, Tuple[Any, Optional[Exception]]] = {}
+        if eligible_providers:
+            with ThreadPoolExecutor(max_workers=min(8, len(eligible_providers))) as api_pool:
+                for pkey, pdoc, pexc in api_pool.map(_poll_bearer, eligible_providers):
+                    polled_docs[pkey] = (pdoc, pexc)
+
+        for pkey, api_key, url, p_upper, p_slug, p_color, docs_url, auth_kind, prior_p_at in eligible_providers:
+            try:
+                doc, poll_exc = polled_docs[pkey]
+                if poll_exc is not None:
+                    raise poll_exc
                 rows = (doc.get("data") or doc.get("models") or []) if isinstance(doc, dict) else (doc if isinstance(doc, list) else [])
                 if not rows:
                     self._record_source_health(f"live-api-{pkey}", "failed", "empty_response")
@@ -8507,28 +8694,68 @@ class HighAlphaLeakChannelsScanner:
         baselines["factory_droid_cli"] = droid_state
         return cards, True
 
+    def _run_parallel_subscanners(
+        self,
+        baselines: Dict[str, Any],
+        tasks: List[Tuple[str, Callable[[Dict[str, Any]], Tuple[List[Dict[str, Any]], bool]]]],
+        max_workers: int,
+        log_prefix: str,
+    ) -> Tuple[List[Dict[str, Any]], bool]:
+        """Run independent sub-scanners concurrently on isolated baseline copies, then deterministically merge deltas."""
+        orig_digests = {k: _json_key_digest(v) for k, v in baselines.items()}
+
+        def _exec(item: Tuple[str, Callable[[Dict[str, Any]], Tuple[List[Dict[str, Any]], bool]]]):
+            t_name, t_fn = item
+            sub_b = copy.deepcopy(baselines)
+            try:
+                c_list, ch = t_fn(sub_b)
+                return t_name, c_list, ch, sub_b, None
+            except Exception as exc:
+                return t_name, [], False, sub_b, exc
+
+        all_cards: List[Dict[str, Any]] = []
+        any_changed = False
+        with ThreadPoolExecutor(max_workers=min(max_workers, max(1, len(tasks)))) as pool:
+            results = list(pool.map(_exec, tasks))
+
+        for t_name, c_list, ch, sub_b, exc in results:
+            if exc is not None:
+                print(f"[{log_prefix}] {t_name} failed: {exc}")
+                continue
+            all_cards.extend(c_list)
+            if ch:
+                any_changed = True
+                for removed_k in set(orig_digests.keys()) - set(sub_b.keys()):
+                    baselines.pop(removed_k, None)
+                for k, v in sub_b.items():
+                    if _json_key_digest(v) != orig_digests.get(k):
+                        baselines[k] = v
+        return all_cards, any_changed
+
+    def _scan_cloud_billing_pair(
+        self,
+        baselines: Dict[str, Any],
+        known_canon: Set[str],
+    ) -> Tuple[List[Dict[str, Any]], bool]:
+        c1, ch1 = self._scan_cloud_billing_skus(baselines, known_canon)
+        c2, ch2 = self._scan_public_cloud_billing_skus(baselines, known_canon)
+        return [*c1, *c2], (ch1 or ch2)
+
     def scan_fast(self) -> List[Dict[str, Any]]:
-        """Fast-lane poll (~2-5s): ONLY lightweight live JSON /models APIs and public gateways."""
+        """Fast-lane poll (~0.5-1.5s): concurrent live JSON /models APIs, Design Arena, and public gateways."""
         baselines = _load_baselines()
         known_canon = (
             {_canonical_model_slug(k) for k in baselines.get("litellm_keys", [])}
             | {_canonical_model_slug(k) for k in baselines.get("models_dev", [])}
         )
-        all_cards: List[Dict[str, Any]] = []
-        any_changed = False
-        for name, fn in (
-            ("provider-apis", lambda: self._scan_live_provider_apis(baselines, fast_only=True)),
-            ("design-arena", lambda: self._scan_design_arena(baselines)),
-            ("gateways", lambda: self._scan_public_gateways(baselines, known_canon)),
-        ):
-            try:
-                c_list, ch = fn()
-            except Exception as exc:
-                print(f"[HighAlphaScanner:fast] {name} failed: {exc}")
-                continue
-            all_cards.extend(c_list)
-            if ch:
-                any_changed = True
+        tasks: List[Tuple[str, Callable[[Dict[str, Any]], Tuple[List[Dict[str, Any]], bool]]]] = [
+            ("provider-apis", lambda b: self._scan_live_provider_apis(b, fast_only=True)),
+            ("design-arena", lambda b: self._scan_design_arena(b)),
+            ("gateways", lambda b: self._scan_public_gateways(b, known_canon)),
+        ]
+        all_cards, any_changed = self._run_parallel_subscanners(
+            baselines, tasks, max_workers=3, log_prefix="HighAlphaScanner:fast"
+        )
         if any_changed:
             _save_baselines(baselines)
         return all_cards
@@ -8539,41 +8766,29 @@ class HighAlphaLeakChannelsScanner:
             {_canonical_model_slug(k) for k in baselines.get("litellm_keys", [])}
             | {_canonical_model_slug(k) for k in baselines.get("models_dev", [])}
         )
-
-        all_cards: List[Dict[str, Any]] = []
-        any_changed = False
-
-        for name, fn in (
-            ("cloud-billing-skus", lambda: self._scan_cloud_billing_skus(baselines, known_canon)),
-            ("cloud-billing-public", lambda: self._scan_public_cloud_billing_skus(baselines, known_canon)),
-            ("factory-droid-cli", lambda: self._scan_factory_droid_cli(baselines, known_canon)),
-            ("provider-apis", lambda: self._scan_live_provider_apis(baselines)),
-            ("design-arena", lambda: self._scan_design_arena(baselines)),
-            ("artificial-analysis", lambda: self._scan_artificial_analysis(baselines)),
-            ("vertex-ai-quotas", lambda: self._scan_vertex_ai_quotas(baselines, known_canon)),
-            ("web-bundles", lambda: self._scan_google_web_bundles(baselines)),
-            ("gateways", lambda: self._scan_public_gateways(baselines, known_canon)),
-            ("ide-builds", lambda: self._scan_ide_desktop_builds(baselines, known_canon)),
-            ("copilot-cli", lambda: self._scan_copilot_cli_releases(baselines, known_canon)),
-            ("engine-prs", lambda: self._scan_inference_engine_prs(baselines, known_canon)),
-            ("github-code-leaks", lambda: self._scan_github_global_code_leaks(baselines, known_canon)),
-            ("provider-openapi", lambda: self._scan_provider_openapi_specs(baselines, known_canon)),
-            ("docker-hub-tags", lambda: self._scan_docker_hub_tags(baselines, known_canon)),
-            ("cloud-catalogs", lambda: self._scan_cloud_model_catalogs(baselines, known_canon)),
-            ("media-benchmarks", lambda: self._scan_media_labs_and_benchmarks(baselines, known_canon)),
-            ("lab-newsrooms", lambda: self._scan_lab_newsrooms(baselines)),
-            ("modelscope-hub", lambda: self._scan_modelscope_orgs(baselines, known_canon)),
-        ):
-            try:
-                c_list, ch = fn()
-            except Exception as exc:
-                print(f"[HighAlphaScanner] {name} failed: {exc}")
-                continue
-            all_cards.extend(c_list)
-            if ch:
-                any_changed = True
-
+        tasks: List[Tuple[str, Callable[[Dict[str, Any]], Tuple[List[Dict[str, Any]], bool]]]] = [
+            ("cloud-billing", lambda b: self._scan_cloud_billing_pair(b, known_canon)),
+            ("factory-droid-cli", lambda b: self._scan_factory_droid_cli(b, known_canon)),
+            ("provider-apis", lambda b: self._scan_live_provider_apis(b)),
+            ("design-arena", lambda b: self._scan_design_arena(b)),
+            ("artificial-analysis", lambda b: self._scan_artificial_analysis(b)),
+            ("vertex-ai-quotas", lambda b: self._scan_vertex_ai_quotas(b, known_canon)),
+            ("web-bundles", lambda b: self._scan_google_web_bundles(b)),
+            ("gateways", lambda b: self._scan_public_gateways(b, known_canon)),
+            ("ide-builds", lambda b: self._scan_ide_desktop_builds(b, known_canon)),
+            ("copilot-cli", lambda b: self._scan_copilot_cli_releases(b, known_canon)),
+            ("engine-prs", lambda b: self._scan_inference_engine_prs(b, known_canon)),
+            ("github-code-leaks", lambda b: self._scan_github_global_code_leaks(b, known_canon)),
+            ("provider-openapi", lambda b: self._scan_provider_openapi_specs(b, known_canon)),
+            ("docker-hub-tags", lambda b: self._scan_docker_hub_tags(b, known_canon)),
+            ("cloud-catalogs", lambda b: self._scan_cloud_model_catalogs(b, known_canon)),
+            ("media-benchmarks", lambda b: self._scan_media_labs_and_benchmarks(b, known_canon)),
+            ("lab-newsrooms", lambda b: self._scan_lab_newsrooms(b)),
+            ("modelscope-hub", lambda b: self._scan_modelscope_orgs(b, known_canon)),
+        ]
+        all_cards, any_changed = self._run_parallel_subscanners(
+            baselines, tasks, max_workers=8, log_prefix="HighAlphaScanner"
+        )
         if any_changed:
             _save_baselines(baselines)
-
         return all_cards

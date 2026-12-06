@@ -15,6 +15,8 @@ import pathlib
 import re
 import struct
 import tarfile
+import threading
+import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
@@ -297,64 +299,72 @@ def evidence_confidence(records: Iterable[Dict[str, Any]], label: str) -> Dict[s
     }
 
 
+_LEDGER_LOCK = threading.RLock()
+_INTEL_HTTP_LOCK = threading.RLock()
+
+
 class IdentityLedger:
     def __init__(self, state_dir: pathlib.Path | None = None):
         self.state_dir = pathlib.Path(state_dir) if state_dir is not None else STATE_DIR
         self.state: Dict[str, Any] | None = None
 
     def ingest(self, source: str, registry: Dict[str, Any], build: Dict[str, Any], evidence_path: str, observed_at: str, persist: bool = True) -> None:
-        path = self.state_dir / "identities.json"
-        state = self.state if self.state is not None else _read(path)
-        self.state = state
-        nodes = state.setdefault("nodes", {})
-        edges = {edge["id"]: edge for edge in state.get("edges", [])}
-        for identifier, record in registry.items():
-            node_id = source + ":" + identifier
-            node = nodes.setdefault(node_id, {"identifier": identifier, "source": source, "first_seen": build["published_at"], "first_evidence": evidence_path})
-            if build["published_at"] < node["first_seen"]:
-                node.update(first_seen=build["published_at"], first_evidence=evidence_path)
-            if build["published_at"] >= node.get("last_present", ""):
-                node.update(family=family(identifier), last_observed=max(observed_at, node.get("last_observed", "")), last_present=build["published_at"], evidence_path=evidence_path, build=build["version"], provider=record.get("provider", "unknown"), provider_evidence=record.get("provider_evidence", ""), provenance=provenance_group(source), file_sha256=record.get("file_sha256", ""))
-            metadata = record.get("metadata", {})
-            canonical = record.get("canonical_id") or metadata.get("canonical_model_id") or metadata.get("base_model")
-            aliases = metadata.get("aliases", [])
-            if isinstance(aliases, str):
-                aliases = [aliases]
-            elif not isinstance(aliases, list):
-                aliases = []
-            for target in [canonical, *aliases]:
-                if not _valid(target):
-                    continue
-                edge_id = hashlib.sha256(f"{node_id}:{target}".encode()).hexdigest()[:20]
-                old = edges.get(edge_id, {})
-                edges[edge_id] = {"id": edge_id, "from": node_id, "to": target, "relation": "declared_alias", "evidence_path": evidence_path if observed_at >= old.get("last_observed", "") else old["evidence_path"], "first_seen": min(old.get("first_seen", build["published_at"]), build["published_at"]), "last_observed": max(observed_at, old.get("last_observed", "")), "basis": "Explicit canonical/base-model/alias metadata, not name similarity"}
-        state["edges"] = list(edges.values())
-        state["updated_at"] = observed_at
-        if persist:
-            self.flush()
+        with _LEDGER_LOCK:
+            path = self.state_dir / "identities.json"
+            state = self.state if self.state is not None else _read(path)
+            self.state = state
+            nodes = state.setdefault("nodes", {})
+            edges = {edge["id"]: edge for edge in state.get("edges", [])}
+            for identifier, record in registry.items():
+                node_id = source + ":" + identifier
+                node = nodes.setdefault(node_id, {"identifier": identifier, "source": source, "first_seen": build["published_at"], "first_evidence": evidence_path})
+                if build["published_at"] < node["first_seen"]:
+                    node.update(first_seen=build["published_at"], first_evidence=evidence_path)
+                if build["published_at"] >= node.get("last_present", ""):
+                    node.update(family=family(identifier), last_observed=max(observed_at, node.get("last_observed", "")), last_present=build["published_at"], evidence_path=evidence_path, build=build["version"], provider=record.get("provider", "unknown"), provider_evidence=record.get("provider_evidence", ""), provenance=provenance_group(source), file_sha256=record.get("file_sha256", ""))
+                metadata = record.get("metadata", {})
+                canonical = record.get("canonical_id") or metadata.get("canonical_model_id") or metadata.get("base_model")
+                aliases = metadata.get("aliases", [])
+                if isinstance(aliases, str):
+                    aliases = [aliases]
+                elif not isinstance(aliases, list):
+                    aliases = []
+                for target in [canonical, *aliases]:
+                    if not _valid(target):
+                        continue
+                    edge_id = hashlib.sha256(f"{node_id}:{target}".encode()).hexdigest()[:20]
+                    old = edges.get(edge_id, {})
+                    edges[edge_id] = {"id": edge_id, "from": node_id, "to": target, "relation": "declared_alias", "evidence_path": evidence_path if observed_at >= old.get("last_observed", "") else old["evidence_path"], "first_seen": min(old.get("first_seen", build["published_at"]), build["published_at"]), "last_observed": max(observed_at, old.get("last_observed", "")), "basis": "Explicit canonical/base-model/alias metadata, not name similarity"}
+            state["edges"] = list(edges.values())
+            state["updated_at"] = observed_at
+            if persist:
+                self.flush()
 
     def flush(self) -> None:
-        if self.state is not None:
-            _write(self.state_dir / "identities.json", self.state)
+        with _LEDGER_LOCK:
+            if self.state is not None:
+                _write(self.state_dir / "identities.json", self.state)
 
     def summarize(self) -> Dict[str, Any]:
-        state = _read(self.state_dir / "identities.json")
-        queue = _read(self.state_dir / "candidate_queue.json")
-        return {"identifiers": len(state.get("nodes", {})), "declared_aliases": len(state.get("edges", [])), "pending_candidates": sum(item.get("review") == "pending" for item in queue.get("items", {}).values())}
+        with _LEDGER_LOCK:
+            state = _read(self.state_dir / "identities.json")
+            queue = _read(self.state_dir / "candidate_queue.json")
+            return {"identifiers": len(state.get("nodes", {})), "declared_aliases": len(state.get("edges", [])), "pending_candidates": sum(item.get("review") == "pending" for item in queue.get("items", {}).values())}
 
     def enqueue(self, cards: list[Dict[str, Any]]) -> None:
-        path = self.state_dir / "candidate_queue.json"
-        queue = _read(path)
-        items = queue.setdefault("items", {})
-        for card in cards:
-            if not card.get("candidate_only") and card.get("scanner") not in {"community-lead", "reddit-lead", "x-lead", "github-code-leak"}:
-                continue
-            card["candidate_only"] = True
-            card["confidence"] = {"existence": {"level": "unverified"}, "attribution": {"level": "unknown"}, "availability": {"level": "unknown"}, "novelty": {"level": "candidate"}}
-            old = items.get(card["id"], {})
-            items[card["id"]] = {**old, "id": card["id"], "source": card.get("scanner"), "models": card.get("models", []), "source_url": card.get("source_text", ""), "evidence_path": card.get("evidence_path", ""), "first_seen": old.get("first_seen", card.get("detected_at")), "last_observed": card.get("observed_at", card.get("detected_at")), "review": old.get("review", "pending")}
-        if items:
-            _write(path, queue)
+        with _LEDGER_LOCK:
+            path = self.state_dir / "candidate_queue.json"
+            queue = _read(path)
+            items = queue.setdefault("items", {})
+            for card in cards:
+                if not card.get("candidate_only") and card.get("scanner") not in {"community-lead", "reddit-lead", "x-lead", "github-code-leak"}:
+                    continue
+                card["candidate_only"] = True
+                card["confidence"] = {"existence": {"level": "unverified"}, "attribution": {"level": "unknown"}, "availability": {"level": "unknown"}, "novelty": {"level": "candidate"}}
+                old = items.get(card["id"], {})
+                items[card["id"]] = {**old, "id": card["id"], "source": card.get("scanner"), "models": card.get("models", []), "source_url": card.get("source_text", ""), "evidence_path": card.get("evidence_path", ""), "first_seen": old.get("first_seen", card.get("detected_at")), "last_observed": card.get("observed_at", card.get("detected_at")), "review": old.get("review", "pending")}
+            if items:
+                _write(path, queue)
 
 
 def registry_diff(previous: Dict[str, Any], current: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
@@ -466,22 +476,60 @@ class _TrustedRedirect(urllib.request.HTTPRedirectHandler):
 def fetch(url: str, limit: int = 8 * 1024 * 1024) -> bytes:
     _trusted_url(url)
     headers = {"User-Agent": "ModelPulse-Tracker/3.0", "Accept": "*/*"}
+    auth_fp = ""
     if urllib.parse.urlsplit(url).hostname == "api.github.com" and os.environ.get("GITHUB_TOKEN"):
-        headers["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
+        tok = os.environ["GITHUB_TOKEN"]
+        headers["Authorization"] = "Bearer " + tok
+        auth_fp = hashlib.sha256(tok.encode("utf-8")).hexdigest()[:12]
+
+    cache_dir = ROOT / ".cache" / "http_etag"
+    ckey = hashlib.sha256(f"intel|{url}|{auth_fp}".encode("utf-8")).hexdigest()[:24]
+    meta_file = cache_dir / f"{ckey}.json"
+    body_file = cache_dir / f"{ckey}.gz"
+    if meta_file.is_file() and body_file.is_file():
+        try:
+            cmeta = json.loads(meta_file.read_text(encoding="utf-8"))
+            if cmeta.get("etag"):
+                headers["If-None-Match"] = str(cmeta["etag"])
+            if cmeta.get("last_modified"):
+                headers["If-Modified-Since"] = str(cmeta["last_modified"])
+        except Exception:
+            pass
+
     request = urllib.request.Request(url, headers=headers)
-    with urllib.request.build_opener(_TrustedRedirect()).open(request, timeout=60) as response:
-        size = int(response.headers.get("Content-Length", 0))
-        if size > limit:
-            raise ValueError("Download size limit exceeded")
-        content = bytearray()
-        while True:
-            chunk = response.read(min(1024 * 1024, limit + 1 - len(content)))
-            if not chunk:
-                break
-            content.extend(chunk)
-            if len(content) > limit:
+    try:
+        with urllib.request.build_opener(_TrustedRedirect()).open(request, timeout=60) as response:
+            resp_hdrs = getattr(response, "headers", None)
+            size = int(resp_hdrs.get("Content-Length", 0)) if resp_hdrs and hasattr(resp_hdrs, "get") else 0
+            if size > limit:
                 raise ValueError("Download size limit exceeded")
-        return bytes(content)
+            content = bytearray()
+            while True:
+                chunk = response.read(min(1024 * 1024, limit + 1 - len(content)))
+                if not chunk:
+                    break
+                content.extend(chunk)
+                if len(content) > limit:
+                    raise ValueError("Download size limit exceeded")
+            raw_bytes = bytes(content)
+            etag = str(resp_hdrs.get("ETag") or "").strip() if resp_hdrs and hasattr(resp_hdrs, "get") else ""
+            lmod = str(resp_hdrs.get("Last-Modified") or "").strip() if resp_hdrs and hasattr(resp_hdrs, "get") else ""
+            if (etag or lmod) and len(raw_bytes) <= 32 * 1024 * 1024:
+                with _INTEL_HTTP_LOCK:
+                    try:
+                        cache_dir.mkdir(parents=True, exist_ok=True)
+                        body_file.write_bytes(gzip.compress(raw_bytes, compresslevel=1))
+                        meta_file.write_text(json.dumps({"etag": etag, "last_modified": lmod}), encoding="utf-8")
+                    except Exception:
+                        pass
+            return raw_bytes
+    except urllib.error.HTTPError as exc:
+        if exc.code == 304 and body_file.is_file():
+            cached = gzip.decompress(body_file.read_bytes())
+            if len(cached) > limit:
+                raise ValueError("Download size limit exceeded") from exc
+            return cached
+        raise
 
 
 def _read(path: pathlib.Path) -> Dict[str, Any]:

@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import gzip
 import json
 import os
 import pathlib
 import re
+import threading
 import time
-from typing import Any, Dict, List, Set
+from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
 from tracker import novelty, pricing as pricing_mod, stories as story_mod
 from tracker.extractor import is_legacy_model_id
@@ -131,6 +133,7 @@ REFRESH_TIMESTAMP_SCANNERS: Set[str] = {"antigravity", "antigravity-cli", "antig
 CARD_RETENTION = timedelta(days=14)
 NOTIFY_MAX_AGE = timedelta(hours=48)
 STORY_ALERT_VERSION = "alerts:evidence:v1"
+_ENGINE_WRITE_LOCK = threading.RLock()
 
 
 def _story_alert_marks(story: Dict[str, Any]) -> Set[str]:
@@ -223,6 +226,28 @@ class TrackerEngine:
         self.high_alpha_scanner = HighAlphaLeakChannelsScanner()
         self.openai_spec_scanner = OpenAiApiSpecScanner()
         self.intelligence_scanners = [ModelsDevApiScanner(), LiteLlmRegistryScanner(), ModelsDevGitScanner(), DevinCliScanner(), DevinDesktopScanner()]
+        self._merge_lock = threading.RLock()
+        self._feed_cache_meta: Optional[Tuple[pathlib.Path, int, int]] = None
+        self._feed_cache_data: Optional[Dict[str, Any]] = None
+
+    def _load_feed_cached(self) -> Dict[str, Any]:
+        """Read and parse FEED_FILE at most once per mtime/size change across warm scans."""
+        target = FEED_FILE
+        if not target.exists():
+            return {}
+        try:
+            st = target.stat()
+            sig = (target, st.st_mtime_ns, st.st_size)
+            if self._feed_cache_meta == sig and isinstance(self._feed_cache_data, dict):
+                return self._feed_cache_data
+            parsed = json.loads(target.read_text(encoding="utf-8"))
+            if isinstance(parsed, dict):
+                self._feed_cache_meta = sig
+                self._feed_cache_data = parsed
+                return parsed
+        except Exception:
+            pass
+        return {}
 
     def notify_intelligence(self, cards: List[Dict[str, Any]], enabled: bool = True, catalog: Any = None) -> None:
         if not enabled:
@@ -288,33 +313,24 @@ class TrackerEngine:
 
     def load_previous_timestamps(self) -> Dict[str, str]:
         """Load existing card timestamps from feed.json so repeat scans never reset a card's timestamp."""
-        if not FEED_FILE.exists():
-            return {}
-        try:
-            data = json.loads(FEED_FILE.read_text(encoding="utf-8"))
-            out: Dict[str, str] = {}
-            for c in data.get("cards", []):
-                cid = c.get("id")
-                ts = c.get("detected_at")
-                if cid and ts:
-                    out[cid] = ts
-            return out
-        except Exception:
-            return {}
+        data = self._load_feed_cached()
+        out: Dict[str, str] = {}
+        for c in data.get("cards", []):
+            cid = c.get("id")
+            ts = c.get("detected_at")
+            if cid and ts:
+                out[cid] = ts
+        return out
 
     def load_previous_cards(self) -> List[Dict[str, Any]]:
-        if not FEED_FILE.exists():
-            return []
-        try:
-            data = json.loads(FEED_FILE.read_text(encoding="utf-8"))
-            return data.get("cards", [])
-        except Exception:
-            return []
+        return list(self._load_feed_cached().get("cards", []))
 
     def run_all_scans(self, notify_discord: bool = True, fast_only: bool = False) -> Dict[str, Any]:
-        prev_timestamps = self.load_previous_timestamps()
+        previous_feed_data = self._load_feed_cached()
+        raw_prev_cards = previous_feed_data.get("cards", [])
+        prev_timestamps = {c["id"]: c["detected_at"] for c in raw_prev_cards if c.get("id") and c.get("detected_at")}
         prev_cards = [
-            c for c in self.load_previous_cards()
+            c for c in raw_prev_cards
             if not _is_retired_card(c) and not (c.get("intelligence") and c.get("backfill"))
         ]
         previous_cards_by_id = {card["id"]: card for card in prev_cards}
@@ -355,6 +371,8 @@ class TrackerEngine:
         ran_ok_tags: Set[str] = set()
         intelligence_status: Dict[str, Any] = {name: dict(status) for name, status in source_health.items() if any(scanner.source == name for scanner in self.intelligence_scanners)}
         intelligence_by_source = {scanner.source: scanner for scanner in self.intelligence_scanners}
+
+        runnable_specs: List[Tuple[str, Callable[[], List[Dict[str, Any]]], int, Set[str]]] = []
         for name, fn, min_interval, tags in scanner_specs:
             health = source_health.setdefault(name, {})
             health["poll_interval_seconds"] = min_interval or (25 if fast_only else 120)
@@ -366,293 +384,391 @@ class TrackerEngine:
                 if name in intelligence_by_source:
                     intelligence_status[name] = dict(health)
                 continue
+            runnable_specs.append((name, fn, min_interval, tags))
+
+        def _exec_scanner(spec: Tuple[str, Callable[[], List[Dict[str, Any]]], int, Set[str]]):
+            s_name, s_fn, s_min, s_tags = spec
+            attempt_iso = datetime.now(timezone.utc).isoformat()
             t0 = time.monotonic()
-            health["last_attempt"] = datetime.now(timezone.utc).isoformat()
             try:
-                cards = fn()
+                out_cards = s_fn()
+                done_iso = datetime.now(timezone.utc).isoformat()
+                dur = time.monotonic() - t0
+                if notify_discord and s_name in {"devin-cli", "devin-desktop"} and out_cards:
+                    non_bf = [dict(c, models=[dict(m) for m in c.get("models", [])]) for c in out_cards if not c.get("backfill")]
+                    if non_bf:
+                        for c in non_bf:
+                            prev_c = previous_cards_by_id.get(c["id"])
+                            if prev_c is None:
+                                c.setdefault("tracker_observed_at", done_iso)
+                            else:
+                                for fld in ("tracker_observed_at", "discord_alerted_at", "artifact_modified_at"):
+                                    if prev_c.get(fld):
+                                        c.setdefault(fld, prev_c[fld])
+                        non_bf = classify_known(non_bf, public_names)
+                        with _ENGINE_WRITE_LOCK:
+                            nonlocal catalog
+                            if catalog is None:
+                                catalog = novelty.get_catalog(public_names)
+                            early_c = novelty.apply(non_bf, catalog)
+                            self.notify_intelligence(early_c, catalog=catalog)
+                            early_intelligence_ids.update(c["id"] for c in early_c)
+                            early_delivery_times.update({c["id"]: c["discord_alerted_at"] for c in early_c if c.get("discord_alerted_at")})
+                return s_name, s_tags, attempt_iso, done_iso, dur, out_cards, None
             except Exception as exc:
-                print(f"[ModelPulse] {name}: FAILED after {time.monotonic() - t0:.1f}s: {type(exc).__name__}: {str(exc)[:140]}")
-                health.update(status="failed", error_type=type(exc).__name__, error_detail=str(exc)[:140], consecutive_failures=health.get("consecutive_failures", 0) + 1, duration_seconds=round(time.monotonic() - t0, 3))
-                if name in intelligence_by_source:
-                    intelligence_status[name] = dict(health)
-                continue
-            completed = datetime.now(timezone.utc).isoformat()
-            for card in cards:
-                previous = previous_cards_by_id.get(card["id"])
-                if previous is None:
-                    card.setdefault("tracker_observed_at", completed)
-                else:
-                    for field in ("tracker_observed_at", "discord_alerted_at", "artifact_modified_at"):
-                        if previous.get(field):
-                            card.setdefault(field, previous[field])
-            health.update(status="ok", last_success=completed, error_type=None, error_detail=None, consecutive_failures=0, stale=False, duration_seconds=round(time.monotonic() - t0, 3))
-            if name in ("high-alpha", "high-alpha-fast"):
-                merged_sub = dict((source_health.get("high-alpha") or {}).get("subsources") or {})
-                merged_sub.update(self.high_alpha_scanner.source_health)
-                health["subsources"] = dict(self.high_alpha_scanner.source_health)
-                if "high-alpha" in source_health:
-                    source_health["high-alpha"]["subsources"] = merged_sub
-            print(f"[ModelPulse] {name}: {len(cards)} card(s) in {time.monotonic() - t0:.1f}s")
-            if name in intelligence_by_source:
-                cards = [card for card in cards if not card.get("backfill")]
-                cards = classify_known(cards, public_names)
-                health.update(intelligence_by_source[name].status)
-                intelligence_status[name] = dict(health)
-                if notify_discord and name in {"devin-cli", "devin-desktop"} and cards:
-                    catalog = catalog or novelty.get_catalog(public_names)
-                    early_cards = novelty.apply([dict(card, models=[dict(model) for model in card.get("models", [])]) for card in cards], catalog)
-                    self.notify_intelligence(early_cards, catalog=catalog)
-                    early_intelligence_ids.update(card["id"] for card in early_cards)
-                    early_delivery_times.update({card["id"]: card["discord_alerted_at"] for card in early_cards if card.get("discord_alerted_at")})
-            elif name == "docs-registries":
-                cards = [card for card in cards if card.get("scanner") not in {"litellm", "models-dev"}]
-            fresh_cards.extend(cards)
-            ran_ok_tags |= tags
-            scanner_runs[name] = now.isoformat()
-        _save_json(SCANNER_RUNS_FILE, scanner_runs)
-        _save_json(health_path, source_health)
+                return s_name, s_tags, attempt_iso, datetime.now(timezone.utc).isoformat(), time.monotonic() - t0, [], exc
 
-        # Ultra-fast exit on quiet 25s fast-lane polls: skip heavy novelty/pricing catalog network refreshes
-        if fast_only and not fresh_cards and FEED_FILE.exists():
-            existing = _load_json(FEED_FILE, None)
-            if isinstance(existing, dict) and isinstance(existing.get("stats"), dict):
-                existing["scan_completed_at"] = datetime.now(timezone.utc).isoformat()
-                existing["stats"]["new_in_this_scan"] = 0
-                existing["stats"]["scan_mode"] = "fast"
-                existing["source_health"] = source_health
-                raw_fast = json.dumps(existing, indent=2, ensure_ascii=False)
-                FEED_FILE.write_text(raw_fast, encoding="utf-8", newline="\n")
-                DOCS_FEED_FILE.write_text(raw_fast, encoding="utf-8", newline="\n")
-                return existing
+        # Keep devin-cli strictly sequenced ahead of devin-desktop so fast devin-cli alerts fire
+        # before heavy 768MB desktop archive inspection begins, while all other scanners run in parallel.
+        devin_specs = [sp for sp in runnable_specs if sp[0] in {"devin-cli", "devin-desktop"}]
+        parallel_specs = [sp for sp in runnable_specs if sp[0] not in {"devin-cli", "devin-desktop"}]
 
-        # Carry previous cards forward: snapshot/authoritative scanners only when they did not run this time,
-        # every other (event-diff) card for CARD_RETENTION so catches never vanish when a source hiccups.
-        cutoff_iso = (now - CARD_RETENTION).isoformat()
-        fresh_tags = {c.get("scanner", "") for c in fresh_cards}
-        carried: List[Dict[str, Any]] = []
-        for pc in prev_cards:
-            tag = pc.get("scanner", "")
-            if tag in AUTHORITATIVE_SCANNERS:
-                if tag not in ran_ok_tags or tag not in fresh_tags:
-                    carried.append(pc)
-            elif (pc.get("detected_at") or "") >= cutoff_iso:
-                carried.append(pc)
+        def _run_devin_chain() -> list:
+            return [_exec_scanner(sp) for sp in devin_specs]
 
-        # Deduplicate by card ID and by (scanner, header, model_ids); fresh cards win over carried ones
-        previous_feed_data = _load_json(FEED_FILE, {})
-        previous_stories = previous_feed_data.get("stories", [])
-        prev_story_card_alerted: Dict[str, str] = {}
-        for ps in previous_stories:
-            if not isinstance(ps, dict) or ps.get("kind") == "registry":
-                continue
-            ps_alerted = ps.get("discord_alerted_at")
-            if not ps_alerted:
-                continue
-            for cid in ps.get("card_ids", []):
-                if cid and cid not in prev_story_card_alerted:
-                    prev_story_card_alerted[cid] = ps_alerted
+        results_by_name = {}
+        if parallel_specs or devin_specs:
+            total_units = len(parallel_specs) + (1 if devin_specs else 0)
+            pool_sz = min(2 if fast_only else 8, max(1, total_units))
+            if pool_sz <= 1:
+                for sp in runnable_specs:
+                    r = _exec_scanner(sp)
+                    results_by_name[r[0]] = r
+            else:
+                with ThreadPoolExecutor(max_workers=pool_sz) as scan_pool:
+                    futs = [scan_pool.submit(_exec_scanner, sp) for sp in parallel_specs]
+                    devin_fut = scan_pool.submit(_run_devin_chain) if devin_specs else None
+                    for fut in futs:
+                        r = fut.result()
+                        results_by_name[r[0]] = r
+                    if devin_fut is not None:
+                        for r in devin_fut.result():
+                            results_by_name[r[0]] = r
+        exec_results = [results_by_name[sp[0]] for sp in runnable_specs if sp[0] in results_by_name]
 
-        all_cards: List[Dict[str, Any]] = []
-        seen_card_keys: Set[str] = set()
-        for card in [*fresh_cards, *carried]:
-            cid = card["id"]
-            if cid in RETIRED_CARD_IDS or _is_retired_card(card):
-                continue
-            if card.get("scanner") == "cloud-billing" and card.get("models"):
-                card["models"] = [
-                    m for m in card["models"]
-                    if not HighAlphaLeakChannelsScanner._BILLING_NON_MODEL_SUFFIX_RE.search(str(m.get("id", "")).lower())
+        with _ENGINE_WRITE_LOCK:
+            # Refresh latest on-disk state in case a concurrent fast-lane tick committed while scanners were in flight
+            latest_feed = self._load_feed_cached()
+            if latest_feed:
+                previous_feed_data = latest_feed
+                raw_prev_cards = previous_feed_data.get("cards", [])
+                prev_timestamps = {c["id"]: c["detected_at"] for c in raw_prev_cards if c.get("id") and c.get("detected_at")}
+                prev_cards = [
+                    c for c in raw_prev_cards
+                    if not _is_retired_card(c) and not (c.get("intelligence") and c.get("backfill"))
                 ]
-                if not card["models"]:
+                previous_cards_by_id = {card["id"]: card for card in prev_cards}
+                prev_codenames = {c["id"]: c["codenames"] for c in prev_cards if c.get("codenames")}
+            disk_runs = _load_json(SCANNER_RUNS_FILE, {})
+            if isinstance(disk_runs, dict):
+                scanner_runs.update(disk_runs)
+            disk_health = _load_json(health_path, {})
+            if isinstance(disk_health, dict):
+                for hk, hv in disk_health.items():
+                    if hk not in source_health:
+                        source_health[hk] = hv
+                    elif isinstance(hv, dict) and isinstance(source_health.get(hk), dict):
+                        merged_subs = dict(hv.get("subsources") or {})
+                        merged_subs.update(source_health[hk].get("subsources") or {})
+                        source_health[hk] = {**hv, **source_health[hk]}
+                        if merged_subs:
+                            source_health[hk]["subsources"] = merged_subs
+
+            for name, tags, attempt_iso, completed, dur_s, cards, exc in exec_results:
+                health = source_health.setdefault(name, {})
+                health["last_attempt"] = attempt_iso
+                if exc is not None:
+                    print(f"[ModelPulse] {name}: FAILED after {dur_s:.1f}s: {type(exc).__name__}: {str(exc)[:140]}")
+                    health.update(status="failed", error_type=type(exc).__name__, error_detail=str(exc)[:140], consecutive_failures=health.get("consecutive_failures", 0) + 1, duration_seconds=round(dur_s, 3))
+                    if name in intelligence_by_source:
+                        intelligence_status[name] = dict(health)
                     continue
-            if card.get("scanner") == "ide-build-diff" and card.get("models"):
-                kept_ide: List[Dict[str, Any]] = []
-                removed_ide: List[str] = []
-                for m in card["models"]:
-                    mid_str = str(m.get("id", ""))
-                    stem_toks = re.sub(r"-(?:minimal|low|medium|high|xhigh|max)$", "", mid_str.lower()).split("-")
-                    if (
-                        re.search(r"\.[a-z]", mid_str, re.I)
-                        or is_legacy_model_id(mid_str)
-                        or "persiste" in mid_str.lower()
-                        or (stem_toks and stem_toks[0] in HighAlphaLeakChannelsScanner._GENERIC_TIER_STEMS)
-                    ):
-                        removed_ide.append(mid_str)
+                for card in cards:
+                    previous = previous_cards_by_id.get(card["id"])
+                    if previous is None:
+                        card.setdefault("tracker_observed_at", completed)
                     else:
-                        kept_ide.append(m)
-                card["models"] = kept_ide
-                if not card["models"]:
+                        for field in ("tracker_observed_at", "discord_alerted_at", "artifact_modified_at"):
+                            if previous.get(field):
+                                card.setdefault(field, previous[field])
+                health.update(status="ok", last_success=completed, error_type=None, error_detail=None, consecutive_failures=0, stale=False, duration_seconds=round(dur_s, 3))
+                if name in ("high-alpha", "high-alpha-fast"):
+                    merged_sub = dict((source_health.get("high-alpha") or {}).get("subsources") or {})
+                    merged_sub.update(self.high_alpha_scanner.source_health)
+                    health["subsources"] = dict(self.high_alpha_scanner.source_health)
+                    if "high-alpha" in source_health:
+                        source_health["high-alpha"]["subsources"] = merged_sub
+                print(f"[ModelPulse] {name}: {len(cards)} card(s) in {dur_s:.1f}s")
+                if name in intelligence_by_source:
+                    cards = [card for card in cards if not card.get("backfill")]
+                    cards = classify_known(cards, public_names)
+                    health.update(intelligence_by_source[name].status)
+                    intelligence_status[name] = dict(health)
+                    if name in {"devin-cli", "devin-desktop"}:
+                        for c in cards:
+                            if c["id"] in early_delivery_times:
+                                c.setdefault("discord_alerted_at", early_delivery_times[c["id"]])
+                elif name == "docs-registries":
+                    cards = [card for card in cards if card.get("scanner") not in {"litellm", "models-dev"}]
+                fresh_cards.extend(cards)
+                ran_ok_tags |= tags
+                scanner_runs[name] = now.isoformat()
+            _save_json(SCANNER_RUNS_FILE, scanner_runs)
+            _save_json(health_path, source_health)
+
+            # Ultra-fast exit on quiet fast-lane polls: reuse in-memory feed & skip heavy catalog refreshes
+            if fast_only and not fresh_cards and FEED_FILE.exists():
+                existing = previous_feed_data or _load_json(FEED_FILE, None)
+                if isinstance(existing, dict) and isinstance(existing.get("stats"), dict):
+                    existing["scan_completed_at"] = datetime.now(timezone.utc).isoformat()
+                    existing["stats"]["new_in_this_scan"] = 0
+                    existing["stats"]["scan_mode"] = "fast"
+                    existing["source_health"] = source_health
+                    raw_fast = json.dumps(existing, indent=2, ensure_ascii=False)
+                    FEED_FILE.write_text(raw_fast, encoding="utf-8", newline="\n")
+                    DOCS_FEED_FILE.write_text(raw_fast, encoding="utf-8", newline="\n")
+                    try:
+                        st = FEED_FILE.stat()
+                        self._feed_cache_meta = (FEED_FILE, st.st_mtime_ns, st.st_size)
+                        self._feed_cache_data = existing
+                    except Exception:
+                        pass
+                    return existing
+
+            catalog = catalog or novelty.get_catalog(public_names)
+            pricing_catalog = pricing_mod.get_pricing_catalog()
+
+            # Carry previous cards forward: snapshot/authoritative scanners only when they did not run this time,
+            # every other (event-diff) card for CARD_RETENTION so catches never vanish when a source hiccups.
+            cutoff_iso = (now - CARD_RETENTION).isoformat()
+            fresh_tags = {c.get("scanner", "") for c in fresh_cards}
+            carried: List[Dict[str, Any]] = []
+            for pc in prev_cards:
+                tag = pc.get("scanner", "")
+                if tag in AUTHORITATIVE_SCANNERS:
+                    if tag not in ran_ok_tags or tag not in fresh_tags:
+                        carried.append(pc)
+                elif (pc.get("detected_at") or "") >= cutoff_iso:
+                    carried.append(pc)
+
+            # Deduplicate by card ID and by (scanner, header, model_ids); fresh cards win over carried ones
+            previous_stories = previous_feed_data.get("stories", [])
+            prev_story_card_alerted: Dict[str, str] = {}
+            for ps in previous_stories:
+                if not isinstance(ps, dict) or ps.get("kind") == "registry":
                     continue
-                if removed_ide:
-                    first_ide = str(kept_ide[0].get("id", ""))
-                    for r_id in removed_ide:
-                        if r_id and r_id in card.get("title", ""):
-                            card["title"] = card["title"].replace(r_id, first_ide)
-            models_sig = ",".join(sorted(m.get("id", "") for m in card.get("models", [])))
-            content_key = f"{card.get('scanner')}|{card.get('header')}|{models_sig}"
-            if cid in seen_card_keys or content_key in seen_card_keys:
-                continue
-            seen_card_keys.add(cid)
-            seen_card_keys.add(content_key)
+                ps_alerted = ps.get("discord_alerted_at")
+                if not ps_alerted:
+                    continue
+                for cid in ps.get("card_ids", []):
+                    if cid and cid not in prev_story_card_alerted:
+                        prev_story_card_alerted[cid] = ps_alerted
 
-            if cid in prev_timestamps and card.get("scanner") not in REFRESH_TIMESTAMP_SCANNERS:
-                card["detected_at"] = prev_timestamps[cid]
-            if cid in prev_codenames:
-                card["codenames"] = sorted(set(card.get("codenames") or []) | set(prev_codenames[cid]))
-            if cid in early_delivery_times:
-                card["discord_alerted_at"] = early_delivery_times[cid]
-            elif not card.get("discord_alerted_at") and cid in prev_story_card_alerted:
-                card["discord_alerted_at"] = prev_story_card_alerted[cid]
+            all_cards: List[Dict[str, Any]] = []
+            seen_card_keys: Set[str] = set()
+            for card in [*fresh_cards, *carried]:
+                cid = card["id"]
+                if cid in RETIRED_CARD_IDS or _is_retired_card(card):
+                    continue
+                if card.get("scanner") == "cloud-billing" and card.get("models"):
+                    card["models"] = [
+                        m for m in card["models"]
+                        if not HighAlphaLeakChannelsScanner._BILLING_NON_MODEL_SUFFIX_RE.search(str(m.get("id", "")).lower())
+                    ]
+                    if not card["models"]:
+                        continue
+                if card.get("scanner") == "ide-build-diff" and card.get("models"):
+                    kept_ide: List[Dict[str, Any]] = []
+                    removed_ide: List[str] = []
+                    for m in card["models"]:
+                        mid_str = str(m.get("id", ""))
+                        stem_toks = re.sub(r"-(?:minimal|low|medium|high|xhigh|max)$", "", mid_str.lower()).split("-")
+                        if (
+                            re.search(r"\.[a-z]", mid_str, re.I)
+                            or is_legacy_model_id(mid_str)
+                            or "persiste" in mid_str.lower()
+                            or (stem_toks and stem_toks[0] in HighAlphaLeakChannelsScanner._GENERIC_TIER_STEMS)
+                        ):
+                            removed_ide.append(mid_str)
+                        else:
+                            kept_ide.append(m)
+                    card["models"] = kept_ide
+                    if not card["models"]:
+                        continue
+                    if removed_ide:
+                        first_ide = str(kept_ide[0].get("id", ""))
+                        for r_id in removed_ide:
+                            if r_id and r_id in card.get("title", ""):
+                                card["title"] = card["title"].replace(r_id, first_ide)
+                models_sig = ",".join(sorted(m.get("id", "") for m in card.get("models", [])))
+                content_key = f"{card.get('scanner')}|{card.get('header')}|{models_sig}"
+                if cid in seen_card_keys or content_key in seen_card_keys:
+                    continue
+                seen_card_keys.add(cid)
+                seen_card_keys.add(content_key)
 
-            all_cards.append(card)
+                if cid in prev_timestamps and card.get("scanner") not in REFRESH_TIMESTAMP_SCANNERS:
+                    card["detected_at"] = prev_timestamps[cid]
+                if cid in prev_codenames:
+                    card["codenames"] = sorted(set(card.get("codenames") or []) | set(prev_codenames[cid]))
+                if cid in early_delivery_times:
+                    card["discord_alerted_at"] = early_delivery_times[cid]
+                elif not card.get("discord_alerted_at") and cid in prev_story_card_alerted:
+                    card["discord_alerted_at"] = prev_story_card_alerted[cid]
 
-        # Drop models that were already public when the card was detected; flag unknown codename tokens
-        n_before = len(all_cards)
-        catalog = catalog or novelty.get_catalog(public_names)
-        all_cards = novelty.apply(all_cards, catalog)
-        print(f"[ModelPulse] novelty filter: {n_before} -> {len(all_cards)} card(s)")
-        self.notify_intelligence([c for c in all_cards if c.get("intelligence") and c["id"] not in early_intelligence_ids], notify_discord, catalog=catalog)
+                all_cards.append(card)
 
-        # Attach live pricing from Official Docs, LiteLLM, models.dev & OpenRouter to every card and model
-        ledger = IdentityLedger(DATA_DIR / "intelligence")
-        ledger.enqueue(all_cards)
-        reconciliation = _load_json(DATA_DIR / "intelligence/reconciliation.json", {})
-        if not reconciliation.get("completed_at") or (now - datetime.fromisoformat(reconciliation["completed_at"])).total_seconds() >= 86400:
-            try:
-                reconcile_identities(DATA_DIR / "intelligence")
-            except Exception as exc:
-                print(f"[ModelPulse] Retained evidence reconciliation: {type(exc).__name__}")
-        pricing_catalog = pricing_mod.get_pricing_catalog()
-        pricing_mod.enrich_cards_with_pricing(all_cards, pricing_catalog)
+            # Drop models that were already public when the card was detected; flag unknown codename tokens
+            n_before = len(all_cards)
+            all_cards = novelty.apply(all_cards, catalog)
+            print(f"[ModelPulse] novelty filter: {n_before} -> {len(all_cards)} card(s)")
+            self.notify_intelligence([c for c in all_cards if c.get("intelligence") and c["id"] not in early_intelligence_ids], notify_discord, catalog=catalog)
 
-        for card in all_cards:
-            card["x_post_text"] = build_x_post_text(card)
+            # Attach live pricing from Official Docs, LiteLLM, models.dev & OpenRouter to every card and model
+            ledger = IdentityLedger(DATA_DIR / "intelligence")
+            ledger.enqueue(all_cards)
+            reconciliation = _load_json(DATA_DIR / "intelligence/reconciliation.json", {})
+            if not reconciliation.get("completed_at") or (now - datetime.fromisoformat(reconciliation["completed_at"])).total_seconds() >= 86400:
+                try:
+                    reconcile_identities(DATA_DIR / "intelligence")
+                except Exception as exc:
+                    print(f"[ModelPulse] Retained evidence reconciliation: {type(exc).__name__}")
+            pricing_mod.enrich_cards_with_pricing(all_cards, pricing_catalog)
 
-        all_cards.sort(key=lambda c: c.get("detected_at", ""), reverse=True)
+            for card in all_cards:
+                card["x_post_text"] = build_x_post_text(card)
 
-        # One story per model across all sources; notify once per story (and once more when a leak ships)
-        stories = story_mod.build_stories(all_cards, catalog, now=now, pricing_catalog=pricing_catalog)
-        deliveries = {story["id"]: story["discord_alerted_at"] for story in previous_stories if story.get("discord_alerted_at")}
-        for s in stories:
-            if s["id"] in deliveries:
-                s["discord_alerted_at"] = deliveries[s["id"]]
-            s["x_post_text"] = story_mod.story_x_text(s)
+            all_cards.sort(key=lambda c: c.get("detected_at", ""), reverse=True)
 
-        seen_ids = self.load_seen_ids()
-        first_run = not seen_ids
-        story_migration = not any(i.startswith("story-") for i in seen_ids)
-        if STORY_ALERT_VERSION not in seen_ids:
-            for previous_story in previous_stories:
-                previous_id = previous_story["id"]
-                if previous_id in seen_ids:
-                    seen_ids.update(_story_alert_marks(previous_story) - {previous_id, previous_id + "#release"})
-            seen_ids.add(STORY_ALERT_VERSION)
-        intel_ids_in_feed = {c["id"] for c in all_cards if c.get("intelligence")}
-        notify_cutoff = (now - NOTIFY_MAX_AGE).isoformat()
-        notify_stories: List[Dict[str, Any]] = []
-        story_seen_ids: Set[str] = set()
-        for s in stories:
-            marks = _story_alert_marks(s)
-            story_seen_ids |= marks
-            if marks <= seen_ids or s["backfill"] or s.get("candidate_only"):
-                continue
-            if s.get("kind") == "registry" or s.get("event_label") == "Registry update" or s.get("skip_discord") or s.get("is_metadata_diff"):
-                continue
-            s_models = s.get("models") or []
-            if s_models and not s.get("leaderboard_top20"):
-                s_det = novelty._parse_dt(s.get("detected_at") or "")
-                s_cutoff = (s_det - novelty.RELEASE_GRACE).strftime("%Y-%m-%d")
-                if all(
-                    is_legacy_model_id(str(m.get("id") or ""))
-                    or novelty.is_old_model(str(m.get("id") or ""), s_det, catalog)
-                    or (
-                        re.match(r"^\d{4}-\d{2}-\d{2}$", str(m.get("released_on") or "")[:10])
-                        and str(m.get("released_on"))[:10] < s_cutoff
+            # One story per model across all sources; notify once per story (and once more when a leak ships)
+            stories = story_mod.build_stories(all_cards, catalog, now=now, pricing_catalog=pricing_catalog)
+            deliveries = {story["id"]: story["discord_alerted_at"] for story in previous_stories if story.get("discord_alerted_at")}
+            for s in stories:
+                if s["id"] in deliveries:
+                    s["discord_alerted_at"] = deliveries[s["id"]]
+                s["x_post_text"] = story_mod.story_x_text(s)
+
+            seen_ids = self.load_seen_ids()
+            first_run = not seen_ids
+            story_migration = not any(i.startswith("story-") for i in seen_ids)
+            if STORY_ALERT_VERSION not in seen_ids:
+                for previous_story in previous_stories:
+                    previous_id = previous_story["id"]
+                    if previous_id in seen_ids:
+                        seen_ids.update(_story_alert_marks(previous_story) - {previous_id, previous_id + "#release"})
+                seen_ids.add(STORY_ALERT_VERSION)
+            intel_ids_in_feed = {c["id"] for c in all_cards if c.get("intelligence")}
+            notify_cutoff = (now - NOTIFY_MAX_AGE).isoformat()
+            notify_stories: List[Dict[str, Any]] = []
+            story_seen_ids: Set[str] = set()
+            for s in stories:
+                marks = _story_alert_marks(s)
+                story_seen_ids |= marks
+                if marks <= seen_ids or s["backfill"] or s.get("candidate_only"):
+                    continue
+                if s.get("kind") == "registry" or s.get("event_label") == "Registry update" or s.get("skip_discord") or s.get("is_metadata_diff"):
+                    continue
+                s_models = s.get("models") or []
+                if s_models and not s.get("leaderboard_top20"):
+                    s_det = novelty._parse_dt(s.get("detected_at") or "")
+                    s_cutoff = (s_det - novelty.RELEASE_GRACE).strftime("%Y-%m-%d")
+                    if all(
+                        is_legacy_model_id(str(m.get("id") or ""))
+                        or novelty.is_old_model(str(m.get("id") or ""), s_det, catalog)
+                        or (
+                            re.match(r"^\d{4}-\d{2}-\d{2}$", str(m.get("released_on") or "")[:10])
+                            and str(m.get("released_on"))[:10] < s_cutoff
+                        )
+                        for m in s_models
+                    ):
+                        continue
+                intel_owned_cids = {
+                    cid for cid in s.get("card_ids", [])
+                    if cid in intel_ids_in_feed or f"intel-alert-{cid}" in seen_ids
+                }
+                if intel_owned_cids:
+                    non_intel_cids = [cid for cid in s.get("card_ids", []) if cid not in intel_owned_cids]
+                    has_unseen_non_intel = any(f"{s['id']}#evidence:{cid}" not in seen_ids for cid in non_intel_cids)
+                    is_new_release = s.get("kind") == "release" and f"{s['id']}#release" not in seen_ids
+                    if not has_unseen_non_intel and not is_new_release:
+                        continue
+                if (s.get("updated_at") or "") >= notify_cutoff:
+                    notify_stories.append(s)
+            new_cards = [
+                c for c in all_cards
+                if c["id"] not in seen_ids and c.get("scanner") not in SNAPSHOT_SCANNERS and not c.get("backfill")
+            ]
+
+            notified_ok = True
+            if notify_discord and notify_stories and not first_run and not story_migration:
+                try:
+                    notified_ok = send_discord_webhook(
+                        notify_stories[:20], github_user=self.github_user, embed_builder=build_story_embed
                     )
-                    for m in s_models
-                ):
-                    continue
-            intel_owned_cids = {
-                cid for cid in s.get("card_ids", [])
-                if cid in intel_ids_in_feed or f"intel-alert-{cid}" in seen_ids
+                    if notified_ok:
+                        delivered_at = datetime.now(timezone.utc).isoformat()
+                        card_by_id = {c["id"]: c for c in all_cards}
+                        for story in notify_stories[:20]:
+                            story["discord_alerted_at"] = delivered_at
+                            for cid in story.get("card_ids", []):
+                                if cid in card_by_id:
+                                    card_by_id[cid].setdefault("discord_alerted_at", delivered_at)
+                    print(f"[ModelPulse] Discord: {'sent' if notified_ok else 'not sent'} {min(len(notify_stories), 20)} story alert(s).")
+                except Exception as exc:
+                    notified_ok = False
+                    print(f"[ModelPulse] Discord notification failed: {exc}")
+
+            # Stories whose Discord alert failed, or didn't fit in this batch, stay unseen so the next scan sends them
+            retry_ids: Set[str] = set()
+            unsent = notify_stories if (not notified_ok and os.environ.get("DISCORD_WEBHOOK_URL")) else notify_stories[20:]
+            if not first_run and not story_migration:
+                for s in unsent:
+                    retry_ids |= _story_alert_marks(s)
+            seen_ids.update(c["id"] for c in all_cards)
+            seen_ids.update(story_seen_ids - retry_ids)
+            self.save_seen_ids(seen_ids)
+
+            day_ago = (now - timedelta(hours=24)).isoformat()
+            feed_payload: Dict[str, Any] = {
+                "generated_at": now.isoformat(),
+                "scan_completed_at": datetime.now(timezone.utc).isoformat(),
+                "github_user": self.github_user,
+                "stats": {
+                    "stories": len(stories),
+                    "leaks": sum(1 for s in stories if s["kind"] == "leak"),
+                    "releases": sum(1 for s in stories if s["kind"] == "release"),
+                    "stories_24h": sum(1 for s in stories if (s.get("updated_at") or "") >= day_ago),
+                    "sources_ok": sum(1 for v in source_health.values() if isinstance(v, dict) and v.get("status") == "ok") if fast_only else len(ran_ok_tags),
+                    "total_cards": len(all_cards),
+                    "new_in_this_scan": len(new_cards),
+                    "scan_mode": "fast" if fast_only else "full",
+                },
+                "stories": stories,
+                "cards": all_cards,
+                "intelligence_status": intelligence_status,
+                "source_health": source_health,
+                "identities": ledger.summarize(),
+                "intelligence_metrics": intelligence_metrics(all_cards, source_health, DATA_DIR / "intelligence"),
             }
-            if intel_owned_cids:
-                non_intel_cids = [cid for cid in s.get("card_ids", []) if cid not in intel_owned_cids]
-                has_unseen_non_intel = any(f"{s['id']}#evidence:{cid}" not in seen_ids for cid in non_intel_cids)
-                is_new_release = s.get("kind") == "release" and f"{s['id']}#release" not in seen_ids
-                if not has_unseen_non_intel and not is_new_release:
-                    continue
-            if (s.get("updated_at") or "") >= notify_cutoff:
-                notify_stories.append(s)
-        new_cards = [
-            c for c in all_cards
-            if c["id"] not in seen_ids and c.get("scanner") not in SNAPSHOT_SCANNERS and not c.get("backfill")
-        ]
 
-        notified_ok = True
-        if notify_discord and notify_stories and not first_run and not story_migration:
+            DATA_DIR.mkdir(parents=True, exist_ok=True)
+            DOCS_DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+            feed_json = json.dumps(feed_payload, indent=2, ensure_ascii=False)
+            FEED_FILE.write_text(feed_json, encoding="utf-8", newline="\n")
+            DOCS_FEED_FILE.write_text(feed_json, encoding="utf-8", newline="\n")
             try:
-                notified_ok = send_discord_webhook(
-                    notify_stories[:20], github_user=self.github_user, embed_builder=build_story_embed
-                )
-                if notified_ok:
-                    delivered_at = datetime.now(timezone.utc).isoformat()
-                    card_by_id = {c["id"]: c for c in all_cards}
-                    for story in notify_stories[:20]:
-                        story["discord_alerted_at"] = delivered_at
-                        for cid in story.get("card_ids", []):
-                            if cid in card_by_id:
-                                card_by_id[cid].setdefault("discord_alerted_at", delivered_at)
-                print(f"[ModelPulse] Discord: {'sent' if notified_ok else 'not sent'} {min(len(notify_stories), 20)} story alert(s).")
+                st = FEED_FILE.stat()
+                self._feed_cache_meta = (FEED_FILE, st.st_mtime_ns, st.st_size)
+                self._feed_cache_data = feed_payload
+            except Exception:
+                pass
+            try:
+                write_syndication_feeds(feed_payload, DOCS_DATA_DIR.parent)
             except Exception as exc:
-                notified_ok = False
-                print(f"[ModelPulse] Discord notification failed: {exc}")
+                print(f"[ModelPulse] Syndication feed generation warning: {exc}")
 
-        # Stories whose Discord alert failed, or didn't fit in this batch, stay unseen so the next scan sends them
-        retry_ids: Set[str] = set()
-        unsent = notify_stories if (not notified_ok and os.environ.get("DISCORD_WEBHOOK_URL")) else notify_stories[20:]
-        if not first_run and not story_migration:
-            for s in unsent:
-                retry_ids |= _story_alert_marks(s)
-        seen_ids.update(c["id"] for c in all_cards)
-        seen_ids.update(story_seen_ids - retry_ids)
-        self.save_seen_ids(seen_ids)
-
-        day_ago = (now - timedelta(hours=24)).isoformat()
-        feed_payload: Dict[str, Any] = {
-            "generated_at": now.isoformat(),
-            "scan_completed_at": datetime.now(timezone.utc).isoformat(),
-            "github_user": self.github_user,
-            "stats": {
-                "stories": len(stories),
-                "leaks": sum(1 for s in stories if s["kind"] == "leak"),
-                "releases": sum(1 for s in stories if s["kind"] == "release"),
-                "stories_24h": sum(1 for s in stories if (s.get("updated_at") or "") >= day_ago),
-                "sources_ok": sum(1 for v in source_health.values() if isinstance(v, dict) and v.get("status") == "ok") if fast_only else len(ran_ok_tags),
-                "total_cards": len(all_cards),
-                "new_in_this_scan": len(new_cards),
-                "scan_mode": "fast" if fast_only else "full",
-            },
-            "stories": stories,
-            "cards": all_cards,
-            "intelligence_status": intelligence_status,
-            "source_health": source_health,
-            "identities": ledger.summarize(),
-            "intelligence_metrics": intelligence_metrics(all_cards, source_health, DATA_DIR / "intelligence"),
-        }
-
-        DATA_DIR.mkdir(parents=True, exist_ok=True)
-        DOCS_DATA_DIR.mkdir(parents=True, exist_ok=True)
-
-        feed_json = json.dumps(feed_payload, indent=2, ensure_ascii=False)
-        FEED_FILE.write_text(feed_json, encoding="utf-8", newline="\n")
-        DOCS_FEED_FILE.write_text(feed_json, encoding="utf-8", newline="\n")
-        try:
-            write_syndication_feeds(feed_payload, DOCS_DATA_DIR.parent)
-        except Exception as exc:
-            print(f"[ModelPulse] Syndication feed generation warning: {exc}")
-
-        return feed_payload
+            return feed_payload
 
     def custom_antigravity_diff(self, old_ver: str, new_ver: str) -> List[Dict[str, Any]]:
         """Diff any two Antigravity builds on demand by version string."""

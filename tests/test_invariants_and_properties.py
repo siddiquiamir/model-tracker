@@ -1,0 +1,366 @@
+"""Generative property and system-invariant tests for ModelPulse.
+
+Turns historical bug classes and implicit tracker invariants into randomized,
+deterministic property checks across >1,000 generated cases:
+  1. Source-file path & extension immunity in engine PR leak extraction
+  2. Silent first-run bootstrap invariant (0 rollout spam on empty baselines)
+  3. Idempotency invariant (back-to-back identical upstream state -> 0 new cards)
+  4. Router/reseller prefix lab-attribution preservation across all _ROUTER_PREFIXES
+  5. Bare-family anti-collapse invariant in story_key()
+  6. Explicit-only endpoint pricing preservation & leak-card pricing stripping
+  7. Thread-safe concurrent _load_baselines / _save_baselines delta merging
+  8. HTTP ETag -> If-None-Match -> 304 Not Modified conditional cache roundtrip
+  9. Parallel scanner speedup invariant (parallel wall time << sum of task sleeps)
+"""
+
+from __future__ import annotations
+
+from datetime import datetime, timezone
+import io
+import json
+import pathlib
+import random
+import tempfile
+import threading
+import time
+import unittest
+from unittest.mock import patch
+import urllib.error
+
+from tracker import pricing as pr_mod, scanners as sc_mod
+from tracker.stories import _BARE_FAMILY_KEYS, _ROUTER_PREFIXES, build_stories, story_key
+
+
+class TrackerPropertyAndInvariantTests(unittest.TestCase):
+    def test_property_pr_scanner_never_emits_source_code_paths_or_extensions(self) -> None:
+        rng = random.Random(20261206)
+        orgs = [
+            "openai", "google", "Qwen", "deepseek-ai", "nvidia", "xai-org",
+            "MiniMaxAI", "moonshotai", "zai-org", "mistralai", "meta-llama",
+        ]
+        dirs = ["", "src/protocols/", "pkg/router/", "vllm/models/", "sgl-gateway/src/"]
+        stems = ["chat", "router", "mod", "attention", "kernel", "config", "server", "client", "gpt6-helper"]
+        exts = [
+            ".rs", ".py", ".go", ".ts", ".tsx", ".js", ".cpp", ".cc", ".cu", ".cuh",
+            ".h", ".hpp", ".toml", ".yaml", ".yml", ".json", ".proto", ".md", ".txt",
+            ".sh", ".lock", ".safetensors", ".onnx", ".pt", ".p",
+        ]
+
+        pr_items = []
+        for idx in range(1, 260):
+            org = rng.choice(orgs)
+            d_prefix = rng.choice(dirs)
+            stem = rng.choice(stems)
+            ext = rng.choice(exts)
+            fake_path = f"{d_prefix}{org}/{stem}{ext}"
+            pr_items.append(
+                {
+                    "number": 1000 + idx,
+                    "state": "open",
+                    "created_at": "2026-12-06T12:00:00Z",
+                    "title": f"[Models] Add support for {fake_path}",
+                    "body": f"Touches `{fake_path}` and `{org}/{stem}/subfile.rs`.",
+                }
+            )
+        # Add one genuine Hugging Face URL to prove true positives still fire
+        pr_items.append(
+            {
+                "number": 9999,
+                "state": "open",
+                "created_at": "2026-12-06T12:05:00Z",
+                "title": "[New Model] Add day-0 support for Qwen/Qwen4-Next-80B",
+                "body": "Weights: https://huggingface.co/Qwen/Qwen4-Next-80B",
+            }
+        )
+
+        scanner = sc_mod.HighAlphaLeakChannelsScanner()
+        baselines = {"engine_seen_prs": {"sgl-project/sglang": [1]}}
+
+        def fake_get_json(url: str, timeout: int = 12, **kwargs):
+            if "sgl-project/sglang/pulls" in url:
+                return pr_items
+            return []
+
+        with patch.object(sc_mod, "_http_get_json", side_effect=fake_get_json), patch.object(
+            scanner, "_hf_repo_public_since", return_value=False
+        ):
+            cards, changed = scanner._scan_inference_engine_prs(baselines, known_canon=set())
+
+        self.assertTrue(changed)
+        self.assertEqual(len(cards), 1)
+        self.assertEqual([m["id"] for m in cards[0]["models"]], ["Qwen/Qwen4-Next-80B"])
+
+    def test_property_silent_first_run_seed_and_second_run_idempotency(self) -> None:
+        today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        now_ts = int(datetime.now(timezone.utc).timestamp())
+        scanner = sc_mod.HighAlphaLeakChannelsScanner()
+        baselines: dict = {}
+
+        def fake_get_json(url: str, timeout: int = 12, **kwargs):
+            if "opencode.ai/zen" in url:
+                return {"data": [{"id": "stealth-nebula-v1"}]}
+            if "ai-gateway.vercel.sh" in url:
+                return {"data": [{"id": "minimax/minimax-m4", "name": "MiniMax M4", "pricing": {"input": "0.0000008", "output": "0.0000031"}}]}
+            if "api.deepinfra.com" in url:
+                return {"data": [{"id": f"Qwen/Model-{i}"} for i in range(25)]}
+            if "llm.chutes.ai" in url:
+                return {"data": [{"id": "Qwen/Qwen4-35B-A3B-TEE", "pricing": {"prompt": 0.04, "completion": 0.25}}]}
+            if "models.dev/api.json" in url:
+                return {
+                    "togetherai": {"name": "Together AI", "models": {"stepfun-ai/step-5": {"name": "Step-5", "release_date": today_str}}},
+                    "opencode-go": {"name": "OpenCode Go", "models": {"minimax-m4": {"name": "MiniMax M4", "release_date": today_str}}},
+                }
+            if "hub.docker.com" in url:
+                return {"results": [{"name": "v0.9.0-qwen4", "last_updated": "2026-12-06T10:00:00Z"}]}
+            if "prices.azure.com" in url:
+                return {"Items": [{"productName": "Azure OpenAI Reasoning", "skuName": "gpt-6.2-global-inp", "meterName": "gpt-6.2 inp"}], "NextPageLink": None}
+            if "pricing.us-east-1.amazonaws.com" in url:
+                return {"products": {"P1": {"attributes": {"model": "Claude Fable 5.5"}}}}
+            return {}
+
+        with patch.object(sc_mod, "_http_get_json", side_effect=fake_get_json), patch.object(
+            sc_mod,
+            "_http_get_bytes",
+            return_value=b'{"products": {"P1": {"attributes": {"model": "Claude Fable 5.5"}}}}',
+        ), patch.object(
+            scanner,
+            "_fetch_modelscope_org_models",
+            return_value=[{"id": "Qwen/Qwen4-72B", "name": "Qwen4-72B", "raw": {"CreatedTime": now_ts - 60}}],
+        ):
+            # Invariant A: Cold start with empty baseline emits 0 cards across every scanner
+            c_gw, _ = scanner._scan_public_gateways(baselines, known_canon=set())
+            c_ms, _ = scanner._scan_modelscope_orgs(baselines, known_canon=set())
+            c_dh, _ = scanner._scan_docker_hub_tags(baselines, known_canon=set())
+            c_cc, _ = scanner._scan_cloud_model_catalogs(baselines, known_canon=set())
+            self.assertEqual(c_gw, [])
+            self.assertEqual(c_ms, [])
+            self.assertEqual(c_dh, [])
+            self.assertEqual(c_cc, [])
+
+            # Expire cooldowns and re-run with identical upstream state -> Invariant B: Idempotency (0 cards)
+            for k in (
+                "mdev_provider_discoveries_last_checked",
+                "modelscope_last_checked_at",
+                "docker_hub_last_checked",
+                "cloud_catalog_azure_last_checked",
+                "cloud_catalog_bedrock_last_checked",
+            ):
+                baselines[k] = "2026-12-01T00:00:00+00:00"
+            c_gw2, _ = scanner._scan_public_gateways(baselines, known_canon=set())
+            c_ms2, _ = scanner._scan_modelscope_orgs(baselines, known_canon=set())
+            c_dh2, _ = scanner._scan_docker_hub_tags(baselines, known_canon=set())
+            c_cc2, _ = scanner._scan_cloud_model_catalogs(baselines, known_canon=set())
+            self.assertEqual(c_gw2, [])
+            self.assertEqual(c_ms2, [])
+            self.assertEqual(c_dh2, [])
+            self.assertEqual(c_cc2, [])
+
+    def test_property_router_prefixes_never_clobber_creator_lab(self) -> None:
+        lab_cases = [
+            ("minimax/minimax-m4", "minimax"),
+            ("Qwen/Qwen4-35B-A3B", "qwen"),
+            ("deepseek-ai/DeepSeek-V4", "deepseek"),
+            ("openai/gpt-6.2-astra", "openai"),
+            ("anthropic/claude-opus-5.5", "anthropic"),
+            ("google/gemini-4-neon", "google"),
+            ("zai-org/GLM-5.4", "zai"),
+            ("moonshotai/Kimi-K4", "kimi"),
+            ("xai-org/grok-4.3", "xai"),
+            ("mistralai/mistral-large-3", "mistral"),
+        ]
+        now_iso = datetime.now(timezone.utc).isoformat()
+        empty_pricing = pr_mod.PricingCatalog({})
+
+        for router in sorted(_ROUTER_PREFIXES):
+            for model_tail, expected_slug in lab_cases:
+                prefixed_id = f"{router}/{model_tail}"
+                card = {
+                    "id": f"gw-{router}-{expected_slug}",
+                    "scanner": "gateway-radar",
+                    "header": "LIVE GATEWAY DIFF",
+                    "title": f"New Model: {prefixed_id}",
+                    "provider_slug": "openrouter",
+                    "provider_name": "",
+                    "detected_at": now_iso,
+                    "models": [{"id": prefixed_id, "name": model_tail.split("/")[-1]}],
+                }
+                stories = build_stories([card], pricing_catalog=empty_pricing)
+                self.assertEqual(len(stories), 1)
+                self.assertEqual(
+                    stories[0]["provider_slug"],
+                    expected_slug,
+                    f"Router prefix '{router}/' clobbered '{model_tail}' -> {stories[0]['provider_slug']}",
+                )
+
+    def test_property_story_key_never_collapses_distinct_aliases_into_bare_family(self) -> None:
+        suffixes = [
+            "chat-latest", "preview", "online", "router", "default",
+            "thinking-preview", "fast-latest", "pro-preview", "batch",
+        ]
+        for fam in sorted(_BARE_FAMILY_KEYS):
+            for sfx in suffixes:
+                raw = f"{fam}-{sfx}"
+                sk = story_key(raw)
+                self.assertTrue(sk, f"Empty story_key for {raw}")
+                self.assertNotEqual(
+                    sk,
+                    fam,
+                    f"Distinct alias '{raw}' collapsed into bare family key '{fam}'",
+                )
+
+    def test_property_explicit_pricing_preserved_and_non_gateway_pricing_stripped(self) -> None:
+        rng = random.Random(42)
+        non_gateway_scanners = [
+            "vertex-ai-quotas", "cloud-billing", "ide-build-diff", "engine-pr-leak",
+            "huggingface", "modelscope", "lmarena", "design-arena", "docs-radar",
+        ]
+        for i in range(80):
+            inp_per_m = round(rng.uniform(0.02, 30.0), 2)
+            out_per_m = round(inp_per_m * rng.uniform(2.0, 6.0), 2)
+            cache_per_m = round(inp_per_m * 0.1, 3) if (i % 2 == 0) else 0.0
+
+            # Test both per-token (Vercel/OpenRouter) and per-1M (Chutes/models.dev) representations
+            per_tok = {
+                "input": f"{inp_per_m / 1_000_000:.10f}",
+                "output": f"{out_per_m / 1_000_000:.10f}",
+                **({"input_cache_read": f"{cache_per_m / 1_000_000:.10f}"} if cache_per_m > 0 else {}),
+            }
+            per_m = {
+                "prompt": inp_per_m,
+                "completion": out_per_m,
+                **({"cache_read": cache_per_m} if cache_per_m > 0 else {}),
+            }
+            fmt_tok = sc_mod._format_gateway_pricing(per_tok, per_million=None)
+            fmt_m = sc_mod._format_gateway_pricing(per_m, per_million=None)
+            self.assertEqual(fmt_tok, fmt_m)
+            self.assertIn("per 1M", fmt_tok)
+            if cache_per_m > 0:
+                self.assertIn("cached)", fmt_tok)
+
+            gw_card = {
+                "id": f"gw-{i}",
+                "scanner": "gateway-radar" if (i % 2 == 0) else "openrouter",
+                "detected_at": datetime.now(timezone.utc).isoformat(),
+                "models": [{"id": f"openai/gpt-6.{i}", "name": f"GPT 6.{i}", "pricing": fmt_tok}],
+            }
+            leak_sc = rng.choice(non_gateway_scanners)
+            leak_card = {
+                "id": f"lk-{i}",
+                "scanner": leak_sc,
+                "detected_at": datetime.now(timezone.utc).isoformat(),
+                "pricing": "$99.00 / $199.00 per 1M",
+                "models": [{"id": f"secret-{i}", "name": f"Secret {i}", "pricing": "$99.00 / $199.00 per 1M"}],
+            }
+            pr_mod.enrich_cards_with_pricing([gw_card, leak_card], pr_mod.PricingCatalog({}))
+            self.assertEqual(gw_card["pricing"], fmt_tok)
+            self.assertIsNone(leak_card["pricing"])
+            self.assertNotIn("pricing", leak_card["models"][0])
+
+    def test_invariant_concurrent_save_baselines_preserves_all_disjoint_thread_updates(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            temp_bl = pathlib.Path(tmp) / "source_baselines.json"
+            temp_bl.write_text(
+                json.dumps({"shared_seed": ["init"], "obsolete_0": True, "obsolete_1": True}),
+                encoding="utf-8",
+            )
+            with patch.object(sc_mod, "BASELINES_FILE", temp_bl):
+                barrier = threading.Barrier(10)
+                errors: list[Exception] = []
+
+                def _worker(tid: int) -> None:
+                    try:
+                        b = sc_mod._load_baselines()
+                        barrier.wait(timeout=5.0)
+                        b[f"scanner_key_{tid}"] = [f"model-{tid}-{j}" for j in range(5)]
+                        if tid in (0, 1):
+                            b.pop(f"obsolete_{tid}", None)
+                        sc_mod._save_baselines(b)
+                    except Exception as exc:
+                        errors.append(exc)
+
+                threads = [threading.Thread(target=_worker, args=(i,)) for i in range(10)]
+                for t in threads:
+                    t.start()
+                for t in threads:
+                    t.join(timeout=10.0)
+
+                self.assertEqual(errors, [])
+                final_disk = json.loads(temp_bl.read_text(encoding="utf-8"))
+                self.assertEqual(final_disk["shared_seed"], ["init"])
+                self.assertNotIn("obsolete_0", final_disk)
+                self.assertNotIn("obsolete_1", final_disk)
+                for i in range(10):
+                    self.assertEqual(
+                        final_disk.get(f"scanner_key_{i}"),
+                        [f"model-{i}-{j}" for j in range(5)],
+                    )
+
+    def test_invariant_http_etag_cache_sends_if_none_match_and_serves_304(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            etag_dir = pathlib.Path(tmp) / "http_etag"
+            seen_if_none_match: list[str] = []
+            calls = {"n": 0}
+
+            class _FakeResp:
+                def __init__(self, payload: bytes, headers: dict):
+                    self._buf = io.BytesIO(payload)
+                    self.headers = headers
+
+                def read(self) -> bytes:
+                    return self._buf.read()
+
+                def __enter__(self):
+                    return self
+
+                def __exit__(self, *args):
+                    return False
+
+            def fake_urlopen(req, timeout=12):
+                calls["n"] += 1
+                inm = req.get_header("If-none-match") or req.headers.get("If-none-match") or ""
+                seen_if_none_match.append(inm)
+                if calls["n"] == 1:
+                    return _FakeResp(b'{"data": [{"id": "qwen/qwen4-max"}]}', {"ETag": '"etag-v1"'})
+                err_fp = io.BytesIO(b"")
+                err = urllib.error.HTTPError(req.full_url, 304, "Not Modified", {"ETag": '"etag-v1"'}, err_fp)
+                err_fp.close()
+                raise err
+
+            with patch.object(sc_mod, "_HTTP_CACHE_DIR", etag_dir), patch.dict(
+                sc_mod._HTTP_MEM_CACHE, {}, clear=True
+            ), patch.object(sc_mod, "_HTTP_MEM_TTL_SECONDS", 0.0), patch("urllib.request.urlopen", side_effect=fake_urlopen):
+                d1 = sc_mod._http_get_json("https://example.com/v1/models")
+                d2 = sc_mod._http_get_json("https://example.com/v1/models")
+
+            self.assertEqual(calls["n"], 2)
+            self.assertEqual(seen_if_none_match, ["", '"etag-v1"'])
+            self.assertEqual(d1, {"data": [{"id": "qwen/qwen4-max"}]})
+            self.assertEqual(d2, {"data": [{"id": "qwen/qwen4-max"}]})
+
+    def test_invariant_parallel_subscanner_runner_collapses_wall_time(self) -> None:
+        scanner = sc_mod.HighAlphaLeakChannelsScanner()
+        baselines: dict = {"seed": [1]}
+
+        def _make_slow_task(idx: int):
+            def _fn(b: dict):
+                time.sleep(0.12)
+                b[f"k_{idx}"] = idx
+                return [{"id": f"c-{idx}", "scanner": "gateway-radar"}], True
+
+            return f"task-{idx}", _fn
+
+        tasks = [_make_slow_task(i) for i in range(8)]
+        t0 = time.monotonic()
+        cards, changed = scanner._run_parallel_subscanners(baselines, tasks, max_workers=8, log_prefix="Test")
+        elapsed = time.monotonic() - t0
+
+        # Sequential would take >= 0.96s; 8-way parallel finishes in ~0.13-0.35s
+        self.assertTrue(changed)
+        self.assertEqual(len(cards), 8)
+        self.assertLess(elapsed, 0.55)
+        for i in range(8):
+            self.assertEqual(baselines[f"k_{i}"], i)
+
+
+if __name__ == "__main__":
+    unittest.main()
