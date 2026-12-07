@@ -42,7 +42,7 @@ def _normalize_iso(raw: str, fallback: str) -> str:
 def _story_headline(story: Dict[str, Any]) -> str:
     prov = str(story.get("provider_name") or "AI").strip()
     title = str(story.get("title") or story.get("group") or story.get("id") or "Model Drop").strip()
-    if story.get("is_metadata_diff") or story.get("is_removal") or story.get("leaderboard_top20"):
+    if story.get("is_metadata_diff") or story.get("is_removal") or story.get("leaderboard_top20") or story.get("cli_insights"):
         return title
     stage = {
         "leak": "Leak",
@@ -59,6 +59,15 @@ def _story_summary_text(story: Dict[str, Any]) -> str:
         parts.append(f"Source: {story['first_source']}")
     if story.get("lead"):
         parts.append(f"Lead: {story['lead']}")
+    if story.get("cli_insights"):
+        if story.get("build_transition"):
+            parts.append(f"Version: {story['build_transition']}")
+        for ins in (story.get("cli_insights") or [])[:4]:
+            if isinstance(ins, dict):
+                topic = str(ins.get("topic") or "").strip()
+                text = str(ins.get("text") or "").strip()
+                parts.append(f"- {topic}: {text}" if topic else f"- {text}")
+        return "\n".join(parts) or str(story.get("title") or "")
     models = [str(m.get("id") or m.get("name") or "").strip() for m in (story.get("models") or [])[:10]]
     models = [m for m in models if m]
     if models:

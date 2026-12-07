@@ -17,6 +17,7 @@ _DEFAULT_LOGO_BASE = f"https://statswire.github.io/{_DEFAULT_REPO_NAME}/logos"
 
 PROVIDER_LOGOS: Dict[str, str] = {
     "google": f"{_DEFAULT_LOGO_BASE}/google.png",
+    "antigravity": f"{_DEFAULT_LOGO_BASE}/antigravity.png",
     "anthropic": f"{_DEFAULT_LOGO_BASE}/anthropic.png",
     "openai": f"{_DEFAULT_LOGO_BASE}/openai.png",
     "qwen": f"{_DEFAULT_LOGO_BASE}/qwen.png",
@@ -289,13 +290,47 @@ def build_story_embed(story: Dict[str, Any], github_user: str = "statswire") -> 
             lb_lines.append(f"{prefix} {name} — `{score:.2f}`{suffix}")
         lb_lines.extend([
             "",
-            f"Data: [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models) · Developed by [@StatsWire](https://x.com/StatsWire) on X · [Live Tracker](https://{github_user}.github.io/model-tracker/)",
+            f"Data: [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models) · Developed by [@StatsWire](https://x.com/StatsWire) on X · [Live Tracker](https://{github_user}.github.io/{_DEFAULT_REPO_NAME}/)",
         ])
         return {
             "title": lb_title[:256],
             "description": "\n".join(lb_lines)[:4000],
             "color": 0x7C3AED,
             "url": "https://artificialanalysis.ai/leaderboards/models",
+            "timestamp": story.get("updated_at") or story.get("detected_at"),
+        }
+
+    if story.get("cli_insights"):
+        ins_title = str(story.get("insights_title") or story.get("title") or "New CLI Insights").strip()
+        ep = _epoch(story.get("updated_at") or story.get("detected_at", ""))
+        ver_trans = str(story.get("build_transition") or story.get("new_version") or "").strip()
+        ins_lines: List[str] = []
+        if ep > 0:
+            ins_lines.append(f"**Discovered:** <t:{ep}:F>")
+        if ver_trans:
+            ins_lines.append(f"**Version:** `{ver_trans}`")
+        ins_lines.append("")
+        for item in (story.get("cli_insights") or [])[:5]:
+            if isinstance(item, dict):
+                topic = str(item.get("topic") or "").strip()
+                body = str(item.get("text") or "").strip()
+                if topic and body:
+                    ins_lines.append(f"• {topic}: {body}")
+                elif body:
+                    ins_lines.append(f"• {body}")
+        ins_lines.extend([
+            "",
+            f"Developed by [@StatsWire](https://x.com/StatsWire) on X · [Live Tracker](https://{github_user}.github.io/{_DEFAULT_REPO_NAME}/)",
+        ])
+        icon_slug = str(story.get("insights_icon_slug") or story.get("provider_slug") or "google").lower().strip()
+        srcs = story.get("sources") or []
+        link_url = str((srcs[0].get("url") if srcs and isinstance(srcs[0], dict) else "") or f"https://{github_user}.github.io/{_DEFAULT_REPO_NAME}/")
+        return {
+            "title": ins_title[:256],
+            "description": "\n".join(ins_lines)[:4000],
+            "color": hex_to_discord_color(str(story.get("accent_color") or "#4285F4")),
+            "thumbnail": {"url": _provider_logo_url(icon_slug, github_user=github_user)},
+            "url": link_url,
             "timestamp": story.get("updated_at") or story.get("detected_at"),
         }
 

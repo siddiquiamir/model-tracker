@@ -51,6 +51,7 @@ _MONO_BOLD_FONTS = [
 # (stripe_rgb, short_monogram, display_name, mention_tag)
 PROVIDER_PALETTE: Dict[str, Tuple[Tuple[int, int, int], str]] = {
     "google": ((234, 179, 8), "G"),
+    "antigravity": ((66, 133, 244), "AG"),
     "openai": ((16, 185, 129), "O"),
     "anthropic": ((249, 115, 22), "A\\"),
     "xai": ((226, 232, 240), "X"),
@@ -77,6 +78,7 @@ PROVIDER_PALETTE: Dict[str, Tuple[Tuple[int, int, int], str]] = {
 
 PROVIDER_DISPLAY: Dict[str, Tuple[str, str]] = {
     "google": ("Google", "@Google"),
+    "antigravity": ("Antigravity", "@Antigravity"),
     "openai": ("OpenAI", "@OpenAI"),
     "anthropic": ("Anthropic", "@Anthropic"),
     "xai": ("xAI", "@xAI"),
@@ -827,6 +829,269 @@ def _render_leaderboard_card_png(item: Dict[str, Any]) -> Optional[bytes]:
     return buf.getvalue()
 
 
+def _tokenize_rich_markdown(text: str) -> List[Tuple[str, str]]:
+    """Split a markdown insight string into (kind, token) tuples: 'code' | 'bold' | 'text'."""
+    parts: List[Tuple[str, str]] = []
+    pattern = re.compile(r"(`[^`\n]+`|\*\*[^*\n]+\*\*)")
+    pos = 0
+    for m in pattern.finditer(text):
+        if m.start() > pos:
+            parts.append(("text", text[pos : m.start()]))
+        tok = m.group(0)
+        if tok.startswith("`") and tok.endswith("`"):
+            parts.append(("code", tok[1:-1]))
+        elif tok.startswith("**") and tok.endswith("**"):
+            parts.append(("bold", tok[2:-2]))
+        pos = m.end()
+    if pos < len(text):
+        parts.append(("text", text[pos:]))
+
+    # Break 'text' and 'bold' spans into word-level tokens preserving spaces for clean wrapping;
+    # keep 'code' spans atomic (unless super long) so inline code pills never tear awkwardly.
+    tokens: List[Tuple[str, str]] = []
+    for kind, val in parts:
+        if kind == "code":
+            tokens.append(("code", val))
+        else:
+            for chunk in re.findall(r"\S+\s*|\s+", val):
+                if chunk:
+                    tokens.append((kind, chunk))
+    return tokens
+
+
+def _layout_rich_lines(
+    draw: Any,
+    tokens: List[Tuple[str, str]],
+    max_w: int,
+    f_reg: Any,
+    f_bold: Any,
+    f_code: Any,
+) -> List[List[Tuple[str, str, int]]]:
+    """Wrap rich (kind, text) tokens into measured lines of [(kind, text, width_px)]."""
+    lines: List[List[Tuple[str, str, int]]] = []
+    cur_line: List[Tuple[str, str, int]] = []
+    cur_w = 0
+
+    def _tok_width(kind: str, val: str) -> int:
+        if kind == "code":
+            return int(draw.textlength(val, font=f_code)) + 16
+        f = f_bold if kind == "bold" else f_reg
+        return int(draw.textlength(val, font=f))
+
+    for kind, raw_val in tokens:
+        val = raw_val
+        if not cur_line and kind != "code":
+            val = val.lstrip(" ")
+            if not val:
+                continue
+        tw = _tok_width(kind, val)
+        extra_gap = 4 if (cur_line and (kind == "code" or cur_line[-1][0] == "code")) else 0
+        if cur_line and cur_w + extra_gap + tw > max_w:
+            lines.append(cur_line)
+            cur_line = []
+            cur_w = 0
+            if kind != "code":
+                val = val.lstrip(" ")
+                if not val:
+                    continue
+                tw = _tok_width(kind, val)
+            extra_gap = 0
+        if extra_gap:
+            cur_w += extra_gap
+        cur_line.append((kind, val, tw))
+        cur_w += tw
+
+    if cur_line:
+        lines.append(cur_line)
+    return lines
+
+
+def _render_cli_insights_card_png(item: Dict[str, Any]) -> Optional[bytes]:
+    """Render a crisp 1200px dark-mode Discord-tracker CLI Insights PNG card with inline code pills."""
+    if Image is None or ImageDraw is None or ImageFont is None:
+        return None
+    insights = [r for r in (item.get("cli_insights") or [])[:4] if isinstance(r, dict)]
+    if not insights:
+        return None
+
+    W = 1200
+    MIN_H = 630
+    BG_OUTER = (26, 27, 30)
+    BG_EMBED = (35, 36, 40)
+    BD_EMBED = (49, 51, 56)
+    BG_PILL = (24, 25, 28)
+    BD_PILL = (62, 66, 75)
+    LINK_BLUE = (122, 162, 247)
+    DISCORD_BLURPLE = (88, 101, 242)
+
+    icon_slug = str(item.get("insights_icon_slug") or item.get("provider_slug") or "google").lower().strip()
+    tool_slug = str(item.get("insights_tool_slug") or "").lower().strip()
+    accent_rgb = _parse_hex_rgb(str(item.get("accent_color") or "#4285f4"), (66, 133, 244))
+    mention_map = {
+        "antigravity-cli": "@Antigravity",
+        "claude-code": "@ClaudeCode",
+        "codex": "@Codex",
+        "gemini-cli": "@GeminiCLI",
+    }
+    mention_text = mention_map.get(tool_slug) or PROVIDER_DISPLAY.get(icon_slug, ("CLI", "@CLI"))[1]
+    mention_bg, mention_fg = _mention_colors(accent_rgb)
+
+    f_bot = _load_font(_SANS_BOLD_FONTS, 28)
+    f_app = _load_font(_SANS_BOLD_FONTS, 17)
+    f_time = _load_font(_SANS_REG_FONTS, 21)
+    f_sub = _load_font(_SANS_REG_FONTS, 21)
+    f_title = _load_font(_SANS_BOLD_FONTS, 38)
+    f_meta_lbl = _load_font(_SANS_BOLD_FONTS, 22)
+    f_meta_val = _load_font(_SANS_REG_FONTS, 21)
+    f_ver = _load_font(_SANS_BOLD_FONTS, 22)
+    f_body = _load_font(_SANS_REG_FONTS, 23)
+    f_body_bold = _load_font(_SANS_BOLD_FONTS, 23)
+    f_code = _load_font(_MONO_BOLD_FONTS, 20)
+    f_foot = _load_font(_SANS_BOLD_FONTS, 22)
+
+    iso_ts = str(item.get("updated_at") or item.get("detected_at") or item.get("observed_at") or "")
+    ts_short = _fmt_hhmm_utc(iso_ts)
+    ts_full = _fmt_utc_compact(iso_ts)
+    title_txt = str(item.get("insights_title") or item.get("title") or "New CLI Insights").strip()
+    ver_trans = str(item.get("build_transition") or item.get("new_version") or "").replace("->", "→").strip()
+
+    outer_pad_x, outer_pad_y = 36, 28
+    avatar_sz = 58
+    embed_x0 = outer_pad_x + avatar_sz + 18
+    embed_x1 = W - outer_pad_x
+    embed_y0 = outer_pad_y + 72
+    inner_lx = embed_x0 + 36
+    inner_rx = embed_x1 - 34
+    bullet_x = inner_lx + 24
+    bullet_max_w = inner_rx - bullet_x
+
+    # Measure wrapped bullets first so card height fits perfectly with zero truncation
+    probe_img = Image.new("RGB", (10, 10), BG_OUTER)
+    probe_draw = ImageDraw.Draw(probe_img)
+    laid_out: List[List[List[Tuple[str, str, int]]]] = []
+    line_h = 36
+    bullet_gap = 18
+    total_bullets_h = 0
+
+    for ins in insights:
+        topic = str(ins.get("topic") or "").strip()
+        body = str(ins.get("text") or "").strip()
+        full_md = f"**{topic}:** {body}" if topic else body
+        toks = _tokenize_rich_markdown(full_md)
+        lines = _layout_rich_lines(probe_draw, toks, bullet_max_w, f_body, f_body_bold, f_code)
+        laid_out.append(lines)
+        total_bullets_h += len(lines) * line_h + bullet_gap
+
+    header_block_h = 178 if ver_trans else 138
+    footer_h = 66
+    embed_h = header_block_h + total_bullets_h + 24 + footer_h
+    H = max(MIN_H, embed_y0 + embed_h + outer_pad_y)
+    embed_y1 = H - outer_pad_y
+    y_footer = embed_y1 - footer_h
+
+    base = Image.new("RGB", (W, H), BG_OUTER)
+    draw = ImageDraw.Draw(base)
+
+    # Top Discord bot header
+    avatar = _make_sw_square(avatar_sz, circular=True)
+    base.paste(avatar, (outer_pad_x, outer_pad_y), avatar)
+
+    hx, hy = embed_x0, outer_pad_y + 18
+    hx += _draw_vcenter_text(draw, hx, hy, "Stats Wire Model Tracker", f_bot, (242, 243, 245)) + 12
+    w_app, _ = _draw_pill(draw, hx, hy - 14, "APP", f_app, text_fill=(255, 255, 255), bg_fill=DISCORD_BLURPLE, pad_x=9, radius=6, fixed_h=28)
+    hx += w_app + 12
+    _draw_vcenter_text(draw, hx, hy, ts_short, f_time, (148, 155, 164))
+
+    sub_y = outer_pad_y + 49
+    w_m, _ = _draw_pill(draw, embed_x0, sub_y - 13, mention_text, f_time, text_fill=mention_fg, bg_fill=mention_bg, pad_x=10, radius=6, fixed_h=28)
+    _draw_vcenter_text(draw, embed_x0 + w_m + 10, sub_y + 1, "—  CLI Insights", f_sub, (181, 186, 193))
+
+    # Inner Discord embed card + left accent stripe
+    draw.rounded_rectangle([embed_x0, embed_y0, embed_x1, embed_y1], radius=18, fill=BG_EMBED, outline=BD_EMBED, width=2)
+    embed_mask = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(embed_mask).rounded_rectangle([embed_x0, embed_y0, embed_x1, embed_y1], radius=18, fill=255)
+    stripe_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(stripe_layer).rectangle([embed_x0, embed_y0, embed_x0 + 9, embed_y1], fill=(*accent_rgb, 255))
+    stripe_layer.putalpha(Image.composite(stripe_layer.split()[3], Image.new("L", (W, H), 0), embed_mask))
+    base = Image.alpha_composite(base.convert("RGBA"), stripe_layer).convert("RGB")
+    draw = ImageDraw.Draw(base)
+
+    # Right-side official logo
+    logo_sz = 128
+    logo = _make_provider_badge(icon_slug, accent_rgb, size=logo_sz)
+    logo_x = inner_rx - logo_sz
+    logo_y = embed_y0 + 28
+    base.paste(logo, (logo_x, logo_y), logo)
+
+    # Title + Discovered + Version rows
+    title_max_w = max(240, logo_x - inner_lx - 24)
+    draw.text((inner_lx, embed_y0 + 26), _truncate(title_txt, f_title, title_max_w, draw), font=f_title, fill=LINK_BLUE)
+
+    meta_y = embed_y0 + 94
+    mx = inner_lx
+    mx += _draw_vcenter_text(draw, mx, meta_y, "Discovered:", f_meta_lbl, (235, 237, 240)) + 12
+    _draw_pill(draw, mx, meta_y - 16, ts_full, f_meta_val, text_fill=(218, 222, 229), bg_fill=BG_PILL, border_fill=BD_PILL, pad_x=11, radius=7, fixed_h=32)
+
+    if ver_trans:
+        ver_y = meta_y + 42
+        vx = inner_lx
+        vx += _draw_vcenter_text(draw, vx, ver_y, "Version:", f_meta_lbl, (235, 237, 240)) + 12
+        _draw_vcenter_text(draw, vx, ver_y, ver_trans, f_ver, (242, 243, 245))
+
+    # Rich-formatted insight bullets
+    cur_y = embed_y0 + header_block_h + 12
+    for lines in laid_out:
+        # Bullet dot aligned to first line center
+        dot_y = cur_y + line_h // 2
+        draw.ellipse([inner_lx + 3, dot_y - 4, inner_lx + 11, dot_y + 4], fill=(219, 222, 225))
+        for line in lines:
+            cx = bullet_x
+            cy = cur_y + line_h // 2
+            baseline_y = cur_y + 26
+            prev_kind = ""
+            for kind, val, tw in line:
+                if prev_kind and (kind == "code" or prev_kind == "code"):
+                    cx += 4
+                if kind == "code":
+                    _draw_pill(
+                        draw,
+                        cx,
+                        cy - 14,
+                        val,
+                        f_code,
+                        text_fill=(229, 231, 235),
+                        bg_fill=BG_PILL,
+                        border_fill=BD_PILL,
+                        pad_x=8,
+                        radius=6,
+                        fixed_h=28,
+                    )
+                    cx += tw
+                elif kind == "bold":
+                    draw.text((cx, baseline_y), val, font=f_body_bold, fill=(245, 247, 250), anchor="ls")
+                    cx += tw
+                else:
+                    draw.text((cx, baseline_y), val, font=f_body, fill=(209, 213, 219), anchor="ls")
+                    cx += tw
+                prev_kind = kind
+            cur_y += line_h
+        cur_y += bullet_gap
+
+    # Footer
+    draw.line([(inner_lx, y_footer), (inner_rx, y_footer)], fill=(48, 50, 56), width=1)
+    sw = _make_sw_square(32, circular=True)
+    fy_c = y_footer + footer_h // 2
+    base.paste(sw, (inner_lx, fy_c - 16), sw)
+    fx = inner_lx + 42
+    fx += _draw_vcenter_text(draw, fx, fy_c, "Developed by ", f_foot, (181, 186, 193))
+    fx += _draw_vcenter_text(draw, fx, fy_c, "@StatsWire", f_foot, LINK_BLUE)
+    _draw_vcenter_text(draw, fx, fy_c, " on X", f_foot, (181, 186, 193))
+
+    buf = io.BytesIO()
+    base.save(buf, format="PNG", optimize=True)
+    return buf.getvalue()
+
+
 def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
     """Render an authentic live-drop Discord-tracker @StatsWire PNG alert card.
 
@@ -838,6 +1103,8 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
         return None
     if item.get("leaderboard_top20"):
         return _render_leaderboard_card_png(item)
+    if item.get("cli_insights"):
+        return _render_cli_insights_card_png(item)
 
     W = 1200
     MIN_H = 630

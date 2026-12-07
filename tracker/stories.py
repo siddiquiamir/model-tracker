@@ -70,7 +70,12 @@ SCANNER_LABELS: Dict[str, str] = {
     "models-dev": "models.dev",
     "npm": "npm SDK release",
     "antigravity": "Antigravity desktop build",
+    "antigravity-ide": "Antigravity IDE build",
     "antigravity-cli": "Antigravity CLI build",
+    "antigravity-cli-insights": "Antigravity CLI Insights",
+    "claude-code-insights": "Claude Code Insights",
+    "codex-insights": "OpenAI Codex CLI Insights",
+    "gemini-cli-insights": "Gemini CLI Insights",
     "antigravity-acp": "Antigravity ACP config",
     "lmarena": "LMArena",
     "design-arena": "Design Arena",
@@ -220,6 +225,10 @@ def _card_keys(card: Dict[str, Any]) -> List[Tuple[str, Dict[str, Any]]]:
     if card.get("leaderboard_top20"):
         key = str(card.get("id") or "aa-top20")
         models = card.get("models") or [{"id": card.get("title", "Top 20"), "name": card.get("title", "Top 20")}]
+        return [(key, model) for model in models]
+    if card.get("cli_insights"):
+        key = str(card.get("id") or "cli-insights")
+        models = card.get("models") or [{"id": card.get("title", "CLI Insights"), "name": card.get("title", "CLI Insights")}]
         return [(key, model) for model in models]
     if card.get("intelligence") and card.get("family"):
         fam_key = story_key(card["family"]) or card["family"]
@@ -638,6 +647,7 @@ def _make_story(
     account_visible = any(bool(c.get("account_visible")) for c in cards)
     pulled_from_api = bool(cards) and all(bool(c.get("pulled_from_api")) for c in cards)
     lb_card = next((c for c in reversed(cards) if c.get("leaderboard_top20")), None)
+    insights_card = next((c for c in reversed(cards) if c.get("cli_insights")), None)
 
     story_out: Dict[str, Any] = {
         "id": f"story-{key}",
@@ -681,6 +691,19 @@ def _make_story(
         story_out["leaderboard_title"] = lb_card.get("leaderboard_title") or lb_card.get("title") or "Artificial Analysis — Intelligence Index · Top 20"
         story_out["title"] = story_out["leaderboard_title"]
         story_out["accent_color"] = "#7c3aed"
+    if insights_card:
+        story_out["cli_insights"] = insights_card["cli_insights"]
+        story_out["is_cli_insights"] = True
+        story_out["insights_title"] = insights_card.get("insights_title") or insights_card.get("title") or "New CLI Insights"
+        story_out["insights_tool"] = insights_card.get("insights_tool") or ""
+        story_out["insights_tool_slug"] = insights_card.get("insights_tool_slug") or ""
+        story_out["insights_icon_slug"] = insights_card.get("insights_icon_slug") or provider_slug
+        story_out["build_transition"] = insights_card.get("build_transition") or ""
+        story_out["old_version"] = insights_card.get("old_version") or ""
+        story_out["new_version"] = insights_card.get("new_version") or ""
+        story_out["title"] = story_out["insights_title"]
+        story_out["header"] = f"CLI INSIGHTS · {(story_out['insights_tool'] or provider_name).upper()}"
+        story_out["accent_color"] = str(insights_card.get("accent_color") or story_accent)
     is_removal = pulled_from_api or any(bool(c.get("is_removal")) for c in cards)
     is_metadata_diff = bool(cards) and all(bool(c.get("is_metadata_diff")) for c in cards)
     is_benchmark = bool(lb_card) or bool(scanners & BENCHMARK_SCANNERS) or any(bool(c.get("is_benchmark")) for c in cards)
@@ -729,6 +752,24 @@ def _make_story(
 
 def story_x_text(story: Dict[str, Any]) -> str:
     """Post copy that fits X's 280-character limit (optional lines are dropped until it fits)."""
+    if story.get("cli_insights"):
+        title = str(story.get("insights_title") or story.get("title") or "New CLI Insights").strip()
+        ver = str(story.get("build_transition") or story.get("new_version") or "").strip()
+        head = f"🔎 {title}" + (f" ({ver})" if ver else "")
+        bullets = []
+        for ins in (story.get("cli_insights") or [])[:3]:
+            if isinstance(ins, dict):
+                t = str(ins.get("topic") or "").strip()
+                b = re.sub(r"\*\*([^*]+)\*\*", r"\1", str(ins.get("text") or "").strip())
+                bullets.append(f"• {t}: {b}" if t else f"• {b}")
+        body = "\n".join(bullets)
+        draft = f"{head}\n\n{body}\n\nvia @StatsWire"
+        if len(draft) > 280:
+            short_bullets = "\n".join(bullets[:2])
+            draft = f"{head}\n\n{short_bullets}\n\nvia @StatsWire"
+        if len(draft) > 280:
+            draft = draft[:277].rstrip() + "..."
+        return draft
     if (story.get("intelligence_only") and story.get("kind") != "release") or story.get("candidate_only"):
         from tracker.notifiers import build_x_post_text
 

@@ -24,6 +24,8 @@ from tracker.scanners import (
     AntigravityAcpScanner,
     AntigravityCliScanner,
     AntigravityDesktopScanner,
+    AntigravityIdeScanner,
+    CliInsightsScanner,
     DocsAndGlobalRegistryScanner,
     HighAlphaLeakChannelsScanner,
     HuggingFaceOpenSourceScanner,
@@ -216,8 +218,10 @@ class TrackerEngine:
     def __init__(self, github_user: str = "statswire") -> None:
         self.github_user = github_user
         self.ag_scanner = AntigravityDesktopScanner()
+        self.ag_ide_scanner = AntigravityIdeScanner()
         self.ag_cli_scanner = AntigravityCliScanner()
         self.ag_acp_scanner = AntigravityAcpScanner()
+        self.cli_insights_scanner = CliInsightsScanner()
         self.npm_scanner = NpmCliAndSdkScanner()
         self.kimi_router_scanner = KimiCodeAndRouterScanner()
         self.docs_scanner = DocsAndGlobalRegistryScanner()
@@ -360,7 +364,9 @@ class TrackerEngine:
                 (scanner.source, scanner.scan, scanner.poll_interval, {scanner.source}) for scanner in self.intelligence_scanners
             ] + [
                 ("antigravity", lambda: self.ag_scanner.scan(max_stable=8), 0, {"antigravity"}),
-                ("antigravity-cli", lambda: self.ag_cli_scanner.scan(max_builds=3), 300, {"antigravity-cli"}),
+                ("antigravity-ide", lambda: self.ag_ide_scanner.scan(max_stable=2), 900, {"antigravity-ide"}),
+                ("antigravity-cli", lambda: self.ag_cli_scanner.scan(max_builds=3), 300, {"antigravity-cli", "antigravity-cli-insights"}),
+                ("cli-insights", self.cli_insights_scanner.scan, 600, {"claude-code-insights", "codex-insights", "gemini-cli-insights"}),
                 ("kimi-vllm-openrouter", self.kimi_router_scanner.scan, 0, {"kimi-code", "vllm-registry", "openrouter"}),
                 ("arena", self.arena_scanner.scan, 180, {"lmarena"}),
                 ("huggingface", self.hf_scanner.scan, 0, {"huggingface"}),
@@ -669,7 +675,7 @@ class TrackerEngine:
                 if s.get("kind") == "registry" or s.get("event_label") == "Registry update" or s.get("skip_discord") or s.get("is_metadata_diff"):
                     continue
                 s_models = s.get("models") or []
-                if s_models and not s.get("leaderboard_top20"):
+                if s_models and not s.get("leaderboard_top20") and not s.get("cli_insights"):
                     s_det = novelty._parse_dt(s.get("detected_at") or "")
                     s_cutoff = (s_det - novelty.RELEASE_GRACE).strftime("%Y-%m-%d")
                     if all(

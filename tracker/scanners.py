@@ -16,7 +16,7 @@ import subprocess
 import tarfile
 import threading
 import time
-from typing import Any, Callable, Dict, List, Optional, Set, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -37,12 +37,23 @@ from tracker.extractor import (
     infer_provider,
     is_legacy_model_id,
 )
+from tracker.cli_insights import (
+    build_cli_insights_card,
+    extract_agy_cli_features,
+    extract_agy_embedded_changelog,
+    extract_markdown_changelog_sections,
+    summarize_cli_insights,
+)
 from tracker.novelty import get_catalog, normalize, strip_variants
 
 ANTIGRAVITY_RELEASES_URL = "https://antigravity-hub-auto-updater-974169037036.us-central1.run.app/releases"
 ANTIGRAVITY_CLI_RELEASES_URL = "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/releases"
+ANTIGRAVITY_IDE_RELEASES_URL = "https://antigravity-ide-auto-updater-974169037036.us-central1.run.app/releases"
+ANTIGRAVITY_IDE_INSIDER_URL = "https://antigravity-auto-updater-insider-974169037036.us-central1.run.app/"
+ANTIGRAVITY_IDE_EDGEDL_BASE = "https://edgedl.me.gvt1.com/edgedl/release2/j0qc3/antigravity"
 ANTIGRAVITY_GCS_BASE = "https://storage.googleapis.com/antigravity-public"
 ANTIGRAVITY_INSIDERS_YML = f"{ANTIGRAVITY_GCS_BASE}/insiders/latest-x64-linux.yml"
+ACP_REGISTRY_URL = "https://cdn.agentclientprotocol.com/registry/v1/latest/registry.json"
 
 _VENDOR_PREFIX_RE = re.compile(
     r"^(?:(?:us-gov|us|eu|global|apac)\.)?(?:anthropic\.|meta\.|mistral\.|amazon\.|cohere\.|ai21\.|xai\.|zai-|zhipu-|thudm-|moonshot-|minimax-|qwen-|deepseek-)"
@@ -729,7 +740,9 @@ class AntigravityCliScanner:
         snap_file = CACHE_DIR / f"ag_cli_{slug}.json"
         if snap_file.exists():
             try:
-                return json.loads(snap_file.read_text(encoding="utf-8"))
+                cached = json.loads(snap_file.read_text(encoding="utf-8"))
+                if "changelog_sections" in cached:
+                    return cached
             except Exception:
                 pass
 
@@ -740,9 +753,45 @@ class AntigravityCliScanner:
         )
         models: Set[str] = set()
         feature_rpcs: Dict[str, Set[str]] = {}
+        changelog_sections: Dict[str, List[str]] = {}
+        cli_subcommands: Set[str] = set()
+        cli_slash_cmds: Set[str] = set()
+        cli_flags: Set[str] = set()
+        changelog_buf = bytearray()
+        capturing_changelog = False
         pub_iso = datetime.now(timezone.utc).isoformat()
         decomp = zlib.decompressobj(16 + zlib.MAX_WBITS)
         overlap = b""
+
+        def _process_window(win: bytes) -> None:
+            nonlocal capturing_changelog
+            models.update(extract_models_from_bytes(win))
+            for meth, routes in extract_antigravity_feature_rpcs(win).items():
+                feature_rpcs.setdefault(meth, set()).update(routes)
+            feats = extract_agy_cli_features(win)
+            cli_subcommands.update(feats["subcommands"])
+            cli_slash_cmds.update(feats["slash_commands"])
+            cli_flags.update(feats["flags"])
+            if not changelog_sections:
+                if capturing_changelog:
+                    changelog_buf.extend(win[len(overlap):] if len(win) > len(overlap) else win)
+                    if len(changelog_buf) >= 36_000:
+                        parsed = extract_agy_embedded_changelog(bytes(changelog_buf), max_sections=4)
+                        if parsed:
+                            changelog_sections.update(parsed)
+                        capturing_changelog = False
+                        changelog_buf.clear()
+                else:
+                    m_cl = re.search(rb"## ([1-9]\.[0-9]+\.[0-9]+)\r?\n\r?\n- ", win)
+                    if m_cl:
+                        tail_cl = win[m_cl.start():]
+                        if len(tail_cl) >= 36_000:
+                            parsed = extract_agy_embedded_changelog(tail_cl, max_sections=4)
+                            if parsed:
+                                changelog_sections.update(parsed)
+                        else:
+                            changelog_buf.extend(tail_cl)
+                            capturing_changelog = True
 
         with urllib.request.urlopen(req, timeout=90) as resp:
             lm = resp.headers.get("Last-Modified")
@@ -759,16 +808,16 @@ class AntigravityCliScanner:
                 if not chunk:
                     continue
                 window = overlap + chunk
-                models.update(extract_models_from_bytes(window))
-                for meth, routes in extract_antigravity_feature_rpcs(window).items():
-                    feature_rpcs.setdefault(meth, set()).update(routes)
+                _process_window(window)
                 overlap = window[-1024:]
             tail = decomp.flush()
             if tail:
                 window = overlap + tail
-                models.update(extract_models_from_bytes(window))
-                for meth, routes in extract_antigravity_feature_rpcs(window).items():
-                    feature_rpcs.setdefault(meth, set()).update(routes)
+                _process_window(window)
+        if capturing_changelog and changelog_buf and not changelog_sections:
+            parsed = extract_agy_embedded_changelog(bytes(changelog_buf), max_sections=4)
+            if parsed:
+                changelog_sections.update(parsed)
 
         snap = {
             "version": build["version"],
@@ -776,6 +825,12 @@ class AntigravityCliScanner:
             "detected_at": pub_iso,
             "models": sorted(models),
             "feature_rpcs": {k: sorted(v) for k, v in feature_rpcs.items()},
+            "changelog_sections": changelog_sections,
+            "cli_features": {
+                "subcommands": sorted(cli_subcommands)[:250],
+                "slash_commands": sorted(cli_slash_cmds)[:250],
+                "flags": sorted(cli_flags)[:400],
+            },
         }
         try:
             snap_file.write_text(json.dumps(snap, indent=2), encoding="utf-8")
@@ -831,7 +886,8 @@ class AntigravityCliScanner:
         if include_feature_rpcs:
             old_rpcs = old_snap.get("feature_rpcs") or {}
             new_rpcs = new_snap.get("feature_rpcs") or {}
-            for method in sorted(set(new_rpcs.keys()) - set(old_rpcs.keys())):
+            added_rpcs = sorted(set(new_rpcs.keys()) - set(old_rpcs.keys()))
+            for method in added_rpcs:
                 routes = new_rpcs[method]
                 readable = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", method)
                 card_id = re.sub(r"[^a-zA-Z0-9._-]", "_", f"ag-rpc-{method.lower()}")
@@ -862,6 +918,58 @@ class AntigravityCliScanner:
                         "detected_at": pub_iso,
                     }
                 )
+
+            # Emit a structured "New Antigravity CLI Insights" card when new embedded changelog
+            # sections or significant compiled-in CLI capabilities appear in the latest build.
+            old_cl = old_snap.get("changelog_sections") or {}
+            new_cl = new_snap.get("changelog_sections") or {}
+            new_cl_vers = [v for v in new_cl.keys() if v not in old_cl]
+            raw_cl_bullets: List[str] = []
+            cl_ver_label = ""
+            if new_cl_vers:
+                cl_ver_label = new_cl_vers[0]
+                for v in new_cl_vers[:2]:
+                    raw_cl_bullets.extend(new_cl.get(v) or [])
+
+            old_feats = old_snap.get("cli_features") or {}
+            new_feats = new_snap.get("cli_features") or {}
+            bin_deltas: Dict[str, List[str]] = {
+                "feature_rpcs": added_rpcs,
+                "subcommands": sorted(set(new_feats.get("subcommands") or []) - set(old_feats.get("subcommands") or [])),
+                "flags": sorted(set(new_feats.get("flags") or []) - set(old_feats.get("flags") or [])),
+            }
+            if raw_cl_bullets or added_rpcs or bin_deltas["subcommands"]:
+                insights = summarize_cli_insights(
+                    tool_name="Antigravity CLI",
+                    old_ver=old_build["version"],
+                    new_ver=new_build["version"],
+                    raw_bullets=raw_cl_bullets,
+                    binary_deltas=bin_deltas if (added_rpcs or bin_deltas["subcommands"]) else None,
+                    max_items=3,
+                )
+                if insights:
+                    cards.append(
+                        build_cli_insights_card(
+                            tool_slug="antigravity-cli",
+                            tool_name="Antigravity CLI",
+                            provider_slug="google",
+                            provider_name="Google",
+                            accent_color="#4285F4",
+                            old_version=old_build["version"],
+                            new_version=new_build["version"],
+                            insights=insights,
+                            evidence="cli_linux_x64.tar.gz (agy binary + embedded changelog)",
+                            source_text="official public Antigravity CLI releases.",
+                            links=[
+                                {"label": "CLI release feed", "url": new_build["feed_url"]},
+                                {"label": "Official CLI archive", "url": new_build["archive_url"]},
+                            ],
+                            detected_at=pub_iso,
+                            changelog_version=cl_ver_label,
+                            icon_slug="antigravity",
+                            scanner_name="antigravity-cli",
+                        )
+                    )
         return cards
 
     def scan(self, max_builds: int = 3) -> List[Dict[str, Any]]:
@@ -894,19 +1002,47 @@ class AntigravityAcpScanner:
 
     @staticmethod
     def _ver_key(v: str) -> Tuple[int, ...]:
-        return tuple(int(x) for x in v.split("."))
+        parts = []
+        for x in re.split(r"[.-]", str(v or "")):
+            if x.isdigit():
+                parts.append(int(x))
+        return tuple(parts) or (0,)
 
-    def _candidate_versions(self, known: List[str]) -> List[str]:
-        """Known versions plus every plausible next version, so unannounced drops are probed automatically."""
-        cands: Set[str] = set(known) | set(self.SEED_VERSIONS)
-        if known:
-            major, minor, patch = self._ver_key(max(known, key=self._ver_key))[:3]
+    def _fetch_registry_versions(self) -> Dict[str, str]:
+        """Pull canonical antigravity-acp version & archive URL from the public ACP Registry."""
+        found: Dict[str, str] = {}
+        try:
+            doc = _http_get_json(ACP_REGISTRY_URL, timeout=12)
+            for agent in (doc.get("agents") or []):
+                if not isinstance(agent, dict):
+                    continue
+                aid = str(agent.get("id") or "").lower().strip()
+                if aid != "antigravity-acp":
+                    continue
+                ver = str(agent.get("version") or "").strip()
+                dist = (agent.get("distribution") or {}).get("binary") or {}
+                arch_obj = dist.get("darwin-aarch64") or dist.get("darwin-x86_64") or next(iter(dist.values()), {})
+                url = str((arch_obj or {}).get("archive") or "").strip()
+                if ver:
+                    found[ver] = url or self.CDN_URL_TEMPLATE.format(ver=ver)
+        except Exception:
+            pass
+        return found
+
+    def _candidate_versions(self, known: List[str], registry_vers: Optional[Iterable[str]] = None) -> List[str]:
+        """Known + canonical ACP Registry versions + plausible next semver bumps."""
+        cands: Set[str] = set(known) | set(self.SEED_VERSIONS) | set(registry_vers or [])
+        if cands:
+            top = self._ver_key(max(cands, key=self._ver_key))
+            major = top[0] if len(top) > 0 else 1
+            minor = top[1] if len(top) > 1 else 4
+            patch = top[2] if len(top) > 2 else 0
             cands.update(f"{major}.{minor}.{patch + i}" for i in range(1, 4))
             cands.update({f"{major}.{minor + 1}.0", f"{major}.{minor + 1}.1", f"{major + 1}.0.0"})
         return sorted(cands, key=self._ver_key)
 
-    def _head_release(self, ver: str) -> Optional[Dict[str, Any]]:
-        url = self.CDN_URL_TEMPLATE.format(ver=ver)
+    def _head_release(self, ver: str, override_url: str = "") -> Optional[Dict[str, Any]]:
+        url = override_url or self.CDN_URL_TEMPLATE.format(ver=ver)
         try:
             from email.utils import parsedate_to_datetime
             req = urllib.request.Request(
@@ -1016,9 +1152,15 @@ class AntigravityAcpScanner:
         acp_releases: Dict[str, Any] = baselines.setdefault("acp_releases", {})
         changed = False
 
-        candidates = self._candidate_versions(list(acp_releases.keys()))
+        registry_map = self._fetch_registry_versions()
+        candidates = self._candidate_versions(list(acp_releases.keys()), registry_vers=registry_map.keys())
         with ThreadPoolExecutor(max_workers=6) as pool:
-            heads = dict(zip(candidates, pool.map(self._head_release, candidates)))
+            heads = dict(
+                zip(
+                    candidates,
+                    pool.map(lambda v: self._head_release(v, registry_map.get(v, "")), candidates),
+                )
+            )
 
         for ver in candidates:
             head_meta = heads.get(ver)
@@ -1164,6 +1306,370 @@ class AntigravityAcpScanner:
                 }
             )
 
+        return cards
+
+
+class AntigravityIdeScanner:
+    """
+    Scans Google Antigravity IDE Stable & Insiders Linux x64 releases from the dedicated
+    IDE auto-updater feeds (antigravity-ide-auto-updater & antigravity-auto-updater-insider)
+    by streaming `Antigravity IDE.tar.gz` / `Antigravity IDE - Insiders.tar.gz` through zlib
+    with zero disk bloat and per-version `.cache` snapshots.
+    """
+
+    def list_available_builds(self, max_stable: int = 2) -> List[Dict[str, str]]:
+        builds: List[Dict[str, str]] = []
+        try:
+            releases = _http_get_json(ANTIGRAVITY_IDE_RELEASES_URL, timeout=15)
+            for item in (releases or [])[:max_stable]:
+                ver = str(item.get("version") or "").strip()
+                exec_id = str(item.get("execution_id") or "").strip()
+                if not ver or not exec_id:
+                    continue
+                builds.append(
+                    {
+                        "version": ver,
+                        "channel": "stable",
+                        "execution_id": exec_id,
+                        "archive_url": f"{ANTIGRAVITY_IDE_EDGEDL_BASE}/stable/{ver}-{exec_id}/linux-x64/Antigravity%20IDE.tar.gz",
+                        "feed_url": ANTIGRAVITY_IDE_RELEASES_URL,
+                    }
+                )
+        except Exception as exc:
+            print(f"[AntigravityIdeScanner] Failed to list IDE stable releases: {exc}")
+
+        try:
+            txt = _http_get_text(ANTIGRAVITY_IDE_INSIDER_URL, timeout=15)
+            m = re.search(r"Current version:\s*([0-9A-Za-z._-]+)", txt)
+            if m:
+                ins_ver = m.group(1).strip()
+                builds.insert(
+                    0,
+                    {
+                        "version": f"{ins_ver} (IDE Insiders)",
+                        "raw_version": ins_ver,
+                        "channel": "insiders",
+                        "execution_id": ins_ver,
+                        "archive_url": f"{ANTIGRAVITY_IDE_EDGEDL_BASE}/insider/{ins_ver}/linux-x64/Antigravity%20IDE%20-%20Insiders.tar.gz",
+                        "feed_url": ANTIGRAVITY_IDE_INSIDER_URL,
+                    },
+                )
+        except Exception as exc:
+            print(f"[AntigravityIdeScanner] Failed to fetch IDE insiders channel: {exc}")
+
+        return builds
+
+    def get_snapshot_for_build(self, build: Dict[str, str]) -> Dict[str, Any]:
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        slug = re.sub(r"[^0-9A-Za-z._-]", "_", f"{build['channel']}_{build['version']}_{build['execution_id']}")
+        snap_file = CACHE_DIR / f"ag_ide_{slug}.json"
+        if snap_file.exists():
+            try:
+                return json.loads(snap_file.read_text(encoding="utf-8"))
+            except Exception:
+                pass
+
+        from email.utils import parsedate_to_datetime
+        req = urllib.request.Request(
+            build["archive_url"],
+            headers={"User-Agent": "ModelPulse-Tracker/2.0"},
+        )
+        models: Set[str] = set()
+        pub_iso = datetime.now(timezone.utc).isoformat()
+        decomp = zlib.decompressobj(16 + zlib.MAX_WBITS)
+        overlap = b""
+
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            lm = resp.headers.get("Last-Modified")
+            if lm:
+                try:
+                    pub_iso = parsedate_to_datetime(lm).astimezone(timezone.utc).isoformat()
+                except Exception:
+                    pass
+            while True:
+                compressed = resp.read(262_144)
+                if not compressed:
+                    break
+                chunk = decomp.decompress(compressed)
+                if not chunk:
+                    continue
+                window = overlap + chunk
+                models.update(extract_models_from_bytes(window))
+                overlap = window[-1024:]
+            tail = decomp.flush()
+            if tail:
+                models.update(extract_models_from_bytes(overlap + tail))
+
+        snap = {
+            "version": build["version"],
+            "channel": build["channel"],
+            "execution_id": build["execution_id"],
+            "detected_at": pub_iso,
+            "models": sorted(models),
+        }
+        try:
+            snap_file.write_text(json.dumps(snap, indent=2), encoding="utf-8")
+        except Exception:
+            pass
+        return snap
+
+    def scan(self, max_stable: int = 2) -> List[Dict[str, Any]]:
+        builds = self.list_available_builds(max_stable=max_stable)
+        if len(builds) < 2:
+            return []
+        cards: List[Dict[str, Any]] = []
+        for i in range(len(builds) - 1):
+            newer = builds[i]
+            older = builds[i + 1]
+            try:
+                old_snap = self.get_snapshot_for_build(older)
+                new_snap = self.get_snapshot_for_build(newer)
+                added = set(new_snap.get("models") or []) - set(old_snap.get("models") or [])
+                if not added:
+                    continue
+                pub_iso = str(new_snap.get("detected_at") or datetime.now(timezone.utc).isoformat())
+                transition = f"{older['version']} -> {newer['version']}"
+                family_groups = group_models_by_family(added)
+                for fam_key in sorted(family_groups.keys()):
+                    mids = sorted(family_groups[fam_key])
+                    provider = infer_provider(mids[0])
+                    title = infer_family_title(mids)
+                    card_id = re.sub(r"[^a-zA-Z0-9._-]", "_", f"ag-ide-{older['version']}-{newer['version']}-{fam_key}")
+                    cards.append(
+                        {
+                            "id": card_id,
+                            "category": "desktop-diff",
+                            "scanner": "antigravity-ide",
+                            "header": f"ANTIGRAVITY IDE DIFF · {provider['name']}",
+                            "title": title,
+                            "subtitle": "Verified Antigravity IDE release comparison",
+                            "build_label": "IDE",
+                            "build_transition": transition,
+                            "old_version": older["version"],
+                            "new_version": newer["version"],
+                            "models": [{"id": mid, "name": humanize_model_id(mid)} for mid in mids],
+                            "evidence": "Antigravity IDE Linux x64 archive",
+                            "source_text": "official public Antigravity IDE releases.",
+                            "disclaimer_1": "Verified differences between official Antigravity IDE builds.",
+                            "disclaimer_2": "Compiled-in model identifiers; does not confirm public rollout.",
+                            "provider_name": provider["name"],
+                            "provider_slug": provider["slug"],
+                            "accent_color": provider["color"],
+                            "links": [
+                                {"label": "IDE release feed", "url": newer["feed_url"]},
+                                {"label": "Official IDE archive", "url": newer["archive_url"]},
+                            ],
+                            "detected_at": pub_iso,
+                        }
+                    )
+            except Exception as exc:
+                print(f"[AntigravityIdeScanner] Diff error ({older['version']} -> {newer['version']}): {exc}")
+        return cards
+
+
+class CliInsightsScanner:
+    """
+    Tracks high-signal feature & capability updates across major agent CLIs
+    (Claude Code, OpenAI Codex, Gemini CLI) and emits structured `cli-insights` cards.
+    Antigravity CLI insights are emitted directly by `AntigravityCliScanner`.
+    """
+
+    def _github_headers(self) -> Dict[str, str]:
+        headers = {
+            "User-Agent": "ModelPulse-Tracker/2.0",
+            "Accept": "application/vnd.github+json",
+        }
+        tok = (os.environ.get("GITHUB_TOKEN") or "").strip()
+        if tok:
+            headers["Authorization"] = f"Bearer {tok}"
+        return headers
+
+    def _fetch_claude_code_latest(self) -> Optional[Tuple[str, str, List[str], str, str]]:
+        url = "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md"
+        txt = _http_get_text(url, timeout=15)
+        sections = extract_markdown_changelog_sections(txt, max_sections=3)
+        vers = list(sections.keys())
+        if not vers:
+            return None
+        new_ver = vers[0]
+        old_ver = vers[1] if len(vers) > 1 else ""
+        return (
+            old_ver,
+            new_ver,
+            sections[new_ver],
+            datetime.now(timezone.utc).isoformat(),
+            "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+        )
+
+    def _fetch_github_releases_atom(self, repo: str) -> Optional[Tuple[str, str, List[str], str, str]]:
+        """Rate-limit-free GitHub Releases Atom feed fallback when api.github.com returns 403/429."""
+        import html as _html
+        url = f"https://github.com/{repo}/releases.atom"
+        xml_txt = _http_get_text(url, timeout=15)
+        root = ET.fromstring(xml_txt)
+        ns = {"a": "http://www.w3.org/2005/Atom"}
+        entries = root.findall("a:entry", ns)
+        usable = []
+        for entry in entries[:8]:
+            title = (entry.findtext("a:title", default="", namespaces=ns) or "").strip()
+            link_el = entry.find("a:link", ns)
+            href = (link_el.attrib.get("href") if link_el is not None else "") or f"https://github.com/{repo}/releases"
+            tag = href.rstrip("/").split("/")[-1] if "/tag/" in href else title
+            tag = re.sub(r"^(?:rust-|cli-)?v?", "", tag.strip())
+            if not tag or any(k in tag.lower() for k in ("alpha", "beta", "nightly", "rc", "preview", "canary")):
+                continue
+            raw_html = entry.findtext("a:content", default="", namespaces=ns) or ""
+            # Extract list items `<li>...</li>` into markdown bullets
+            li_items = re.findall(r"<li[^>]*>(.*?)</li>", raw_html, flags=re.S | re.I)
+            bullets: List[str] = []
+            for li in li_items:
+                li = re.sub(r"<code[^>]*>(.*?)</code>", r"`\1`", li, flags=re.S | re.I)
+                li = re.sub(r"<[^>]+>", " ", li)
+                li = re.sub(r"\s+", " ", _html.unescape(li)).strip()
+                if len(li) >= 16:
+                    bullets.append(li)
+            updated = (entry.findtext("a:updated", default="", namespaces=ns) or "").strip() or datetime.now(timezone.utc).isoformat()
+            if bullets:
+                usable.append((tag, bullets, updated, href))
+        if not usable:
+            return None
+        new_ver, bullets, pub_at, html_url = usable[0]
+        old_ver = usable[1][0] if len(usable) > 1 else ""
+        return (old_ver, new_ver, bullets, pub_at, html_url)
+
+    def _fetch_github_releases_latest(self, repo: str, allow_prerelease: bool = False) -> Optional[Tuple[str, str, List[str], str, str]]:
+        url = f"https://api.github.com/repos/{repo}/releases?per_page=8"
+        req = urllib.request.Request(url, headers=self._github_headers())
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                releases = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            if exc.code in (403, 429):
+                return self._fetch_github_releases_atom(repo)
+            raise
+        if not isinstance(releases, list):
+            return None
+        usable = [
+            r for r in releases
+            if isinstance(r, dict)
+            and not r.get("draft")
+            and (allow_prerelease or not r.get("prerelease"))
+            and str(r.get("body") or "").strip()
+        ]
+        if not usable and not allow_prerelease:
+            usable = [r for r in releases if isinstance(r, dict) and not r.get("draft") and str(r.get("body") or "").strip()]
+        if not usable:
+            return None
+
+        def _norm_tag(r: Dict[str, Any]) -> str:
+            t = str(r.get("tag_name") or r.get("name") or "").strip()
+            t = re.sub(r"^(?:rust-|cli-)?v?", "", t)
+            return t
+
+        latest = usable[0]
+        new_ver = _norm_tag(latest)
+        old_ver = _norm_tag(usable[1]) if len(usable) > 1 else ""
+        body = str(latest.get("body") or "")
+        sections = extract_markdown_changelog_sections(f"## {new_ver}\n\n{body}", max_sections=1)
+        bullets = sections.get(new_ver) or []
+        pub_at = str(latest.get("published_at") or latest.get("created_at") or datetime.now(timezone.utc).isoformat())
+        html_url = str(latest.get("html_url") or f"https://github.com/{repo}/releases")
+        return (old_ver, new_ver, bullets, pub_at, html_url)
+
+    def scan(self) -> List[Dict[str, Any]]:
+        baselines = _load_baselines()
+        state: Dict[str, Any] = baselines.setdefault("cli_insights_baselines", {})
+        changed = False
+        cards: List[Dict[str, Any]] = []
+
+        targets = [
+            {
+                "tool_slug": "claude-code",
+                "tool_name": "Claude Code",
+                "provider_slug": "anthropic",
+                "provider_name": "Anthropic",
+                "accent_color": "#f97316",
+                "icon_slug": "anthropic",
+                "evidence": "anthropics/claude-code CHANGELOG.md",
+                "source_text": "official Anthropic Claude Code changelog.",
+                "fetcher": self._fetch_claude_code_latest,
+            },
+            {
+                "tool_slug": "codex",
+                "tool_name": "OpenAI Codex CLI",
+                "provider_slug": "openai",
+                "provider_name": "OpenAI",
+                "accent_color": "#10b981",
+                "icon_slug": "openai",
+                "evidence": "openai/codex GitHub Releases",
+                "source_text": "official OpenAI Codex release notes.",
+                "fetcher": lambda: self._fetch_github_releases_latest("openai/codex"),
+            },
+            {
+                "tool_slug": "gemini-cli",
+                "tool_name": "Gemini CLI",
+                "provider_slug": "google",
+                "provider_name": "Google",
+                "accent_color": "#38bdf8",
+                "icon_slug": "google",
+                "evidence": "google-gemini/gemini-cli GitHub Releases",
+                "source_text": "official Google Gemini CLI release notes.",
+                "fetcher": lambda: self._fetch_github_releases_latest("google-gemini/gemini-cli"),
+            },
+        ]
+
+        for tgt in targets:
+            slug = tgt["tool_slug"]
+            try:
+                res = tgt["fetcher"]()
+                if not res:
+                    continue
+                old_ver, new_ver, bullets, pub_at, link_url = res
+                if not new_ver or not bullets:
+                    continue
+                prev = state.get(slug) if isinstance(state.get(slug), dict) else None
+                if prev and prev.get("version") == new_ver and prev.get("card"):
+                    cards.append(prev["card"])
+                    continue
+
+                is_initial_seed = prev is None
+                eff_old = (prev.get("version") if prev else "") or old_ver
+                insights = summarize_cli_insights(
+                    tool_name=tgt["tool_name"],
+                    old_ver=eff_old,
+                    new_ver=new_ver,
+                    raw_bullets=bullets,
+                    max_items=3,
+                )
+                if not insights:
+                    state[slug] = {"version": new_ver, "detected_at": pub_at}
+                    changed = True
+                    continue
+
+                card = build_cli_insights_card(
+                    tool_slug=slug,
+                    tool_name=tgt["tool_name"],
+                    provider_slug=tgt["provider_slug"],
+                    provider_name=tgt["provider_name"],
+                    accent_color=tgt["accent_color"],
+                    old_version=eff_old,
+                    new_version=new_ver,
+                    insights=insights,
+                    evidence=tgt["evidence"],
+                    source_text=tgt["source_text"],
+                    links=[{"label": f"{tgt['tool_name']} release notes", "url": link_url}],
+                    detected_at=pub_at,
+                    skip_discord=is_initial_seed,
+                    icon_slug=tgt["icon_slug"],
+                )
+                state[slug] = {"version": new_ver, "detected_at": pub_at, "card": card}
+                changed = True
+                cards.append(card)
+            except Exception as exc:
+                print(f"[CliInsightsScanner] Error scanning {slug}: {exc}")
+
+        if changed:
+            _save_baselines(baselines)
         return cards
 
 
