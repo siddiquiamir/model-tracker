@@ -929,6 +929,8 @@ def _render_cli_insights_card_png(item: Dict[str, Any]) -> Optional[bytes]:
     accent_rgb = _parse_hex_rgb(str(item.get("accent_color") or "#4285f4"), (66, 133, 244))
     mention_map = {
         "antigravity-cli": "@Antigravity",
+        "antigravity-insiders": "@Antigravity",
+        "antigravity-hub": "@Antigravity",
         "claude-code": "@ClaudeCode",
         "codex": "@Codex",
         "gemini-cli": "@GeminiCLI",

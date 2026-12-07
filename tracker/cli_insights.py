@@ -72,12 +72,14 @@ _LOW_SIGNAL_PREFIXES = (
 _TOPIC_RULES: List[Tuple[str, Tuple[str, ...]]] = [
     ("Extended Reasoning Control", ("--effort", "xhigh", "thinkinglevel", "thinking", "reasoning", "budget", "ultrathink")),
     ("Conversation Maintenance", ("conversations compact", "conversations clean", "conversations list", "compaction", "transcript", "backup")),
-    ("Remote & Voice Control", ("voice", "dictation", "/voice", "/record", "remote-agent", "remote control", "webrtc")),
+    ("Agent Avatars & Personas", ("avatar", "pixelbot", "pixel_bot", "mascot", "swarm_bee")),
+    ("Hooks, Plugins & MCP", ("userplugin", "remoteplugin", "hook", "plugin", "mcp", "skill", "extension", "manifest")),
+    ("Remote & Voice Control", ("voice", "dictation", "narration", "/voice", "/record", "remote-agent", "remote control", "remotecontrol", "webrtc", "sandboxwebpreview", "sandbox")),
     ("Terminal & UI Experience", ("/theme", "/diff", "/config", "mouse", "kitty", "sixel", "truecolor", "vim", "color scheme", "viewport", "terminal emulator")),
-    ("Hooks, Plugins & MCP", ("hook", "plugin", "mcp", "skill", "extension", "manifest")),
-    ("Model & Endpoint Support", ("gemini-api://", "custommodels", "gemini ", "claude ", "gpt-", "codex", "provider", "vertex", "endpoint")),
-    ("Agent & Swarm Orchestration", ("swarm", "subagent", "orchestrator", "acp", "planner", "executor", "multi-agent")),
-    ("Auth, Security & Sandbox", ("sandbox", "oauth", "auth", "proxy", "permission", "license", "security", "policy")),
+    ("VCS & Workspace Sync", ("jjsync", "jujutsu", "worktree", "deploymentimport", "workspace")),
+    ("Model & Endpoint Support", ("gemini-api://", "custommodels", "gemini ", "claude ", "gpt-", "codex", "provider", "vertex", "endpoint", "ultra_lite", "ultra_business", "tier")),
+    ("Agent & Swarm Orchestration", ("swarm", "subagent", "orchestrator", "acp", "planner", "executor", "multi-agent", "steertask")),
+    ("Auth, Security & Sandbox", ("oauth", "auth", "proxy", "permission", "license", "security", "policy")),
     ("Performance & Latency", ("latency", "startup", "cache", "concurrent", "faster", "memory", "batch")),
 ]
 
@@ -273,27 +275,44 @@ def _deterministic_insights(
         insights.append({"topic": topic, "text": text})
 
     if not insights and binary_deltas:
-        new_rpcs = binary_deltas.get("feature_rpcs") or []
-        new_subs = binary_deltas.get("subcommands") or []
-        new_flags = binary_deltas.get("flags") or []
-        if new_rpcs:
-            sample = ", ".join(f"`{r}`" for r in new_rpcs[:4])
+        # Group compiled-in RPCs and feature flags by functional domain so each bullet
+        # highlights a coherent upcoming capability (never dumping a raw ungrouped wall of names).
+        grouped: Dict[str, List[str]] = {}
+        for rpc in (binary_deltas.get("feature_rpcs") or []):
+            topic = _classify_topic(rpc)
+            if topic in ("Platform Update", "New Capability", "Workflow Upgrade"):
+                topic = "Upcoming Backend RPCs"
+            grouped.setdefault(topic, []).append(rpc)
+        for flag in (binary_deltas.get("feature_flags") or []):
+            topic = _classify_topic(flag)
+            if topic in ("Platform Update", "New Capability", "Workflow Upgrade"):
+                topic = "Upcoming Feature Flags"
+            grouped.setdefault(topic, []).append(flag)
+
+        for topic, items in list(grouped.items())[:max_items]:
+            sample = ", ".join(f"`{x}`" for x in items[:4])
+            extra = f" (+{len(items) - 4} more)" if len(items) > 4 else ""
+            verb = "Compiled-in RPC / flag additions" if len(items) > 1 else "New compiled-in endpoint/flag"
             insights.append({
-                "topic": "New Internal RPC Routes",
-                "text": f"Binary diff revealed new compiled-in RPC methods ({sample}) **ahead of public changelog notes**.",
+                "topic": topic,
+                "text": f"{verb} {sample}{extra} **detected in binary diff ahead of public release**.",
             })
-        if new_subs:
-            sample = ", ".join(f"`{s}`" for s in new_subs[:4])
-            insights.append({
-                "topic": "New CLI Commands",
-                "text": f"New command strings detected in the release binary: {sample}.",
-            })
-        if new_flags:
-            sample = ", ".join(f"`{f}`" for f in new_flags[:5])
-            insights.append({
-                "topic": "New CLI Flags",
-                "text": f"New command-line flags compiled into this build: {sample}.",
-            })
+
+        if not insights:
+            new_subs = binary_deltas.get("subcommands") or []
+            new_flags = binary_deltas.get("flags") or []
+            if new_subs:
+                sample = ", ".join(f"`{s}`" for s in new_subs[:4])
+                insights.append({
+                    "topic": "New CLI Commands",
+                    "text": f"New command strings detected in the release binary: {sample}.",
+                })
+            if new_flags:
+                sample = ", ".join(f"`{f}`" for f in new_flags[:5])
+                insights.append({
+                    "topic": "New CLI Flags",
+                    "text": f"New command-line flags compiled into this build: {sample}.",
+                })
 
     return insights[:max_items]
 

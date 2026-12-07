@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import io
+import pathlib
+import tempfile
 import unittest
+from unittest.mock import patch
 
 from PIL import Image
 
@@ -18,7 +21,7 @@ from tracker.feeds import _story_headline, _story_summary_text
 from tracker.notifiers import build_story_embed
 from tracker.novelty import ReleasedCatalog
 from tracker.pricing import PricingCatalog
-from tracker.scanners import AntigravityAcpScanner
+from tracker.scanners import AntigravityAcpScanner, AntigravityDesktopScanner, extract_antigravity_upcoming_features
 from tracker.stories import build_stories
 
 
@@ -119,6 +122,56 @@ class CliInsightsTests(unittest.TestCase):
         cands = scanner._candidate_versions(["1.4.1", "1.4.4"], registry_vers=["1.5.2"])
         self.assertIn("1.5.2", cands)
         self.assertIn("1.5.3", cands)
+
+    def test_extract_antigravity_upcoming_features_and_zero_model_diff_dedup(self) -> None:
+        old_rodata = (
+            b"/exa.language_server_pb.LanguageServerService/Login\x00"
+            b"/google.gca.aicode.v1main.JetskiRemoteAgentProxyService/FetchQuotaStatus\x00"
+            b"gemini-3-pro\x00"
+        )
+        new_rodata = (
+            old_rodata
+            + b"/google.gca.aicode.v1main.JetskiRemoteAgentProxyService/GenerateAgentAvatars\x00"
+            + b"/google.gca.aicode.v1main.JetskiRemoteAgentProxyService/CreateUserPlugin\x00"
+            + b"/exa.language_server_pb.LanguageServerService/JjSyncBuildState\x00"
+            + b"/google.gca.aicode.v1main.JetskiRemoteAgentProxyService/DeleteRemoteControlCacheidx\x00"
+            + b"DeleteRemoteControlCache\x00"
+            + b"AGY_CLI_SWARM_BEE\x00G1_ULTRA_LITE_TIER\x00"
+        )
+        feats = extract_antigravity_upcoming_features(new_rodata)
+        self.assertIn("GenerateAgentAvatars", feats["rpcs"])
+        self.assertIn("CreateUserPlugin", feats["rpcs"])
+        self.assertIn("JjSyncBuildState", feats["rpcs"])
+        self.assertIn("DeleteRemoteControlCache", feats["rpcs"])
+        self.assertNotIn("Login", feats["rpcs"])
+        self.assertNotIn("FetchQuotaStatus", feats["rpcs"])
+        self.assertIn("AGY_CLI_SWARM_BEE", feats["flags"])
+        self.assertIn("G1_ULTRA_LITE_TIER", feats["flags"])
+
+        # End-to-end diff_two_builds with 0 new model IDs still emits a rich Insights card once
+        scanner = AntigravityDesktopScanner()
+        old_b = {"version": "2.38.0", "channel": "stable", "binary_url": "https://example/old", "feed_url": "https://example/feed"}
+        new_b1 = {"version": "1.0.20261207 (Insiders)", "channel": "insiders", "binary_url": "https://example/new1", "feed_url": "https://example/feed"}
+        new_b2 = {"version": "1.0.20261208 (Insiders)", "channel": "insiders", "binary_url": "https://example/new2", "feed_url": "https://example/feed"}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            bl_file = pathlib.Path(tmp) / "baselines.json"
+            with patch("tracker.scanners.BASELINES_FILE", bl_file), \
+                 patch.object(scanner, "get_build_timestamp", return_value="2026-12-07T09:00:00+00:00"), \
+                 patch.object(scanner, "get_rodata_for_build", side_effect=lambda b: old_rodata if b["channel"] == "stable" else new_rodata), \
+                 patch.object(scanner, "get_full_rodata_for_build", side_effect=lambda b: old_rodata if b["channel"] == "stable" else new_rodata):
+                cards1 = scanner.diff_two_builds(old_b, new_b1, include_feature_rpcs=True, include_feature_insights=True)
+                ins_cards1 = [c for c in cards1 if c.get("cli_insights")]
+                self.assertEqual(len(ins_cards1), 1)
+                self.assertEqual(ins_cards1[0]["title"], "New Antigravity Insiders Insights")
+                self.assertEqual(ins_cards1[0]["scanner"], "antigravity")
+                self.assertGreaterEqual(len(ins_cards1[0]["cli_insights"]), 3)
+
+                # Next daily Insiders build with same features reuses prior card ID (no duplicate spam!)
+                cards2 = scanner.diff_two_builds(old_b, new_b2, include_feature_rpcs=True, include_feature_insights=True)
+                ins_cards2 = [c for c in cards2 if c.get("cli_insights")]
+                self.assertEqual(len(ins_cards2), 1)
+                self.assertEqual(ins_cards2[0]["id"], ins_cards1[0]["id"])
 
 
 if __name__ == "__main__":

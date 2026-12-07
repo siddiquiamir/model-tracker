@@ -455,6 +455,68 @@ def _trim_go_rodata_method(raw_method: str, all_raw: List[str], rodata: bytes) -
     return raw_method
 
 
+_AG_UPCOMING_RPC_RE = re.compile(
+    rb"/(google\.(?:gca\.aicode|internal\.cloud\.code|cloud\.aiplatform)\.[a-z0-9_]+\.(?:PredictionService|JetskiRemoteAgentProxyService|JetskiService|TaskService)|exa\.language_server_pb\.LanguageServerService)/([A-Z][a-z0-9]+(?:[A-Z][a-z0-9]+){1,7})"
+)
+_AG_UPCOMING_RPC_KEYWORDS = re.compile(
+    r"(?:Avatar|PixelBot|Plugin|Swarm|Sandbox|WebPreview|RemoteControl|Narration|Voice|JjSync|Deployment|Browser|Reasoning|Effort|Thinking|DeepThink|Memory|Dream|Schedule|Automation|SteerTask|BattleMode|Banked|Credit|FlexQuota|TierUpgrade|Genie|WorldModel|Skill|Mcp|Canvas|Artifact|Orchestrat)",
+    re.I,
+)
+_AG_UPCOMING_FLAG_RE = re.compile(
+    rb"\b(?:G1_ULTRA_[A-Z0-9_]{2,32}|WS_AI_ULTRA_[A-Z0-9_]{2,32}|THINKING_LEVEL_[A-Z0-9_]{2,24}|AGY_CLI_[A-Z0-9_]{3,36}|SWARM_[A-Z0-9_]{3,32}|VOICE_[A-Z]{3,16}|PIXEL_BOT[A-Z0-9_]{0,24}|PixelBot[A-Za-z0-9_]{0,24}|REASONING_EFFORT_[A-Z0-9_]{2,24})\b"
+)
+_AG_UPCOMING_RPC_IGNORE = {
+    "FetchQuotaStatus",
+    "GetUserQuotaSummary",
+    "RetrieveUserQuota",
+    "RetrieveUserQuotaSummary",
+    "Login",
+    "Logout",
+    "AuthLogout",
+    "Exit",
+    "GetHover",
+    "GetUpdateStatus",
+    "GetGrantedScopes",
+    "GetDefaultProjectDir",
+    "SaveRemoteUserCredential",
+    "UpdateCustomizationPathsFile",
+    "CancelAgentTurn",
+    "GetAgentRemoteSession",
+}
+
+
+def extract_antigravity_upcoming_features(full_rodata: bytes) -> Dict[str, List[str]]:
+    """Extract upcoming user-facing gRPC endpoints and product feature flags from full ELF .rodata."""
+    if not full_rodata:
+        return {"rpcs": [], "flags": []}
+
+    raw_pairs: List[Tuple[str, str]] = [
+        (m.group(1).decode("ascii", "ignore"), m.group(2).decode("ascii", "ignore"))
+        for m in _AG_UPCOMING_RPC_RE.finditer(full_rodata)
+    ]
+    all_raw = [rm for _, rm in raw_pairs]
+    rpcs: Set[str] = set()
+    for _, raw_method in raw_pairs:
+        clean_method = _trim_go_rodata_method(raw_method, all_raw, full_rodata)
+        for suffix in ("idx", "max", "bytes", "crypto", "string", "error", "proto", "json"):
+            if clean_method.endswith(suffix) and len(clean_method) > len(suffix) + 6 and clean_method[-len(suffix) - 1].islower():
+                cand = clean_method[: -len(suffix)]
+                if cand.encode("ascii") in full_rodata:
+                    clean_method = cand
+                    break
+        if clean_method in _AG_UPCOMING_RPC_IGNORE or not _AG_UPCOMING_RPC_KEYWORDS.search(clean_method):
+            continue
+        rpcs.add(clean_method)
+
+    flags: Set[str] = set()
+    for m in _AG_UPCOMING_FLAG_RE.finditer(full_rodata):
+        tok = m.group(0).decode("ascii", "ignore").strip()
+        if tok and not tok.endswith("_UNSPECIFIED") and not tok.endswith("_STALLED"):
+            flags.add(tok)
+
+    return {"rpcs": sorted(rpcs), "flags": sorted(flags)}
+
+
 def extract_antigravity_feature_rpcs(rodata: bytes) -> Dict[str, List[str]]:
     """Extract clean, high-signal Google Antigravity gRPC feature routes from ELF .rodata bytes."""
     if not rodata:
@@ -560,11 +622,23 @@ class AntigravityDesktopScanner:
             max_bytes=3_500_000,
         )
 
+    def get_full_rodata_for_build(self, build: Dict[str, str]) -> bytes:
+        """Fetch full ELF .rodata (up to 20 MB, cached per build) so feature diffs have zero offset drift."""
+        ver_slug = re.sub(r"[^0-9A-Za-z._-]", "_", build["version"])
+        return fetch_elf_rodata_slice(
+            build["binary_url"],
+            cache_key=f"ag_full_{ver_slug}",
+            max_bytes=20_000_000,
+        )
+
     def get_models_for_build(self, build: Dict[str, str]) -> Set[str]:
         return extract_models_from_bytes(self.get_rodata_for_build(build))
 
     def get_feature_rpcs_for_build(self, build: Dict[str, str]) -> Dict[str, List[str]]:
         return extract_antigravity_feature_rpcs(self.get_rodata_for_build(build))
+
+    def get_upcoming_features_for_build(self, build: Dict[str, str]) -> Dict[str, List[str]]:
+        return extract_antigravity_upcoming_features(self.get_full_rodata_for_build(build))
 
     def get_build_models_map(self, max_stable: int = 8) -> Dict[str, List[str]]:
         """Return a map of {build_version: [sorted_model_ids]} for client-side build comparison."""
@@ -577,7 +651,13 @@ class AntigravityDesktopScanner:
                 pass
         return out
 
-    def diff_two_builds(self, old_build: Dict[str, str], new_build: Dict[str, str], include_feature_rpcs: bool = False) -> List[Dict[str, Any]]:
+    def diff_two_builds(
+        self,
+        old_build: Dict[str, str],
+        new_build: Dict[str, str],
+        include_feature_rpcs: bool = False,
+        include_feature_insights: bool = False,
+    ) -> List[Dict[str, Any]]:
         old_models = self.get_models_for_build(old_build)
         new_models = self.get_models_for_build(new_build)
         added = new_models - old_models
@@ -669,6 +749,67 @@ class AntigravityDesktopScanner:
                         "detected_at": pub_iso,
                     }
                 )
+
+        if include_feature_insights:
+            try:
+                old_feats = self.get_upcoming_features_for_build(old_build)
+                new_feats = self.get_upcoming_features_for_build(new_build)
+                added_up_rpcs = sorted(set(new_feats.get("rpcs") or []) - set(old_feats.get("rpcs") or []))
+                added_up_flags = sorted(set(new_feats.get("flags") or []) - set(old_feats.get("flags") or []))
+
+                is_insiders = new_build.get("channel") == "insiders"
+                baselines = _load_baselines()
+                seen_key = "ag_insiders_seen_features" if is_insiders else "ag_stable_seen_features"
+                seen_state = baselines.setdefault(seen_key, {})
+                prev_seen: Set[str] = set(seen_state.get("tokens") or [])
+                prev_card = seen_state.get("latest_card")
+
+                fresh_rpcs = [r for r in added_up_rpcs if r not in prev_seen]
+                fresh_flags = [f for f in added_up_flags if f not in prev_seen]
+
+                if fresh_rpcs or fresh_flags:
+                    tool_name = "Antigravity Insiders" if is_insiders else "Antigravity Hub"
+                    tool_slug = "antigravity-insiders" if is_insiders else "antigravity-hub"
+                    insights = summarize_cli_insights(
+                        tool_name=tool_name,
+                        old_ver=old_build["version"],
+                        new_ver=new_build["version"],
+                        raw_bullets=[],
+                        binary_deltas={
+                            "feature_rpcs": fresh_rpcs,
+                            "feature_flags": fresh_flags,
+                        },
+                        max_items=4,
+                    )
+                    if insights:
+                        card = build_cli_insights_card(
+                            tool_slug=tool_slug,
+                            tool_name=tool_name,
+                            provider_slug="google",
+                            provider_name="Google",
+                            accent_color="#4285F4",
+                            old_version=old_build["version"],
+                            new_version=new_build["version"],
+                            insights=insights,
+                            evidence="resources/bin/language_server (.rodata upcoming feature diff)",
+                            source_text="official public Antigravity Linux x64 release archives.",
+                            links=[
+                                {"label": "Public release feed", "url": new_build["feed_url"]},
+                                {"label": "Official build", "url": new_build["binary_url"]},
+                            ],
+                            detected_at=pub_iso,
+                            icon_slug="antigravity",
+                            scanner_name="antigravity",
+                        )
+                        seen_state["tokens"] = sorted(prev_seen | set(fresh_rpcs) | set(fresh_flags))
+                        seen_state["latest_version"] = new_build["version"]
+                        seen_state["latest_card"] = card
+                        _save_baselines(baselines)
+                        cards.append(card)
+                elif isinstance(prev_card, dict) and prev_card.get("cli_insights"):
+                    cards.append(prev_card)
+            except Exception as exc:
+                print(f"[AntigravityScanner] Feature insights diff warning ({transition}): {exc}")
         return cards
 
     def scan(self, max_stable: int = 8) -> List[Dict[str, Any]]:
@@ -691,7 +832,14 @@ class AntigravityDesktopScanner:
 
         if insiders_builds and stable_builds:
             try:
-                all_cards.extend(self.diff_two_builds(stable_builds[0], insiders_builds[0], include_feature_rpcs=True))
+                all_cards.extend(
+                    self.diff_two_builds(
+                        stable_builds[0],
+                        insiders_builds[0],
+                        include_feature_rpcs=True,
+                        include_feature_insights=True,
+                    )
+                )
             except Exception as exc:
                 print(f"[AntigravityScanner] Insiders diff error: {exc}")
 
@@ -699,7 +847,14 @@ class AntigravityDesktopScanner:
             newer = stable_builds[i]
             older = stable_builds[i + 1]
             try:
-                all_cards.extend(self.diff_two_builds(older, newer, include_feature_rpcs=(i == 0)))
+                all_cards.extend(
+                    self.diff_two_builds(
+                        older,
+                        newer,
+                        include_feature_rpcs=(i == 0),
+                        include_feature_insights=(i == 0),
+                    )
+                )
             except Exception as exc:
                 print(f"[AntigravityScanner] Stable diff error ({older['version']} -> {newer['version']}): {exc}")
 
@@ -838,7 +993,13 @@ class AntigravityCliScanner:
             pass
         return snap
 
-    def diff_two_builds(self, old_build: Dict[str, str], new_build: Dict[str, str], include_feature_rpcs: bool = False) -> List[Dict[str, Any]]:
+    def diff_two_builds(
+        self,
+        old_build: Dict[str, str],
+        new_build: Dict[str, str],
+        include_feature_rpcs: bool = False,
+        include_feature_insights: bool = False,
+    ) -> List[Dict[str, Any]]:
         old_snap = self.get_snapshot_for_build(old_build)
         new_snap = self.get_snapshot_for_build(new_build)
         old_models = set(old_snap.get("models") or [])
