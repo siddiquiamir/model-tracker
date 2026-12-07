@@ -1814,8 +1814,9 @@ class CliInsightsScanner:
                 if not msg or msg.lower().startswith(("release ", "chore", "fix ", "fix:", "refactor", "test", "ci", "bump ", "merge ")):
                     continue
                 low = msg.lower()
-                if any(k in low for k in ("add ", "enable ", "expose ", "let ", "support ", "paste ", "sixel", "effort", "reasoning", "subagent", "cloud", "plugin", "skill", "mcp", "permission", "sandbox", "voice", "image")):
-                    bullets.append(f"Added / {msg}" if not low.startswith(("add ", "added ", "enable ", "expose ", "let ", "support ")) else msg)
+                if any(k in low for k in ("reasoning effort", "sixel", "paste multiple", "cloud tasks", "subagent model", "subagent concurrency", "bundled skill", "permissions` tool", "voice", "plugin", "mcp")):
+                    clean_msg = re.sub(r"\s*\(#\d+\)\s*$", "", msg).strip()
+                    bullets.append(clean_msg)
             if not bullets:
                 return None
             old_ver = re.sub(r"^(?:rust-|cli-)?v?", "", stable_tag)

@@ -70,16 +70,26 @@ _LOW_SIGNAL_PREFIXES = (
 )
 
 _TOPIC_RULES: List[Tuple[str, Tuple[str, ...]]] = [
-    ("Extended Reasoning Control", ("--effort", "xhigh", "thinkinglevel", "thinking", "reasoning", "budget", "ultrathink")),
+    ("Dynamic Reasoning Effort", ("change reasoning effort", "reasoning effort", "--effort", "xhigh", "thinkinglevel", "ultrathink")),
     ("Conversation Maintenance", ("conversations compact", "conversations clean", "conversations list", "compaction", "transcript", "backup")),
     ("Agent Avatars & Personas", ("avatar", "pixelbot", "pixel_bot", "mascot", "swarm_bee")),
-    ("Hooks, Plugins & MCP", ("userplugin", "remoteplugin", "hook", "plugin", "mcp", "skill", "extension", "manifest")),
-    ("Remote & Voice Control", ("voice", "dictation", "narration", "/voice", "/record", "remote-agent", "remote control", "remotecontrol", "webrtc", "sandboxwebpreview", "sandbox")),
-    ("Terminal & UI Experience", ("/theme", "/diff", "/config", "mouse", "kitty", "sixel", "truecolor", "vim", "color scheme", "viewport", "terminal emulator")),
+    ("Cloud Chat & Tasks", ("codex --cloud", "cloud chat", "command center", "cloud tasks", "local and cloud")),
+    ("Background Skills", ("run in background", "background: false", "background skill")),
+    ("Git Plugin Installs", ("/plugin install", "userplugin", "remoteplugin")),
+    ("MCP Hook Metadata", ("mcp server details", "built_in", "mcp")),
+    ("Bundled Task Skills", ("bundled skill", "matching codex settings")),
+    ("Interactive Terminal Mods", ("picture cards for mods", "mod's pane", "ui.key", "overflowy")),
+    ("Sixel Terminal Pets", ("sixel pet", "sixel")),
+    ("Multi-Image TUI Paste", ("paste multiple", "image files into the tui", "image preview")),
+    ("Side-by-Side Diff & Citations", ("/diff", "file citations", "markdown images")),
+    ("On-Demand Subagent Models", ("subagent model", "subagent concurrency", "subagent")),
+    ("Remote & Voice Control", ("voice", "dictation", "narration", "/voice", "/record", "remote-agent", "remote control", "remotecontrol", "webrtc", "sandboxwebpreview")),
+    ("Terminal & UI Experience", ("/theme", "/config", "mouse", "kitty", "truecolor", "vim", "color scheme", "viewport", "terminal emulator")),
+    ("Hooks, Plugins & Skills", ("hook", "plugin", "skill", "extension", "manifest")),
     ("VCS & Workspace Sync", ("jjsync", "jujutsu", "worktree", "deploymentimport", "workspace")),
-    ("Model & Endpoint Support", ("gemini-api://", "custommodels", "gemini ", "claude ", "gpt-", "codex", "provider", "vertex", "endpoint", "ultra_lite", "ultra_business", "tier")),
-    ("Agent & Swarm Orchestration", ("swarm", "subagent", "orchestrator", "acp", "planner", "executor", "multi-agent", "steertask")),
-    ("Auth, Security & Sandbox", ("oauth", "auth", "proxy", "permission", "license", "security", "policy")),
+    ("Model & Endpoint Support", ("gemini-api://", "custommodels", "gemini ", "claude ", "gpt-", "provider", "vertex", "endpoint", "ultra_lite", "ultra_business", "tier")),
+    ("Agent & Swarm Orchestration", ("swarm", "orchestrator", "acp", "planner", "executor", "multi-agent", "steertask")),
+    ("Auth, Security & Sandbox", ("sandbox", "oauth", "auth", "proxy", "permission", "license", "security", "policy")),
     ("Performance & Latency", ("latency", "startup", "cache", "concurrent", "faster", "memory", "batch")),
 ]
 
@@ -105,6 +115,15 @@ def extract_markdown_changelog_sections(text: str, max_sections: int = 8) -> Dic
 
 def _parse_markdown_bullets(body: str) -> List[str]:
     """Extract clean top-level bullet items from a changelog or GitHub release body."""
+    # If a GitHub release has an explicit "## New Features" / "## Highlights" section
+    # followed by "## Bug Fixes" / "## Changelog", prefer only the curated feature section
+    # so raw PR commit logs never drown out user-facing release highlights.
+    m_feat = re.search(r"^##+\s+(?:New Features|Highlights|Features)\s*$", body, flags=re.M | re.I)
+    if m_feat:
+        rest = body[m_feat.end() :]
+        m_stop = re.search(r"^##+\s+(?:Bug Fixes|Fixes|Changelog|Full Changelog|Other Changes|Contributors|Documentation)\b", rest, flags=re.M | re.I)
+        body = rest[: m_stop.start()] if m_stop else rest[:6000]
+
     bullets: List[str] = []
     current: List[str] = []
     in_code_fence = False
@@ -136,10 +155,10 @@ def _parse_markdown_bullets(body: str) -> List[str]:
 def _clean_bullet(text: str) -> str:
     """Normalize whitespace, strip GitHub PR/author trailers, and keep inline code intact."""
     s = re.sub(r"\s+", " ", text).strip()
-    # Strip trailing PR links like `by @user in https://github.com/...` or `(#1234)`
+    # Strip trailing PR/author metadata like `by @user in https://...`, `(#1234, #5678)`, or trailing `@author`
     s = re.sub(r"\s+by\s+@[A-Za-z0-9_-]+\s+in\s+https?://\S+\s*$", "", s)
-    s = re.sub(r"\s*\(\[?#\d+\]?\(https?://[^)]+\)\)\s*$", "", s)
-    s = re.sub(r"\s*\(#\d+\)\s*$", "", s)
+    s = re.sub(r"\s*\(\[?#\d+(?:,\s*#\d+)*\]?(?:\(https?://[^)]+\))?\)\s*$", "", s)
+    s = re.sub(r"\s+@[A-Za-z0-9_-]+\s*$", "", s)
     # Collapse markdown links `[label](url)` -> `label`
     s = re.sub(r"\[([^\]]{1,80})\]\(https?://[^)]+\)", r"\1", s)
     return s.strip()
@@ -198,13 +217,14 @@ def _is_high_signal_bullet(bullet: str) -> bool:
     low = bullet.lower().strip()
     if len(low) < 18:
         return False
-    # Ignore GitHub auto-generated full changelog links or contributor lists
+    # Skip raw PR-number commit-log lines (e.g. `#62906 Report ...`) and GitHub trailers
+    if re.match(r"^#\d+\b", low):
+        return False
     if low.startswith(("full changelog", "**full changelog", "new contributors", "what's changed")):
         return False
-    if any(low.startswith(p) for p in ("added ", "add ", "improved ", "improve ", "introduced ", "introduce ", "changed ", "new ", "support ", "enabled ", "enable ")):
+    if any(low.startswith(p) for p in ("added ", "add ", "improved ", "improve ", "introduced ", "introduce ", "changed ", "new ", "support ", "enabled ", "enable ", "start ", "browse ", "review ", "expose ", "let ", "paste ", "preserve ")):
         return True
     if any(low.startswith(p) for p in _LOW_SIGNAL_PREFIXES):
-        # Keep fixes only when they touch frontier models, reasoning/effort, or major agent features
         return any(k in low for k in ("--effort", "xhigh", "thinkinglevel", "gemini-api://", "gemini 4", "claude", "codex", "swarm", "subagent", "mcp"))
     return any(k in low for k in _HIGH_SIGNAL_KEYWORDS)
 
@@ -262,7 +282,7 @@ def _deterministic_insights(
         if len(insights) >= max_items:
             break
         topic = _classify_topic(b)
-        if used_topics.get(topic, 0) >= 2:
+        if used_topics.get(topic, 0) >= 1:
             continue
         used_topics[topic] = used_topics.get(topic, 0) + 1
         text = _condense_sentence(b)
