@@ -475,7 +475,7 @@ class Phase3SyndicationFeedTests(unittest.TestCase):
         payload = {
             "generated_at": "2026-12-06T03:00:00+00:00",
             "scan_completed_at": "2026-12-06T03:00:05+00:00",
-            "github_user": "siddiquiamir",
+            "github_user": "statswire",
             "stories": [
                 {
                     "id": "story-gpt-6-2-astra",
@@ -536,6 +536,7 @@ class Phase3SyndicationFeedTests(unittest.TestCase):
 
             jf = json.loads((docs_dir / "feed.json").read_text(encoding="utf-8"))
             self.assertEqual(jf["version"], "https://jsonfeed.org/version/1.1")
+            self.assertEqual(jf["home_page_url"], "https://statswire.github.io/modelpulse/")
             self.assertEqual(len(jf["items"]), 2)
             self.assertEqual(jf["items"][0]["_modelpulse"]["prior_absent_at"], "2026-12-06T02:50:00+00:00")
 

@@ -213,7 +213,7 @@ def _public_names_snapshot() -> List[str]:
 class TrackerEngine:
     """Runs all model scanners, deduplicates cards, preserves first-seen timestamps, and triggers notifications."""
 
-    def __init__(self, github_user: str = "siddiquiamir") -> None:
+    def __init__(self, github_user: str = "statswire") -> None:
         self.github_user = github_user
         self.ag_scanner = AntigravityDesktopScanner()
         self.ag_cli_scanner = AntigravityCliScanner()

@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://siddiquiamir.github.io/model-tracker/" target="_blank">
+  <a href="https://statswire.github.io/modelpulse/" target="_blank">
     <img src="https://img.shields.io/badge/🟢_LIVE_RADAR_DASHBOARD-10B981?style=for-the-badge&logoColor=white" alt="Live Dashboard"/>
   </a>
   &nbsp;
@@ -15,7 +15,7 @@
     <img src="https://img.shields.io/badge/Follow_%40StatsWire_on_X-000000?style=for-the-badge&logo=x&logoColor=white" alt="Follow @StatsWire on X"/>
   </a>
   &nbsp;
-  <a href="https://github.com/siddiquiamir/model-tracker/actions" target="_blank">
+  <a href="https://github.com/statswire/modelpulse/actions" target="_blank">
     <img src="https://img.shields.io/badge/5--Min_Cloud_Scanner-2563EB?style=for-the-badge&logo=githubactions&logoColor=white" alt="GitHub Actions"/>
   </a>
 </p>
@@ -133,7 +133,7 @@ python server.py --serve --port 8787
 ---
 
 <p align="center">
-  <b>Developed by <a href="https://x.com/StatsWire">@StatsWire</a> (<a href="https://github.com/siddiquiamir">Amir Siddiqui</a>)</b>
+  <b>Developed by <a href="https://x.com/StatsWire">@StatsWire</a> (<a href="https://github.com/statswire">GitHub Org</a> · <a href="https://github.com/siddiquiamir">Amir Siddiqui</a>)</b>
 </p>
 
 <p align="center">

@@ -169,7 +169,7 @@ def _http_get_cached_bytes(
 
 def _http_get_json(url: str, timeout: int = 12, extra_headers: Optional[Dict[str, str]] = None) -> Any:
     hdrs = {
-        "User-Agent": "ModelPulse-Tracker/2.0 (+https://github.com/siddiquiamir)",
+        "User-Agent": "ModelPulse-Tracker/2.0 (+https://github.com/statswire/modelpulse)",
         "Accept": "application/json",
     }
     if extra_headers:
@@ -178,7 +178,7 @@ def _http_get_json(url: str, timeout: int = 12, extra_headers: Optional[Dict[str
 
 
 def _http_get_text(url: str, timeout: int = 12, extra_headers: Optional[Dict[str, str]] = None) -> str:
-    hdrs = {"User-Agent": "ModelPulse-Tracker/2.0 (+https://github.com/siddiquiamir)"}
+    hdrs = {"User-Agent": "ModelPulse-Tracker/2.0 (+https://github.com/statswire/modelpulse)"}
     if extra_headers:
         hdrs.update(extra_headers)
     return _http_get_cached_bytes(url, timeout=timeout, headers=hdrs).decode("utf-8", "ignore")
@@ -190,7 +190,7 @@ def _http_get_bytes(
     max_bytes: int = 16 * 1024 * 1024,
     extra_headers: Optional[Dict[str, str]] = None,
 ) -> bytes:
-    hdrs = {"User-Agent": "ModelPulse-Tracker/2.0 (+https://github.com/siddiquiamir)"}
+    hdrs = {"User-Agent": "ModelPulse-Tracker/2.0 (+https://github.com/statswire/modelpulse)"}
     if extra_headers:
         hdrs.update(extra_headers)
     req = urllib.request.Request(url, headers=hdrs)
@@ -4090,7 +4090,7 @@ class OpenAiApiSpecScanner:
     def scan(self) -> List[Dict[str, Any]]:
         baselines = _load_baselines()
         state = baselines.get("openai_api_spec", {})
-        hdrs = {"User-Agent": "ModelPulse-Tracker/2.0 (+https://github.com/siddiquiamir)"}
+        hdrs = {"User-Agent": "ModelPulse-Tracker/2.0 (+https://github.com/statswire/modelpulse)"}
         if state.get("etag"):
             hdrs["If-None-Match"] = state["etag"]
         try:
@@ -7559,6 +7559,7 @@ class HighAlphaLeakChannelsScanner:
         '"gemini-4-hydrogen" OR "gemini-4-helix" OR "gemini-4-carbon"',
     ]
     GITHUB_EXCLUDED_REPOS = {
+        "statswire/modelpulse",
         "siddiquiamir/model-tracker",
         "simonw/llm-anthropic",
         "we-promise/sure",

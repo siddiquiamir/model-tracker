@@ -200,8 +200,9 @@ def write_syndication_feeds(
     Generate static Atom 1.0 (docs/feed.xml), JSON Feed 1.1 (docs/feed.json),
     per-lab Atom feeds (docs/feeds/<provider>.xml), and docs/feeds/index.json.
     """
-    owner = str(feed_payload.get("github_user") or "siddiquiamir").strip()
-    base_url = site_url.rstrip("/") or f"https://{owner}.github.io/model-tracker"
+    owner = str(feed_payload.get("github_user") or "statswire").strip()
+    repo_name = (os.environ.get("GITHUB_REPOSITORY", "statswire/modelpulse").split("/")[-1] or "modelpulse").strip()
+    base_url = site_url.rstrip("/") or f"https://{owner}.github.io/{repo_name}"
     updated_iso = _normalize_iso(
         str(feed_payload.get("scan_completed_at") or feed_payload.get("generated_at") or ""),
         datetime.now(timezone.utc).isoformat(),

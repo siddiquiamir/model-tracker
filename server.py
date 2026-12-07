@@ -30,7 +30,7 @@ DOCS_DIR = ROOT_DIR / "docs"
 class ModelPulseHandler(SimpleHTTPRequestHandler):
     """Serves docs/ static files plus live /api/scan and /api/diff endpoints."""
 
-    engine = TrackerEngine(github_user=os.environ.get("GITHUB_USER", "siddiquiamir"))
+    engine = TrackerEngine(github_user=os.environ.get("GITHUB_USER", "statswire"))
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(DOCS_DIR), **kwargs)
@@ -290,7 +290,7 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8787, help="Port for local web dashboard (default: 8787).")
     args = parser.parse_args()
 
-    gh_user = os.environ.get("GITHUB_USER", "siddiquiamir")
+    gh_user = os.environ.get("GITHUB_USER", "statswire")
     if args.daemon:
         run_ci_daemon(
             github_user=gh_user,

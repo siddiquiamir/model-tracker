@@ -12,7 +12,8 @@ import uuid
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 
-_DEFAULT_LOGO_BASE = "https://siddiquiamir.github.io/model-tracker/logos"
+_DEFAULT_REPO_NAME = (os.environ.get("GITHUB_REPOSITORY", "statswire/modelpulse").split("/")[-1] or "modelpulse").strip()
+_DEFAULT_LOGO_BASE = f"https://statswire.github.io/{_DEFAULT_REPO_NAME}/logos"
 
 PROVIDER_LOGOS: Dict[str, str] = {
     "google": f"{_DEFAULT_LOGO_BASE}/google.png",
@@ -39,10 +40,11 @@ PROVIDER_LOGOS: Dict[str, str] = {
 }
 
 
-def _provider_logo_url(slug: str, github_user: str = "siddiquiamir") -> str:
+def _provider_logo_url(slug: str, github_user: str = "statswire") -> str:
     clean = (slug or "opensource").lower().strip()
     target = clean if clean in PROVIDER_LOGOS else "opensource"
-    return f"https://{github_user}.github.io/model-tracker/logos/{target}.png"
+    repo_name = (os.environ.get("GITHUB_REPOSITORY", "statswire/modelpulse").split("/")[-1] or "modelpulse").strip()
+    return f"https://{github_user}.github.io/{repo_name}/logos/{target}.png"
 
 
 def hex_to_discord_color(hex_str: str) -> int:
@@ -84,7 +86,7 @@ def _format_checkpoint_blockquote(ckpt_items: List[Dict[str, Any]], resolved_pro
     return q_lines
 
 
-def build_discord_embed(card: Dict[str, Any], github_user: str = "siddiquiamir") -> Dict[str, Any]:
+def build_discord_embed(card: Dict[str, Any], github_user: str = "statswire") -> Dict[str, Any]:
     """
     Build a Discord webhook embed matching the exact LuminaBench-style diff card layout.
     """
@@ -209,7 +211,7 @@ def build_x_post_text(card: Dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def build_intelligence_embed(card: Dict[str, Any], github_user: str = "siddiquiamir") -> Dict[str, Any]:
+def build_intelligence_embed(card: Dict[str, Any], github_user: str = "statswire") -> Dict[str, Any]:
     evidence = card.get("registry_evidence", [])
     excerpt = evidence[0] if evidence else {}
     lines = [
@@ -255,7 +257,7 @@ PROVIDER_DISCORD_COLORS: Dict[str, int] = {
 }
 
 
-def build_story_embed(story: Dict[str, Any], github_user: str = "siddiquiamir") -> Dict[str, Any]:
+def build_story_embed(story: Dict[str, Any], github_user: str = "statswire") -> Dict[str, Any]:
     """Authentic live-drop tracker Discord embed: bold New <Provider> Model + raw bullets + relative timestamp."""
     if story.get("leaderboard_top20"):
         lb_title = str(story.get("leaderboard_title") or story.get("title") or "Artificial Analysis — Intelligence Index · Top 20")
@@ -459,7 +461,7 @@ def _post_discord_request(url: str, data: bytes, content_type: str) -> bool:
 def send_discord_webhook(
     cards: List[Dict[str, Any]],
     webhook_url: Optional[str] = None,
-    github_user: str = "siddiquiamir",
+    github_user: str = "statswire",
     embed_builder: Callable[..., Dict[str, Any]] = build_discord_embed,
     attach_card: bool = True,
 ) -> bool:

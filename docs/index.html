@@ -1307,10 +1307,19 @@
       renderStatus();
     }
 
+    const GH_REPO = (() => {
+      const h = (location.hostname || "").toLowerCase();
+      if (h.endsWith(".github.io")) {
+        const owner = h.slice(0, -".github.io".length);
+        const seg = (location.pathname || "/").split("/").filter(Boolean)[0] || "modelpulse";
+        if (owner) return `${owner}/${seg}`;
+      }
+      return "statswire/modelpulse";
+    })();
     let HEARTBEAT = null;
     async function loadHeartbeat() {
       try {
-        const r = await fetch("https://raw.githubusercontent.com/siddiquiamir/model-tracker/status/status.json?t=" + Date.now(), { cache: "no-store" });
+        const r = await fetch(`https://raw.githubusercontent.com/${GH_REPO}/status/status.json?t=` + Date.now(), { cache: "no-store" });
         if (!r.ok) return false;
         const hb = await r.json();
         const hbTs = Date.parse(hb.scan_completed_at || hb.last_scan);
@@ -1345,8 +1354,8 @@
       const liveUpdate = !!(opts && opts.liveUpdate);
       const bust = Date.now();
       const urls = [
-        "https://raw.githubusercontent.com/siddiquiamir/model-tracker/status/feed.json?t=" + bust,
-        "https://raw.githubusercontent.com/siddiquiamir/model-tracker/main/docs/data/feed.json?t=" + bust,
+        `https://raw.githubusercontent.com/${GH_REPO}/status/feed.json?t=` + bust,
+        `https://raw.githubusercontent.com/${GH_REPO}/main/docs/data/feed.json?t=` + bust,
         "./data/feed.json?t=" + bust,
       ];
       const results = await Promise.allSettled(urls.map(u => fetch(u, { cache: "no-store" }).then(r => r.ok ? r.json() : null)));
