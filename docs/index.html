@@ -1689,7 +1689,7 @@
           ctx.fillStyle = "#b5bac1";
           ctx.fillText("—  CLI Insights", ex0 + mw + 10, subY + 1);
 
-          roundRect(ctx, ex0, ey0, ex1 - ex0, ey1 - ey0, 18);
+          roundRectPath(ctx, ex0, ey0, ex1 - ex0, ey1 - ey0, 18);
           ctx.fillStyle = "#232428";
           ctx.fill();
           ctx.lineWidth = 2;
@@ -1697,7 +1697,7 @@
           ctx.stroke();
 
           ctx.save();
-          roundRect(ctx, ex0, ey0, ex1 - ex0, ey1 - ey0, 18);
+          roundRectPath(ctx, ex0, ey0, ex1 - ex0, ey1 - ey0, 18);
           ctx.clip();
           ctx.fillStyle = accentHex;
           ctx.fillRect(ex0, ey0, 9, ey1 - ey0);
@@ -1790,6 +1790,14 @@
           fx += ctx.measureText("@StatsWire").width;
           ctx.fillStyle = "#b5bac1";
           ctx.fillText(" on X", fx, fyC);
+          ctx.textBaseline = "alphabetic";
+
+          const dimEl = document.getElementById("share-dim");
+          if (dimEl) dimEl.textContent = `${W} × ${H} px (${(W / H).toFixed(2)}:1) · X & Discord Retina`;
+          canvas.style.maxWidth = "920px";
+          canvas.style.margin = "0 auto";
+          SHARE_STORY = story;
+          document.getElementById("modal").classList.add("open");
           return;
         }
 
@@ -2170,7 +2178,8 @@
         canvas.style.margin = "0 auto";
         SHARE_STORY = story;
         document.getElementById("modal").classList.add("open");
-      } catch {
+      } catch (err) {
+        console.error("Share card render error:", err);
         toast("Could not render alert card.");
       } finally {
         sharePending = false;
