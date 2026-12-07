@@ -392,9 +392,10 @@ def group_models_by_family(model_ids: Set[str]) -> Dict[str, List[str]]:
         parts = mid.split("-")
         if len(parts) >= 3 and parts[0] == "gemini" and parts[1] == "4" and parts[2] in {
             "hydrogen", "helix", "helium", "lithium", "beryllium", "boron", "carbon", "nitrogen", "oxygen",
-            "fluorine", "neon", "argon", "titanium", "krypton", "zirconium", "xenon", "barium",
+            "fluorine", "neon", "argon", "titanium", "krypton", "zirconium", "xenon", "radon", "barium",
+            "cobalt", "gluon",
         }:
-            key = f"gemini-4-{parts[2]}"
+            key = f"gemini-4-{parts[2]}-r" if (len(parts) >= 4 and parts[3] == "r") else f"gemini-4-{parts[2]}"
         elif len(parts) >= 3 and parts[0] == "gemini" and parts[1] == "omni":
             key = "gemini-omni-flash"
         elif len(parts) >= 3 and parts[0] == "gemini" and parts[1] == "robotics":
@@ -671,7 +672,7 @@ class AntigravityDesktopScanner:
             priority_order = sorted(
                 family_groups.keys(),
                 key=lambda k: (
-                    0 if ("argon" in k or "carbon" in k or "hydrogen" in k or "helix" in k) else 1 if "5-5" in k else 2 if "omni" in k else 3,
+                    0 if ("argon" in k or "carbon" in k or "hydrogen" in k or "helix" in k or "krypton" in k or "neon-r" in k or "xenon" in k or "radon" in k) else 1 if "5-5" in k else 2 if "omni" in k else 3,
                     k,
                 ),
             )
@@ -5111,7 +5112,7 @@ class HighAlphaLeakChannelsScanner:
         rb"astra-cyber|"
         rb"(?:cactus|kraken|silicon)-(?:low|medium|high|xhigh|max)|"
         rb"hyperion-(?:minimal|low|medium|high|base)|"
-        rb"krypton-(?:[ab]|minimal|low|medium|high|xhigh|max|base)|"
+        rb"(?<!gemini-4-)krypton-(?:[abr]|minimal|low|medium|high|xhigh|max|base)|"
         rb"gemini-[345][.-][0-9a-z]|"
         rb"grok-[456][.-]|"
         rb"kimi-k[234]|"
@@ -5133,7 +5134,7 @@ class HighAlphaLeakChannelsScanner:
         rb"astra-cyber(?:\.[0-9]+|[a-z0-9_-]){0,22}|"
         rb"(?:cactus|kraken|silicon)-(?:low|medium|high|xhigh|max)|"
         rb"hyperion-(?:minimal|low|medium|high|base)|"
-        rb"krypton-(?:[ab]|minimal|low|medium|high|xhigh|max|base)|"
+        rb"(?<!gemini-4-)krypton-(?:[abr]|minimal|low|medium|high|xhigh|max|base)|"
         rb"gemini-[345](?:\.[0-9]+|[a-z0-9_-]){1,32}|"
         rb"grok-[456](?:\.[0-9]+|[a-z0-9_-]){0,25}|"
         rb"kimi-k[234](?:\.[0-9]+|[a-z0-9_-]){0,25}|"
@@ -5168,6 +5169,7 @@ class HighAlphaLeakChannelsScanner:
         r"deepseek-v4(?:\.[1-9])?-pro[a-z0-9._-]{0,16}|deepseek-v4\.[2-9][a-z0-9._-]{0,22}|deepseek-v5[a-z0-9._-]{0,22}|"
         r"gpt-6(?:\.[1-9])?-[a-z0-9._-]{2,22}|"
         r"(?:cactus|kraken|silicon)-(?:low|medium|high|xhigh|max)|"
+        r"krypton-(?:[abr]|minimal|low|medium|high|xhigh|max|base)|"
         r"claude-(?:fable|opus|sonnet)-[56][a-z0-9._-]{0,22}|"
         r"gemini-4-[a-z0-9._-]{2,22}|"
         r"grok-(?:4\.[389]|5)[a-z0-9._-]{0,22}|"
@@ -8325,6 +8327,7 @@ class HighAlphaLeakChannelsScanner:
         '"claude-fable-5.2" OR "claude-opus-5.6" OR "claude-sonnet-5.6"',
         '"gemini-4-pro" OR "gemini-4-flash" OR "gemini-4-ultra" OR "grok-4.8" OR "grok-5"',
         '"gemini-4-hydrogen" OR "gemini-4-helix" OR "gemini-4-carbon"',
+        '"gemini-4-neon-r" OR "gemini-4-krypton" OR "gemini-4-xenon" OR "krypton-xhigh"',
     ]
     GITHUB_EXCLUDED_REPOS = {
         "statswire/modelpulse",

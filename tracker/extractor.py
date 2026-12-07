@@ -28,7 +28,7 @@ VALID_MODEL_TOKENS: Set[str] = {
     # Family code-names, noble gases, periodic table elements & series (Hydrogen, Helix, Argon, Carbon, Fable, etc.)
     "hydrogen", "helix", "argon", "helium", "neon", "krypton", "xenon", "radon",
     "carbon", "lithium", "beryllium", "boron", "nitrogen", "oxygen", "fluorine", "sodium", "magnesium",
-    "aluminum", "silicon", "phosphorus", "sulfur", "chlorine", "cobalt", "titanium", "zirconium",
+    "aluminum", "silicon", "phosphorus", "sulfur", "chlorine", "cobalt", "titanium", "zirconium", "gluon",
     "fable", "opus", "sonnet", "haiku", "mythos", "fennec", "capybara", "orion", "strawberry", "behemoth",
     "donut", "onigiri", "odango", "honeycomb", "marshmallow", "melon", "eap",
     "astra", "sol", "luna", "terra", "sunburst", "flare", "daybreak", "rosalind", "heisenberg", "glacier", "arcanine",
@@ -44,7 +44,7 @@ VALID_MODEL_TOKENS: Set[str] = {
     # Internal Google ACP / Teamfood / Discovery Doc tokens
     "teamfood", "tf", "barium", "discovery", "math", "cyber", "permissive",
     "router", "latency", "benchmark", "disabled", "bon", "le", "concise",
-    "visibles", "final", "response", "di", "v7", "mode", "a", "b", "c", "g",
+    "visibles", "final", "response", "di", "v7", "mode", "a", "b", "c", "g", "r",
 }
 
 _TOKENS_BY_LEN: List[str] = sorted(VALID_MODEL_TOKENS, key=len, reverse=True)
@@ -326,7 +326,7 @@ def extract_models_from_bytes(data: bytes) -> Set[str]:
         r"astra-cyber|"
         r"(?:cactus|kraken|silicon)-(?:low|medium|high|xhigh|max)|"
         r"hyperion-(?:minimal|low|medium|high|base)|"
-        r"krypton-(?:[ab]|minimal|low|medium|high|xhigh|max|base)|"
+        r"(?<!gemini-4-)krypton-(?:[abr]|minimal|low|medium|high|xhigh|max|base)|"
         r"(?<!claude-)fable-[567]|"
         r"composer-[2345]|"
         r"muse-(?:spark|wonder)|"
@@ -353,7 +353,7 @@ def extract_models_from_bytes(data: bytes) -> Set[str]:
         r"astra-cyber[a-z0-9._-]{0,25}|"
         r"(?:cactus|kraken|silicon)-(?:low|medium|high|xhigh|max)|"
         r"hyperion-(?:minimal|low|medium|high|base)|"
-        r"krypton-(?:[ab]|minimal|low|medium|high|xhigh|max|base)|"
+        r"(?<!gemini-4-)krypton-(?:[abr]|minimal|low|medium|high|xhigh|max|base)|"
         r"fable-[567][a-z0-9._-]{0,20}|"
         r"composer-[2345][a-z0-9._-]{0,20}|"
         r"muse-(?:spark|wonder)[a-z0-9._-]{0,20}|"
@@ -453,6 +453,7 @@ def humanize_model_id(model_id: str) -> str:
         "di": "DI",
         "v7": "v7",
         "acp": "ACP",
+        "r": "R",
         "eap": "EAP",
         "mai": "MAI",
         "swe": "SWE",
@@ -491,7 +492,8 @@ def infer_provider(model_id: str) -> Dict[str, str]:
         "gemini", "genie", "lyria", "veo", "imagen", "gemma", "google/", "google-",
         "nano-banana", "paper-volcano", "paper_volcano", "beluga", "narwhal", "harbor-seal", "harbor_seal",
         "gem-pix", "gem_pix", "gempix", "hydrogen-", "helix-", "helium-", "neon-", "cobalt", "snowball",
-        "carbon-", "barium-", "argon-", "hyperion-", "hyperion", "alphafold", "alphagenome", "medlm",
+        "carbon-", "barium-", "argon-", "xenon-", "radon-", "gluon",
+        "hyperion-", "hyperion", "alphafold", "alphagenome", "medlm",
     )):
         return {"name": "GOOGLE", "slug": "google", "color": "#38bdf8"}
     if mid.startswith(("claude", "anthropic/", "anthropic-", "sonnet-", "opus-", "haiku-", "fable-", "mythos-", "silicon-", "silicon")):

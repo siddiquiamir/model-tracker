@@ -481,6 +481,52 @@ class TrackerPropertyAndInvariantTests(unittest.TestCase):
         for tag, expected_slug in cases:
             self.assertEqual(infer_provider(tag)["slug"], expected_slug, f"Wrong provider for {tag}")
 
+    def test_gemini_4_neon_r_and_krypton_watchlist(self):
+        from tracker.extractor import (
+            clean_go_model_id,
+            extract_models_from_bytes,
+            extract_models_from_text,
+            humanize_model_id,
+            infer_provider,
+        )
+        from tracker.novelty import ReleasedCatalog
+        from tracker.scanners import HighAlphaLeakChannelsScanner, group_models_by_family
+
+        # 1. -r suffix must survive Go .rodata & delimited extraction (never truncated to gemini-4-neon)
+        self.assertEqual(clean_go_model_id("gemini-4-neon-r", allow_unknown_tail=False), "gemini-4-neon-r")
+        self.assertEqual(clean_go_model_id("gemini-4-neon-r", allow_unknown_tail=True), "gemini-4-neon-r")
+        self.assertEqual(clean_go_model_id("gemini-4-krypton-xhigh", allow_unknown_tail=False), "gemini-4-krypton-xhigh")
+        self.assertEqual(clean_go_model_id("krypton-r", allow_unknown_tail=False), "krypton-r")
+
+        blob = b"prefix\x00gemini-4-neon-rgemini-4-krypton-xhighkrypton-r\x00suffix"
+        extracted = extract_models_from_bytes(blob)
+        self.assertIn("gemini-4-neon-r", extracted)
+        self.assertIn("gemini-4-krypton-xhigh", extracted)
+        self.assertIn("krypton-r", extracted)
+
+        txt_extracted = extract_models_from_text('model="gemini-4-neon-r" alt="gemini-4-krypton"')
+        self.assertIn("gemini-4-neon-r", txt_extracted)
+        self.assertIn("gemini-4-krypton", txt_extracted)
+
+        # 2. Provider inference, display naming, family grouping, and novelty preservation
+        for mid in ("gemini-4-neon-r", "gemini-4-krypton", "gemini-4-krypton-xhigh"):
+            self.assertEqual(infer_provider(mid)["slug"], "google", f"Expected google for {mid}")
+        self.assertEqual(humanize_model_id("gemini-4-neon-r"), "Gemini 4 Neon R")
+
+        groups = group_models_by_family({"gemini-4-neon", "gemini-4-neon-r", "gemini-4-krypton"})
+        self.assertIn("gemini-4-neon-r", groups)
+        self.assertIn("gemini-4-krypton", groups)
+
+        cat = ReleasedCatalog({"gemini-4-neon": "2026-11-15"})
+        self.assertIsNone(cat.released_on("gemini-4-neon-r"))
+        self.assertIsNone(cat.released_on("gemini-4-krypton"))
+
+        # 3. GitHub global code leak queries actively watch neon-r & krypton
+        joined_q = " ".join(HighAlphaLeakChannelsScanner.GITHUB_LEAK_QUERIES)
+        self.assertIn("gemini-4-neon-r", joined_q)
+        self.assertIn("gemini-4-krypton", joined_q)
+        self.assertTrue(HighAlphaLeakChannelsScanner.PR_UNRELEASED_ID_RE.search("add support for gemini-4-neon-r and krypton-xhigh"))
+
 
 if __name__ == "__main__":
     unittest.main()
