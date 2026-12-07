@@ -341,6 +341,8 @@ def apply(cards: Iterable[Dict[str, Any]], catalog: Optional[ReleasedCatalog] = 
     for card in cards:
         if (
             card.get("scanner") in NON_MODEL_SCANNERS
+            or card.get("cli_insights")
+            or card.get("leaderboard_top20")
             or not card.get("models")
             or (card.get("discord_alerted_at") and card.get("scanner") != "litellm")
         ):

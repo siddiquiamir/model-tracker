@@ -1699,17 +1699,44 @@ class CliInsightsScanner:
         return (old_ver, new_ver, bullets, pub_at, html_url)
 
     def _fetch_github_releases_latest(self, repo: str, allow_prerelease: bool = False) -> Optional[Tuple[str, str, List[str], str, str]]:
-        url = f"https://api.github.com/repos/{repo}/releases?per_page=8"
+        def _norm_tag(r: Dict[str, Any]) -> str:
+            t = str(r.get("tag_name") or r.get("name") or "").strip()
+            return re.sub(r"^(?:rust-|cli-)?v?", "", t)
+
+        # 1. Hit `/releases/latest` first so repos with dozens of prerelease alpha stubs (like openai/codex)
+        #    always resolve directly to the latest full stable release notes.
+        latest_rel: Optional[Dict[str, Any]] = None
+        if not allow_prerelease:
+            try:
+                req_lat = urllib.request.Request(
+                    f"https://api.github.com/repos/{repo}/releases/latest",
+                    headers=self._github_headers(),
+                )
+                with urllib.request.urlopen(req_lat, timeout=15) as resp:
+                    obj = json.loads(resp.read().decode("utf-8"))
+                    if isinstance(obj, dict) and str(obj.get("body") or "").strip():
+                        latest_rel = obj
+            except urllib.error.HTTPError as exc:
+                if exc.code in (403, 429):
+                    return self._fetch_github_releases_atom(repo)
+            except Exception:
+                pass
+
+        # 2. Fetch recent releases list to find the previous stable version (and fallback if latest is a 1-line patch).
+        releases: List[Dict[str, Any]] = []
+        url = f"https://api.github.com/repos/{repo}/releases?per_page=20"
         req = urllib.request.Request(url, headers=self._github_headers())
         try:
             with urllib.request.urlopen(req, timeout=15) as resp:
-                releases = json.loads(resp.read().decode("utf-8"))
+                data = json.loads(resp.read().decode("utf-8"))
+                if isinstance(data, list):
+                    releases = data
         except urllib.error.HTTPError as exc:
-            if exc.code in (403, 429):
+            if exc.code in (403, 429) and latest_rel is None:
                 return self._fetch_github_releases_atom(repo)
-            raise
-        if not isinstance(releases, list):
-            return None
+        except Exception:
+            pass
+
         usable = [
             r for r in releases
             if isinstance(r, dict)
@@ -1717,25 +1744,87 @@ class CliInsightsScanner:
             and (allow_prerelease or not r.get("prerelease"))
             and str(r.get("body") or "").strip()
         ]
-        if not usable and not allow_prerelease:
-            usable = [r for r in releases if isinstance(r, dict) and not r.get("draft") and str(r.get("body") or "").strip()]
+        if latest_rel is not None:
+            lat_tag = str(latest_rel.get("tag_name") or "")
+            if not any(str(r.get("tag_name") or "") == lat_tag for r in usable):
+                usable.insert(0, latest_rel)
+
         if not usable:
             return None
 
-        def _norm_tag(r: Dict[str, Any]) -> str:
-            t = str(r.get("tag_name") or r.get("name") or "").strip()
-            t = re.sub(r"^(?:rust-|cli-)?v?", "", t)
-            return t
+        # Prefer the newest release that actually has feature bullets (skips 1-line cherry-pick patches if prior minor has notes)
+        chosen_idx = 0
+        chosen_bullets: List[str] = []
+        for idx, rel in enumerate(usable[:4]):
+            ver = _norm_tag(rel)
+            body = str(rel.get("body") or "")
+            secs = extract_markdown_changelog_sections(f"## {ver}\n\n{body}", max_sections=1)
+            bullets = secs.get(ver) or []
+            if bullets and summarize_cli_insights(repo, "", ver, bullets, max_items=1, use_llm=False):
+                chosen_idx = idx
+                chosen_bullets = bullets
+                break
+        if not chosen_bullets:
+            latest = usable[0]
+            ver = _norm_tag(latest)
+            secs = extract_markdown_changelog_sections(f"## {ver}\n\n{latest.get('body') or ''}", max_sections=1)
+            chosen_bullets = secs.get(ver) or []
+            chosen_idx = 0
 
-        latest = usable[0]
+        latest = usable[chosen_idx]
         new_ver = _norm_tag(latest)
-        old_ver = _norm_tag(usable[1]) if len(usable) > 1 else ""
-        body = str(latest.get("body") or "")
-        sections = extract_markdown_changelog_sections(f"## {new_ver}\n\n{body}", max_sections=1)
-        bullets = sections.get(new_ver) or []
+        old_ver = _norm_tag(usable[chosen_idx + 1]) if chosen_idx + 1 < len(usable) else ""
+        # Infer previous minor/patch label cleanly if `/releases/latest` was used without a second stable in top 20
+        if not old_ver:
+            m_cmp = re.search(r"/compare/(?:rust-|cli-)?v?([0-9]+\.[0-9]+\.[0-9A-Za-z._-]+)\.\.\.", str(latest.get("body") or ""))
+            if m_cmp:
+                old_ver = m_cmp.group(1)
         pub_at = str(latest.get("published_at") or latest.get("created_at") or datetime.now(timezone.utc).isoformat())
         html_url = str(latest.get("html_url") or f"https://github.com/{repo}/releases")
-        return (old_ver, new_ver, bullets, pub_at, html_url)
+        return (old_ver, new_ver, chosen_bullets, pub_at, html_url)
+
+    def _fetch_codex_alpha_upcoming(self) -> Optional[Tuple[str, str, List[str], str, str]]:
+        """Extract upcoming unreleased features merged on openai/codex between latest stable and newest alpha."""
+        try:
+            req_lat = urllib.request.Request(
+                "https://api.github.com/repos/openai/codex/releases/latest",
+                headers=self._github_headers(),
+            )
+            with urllib.request.urlopen(req_lat, timeout=15) as resp:
+                stable_rel = json.loads(resp.read().decode("utf-8"))
+            req_rels = urllib.request.Request(
+                "https://api.github.com/repos/openai/codex/releases?per_page=5",
+                headers=self._github_headers(),
+            )
+            with urllib.request.urlopen(req_rels, timeout=15) as resp:
+                top_rels = json.loads(resp.read().decode("utf-8"))
+            stable_tag = str(stable_rel.get("tag_name") or "").strip()
+            alpha_rel = next((r for r in (top_rels or []) if isinstance(r, dict) and r.get("prerelease") and r.get("tag_name")), None)
+            if not stable_tag or not alpha_rel:
+                return None
+            alpha_tag = str(alpha_rel["tag_name"]).strip()
+            cmp_url = f"https://api.github.com/repos/openai/codex/compare/{urllib.parse.quote(stable_tag)}...{urllib.parse.quote(alpha_tag)}"
+            req_cmp = urllib.request.Request(cmp_url, headers=self._github_headers())
+            with urllib.request.urlopen(req_cmp, timeout=15) as resp:
+                cmp_doc = json.loads(resp.read().decode("utf-8"))
+            commits = cmp_doc.get("commits") or []
+            bullets: List[str] = []
+            for c in reversed(commits):
+                msg = str(((c.get("commit") or {}).get("message") or "")).splitlines()[0].strip()
+                if not msg or msg.lower().startswith(("release ", "chore", "fix ", "fix:", "refactor", "test", "ci", "bump ", "merge ")):
+                    continue
+                low = msg.lower()
+                if any(k in low for k in ("add ", "enable ", "expose ", "let ", "support ", "paste ", "sixel", "effort", "reasoning", "subagent", "cloud", "plugin", "skill", "mcp", "permission", "sandbox", "voice", "image")):
+                    bullets.append(f"Added / {msg}" if not low.startswith(("add ", "added ", "enable ", "expose ", "let ", "support ")) else msg)
+            if not bullets:
+                return None
+            old_ver = re.sub(r"^(?:rust-|cli-)?v?", "", stable_tag)
+            new_ver = re.sub(r"^(?:rust-|cli-)?v?", "", alpha_tag)
+            pub_at = str(alpha_rel.get("published_at") or datetime.now(timezone.utc).isoformat())
+            html_url = str(alpha_rel.get("html_url") or f"https://github.com/openai/codex/compare/{stable_tag}...{alpha_tag}")
+            return (old_ver, new_ver, bullets[:14], pub_at, html_url)
+        except Exception:
+            return None
 
     def scan(self) -> List[Dict[str, Any]]:
         baselines = _load_baselines()
@@ -1765,6 +1854,17 @@ class CliInsightsScanner:
                 "evidence": "openai/codex GitHub Releases",
                 "source_text": "official OpenAI Codex release notes.",
                 "fetcher": lambda: self._fetch_github_releases_latest("openai/codex"),
+            },
+            {
+                "tool_slug": "codex-alpha",
+                "tool_name": "OpenAI Codex Alpha",
+                "provider_slug": "openai",
+                "provider_name": "OpenAI",
+                "accent_color": "#10b981",
+                "icon_slug": "openai",
+                "evidence": "openai/codex alpha compare (unreleased main commits)",
+                "source_text": "official OpenAI Codex alpha commit diff.",
+                "fetcher": self._fetch_codex_alpha_upcoming,
             },
             {
                 "tool_slug": "gemini-cli",

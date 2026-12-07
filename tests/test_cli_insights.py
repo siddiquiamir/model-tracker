@@ -17,6 +17,7 @@ from tracker.cli_insights import (
     extract_markdown_changelog_sections,
     summarize_cli_insights,
 )
+from tracker import novelty
 from tracker.feeds import _story_headline, _story_summary_text
 from tracker.notifiers import build_story_embed
 from tracker.novelty import ReleasedCatalog
@@ -172,6 +173,28 @@ class CliInsightsTests(unittest.TestCase):
                 ins_cards2 = [c for c in cards2 if c.get("cli_insights")]
                 self.assertEqual(len(ins_cards2), 1)
                 self.assertEqual(ins_cards2[0]["id"], ins_cards1[0]["id"])
+
+    def test_novelty_apply_never_strips_claude_code_v2_cli_insights(self) -> None:
+        card = build_cli_insights_card(
+            tool_slug="claude-code",
+            tool_name="Claude Code",
+            provider_slug="anthropic",
+            provider_name="Anthropic",
+            accent_color="#f97316",
+            old_version="2.1.336",
+            new_version="2.1.337",
+            insights=[{"topic": "Hooks, Plugins & MCP", "text": "Added `/plugin install <git address>`."}],
+            evidence="anthropics/claude-code CHANGELOG.md",
+            source_text="official Anthropic Claude Code changelog.",
+            links=[{"label": "CHANGELOG", "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md"}],
+            detected_at="2026-12-07T09:48:00+00:00",
+            icon_slug="anthropic",
+        )
+        # Catalog containing Claude 4.7 (would otherwise flag "claude-code@2.1.337" as claude 2 superseded!)
+        cat = ReleasedCatalog({"claude-4-7-opus": "2026-11-01"}, {"claude-4-7-opus"})
+        kept = novelty.apply([card], catalog=cat)
+        self.assertEqual(len(kept), 1)
+        self.assertEqual(kept[0]["id"], card["id"])
 
 
 if __name__ == "__main__":

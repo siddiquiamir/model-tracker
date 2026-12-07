@@ -933,6 +933,7 @@ def _render_cli_insights_card_png(item: Dict[str, Any]) -> Optional[bytes]:
         "antigravity-hub": "@Antigravity",
         "claude-code": "@ClaudeCode",
         "codex": "@Codex",
+        "codex-alpha": "@Codex",
         "gemini-cli": "@GeminiCLI",
     }
     mention_text = mention_map.get(tool_slug) or PROVIDER_DISPLAY.get(icon_slug, ("CLI", "@CLI"))[1]

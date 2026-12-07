@@ -366,7 +366,7 @@ class TrackerEngine:
                 ("antigravity", lambda: self.ag_scanner.scan(max_stable=8), 0, {"antigravity"}),
                 ("antigravity-ide", lambda: self.ag_ide_scanner.scan(max_stable=2), 900, {"antigravity-ide"}),
                 ("antigravity-cli", lambda: self.ag_cli_scanner.scan(max_builds=3), 300, {"antigravity-cli", "antigravity-cli-insights"}),
-                ("cli-insights", self.cli_insights_scanner.scan, 600, {"claude-code-insights", "codex-insights", "gemini-cli-insights"}),
+                ("cli-insights", self.cli_insights_scanner.scan, 600, {"claude-code-insights", "codex-insights", "codex-alpha-insights", "gemini-cli-insights"}),
                 ("kimi-vllm-openrouter", self.kimi_router_scanner.scan, 0, {"kimi-code", "vllm-registry", "openrouter"}),
                 ("arena", self.arena_scanner.scan, 180, {"lmarena"}),
                 ("huggingface", self.hf_scanner.scan, 0, {"huggingface"}),
