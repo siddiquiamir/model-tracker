@@ -524,4 +524,17 @@ def infer_provider(model_id: str) -> Dict[str, str]:
         return {"name": "MISTRAL AI", "slug": "mistral", "color": "#f59e0b"}
     if mid.startswith(("grok", "x-ai/", "xai/")):
         return {"name": "XAI", "slug": "xai", "color": "#e2e8f0"}
+    # Secondary segment match for container/branch-prefixed tags (e.g. dev-glm53-agentx, nightly-qwen4, rc-deepseek-v4)
+    if re.search(r"(?:^|[-_./:])(?:glm-?\d|zai|zhipu|thudm)", mid):
+        return {"name": "Z.AI · ZHIPU GLM", "slug": "zai", "color": "#14b8a6"}
+    if re.search(r"(?:^|[-_./:])qwen-?\d", mid):
+        return {"name": "QWEN · ALIBABA", "slug": "qwen", "color": "#3b82f6"}
+    if re.search(r"(?:^|[-_./:])deepseek[-_]?(?:v|r)?\d", mid):
+        return {"name": "DEEPSEEK", "slug": "deepseek", "color": "#06b6d4"}
+    if re.search(r"(?:^|[-_./:])(?:kimi[-_]?k\d|moonshot)", mid):
+        return {"name": "MOONSHOT · KIMI", "slug": "kimi", "color": "#6366f1"}
+    if re.search(r"(?:^|[-_./:])minimax[-_]?[mh]?\d", mid):
+        return {"name": "MINIMAX", "slug": "minimax", "color": "#ec4899"}
+    if re.search(r"(?:^|[-_./:])(?:gemini|gemma)-?\d", mid):
+        return {"name": "GOOGLE", "slug": "google", "color": "#38bdf8"}
     return {"name": "OPENROUTER", "slug": "openrouter", "color": "#10b981"}

@@ -7936,6 +7936,395 @@ class HighAlphaLeakChannelsScanner:
 
         return cards, changed
 
+    GOOGLE_SCHEMA_POLL_SECONDS = 900
+    GOOGLE_DISCOVERY_TARGETS: Tuple[Tuple[str, str, str], ...] = (
+        (
+            "generativelanguage-v1alpha",
+            "https://generativelanguage.googleapis.com/$discovery/rest?version=v1alpha",
+            "Gemini API v1alpha Discovery",
+        ),
+        (
+            "generativelanguage-v1beta",
+            "https://generativelanguage.googleapis.com/$discovery/rest?version=v1beta",
+            "Gemini API v1beta Discovery",
+        ),
+        (
+            "aiplatform-v1beta1",
+            "https://aiplatform.googleapis.com/$discovery/rest?version=v1beta1",
+            "Vertex AI v1beta1 Discovery",
+        ),
+    )
+    GOOGLE_THINKING_DOCS_URL = "https://ai.google.dev/gemini-api/docs/thinking.md.txt"
+    GOOGLE_INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
+    GOOGLE_SCHEMA_MODEL_RE = re.compile(
+        r"\b("
+        r"gemini-(?:3\.[5-9]|[45])(?:-[a-z0-9._-]+)?"
+        r"|gemma-4(?:-[a-z0-9._-]+)?"
+        r"|claude-(?:opus|sonnet|haiku|fable|mythos)-[56](?:-[a-z0-9._-]+)?"
+        r"|veo-[45](?:-[a-z0-9._-]+)?"
+        r"|imagen-[45](?:-[a-z0-9._-]+)?"
+        r"|lyria-[345](?:-[a-z0-9._-]+)?"
+        r")\b",
+        re.IGNORECASE,
+    )
+
+    @classmethod
+    def _extract_discovery_thinking_and_models(cls, doc: Dict[str, Any]) -> Tuple[List[str], List[str]]:
+        """Extract all ThinkingLevel enum tokens and frontier model IDs from a Google Discovery REST JSON."""
+        levels: Set[str] = set()
+        models: Set[str] = set()
+
+        def _walk(node: Any, key_hint: str = "") -> None:
+            if isinstance(node, dict):
+                kh_l = key_hint.lower()
+                if ("thinkinglevel" in kh_l or "thinking_level" in kh_l) and isinstance(node.get("enum"), list):
+                    for ev in node["enum"]:
+                        ev_s = str(ev or "").strip()
+                        if ev_s:
+                            levels.add(ev_s)
+                desc = node.get("description")
+                if isinstance(desc, str) and desc:
+                    for m in cls.GOOGLE_SCHEMA_MODEL_RE.findall(desc):
+                        mc = m.lower().strip("._-")
+                        if mc and not is_legacy_model_id(mc) and mc not in cls.IDE_EXCLUDED_TOKENS:
+                            models.add(mc)
+                for k, v in node.items():
+                    _walk(v, str(k))
+            elif isinstance(node, list):
+                for item in node:
+                    _walk(item, key_hint)
+
+        _walk(doc.get("schemas") or {})
+        return sorted(levels), sorted(models)
+
+    def _probe_interactions_thinking_levels(self, gem_key: str) -> List[str]:
+        """
+        Zero-token validation probe against /v1beta/interactions: sends an invalid thinking_level sentinel
+        so the request fails schema validation (HTTP 400, 0 tokens billed) and returns supported wire values.
+        """
+        payload = json.dumps(
+            {
+                "model": "gemini-4-hydrogen",
+                "input": "ping",
+                "generation_config": {"thinking_level": "__modelpulse_enum_probe__"},
+            }
+        ).encode("utf-8")
+        req = urllib.request.Request(
+            self.GOOGLE_INTERACTIONS_URL,
+            data=payload,
+            headers={
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+                "x-goog-api-key": gem_key,
+                "User-Agent": "ModelPulse-Tracker/2.0",
+            },
+            method="POST",
+        )
+        raw_err = ""
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                raw_err = _decode_http_body(resp).decode("utf-8", "ignore")
+        except urllib.error.HTTPError as exc:
+            try:
+                raw_err = _decode_http_body(exc).decode("utf-8", "ignore")
+            finally:
+                try:
+                    exc.close()
+                except Exception:
+                    pass
+        m = re.search(r"Supported values:\s*([^\n.\"]+)", raw_err, re.IGNORECASE)
+        if not m:
+            return []
+        vals = [
+            tok.strip().lower()
+            for tok in re.findall(r"'([a-zA-Z0-9_-]+)'", m.group(1))
+            if tok.strip()
+        ]
+        return sorted(set(vals))
+
+    def _scan_google_discovery_schemas(
+        self,
+        baselines: Dict[str, Any],
+        known_canon: Set[str],
+    ) -> Tuple[List[Dict[str, Any]], bool]:
+        """
+        Monitors keyless Google API Discovery schemas (generativelanguage v1alpha/v1beta, Vertex AI aiplatform v1beta1),
+        official Gemini thinking docs Markdown, and an optional 0-token /v1beta/interactions enum validation probe
+        for newly un-gated ThinkingLevel enums (e.g. THINKING_LEVEL_MAX) and unreleased model identifiers.
+        """
+        cards: List[Dict[str, Any]] = []
+        now_dt = datetime.now(timezone.utc)
+        now_iso = now_dt.isoformat()
+        state: Dict[str, Any] = copy.deepcopy(baselines.get("google_schema_radar") or {})
+        last_checked = str(state.get("last_checked_at") or "").strip()
+        if last_checked:
+            try:
+                prev_dt = datetime.fromisoformat(last_checked.replace("Z", "+00:00"))
+                if prev_dt.tzinfo is None:
+                    prev_dt = prev_dt.replace(tzinfo=timezone.utc)
+                if (now_dt - prev_dt).total_seconds() < self.GOOGLE_SCHEMA_POLL_SECONDS:
+                    self._record_source_health("google-discovery-schemas", "ok", "cooldown")
+                    return cards, False
+            except Exception:
+                pass
+
+        prev_levels_by_surf: Dict[str, List[str]] = {
+            str(k): list(v)
+            for k, v in (state.get("thinking_levels") or {}).items()
+            if isinstance(v, list)
+        }
+        had_models_seed = "schema_models" in state
+        prev_models: Set[str] = set(state.get("schema_models") or [])
+        revisions: Dict[str, str] = dict(state.get("revisions") or {})
+
+        changed = False
+        any_ok = False
+        last_err = "unreachable"
+        curr_model_sources: Dict[str, str] = {}
+
+        def _fetch_disc(spec: Tuple[str, str, str]) -> Tuple[str, str, str, Any, Optional[Exception]]:
+            skey, surl, slbl = spec
+            try:
+                return skey, surl, slbl, _http_get_json(surl, timeout=18, extra_headers={"Accept-Encoding": "gzip"}), None
+            except Exception as exc:
+                return skey, surl, slbl, None, exc
+
+        with ThreadPoolExecutor(max_workers=3) as dpool:
+            disc_results = list(dpool.map(_fetch_disc, self.GOOGLE_DISCOVERY_TARGETS))
+
+        for skey, surl, slbl, doc, exc in disc_results:
+            if exc is not None or not isinstance(doc, dict):
+                if exc is not None:
+                    last_err = type(exc).__name__
+                continue
+            any_ok = True
+            rev = str(doc.get("revision") or "").strip()
+            prev_rev = revisions.get(skey, "")
+            if rev and rev != prev_rev:
+                revisions[skey] = rev
+                changed = True
+
+            lvls, mods = self._extract_discovery_thinking_and_models(doc)
+            for m in mods:
+                curr_model_sources.setdefault(m, slbl)
+
+            if lvls:
+                had_surf_seed = skey in prev_levels_by_surf
+                prev_lvls = set(prev_levels_by_surf.get(skey, []))
+                added_lvls = sorted(lv for lv in lvls if lv not in prev_lvls) if had_surf_seed else []
+                merged_lvls = sorted(prev_lvls | set(lvls))
+                if not had_surf_seed or merged_lvls != prev_levels_by_surf.get(skey):
+                    prev_levels_by_surf[skey] = merged_lvls
+                    changed = True
+                if added_lvls:
+                    sig = hashlib.sha256(f"{skey}:{','.join(added_lvls)}".encode("utf-8")).hexdigest()[:8]
+                    rev_trans = f"rev {prev_rev or 'prior'} -> {rev}" if rev else f"+{len(added_lvls)} enum"
+                    ev_ref = surl.replace("https://", "")
+                    card_lv: Dict[str, Any] = {
+                        "id": f"google-schema-thinking-{skey}-{sig}",
+                        "category": "cli-sdk-diff",
+                        "scanner": "docs-radar",
+                        "header": f"GOOGLE DISCOVERY SCHEMA DIFF · {slbl.upper()}",
+                        "title": f"Google {slbl}: ThinkingLevel {', '.join(added_lvls)}",
+                        "subtitle": f"Newly un-gated ThinkingLevel enum value(s) in {ev_ref}",
+                        "build_label": slbl,
+                        "build_transition": f"{rev_trans} (+{', '.join(added_lvls)})",
+                        "models": [{"id": f"thinking-level-{lv.lower()}", "name": f"ThinkingLevel: {lv}"} for lv in added_lvls[:6]],
+                        "evidence": ev_ref,
+                        "source_text": f"official Google public Discovery schema ({ev_ref}).",
+                        "disclaimer_1": "",
+                        "disclaimer_2": "",
+                        "provider_name": "GOOGLE",
+                        "provider_slug": "google",
+                        "accent_color": "#38bdf8",
+                        "links": [
+                            {"label": slbl, "url": surl},
+                            {"label": "Gemini Thinking Docs", "url": "https://ai.google.dev/gemini-api/docs/thinking"},
+                        ],
+                        "detected_at": now_iso,
+                        "evidence_diff": _format_evidence_diff(
+                            ev_ref,
+                            last_checked,
+                            now_iso,
+                            added_lines=[f"ThinkingConfig.thinkingLevel enum: {lv}" for lv in added_lvls],
+                        ),
+                    }
+                    if last_checked:
+                        card_lv["prior_absent_at"] = last_checked
+                    cards.append(card_lv)
+
+        # Keyless Gemini Thinking Markdown docs mirror (per-model thinking_level matrix)
+        try:
+            tdocs = _http_get_text(self.GOOGLE_THINKING_DOCS_URL, timeout=12)
+            if tdocs:
+                any_ok = True
+                doc_lvls: Set[str] = set()
+                for row_model, row_lvls in re.findall(
+                    r"^\|\s*`?(gemini-[345][a-z0-9._-]+)`?\s*\|[^|\n]*\|\s*([^|\n]+)\|",
+                    tdocs,
+                    re.IGNORECASE | re.MULTILINE,
+                ):
+                    mc = row_model.lower().strip("._-")
+                    if mc and not is_legacy_model_id(mc) and mc not in self.IDE_EXCLUDED_TOKENS:
+                        curr_model_sources.setdefault(mc, "Gemini Thinking Docs")
+                    for tok in re.findall(r"\b(minimal|low|medium|high|xhigh|extra_high|max|ultra|deep_think)\b", row_lvls, re.IGNORECASE):
+                        doc_lvls.add(tok.lower())
+                for m in self.GOOGLE_SCHEMA_MODEL_RE.findall(tdocs):
+                    mc = m.lower().strip("._-")
+                    if mc and not is_legacy_model_id(mc) and mc not in self.IDE_EXCLUDED_TOKENS:
+                        curr_model_sources.setdefault(mc, "Gemini Thinking Docs")
+                if doc_lvls:
+                    dkey = "gemini-thinking-docs"
+                    had_d_seed = dkey in prev_levels_by_surf
+                    prev_dl = set(prev_levels_by_surf.get(dkey, []))
+                    added_dl = sorted(lv for lv in doc_lvls if lv not in prev_dl) if had_d_seed else []
+                    merged_dl = sorted(prev_dl | doc_lvls)
+                    if not had_d_seed or merged_dl != prev_levels_by_surf.get(dkey):
+                        prev_levels_by_surf[dkey] = merged_dl
+                        changed = True
+                    if added_dl:
+                        sig = hashlib.sha256(f"{dkey}:{','.join(added_dl)}".encode("utf-8")).hexdigest()[:8]
+                        cards.append(
+                            {
+                                "id": f"google-schema-thinking-{dkey}-{sig}",
+                                "category": "cli-sdk-diff",
+                                "scanner": "docs-radar",
+                                "header": "GEMINI THINKING DOCS DIFF · GOOGLE",
+                                "title": f"Gemini Thinking Docs: New Level {', '.join(added_dl)}",
+                                "subtitle": "Newly documented thinking_level tier in ai.google.dev/gemini-api/docs/thinking",
+                                "build_label": "Gemini Thinking Docs",
+                                "build_transition": f"+{', '.join(added_dl)}",
+                                "models": [{"id": f"thinking-level-{lv}", "name": f"thinking_level: {lv}"} for lv in added_dl[:6]],
+                                "evidence": "ai.google.dev/gemini-api/docs/thinking.md.txt",
+                                "source_text": "official Google Gemini API thinking levels documentation.",
+                                "disclaimer_1": "",
+                                "disclaimer_2": "",
+                                "provider_name": "GOOGLE",
+                                "provider_slug": "google",
+                                "accent_color": "#38bdf8",
+                                "links": [{"label": "Gemini Thinking Docs", "url": "https://ai.google.dev/gemini-api/docs/thinking"}],
+                                "detected_at": now_iso,
+                                "evidence_diff": _format_evidence_diff(
+                                    "ai.google.dev/gemini-api/docs/thinking.md.txt",
+                                    last_checked,
+                                    now_iso,
+                                    added_lines=[f"thinking_level: {lv}" for lv in added_dl],
+                                ),
+                            }
+                        )
+        except Exception as exc:
+            last_err = type(exc).__name__
+
+        # Optional 0-token Interactions API wire enum probe when GEMINI_API_KEY / GOOGLE_API_KEY is present
+        gem_key = (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
+        if gem_key:
+            try:
+                wire_lvls = self._probe_interactions_thinking_levels(gem_key)
+                if wire_lvls:
+                    any_ok = True
+                    wkey = "gemini-interactions-wire"
+                    had_w_seed = wkey in prev_levels_by_surf
+                    prev_wl = set(prev_levels_by_surf.get(wkey, []))
+                    added_wl = sorted(lv for lv in wire_lvls if lv not in prev_wl) if had_w_seed else []
+                    merged_wl = sorted(prev_wl | set(wire_lvls))
+                    if not had_w_seed or merged_wl != prev_levels_by_surf.get(wkey):
+                        prev_levels_by_surf[wkey] = merged_wl
+                        changed = True
+                    if added_wl:
+                        sig = hashlib.sha256(f"{wkey}:{','.join(added_wl)}".encode("utf-8")).hexdigest()[:8]
+                        cards.append(
+                            {
+                                "id": f"google-schema-thinking-{wkey}-{sig}",
+                                "category": "cli-sdk-diff",
+                                "scanner": "docs-radar",
+                                "header": "GEMINI INTERACTIONS API WIRE DIFF · GOOGLE",
+                                "title": f"Gemini Interactions API: New thinking_level '{added_wl[0]}'",
+                                "subtitle": "New supported generation_config.thinking_level value on /v1beta/interactions validator",
+                                "build_label": "Interactions API",
+                                "build_transition": f"+{', '.join(added_wl)}",
+                                "models": [{"id": f"thinking-level-{lv}", "name": f"thinking_level: '{lv}'"} for lv in added_wl[:6]],
+                                "evidence": "generativelanguage.googleapis.com/v1beta/interactions",
+                                "source_text": "live Google Gemini Interactions API generation_config.thinking_level validator.",
+                                "disclaimer_1": "",
+                                "disclaimer_2": "",
+                                "provider_name": "GOOGLE",
+                                "provider_slug": "google",
+                                "accent_color": "#38bdf8",
+                                "links": [{"label": "Interactions API Reference", "url": "https://ai.google.dev/api/interactions"}],
+                                "detected_at": now_iso,
+                                "evidence_diff": _format_evidence_diff(
+                                    "generativelanguage.googleapis.com/v1beta/interactions",
+                                    last_checked,
+                                    now_iso,
+                                    added_lines=[f"generation_config.thinking_level: '{lv}'" for lv in added_wl],
+                                ),
+                            }
+                        )
+            except Exception:
+                pass
+
+        # Check newly surfaced model identifiers across Discovery schemas & Thinking docs
+        if curr_model_sources:
+            curr_mods = sorted(curr_model_sources.keys())
+            added_mods = [
+                m for m in curr_mods
+                if had_models_seed and m not in prev_models and _canonical_model_slug(m) not in known_canon
+            ]
+            merged_mods = sorted(prev_models | set(curr_mods))
+            if not had_models_seed or merged_mods != sorted(prev_models):
+                prev_models = set(merged_mods)
+                changed = True
+            if added_mods:
+                inferred = infer_provider(added_mods[0])
+                if inferred["slug"] == "openrouter":
+                    inferred = {"name": "GOOGLE", "slug": "google", "color": "#38bdf8"}
+                sig = hashlib.sha256(",".join(added_mods[:8]).encode("utf-8")).hexdigest()[:8]
+                card_m: Dict[str, Any] = {
+                    "id": f"google-schema-models-{sig}",
+                    "category": "cli-sdk-diff",
+                    "scanner": "docs-radar",
+                    "header": f"GOOGLE DISCOVERY SCHEMA DIFF · {inferred['name']}",
+                    "title": f"New Model in Google API Schema: {humanize_model_id(added_mods[0])}",
+                    "subtitle": f"Newly referenced model ID in official Google Discovery / Thinking schema (+{len(added_mods)} new)",
+                    "build_label": "Google API Schema",
+                    "build_transition": f"+{len(added_mods)} model(s)",
+                    "models": [{"id": m, "name": humanize_model_id(m)} for m in added_mods[:8]],
+                    "evidence": "googleapis.com/$discovery/rest",
+                    "source_text": "official Google public Discovery REST schema and Gemini API documentation.",
+                    "disclaimer_1": "",
+                    "disclaimer_2": "",
+                    "provider_name": inferred["name"],
+                    "provider_slug": inferred["slug"],
+                    "accent_color": inferred["color"],
+                    "links": [
+                        {"label": "Gemini v1beta Discovery", "url": "https://generativelanguage.googleapis.com/$discovery/rest?version=v1beta"},
+                        {"label": "Vertex AI v1beta1 Discovery", "url": "https://aiplatform.googleapis.com/$discovery/rest?version=v1beta1"},
+                    ],
+                    "detected_at": now_iso,
+                    "evidence_diff": _format_evidence_diff(
+                        "googleapis.com/$discovery/rest",
+                        last_checked,
+                        now_iso,
+                        added_lines=[f"id: {m} ({curr_model_sources.get(m, 'schema')})" for m in added_mods[:8]],
+                    ),
+                }
+                if last_checked:
+                    card_m["prior_absent_at"] = last_checked
+                cards.append(card_m)
+
+        if any_ok:
+            self._record_source_health("google-discovery-schemas", "ok")
+            state["last_checked_at"] = now_iso
+            state["thinking_levels"] = prev_levels_by_surf
+            state["schema_models"] = sorted(prev_models)
+            state["revisions"] = revisions
+            baselines["google_schema_radar"] = state
+            changed = True
+        else:
+            self._record_source_health("google-discovery-schemas", "failed", last_err)
+
+        return cards, changed
+
     VERTEX_QUOTA_MODEL_RE = re.compile(
         r"\b("
         r"gpt-[567](?:\.[0-9])?[a-z0-9._-]{0,28}"
@@ -8780,6 +9169,7 @@ class HighAlphaLeakChannelsScanner:
             ("engine-prs", lambda b: self._scan_inference_engine_prs(b, known_canon)),
             ("github-code-leaks", lambda b: self._scan_github_global_code_leaks(b, known_canon)),
             ("provider-openapi", lambda b: self._scan_provider_openapi_specs(b, known_canon)),
+            ("google-schema-radar", lambda b: self._scan_google_discovery_schemas(b, known_canon)),
             ("docker-hub-tags", lambda b: self._scan_docker_hub_tags(b, known_canon)),
             ("cloud-catalogs", lambda b: self._scan_cloud_model_catalogs(b, known_canon)),
             ("media-benchmarks", lambda b: self._scan_media_labs_and_benchmarks(b, known_canon)),

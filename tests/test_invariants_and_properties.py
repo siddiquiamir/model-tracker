@@ -361,6 +361,126 @@ class TrackerPropertyAndInvariantTests(unittest.TestCase):
         for i in range(8):
             self.assertEqual(baselines[f"k_{i}"], i)
 
+    def test_google_discovery_and_interactions_schema_radar_seed_and_diff(self) -> None:
+        scanner = sc_mod.HighAlphaLeakChannelsScanner()
+        baselines: dict = {}
+
+        state_phase = {"n": 1}
+
+        def fake_get_json(url: str, timeout: int = 18, **kwargs):
+            if "generativelanguage.googleapis.com/$discovery/rest?version=v1alpha" in url:
+                return {
+                    "revision": "20261206",
+                    "schemas": {
+                        "ThinkingConfig": {
+                            "properties": {
+                                "thinkingLevel": {
+                                    "type": "string",
+                                    "enum": ["THINKING_LEVEL_UNSPECIFIED", "MINIMAL", "LOW", "MEDIUM", "HIGH", "XHIGH"],
+                                }
+                            }
+                        }
+                    },
+                }
+            if "generativelanguage.googleapis.com/$discovery/rest?version=v1beta" in url:
+                enums = ["THINKING_LEVEL_UNSPECIFIED", "MINIMAL", "LOW", "MEDIUM", "HIGH", "XHIGH"]
+                rev = "20261206"
+                if state_phase["n"] >= 3:
+                    enums = [*enums, "MAX"]
+                    rev = "20261208"
+                return {
+                    "revision": rev,
+                    "schemas": {
+                        "ThinkingConfig": {
+                            "properties": {
+                                "thinkingLevel": {"type": "string", "enum": enums}
+                            }
+                        }
+                    },
+                }
+            if "aiplatform.googleapis.com/$discovery/rest?version=v1beta1" in url:
+                desc = "The models gemini-4-carbon, gemini-4-argon, and gemini-4-hydrogen accept LOW, MEDIUM, HIGH, and XHIGH."
+                if state_phase["n"] >= 3:
+                    desc += " The model gemini-4-xenon accepts MAX."
+                return {
+                    "revision": "20261201" if state_phase["n"] < 3 else "20261208",
+                    "schemas": {
+                        "HarborCodingAgent": {"properties": {"agentModelConfig": {"description": desc}}},
+                        "ThinkingConfig": {
+                            "properties": {
+                                "thinkingLevel": {
+                                    "type": "string",
+                                    "enum": ["THINKING_LEVEL_UNSPECIFIED", "LOW", "MEDIUM", "HIGH", "MINIMAL", "XHIGH"],
+                                }
+                            }
+                        },
+                    },
+                }
+            return {}
+
+        def fake_get_text(url: str, timeout: int = 12, **kwargs) -> str:
+            return "| gemini-4-neon | On (high) | low, medium, high, xhigh |\n| gemini-4-hydrogen | On (high) | low, medium, high, xhigh |\n"
+
+        def fake_urlopen(req, timeout=10):
+            supported = "'minimal', 'low', 'medium', 'high', 'xhigh', 'max'"
+            if state_phase["n"] >= 3:
+                supported += ", 'ultra'"
+            body = json.dumps(
+                {
+                    "error": {
+                        "message": f"The value '__modelpulse_enum_probe__' is not supported for 'generation_config.thinking_level'. Supported values: {supported}.",
+                        "code": "invalid_request",
+                    }
+                }
+            ).encode("utf-8")
+            fp = io.BytesIO(body)
+            raise urllib.error.HTTPError(req.full_url, 400, "Bad Request", {}, fp)
+
+        with patch.object(sc_mod, "_http_get_json", side_effect=fake_get_json), patch.object(
+            sc_mod, "_http_get_text", side_effect=fake_get_text
+        ), patch("urllib.request.urlopen", side_effect=fake_urlopen), patch.dict(
+            "os.environ", {"GEMINI_API_KEY": "fake-test-key"}, clear=False
+        ):
+            # Phase 1: Silent first-run bootstrap (0 cards)
+            cards1, ch1 = scanner._scan_google_discovery_schemas(baselines, known_canon=set())
+            self.assertTrue(ch1)
+            self.assertEqual(cards1, [])
+            self.assertIn("max", baselines["google_schema_radar"]["thinking_levels"]["gemini-interactions-wire"])
+            self.assertNotIn("MAX", baselines["google_schema_radar"]["thinking_levels"]["generativelanguage-v1beta"])
+
+            # Expire cooldown so Phase 2 tests full upstream idempotency
+            baselines["google_schema_radar"]["last_checked_at"] = "2026-12-01T00:00:00+00:00"
+            state_phase["n"] = 2
+            cards2, _ = scanner._scan_google_discovery_schemas(baselines, known_canon=set())
+            self.assertEqual(cards2, [])
+
+            # Phase 3: MAX un-gated in v1beta Discovery, 'ultra' added to Interactions, and gemini-4-xenon added to Vertex AI schema
+            baselines["google_schema_radar"]["last_checked_at"] = "2026-12-01T00:00:00+00:00"
+            state_phase["n"] = 3
+            cards3, ch3 = scanner._scan_google_discovery_schemas(baselines, known_canon=set())
+            self.assertTrue(ch3)
+            titles = [c["title"] for c in cards3]
+            self.assertTrue(any("MAX" in t for t in titles), f"Expected MAX enum card in {titles}")
+            self.assertTrue(any("ultra" in t for t in titles), f"Expected ultra wire card in {titles}")
+            self.assertTrue(any("Gemini 4 Xenon" in t for t in titles), f"Expected Gemini 4 Xenon model card in {titles}")
+            for c in cards3:
+                self.assertIn("+++", c.get("evidence_diff", ""))
+
+    def test_prefixed_container_tag_provider_inference(self) -> None:
+        from tracker.extractor import infer_provider
+
+        cases = [
+            ("dev-glm53-agentx", "zai"),
+            ("dev-cu13-glm53-agentx", "zai"),
+            ("nightly-qwen4-35b", "qwen"),
+            ("rc-deepseek-v4", "deepseek"),
+            ("sglang-kimi-k3", "kimi"),
+            ("npu-minimax-h3", "minimax"),
+            ("canary-gemini-4-xenon", "google"),
+        ]
+        for tag, expected_slug in cases:
+            self.assertEqual(infer_provider(tag)["slug"], expected_slug, f"Wrong provider for {tag}")
+
 
 if __name__ == "__main__":
     unittest.main()
