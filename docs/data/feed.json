@@ -1,18 +1,149 @@
 {
-  "generated_at": "2026-12-07T20:06:20.575807+00:00",
-  "scan_completed_at": "2026-12-07T20:09:13.878495+00:00",
+  "generated_at": "2026-12-07T20:09:32.749555+00:00",
+  "scan_completed_at": "2026-12-07T20:09:35.052261+00:00",
   "github_user": "statswire",
   "stats": {
-    "stories": 406,
+    "stories": 405,
     "leaks": 42,
-    "releases": 129,
+    "releases": 130,
     "stories_24h": 47,
-    "sources_ok": 18,
-    "total_cards": 855,
-    "new_in_this_scan": 0,
+    "sources_ok": 19,
+    "total_cards": 853,
+    "new_in_this_scan": 1,
     "scan_mode": "fast"
   },
   "stories": [
+    {
+      "id": "story-amazon-ergo-1",
+      "group": "amazon-ergo-1",
+      "kind": "release",
+      "open_weights": false,
+      "title": "Amazon Ergo 1.0",
+      "provider_slug": "amazon",
+      "provider_name": "Amazon",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-12-02T01:15:45.373274+00:00",
+      "updated_at": "2026-12-07T20:09:32.830732+00:00",
+      "first_source": "Registry Update",
+      "lead": "5 days before it went live on OpenCode Zen",
+      "released_on": "2026-12-01",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "amazon-ergo-1.0",
+          "name": "Amazon Ergo 1.0",
+          "released_on": "2026-12-01"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Registry Update",
+          "scanner": "models-dev-api",
+          "detected_at": "2026-12-02T01:15:45.373274+00:00",
+          "title": "amazon-ergo-1-0",
+          "url": "https://models.dev/api.json?type=all",
+          "backfill": false,
+          "build": "2d7e3b26692796125cf02b5a43125c8585f3855cfcd8faf5f9c6d4060f8971a0",
+          "evidence_path": "data/intelligence/evidence/models-dev-api/2d7e3b26692796125cf02b5a43125c8585f3855cfcd8faf5f9c6d4060f8971a0.json.gz"
+        },
+        {
+          "label": "OpenCode Zen",
+          "scanner": "gateway-radar",
+          "detected_at": "2026-12-07T20:09:32.830732+00:00",
+          "title": "New Model on OpenCode Zen: amazon-ergo-1.0",
+          "url": "https://opencode.ai/zen/v1/models",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        }
+      ],
+      "source_count": 2,
+      "backfill": false,
+      "header": "NEW MODEL · AMAZON",
+      "card_ids": [
+        "intel-fde69219d2a737ba47e2",
+        "intel-3048aec316a0796b75e0",
+        "intel-27a2acee5336685ae2f1",
+        "intel-bb3286047100b6a2b2de",
+        "opencode-zen-diff-c8393834"
+      ],
+      "event_label": "Released",
+      "intelligence_only": false,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "venice/amazon-ergo-1-0",
+          "family": "amazon-ergo-1-0",
+          "file_path": "api.json?type=all",
+          "file_sha256": "2d7e3b26692796125cf02b5a43125c8585f3855cfcd8faf5f9c6d4060f8971a0",
+          "excerpt": "{\"venice/amazon-ergo-1-0\": {\"id\": \"amazon-ergo-1-0\", \"name\": \"Amazon Ergo 1.0\", \"description\": \"Open-weights agentic reasoning model for software engineering and long-running professional work\", \"family\": \"ergo\", \"attachment\": false, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": false, \"knowledge\": \"2026-05\", \"release_date\": \"2026-12-01\", \"last_updated\": \"2026-12-01\", \"modalities\": {\"input\": [\"text\"], \"output\": [\"text\"]}, \"open_weights\": true, \"limit\": {\"context\": 1048568, \"output\": 131072}, \"cost\": {\"input\": 1, \"output\": 3, \"cache_read\": 0.03}, \"canonical_model_id\": \"amazon/ergo-1.0\"}}",
+          "canonical_id": "amazon/ergo-1.0",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "build": "2d7e3b26692796125cf02b5a43125c8585f3855cfcd8faf5f9c6d4060f8971a0",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-12-02T01:15:45.009483+00:00"
+        },
+        {
+          "id": "venice/amazon-ergo-1-0",
+          "family": "amazon-ergo-1-0",
+          "file_path": "providers/venice/models/amazon-ergo-1-0.toml",
+          "file_sha256": "601e6f516fcb1b322317de53eb18fec2ff4bdbf427af50e477a16626051a8286",
+          "excerpt": "{\"venice/amazon-ergo-1-0\": {\"schema\": 2, \"base_model\": \"amazon/ergo-1.0\", \"name\": \"Amazon Ergo 1.0\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}, \"structured_output\": true}, \"limit\": {\"context\": 1048568}, \"api\": {\"chat-completions\": {}, \"responses\": {\"base_url\": \"https://api.venice.ai/api/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 1, \"cache\": {\"read\": 0.03}}, \"output\": {\"price\": 3}}, \"web_search\": {\"price\": 10}}}}",
+          "canonical_id": "amazon/ergo-1.0",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/206bb71d45b5932f408f13727a6ca34a4127b587/providers/venice/models/amazon-ergo-1-0.toml",
+          "build": "206bb71d45b5932f408f13727a6ca34a4127b587",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/206bb71d45b5932f408f13727a6ca34a4127b587",
+          "first_seen": "2026-12-02T01:06:52+00:00"
+        },
+        {
+          "id": "opencode/amazon-ergo-1.0",
+          "family": "amazon-ergo-1.0",
+          "file_path": "api.json?type=all",
+          "file_sha256": "a9fbd446df5d6a8423921a6a384ce70e56aae4443407479d7c2ec5f7f2914faf",
+          "excerpt": "{\"opencode/amazon-ergo-1.0\": {\"id\": \"amazon-ergo-1.0\", \"name\": \"Amazon Ergo 1.0\", \"description\": \"Open-weights agentic reasoning model for software engineering and long-running professional work\", \"family\": \"ergo\", \"attachment\": false, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}], \"tool_call\": true, \"temperature\": false, \"knowledge\": \"2026-05\", \"release_date\": \"2026-12-01\", \"last_updated\": \"2026-12-01\", \"modalities\": {\"input\": [\"text\"], \"output\": [\"text\"]}, \"open_weights\": true, \"limit\": {\"context\": 1048576, \"output\": 131072}, \"provider\": {\"api\": \"https://opencode.ai/inference/openai/v1\"}, \"cost\": {\"input\": 1.1, \"output\": 3.3, \"cache_read\": 0.033, \"cache_write\": 1.375}, \"canonical_model_id\": \"amazon/ergo-1.0\"}}",
+          "canonical_id": "amazon/ergo-1.0",
+          "provider": "amazon",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "build": "a9fbd446df5d6a8423921a6a384ce70e56aae4443407479d7c2ec5f7f2914faf",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-12-07T19:08:41.017884+00:00"
+        },
+        {
+          "id": "opencode/amazon-ergo-1.0",
+          "family": "amazon-ergo-1.0",
+          "file_path": "providers/opencode/models/amazon-ergo-1.0.toml",
+          "file_sha256": "ccb9acef749fdd7631d14ffa3d267c600f7c86dae565154e22f6bcf8680a769a",
+          "excerpt": "{\"opencode/amazon-ergo-1.0\": {\"schema\": 2, \"base_model\": \"amazon/ergo-1.0\", \"name\": \"Amazon Ergo 1.0\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"], \"default\": {\"type\": \"effort\", \"value\": \"medium\"}}, \"cache\": {\"implicit\": true}}, \"api\": {\"chat-completions\": {\"base_url\": \"https://opencode.ai/inference/openai/v1\"}}, \"cost\": {\"text\": {\"input\": {\"price\": 1.1, \"cache\": {\"read\": 0.033, \"write\": 1.375}}, \"output\": {\"price\": 3.3}}}}}",
+          "canonical_id": "amazon/ergo-1.0",
+          "provider": "amazon",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/cca999a1ae43f3e221c4fb942d0db8189989f932/providers/opencode/models/amazon-ergo-1.0.toml",
+          "build": "cca999a1ae43f3e221c4fb942d0db8189989f932",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/cca999a1ae43f3e221c4fb942d0db8189989f932",
+          "first_seen": "2026-12-07T19:00:48+00:00"
+        }
+      ],
+      "prior_absent_at": "2026-12-07T09:47:22.242303+00:00",
+      "evidence_diffs": [
+        {
+          "source": "OpenCode Zen",
+          "scanner": "gateway-radar",
+          "detected_at": "2026-12-07T20:09:32.830732+00:00",
+          "prior_absent_at": "2026-12-07T09:47:22.242303+00:00",
+          "diff": "--- opencode.ai/zen/v1/models (2026-12-07T09:47:22.242303+00:00)\n+++ opencode.ai/zen/v1/models (2026-12-07T20:09:32.830732+00:00)\n+ id: amazon-ergo-1.0"
+        }
+      ],
+      "x_post_text": "🟢 NEW MODEL: Amazon Ergo 1.0 by Amazon\n\nFirst detected 02 Dec 01:15 UTC in Registry Update\n📅 First released: 2026-12-01\n⏱ 5 days before it went live on OpenCode Zen\nConfirmed by OpenCode Zen\n\nvia @StatsWire",
+      "discord_alerted_at": "2026-12-07T20:09:35.047805+00:00"
+    },
     {
       "id": "story-qwen-4",
       "group": "qwen-4",
@@ -1346,115 +1477,6 @@
         }
       ],
       "x_post_text": "🔵 REGISTRY UPDATE: Qwen: Qwen3.6 27B Spec Diff\n\nFirst detected 07 Dec 14:43 UTC in OpenRouter Spec Diff\n📅 First released: 2026-04-17\nIDs: qwen3.6-27b, qwen3.6-35b-a3b\n\nvia @StatsWire"
-    },
-    {
-      "id": "story-amazon-ergo-1",
-      "group": "amazon-ergo-1",
-      "kind": "registry",
-      "open_weights": false,
-      "title": "Amazon Ergo 1",
-      "provider_slug": "amazon",
-      "provider_name": "Amazon",
-      "accent_color": "#0891b2",
-      "detected_at": "2026-12-02T01:15:45.373274+00:00",
-      "updated_at": "2026-12-07T19:09:35.335088+00:00",
-      "first_source": "Registry Update",
-      "lead": "",
-      "released_on": "2026-12-01",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "amazon-ergo-1.0",
-          "name": "opencode/amazon-ergo-1.0",
-          "released_on": "2026-12-01"
-        }
-      ],
-      "sources": [
-        {
-          "label": "Registry Update",
-          "scanner": "models-dev-api",
-          "detected_at": "2026-12-02T01:15:45.373274+00:00",
-          "title": "amazon-ergo-1-0",
-          "url": "https://models.dev/api.json?type=all",
-          "backfill": false,
-          "build": "2d7e3b26692796125cf02b5a43125c8585f3855cfcd8faf5f9c6d4060f8971a0",
-          "evidence_path": "data/intelligence/evidence/models-dev-api/2d7e3b26692796125cf02b5a43125c8585f3855cfcd8faf5f9c6d4060f8971a0.json.gz"
-        }
-      ],
-      "source_count": 1,
-      "backfill": false,
-      "header": "REGISTRY UPDATE · AMAZON",
-      "card_ids": [
-        "intel-fde69219d2a737ba47e2",
-        "intel-3048aec316a0796b75e0",
-        "intel-27a2acee5336685ae2f1",
-        "intel-bb3286047100b6a2b2de"
-      ],
-      "event_label": "Registry update",
-      "intelligence_only": true,
-      "candidate_only": false,
-      "registry_evidence": [
-        {
-          "id": "venice/amazon-ergo-1-0",
-          "family": "amazon-ergo-1-0",
-          "file_path": "api.json?type=all",
-          "file_sha256": "2d7e3b26692796125cf02b5a43125c8585f3855cfcd8faf5f9c6d4060f8971a0",
-          "excerpt": "{\"venice/amazon-ergo-1-0\": {\"id\": \"amazon-ergo-1-0\", \"name\": \"Amazon Ergo 1.0\", \"description\": \"Open-weights agentic reasoning model for software engineering and long-running professional work\", \"family\": \"ergo\", \"attachment\": false, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": false, \"knowledge\": \"2026-05\", \"release_date\": \"2026-12-01\", \"last_updated\": \"2026-12-01\", \"modalities\": {\"input\": [\"text\"], \"output\": [\"text\"]}, \"open_weights\": true, \"limit\": {\"context\": 1048568, \"output\": 131072}, \"cost\": {\"input\": 1, \"output\": 3, \"cache_read\": 0.03}, \"canonical_model_id\": \"amazon/ergo-1.0\"}}",
-          "canonical_id": "amazon/ergo-1.0",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "build": "2d7e3b26692796125cf02b5a43125c8585f3855cfcd8faf5f9c6d4060f8971a0",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-02T01:15:45.009483+00:00"
-        },
-        {
-          "id": "venice/amazon-ergo-1-0",
-          "family": "amazon-ergo-1-0",
-          "file_path": "providers/venice/models/amazon-ergo-1-0.toml",
-          "file_sha256": "601e6f516fcb1b322317de53eb18fec2ff4bdbf427af50e477a16626051a8286",
-          "excerpt": "{\"venice/amazon-ergo-1-0\": {\"schema\": 2, \"base_model\": \"amazon/ergo-1.0\", \"name\": \"Amazon Ergo 1.0\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}, \"structured_output\": true}, \"limit\": {\"context\": 1048568}, \"api\": {\"chat-completions\": {}, \"responses\": {\"base_url\": \"https://api.venice.ai/api/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 1, \"cache\": {\"read\": 0.03}}, \"output\": {\"price\": 3}}, \"web_search\": {\"price\": 10}}}}",
-          "canonical_id": "amazon/ergo-1.0",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/206bb71d45b5932f408f13727a6ca34a4127b587/providers/venice/models/amazon-ergo-1-0.toml",
-          "build": "206bb71d45b5932f408f13727a6ca34a4127b587",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/206bb71d45b5932f408f13727a6ca34a4127b587",
-          "first_seen": "2026-12-02T01:06:52+00:00"
-        },
-        {
-          "id": "opencode/amazon-ergo-1.0",
-          "family": "amazon-ergo-1.0",
-          "file_path": "api.json?type=all",
-          "file_sha256": "a9fbd446df5d6a8423921a6a384ce70e56aae4443407479d7c2ec5f7f2914faf",
-          "excerpt": "{\"opencode/amazon-ergo-1.0\": {\"id\": \"amazon-ergo-1.0\", \"name\": \"Amazon Ergo 1.0\", \"description\": \"Open-weights agentic reasoning model for software engineering and long-running professional work\", \"family\": \"ergo\", \"attachment\": false, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}], \"tool_call\": true, \"temperature\": false, \"knowledge\": \"2026-05\", \"release_date\": \"2026-12-01\", \"last_updated\": \"2026-12-01\", \"modalities\": {\"input\": [\"text\"], \"output\": [\"text\"]}, \"open_weights\": true, \"limit\": {\"context\": 1048576, \"output\": 131072}, \"provider\": {\"api\": \"https://opencode.ai/inference/openai/v1\"}, \"cost\": {\"input\": 1.1, \"output\": 3.3, \"cache_read\": 0.033, \"cache_write\": 1.375}, \"canonical_model_id\": \"amazon/ergo-1.0\"}}",
-          "canonical_id": "amazon/ergo-1.0",
-          "provider": "amazon",
-          "provider_evidence": "Explicit canonical catalog mapping",
-          "method": "structured catalog definition",
-          "build": "a9fbd446df5d6a8423921a6a384ce70e56aae4443407479d7c2ec5f7f2914faf",
-          "source_url": "https://models.dev/api.json?type=all",
-          "first_seen": "2026-12-07T19:08:41.017884+00:00"
-        },
-        {
-          "id": "opencode/amazon-ergo-1.0",
-          "family": "amazon-ergo-1.0",
-          "file_path": "providers/opencode/models/amazon-ergo-1.0.toml",
-          "file_sha256": "ccb9acef749fdd7631d14ffa3d267c600f7c86dae565154e22f6bcf8680a769a",
-          "excerpt": "{\"opencode/amazon-ergo-1.0\": {\"schema\": 2, \"base_model\": \"amazon/ergo-1.0\", \"name\": \"Amazon Ergo 1.0\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"], \"default\": {\"type\": \"effort\", \"value\": \"medium\"}}, \"cache\": {\"implicit\": true}}, \"api\": {\"chat-completions\": {\"base_url\": \"https://opencode.ai/inference/openai/v1\"}}, \"cost\": {\"text\": {\"input\": {\"price\": 1.1, \"cache\": {\"read\": 0.033, \"write\": 1.375}}, \"output\": {\"price\": 3.3}}}}}",
-          "canonical_id": "amazon/ergo-1.0",
-          "provider": "amazon",
-          "provider_evidence": "Explicit canonical catalog mapping",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/cca999a1ae43f3e221c4fb942d0db8189989f932/providers/opencode/models/amazon-ergo-1.0.toml",
-          "build": "cca999a1ae43f3e221c4fb942d0db8189989f932",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/cca999a1ae43f3e221c4fb942d0db8189989f932",
-          "first_seen": "2026-12-07T19:00:48+00:00"
-        }
-      ],
-      "x_post_text": "Registry Update 2d7e3b266927: amazon-ergo-1.0\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
     },
     {
       "id": "story-diff-gemma-4",
@@ -22084,7 +22106,7 @@
       "provider_slug": "mistral",
       "provider_name": "Mistral",
       "accent_color": "#0891b2",
-      "detected_at": "2026-11-23T19:57:35.712816+00:00",
+      "detected_at": "2026-11-24T17:29:52.881431+00:00",
       "updated_at": "2026-11-30T17:14:30.851072+00:00",
       "first_source": "Registry Update",
       "lead": "",
@@ -22101,12 +22123,12 @@
         {
           "label": "Registry Update",
           "scanner": "models-dev-git",
-          "detected_at": "2026-11-23T19:57:35.712816+00:00",
+          "detected_at": "2026-11-24T17:29:52.881431+00:00",
           "title": "mistral-medium-latest",
-          "url": "https://codeload.github.com/anomalyco/models.dev/zip/5cc5aae07c228b523b3554998df2721fe8e92982",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/25f07b155853dc72b2d1774da438ec1df1910798",
           "backfill": false,
-          "build": "5cc5aae07c228b523b3554998df2721fe8e92982",
-          "evidence_path": "data/intelligence/evidence/models-dev-git/119525d7a0f01b94358210702f44cb9d341aeeab184744b3bfd3d5813510464d.json.gz"
+          "build": "25f07b155853dc72b2d1774da438ec1df1910798",
+          "evidence_path": "data/intelligence/evidence/models-dev-git/27269a9d985503e7ec073af6d2dafe73c5673cd5a8599bc812e2eb17ea2ee7ba.json.gz"
         },
         {
           "label": "LiteLLM commit-pinned registry",
@@ -22123,7 +22145,6 @@
       "backfill": false,
       "header": "REGISTRY UPDATE · MISTRAL",
       "card_ids": [
-        "intel-3f447851332a6c87a30f",
         "intel-b1a6bc78fb77a81890ad",
         "intel-2b215fc70c6397a03b5a",
         "intel-11ad812a960910c2694b"
@@ -22132,21 +22153,6 @@
       "intelligence_only": true,
       "candidate_only": false,
       "registry_evidence": [
-        {
-          "id": "mistral/mistral-medium-latest",
-          "family": "mistral-medium-latest",
-          "file_path": "providers/mistral/models/mistral-medium-latest.toml",
-          "file_sha256": "0638922630160762de3aff32cc80ec2ccc6aa0c422e7d9dfe9aafcec71b79a8c",
-          "excerpt": "{\"mistral/mistral-medium-latest\": {\"schema\": 2, \"base_model\": \"mistral/mistral-medium-latest\", \"status\": \"deprecated\", \"modalities\": {\"input\": [\"text\", \"image/png\", \"image/jpeg\", \"image/webp\", \"image/gif\", \"application/pdf\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": true, \"strict\": true, \"choice\": [\"auto\", \"none\", \"required\", \"tool\"]}, \"reasoning\": {\"supported\": true, \"default\": {\"type\": \"effort\", \"value\": \"none\"}, \"effort\": [\"none\", \"high\"]}, \"structured_output\": true, \"top_k\": false, \"system_updates\": true, \"stream_usage\": true, \"prompt_cache_key\": true, \"cache\": {\"implicit\": {\"min_tokens\": 64}}}, \"cost\": {\"text\": {\"input\": {\"price\": 1.5, \"cache\": {\"read\": 0.15}}, \"output\": {\"price\": 7.5}}}}}",
-          "canonical_id": "mistral/mistral-medium-latest",
-          "provider": "mistral",
-          "provider_evidence": "Explicit canonical catalog mapping",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/5cc5aae07c228b523b3554998df2721fe8e92982/providers/mistral/models/mistral-medium-latest.toml",
-          "build": "5cc5aae07c228b523b3554998df2721fe8e92982",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/5cc5aae07c228b523b3554998df2721fe8e92982",
-          "first_seen": "2026-11-23T19:54:45+00:00"
-        },
         {
           "id": "edenai/mistral/mistral-medium-latest",
           "family": "mistral-medium-latest",
@@ -22206,7 +22212,7 @@
           "first_seen": "2026-11-30T17:10:25+00:00"
         }
       ],
-      "x_post_text": "Registry Update 5cc5aae07c22: mistral-medium-latest\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/5cc5aae07c228b523b3554998df2721fe8e92982"
+      "x_post_text": "Registry Update 25f07b155853: mistral-medium-latest\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/25f07b155853dc72b2d1774da438ec1df1910798"
     },
     {
       "id": "story-reflex",
@@ -32816,66 +32822,6 @@
       "x_post_text": "registry evidence, not a launch: keyframes-to-video\nhttps://raw.githubusercontent.com/BerriAI/litellm/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb/model_prices_and_context_window.json"
     },
     {
-      "id": "story-gemini-4-neon-cyber-permissive",
-      "group": "gemini-4-neon-cyber-permissive",
-      "kind": "registry",
-      "open_weights": false,
-      "title": "Gemini 4 Neon Cyber Permissive",
-      "provider_slug": "unknown",
-      "provider_name": "Unattributed",
-      "accent_color": "#0891b2",
-      "detected_at": "2026-11-23T19:53:09.963728+00:00",
-      "updated_at": "2026-11-23T19:53:09.963728+00:00",
-      "first_source": "LiteLLM commit-pinned registry",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "gemini-4-neon-cyber-permissive",
-          "name": "vertex_ai/gemini-4-neon-cyber-permissive"
-        }
-      ],
-      "sources": [
-        {
-          "label": "LiteLLM commit-pinned registry",
-          "scanner": "litellm-intelligence",
-          "detected_at": "2026-11-23T19:53:09.963728+00:00",
-          "title": "gemini-4-neon-cyber-permissive",
-          "url": "https://raw.githubusercontent.com/BerriAI/litellm/9bf9d88111b27f9978de80a3149e381849da83ba/model_prices_and_context_window.json",
-          "backfill": false,
-          "build": "9bf9d88111b27f9978de80a3149e381849da83ba",
-          "evidence_path": "data/intelligence/evidence/litellm-intelligence/21523c8f267eac4c915855af42a70d00b2c878e13b8a85547fd8855b49c69dec.json.gz"
-        }
-      ],
-      "source_count": 1,
-      "backfill": false,
-      "header": "REGISTRY UPDATE · UNATTRIBUTED",
-      "card_ids": [
-        "intel-cc8a53fb601f54d452d3"
-      ],
-      "event_label": "Registry update",
-      "intelligence_only": true,
-      "candidate_only": false,
-      "registry_evidence": [
-        {
-          "id": "vertex_ai/gemini-4-neon-cyber-permissive",
-          "family": "gemini-4-neon-cyber-permissive",
-          "file_path": "model_prices_and_context_window.json",
-          "excerpt": "{\"vertex_ai/gemini-4-neon-cyber-permissive\": {\"cache_read_input_token_cost\": 1.5e-07, \"cache_read_input_token_cost_batches\": 7.5e-08, \"cache_read_input_token_cost_priority\": 2.7e-07, \"google_maps_grounding_cost_per_query\": 0.014, \"input_cost_per_audio_token\": 3e-06, \"input_cost_per_audio_token_batches\": 1.5e-06, \"input_cost_per_audio_token_priority\": 5.4e-06, \"input_cost_per_token\": 3e-06, \"input_cost_per_token_batches\": 1.5e-06, \"input_cost_per_token_priority\": 5.4e-06, \"litellm_provider\": \"vertex_ai\", \"max_input_tokens\": 1048576, \"max_output_tokens\": 1048576, \"mode\": \"chat\", \"output_cost_per_reasoning_token\": 1.5e-05, \"output_cost_per_token\": 1.5e-05, \"output_cost_per_token_batches\": 7.5e-06, \"output_cost_per_token_priority\": 2.7e-05, \"prompt_cache_min_tokens\": 4096.0, \"regional_endpoint_uplift_multiplier\": 1.1, \"search_context_cost_per_query\": {\"search_context_size_high\": 0.014, \"search_context_size_low\": 0.014, \"search_context_size_medium\": 0.014}, \"search_free_requests\": {\"count\": 5000, \"period\": \"month\", \"shared_group\": \"gemini-3\"}, \"source\": \"https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing\", \"supported_endpoints\": [\"/v1/chat/completions\", \"/v1",
-          "provider": "unknown",
-          "provider_evidence": "Integration route is not lab ownership",
-          "file_sha256": "21523c8f267eac4c915855af42a70d00b2c878e13b8a85547fd8855b49c69dec",
-          "method": "structured registry",
-          "build": "9bf9d88111b27f9978de80a3149e381849da83ba",
-          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/9bf9d88111b27f9978de80a3149e381849da83ba/model_prices_and_context_window.json",
-          "first_seen": "2026-11-23T19:51:39+00:00"
-        }
-      ],
-      "x_post_text": "registry evidence, not a launch: gemini-4-neon-cyber-permissive\nhttps://raw.githubusercontent.com/BerriAI/litellm/9bf9d88111b27f9978de80a3149e381849da83ba/model_prices_and_context_window.json"
-    },
-    {
       "id": "story-gemini-4-hydrogen",
       "group": "gemini-4-hydrogen",
       "kind": "leak",
@@ -32924,6 +32870,44 @@
     }
   ],
   "cards": [
+    {
+      "id": "opencode-zen-diff-c8393834",
+      "category": "cli-sdk-diff",
+      "scanner": "gateway-radar",
+      "gateway_name": "OpenCode Zen",
+      "header": "OPENCODE ZEN STEALTH & MODEL GATEWAY · LIVE DIFF",
+      "title": "New Model on OpenCode Zen: amazon-ergo-1.0",
+      "subtitle": "Newly exposed model / stealth codename in opencode.ai/zen/v1/models (+1 new)",
+      "build_label": "Gateway Diff",
+      "build_transition": "+1 model(s) (112 active)",
+      "models": [
+        {
+          "id": "amazon-ergo-1.0",
+          "name": "Amazon Ergo 1.0",
+          "released_on": "2026-12-01"
+        }
+      ],
+      "evidence": "opencode.ai/zen/v1/models",
+      "source_text": "public OpenCode Zen /v1/models catalog.",
+      "disclaimer_1": "",
+      "disclaimer_2": "",
+      "provider_name": "OPENCODE ZEN",
+      "provider_slug": "openrouter",
+      "accent_color": "#10b981",
+      "links": [
+        {
+          "label": "OpenCode Zen Models JSON",
+          "url": "https://opencode.ai/zen/v1/models"
+        }
+      ],
+      "detected_at": "2026-12-07T20:09:32.830732+00:00",
+      "evidence_diff": "--- opencode.ai/zen/v1/models (2026-12-07T09:47:22.242303+00:00)\n+++ opencode.ai/zen/v1/models (2026-12-07T20:09:32.830732+00:00)\n+ id: amazon-ergo-1.0",
+      "prior_absent_at": "2026-12-07T09:47:22.242303+00:00",
+      "tracker_observed_at": "2026-12-07T20:09:34.154153+00:00",
+      "pricing": null,
+      "x_post_text": "🚨 OPENCODE ZEN STEALTH & MODEL GATEWAY · LIVE DIFF\nNew Model on OpenCode Zen: amazon-ergo-1.0 spotted in Gateway Diff +1 model(s) (112 active)!\n\n• Amazon Ergo 1.0 (amazon-ergo-1.0)\n\nEvidence: opencode.ai/zen/v1/models\nSource: public OpenCode Zen /v1/models catalog.\n\nTracked by @StatsWire",
+      "discord_alerted_at": "2026-12-07T20:09:35.047805+00:00"
+    },
     {
       "id": "openrouter-model-qwen_qwen-audio-3.1-asr-flash",
       "category": "cli-sdk-diff",
@@ -33645,7 +33629,8 @@
       ],
       "tracker_observed_at": "2026-12-07T19:09:37.930154+00:00",
       "pricing": null,
-      "x_post_text": "models.dev source definitions cca999a1ae43: opencode/amazon-ergo-1.0\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/cca999a1ae43f3e221c4fb942d0db8189989f932"
+      "x_post_text": "models.dev source definitions cca999a1ae43: opencode/amazon-ergo-1.0\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/cca999a1ae43f3e221c4fb942d0db8189989f932",
+      "discord_alerted_at": "2026-12-07T20:09:35.047805+00:00"
     },
     {
       "id": "intel-27a2acee5336685ae2f1",
@@ -33731,7 +33716,8 @@
       ],
       "tracker_observed_at": "2026-12-07T19:09:03.381815+00:00",
       "pricing": null,
-      "x_post_text": "models.dev full catalog a9fbd446df5d: opencode/amazon-ergo-1.0\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
+      "x_post_text": "models.dev full catalog a9fbd446df5d: opencode/amazon-ergo-1.0\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all",
+      "discord_alerted_at": "2026-12-07T20:09:35.047805+00:00"
     },
     {
       "id": "openrouter-diff-google_gemma-4-26b-a4b-it-cca42ceb",
@@ -66425,7 +66411,8 @@
       ],
       "tracker_observed_at": "2026-12-02T01:16:03.369041+00:00",
       "pricing": null,
-      "x_post_text": "models.dev source definitions 206bb71d45b5: venice/amazon-ergo-1-0\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/206bb71d45b5932f408f13727a6ca34a4127b587"
+      "x_post_text": "models.dev source definitions 206bb71d45b5: venice/amazon-ergo-1-0\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/206bb71d45b5932f408f13727a6ca34a4127b587",
+      "discord_alerted_at": "2026-12-07T20:09:35.047805+00:00"
     },
     {
       "id": "intel-fde69219d2a737ba47e2",
@@ -66511,7 +66498,8 @@
       ],
       "tracker_observed_at": "2026-12-02T01:15:47.983449+00:00",
       "pricing": null,
-      "x_post_text": "models.dev full catalog 2d7e3b266927: venice/amazon-ergo-1-0\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
+      "x_post_text": "models.dev full catalog 2d7e3b266927: venice/amazon-ergo-1-0\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all",
+      "discord_alerted_at": "2026-12-07T20:09:35.047805+00:00"
     },
     {
       "id": "intel-1f076a55ee351a480827",
@@ -101063,179 +101051,6 @@
       "x_post_text": "models.dev full catalog f6ce052136b5: kilo/thinkingmachines/inkling-2-mini, openrouter/thinkingmachines/inkling-2-mini\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
     },
     {
-      "id": "intel-3f447851332a6c87a30f",
-      "scanner": "models-dev-git",
-      "intelligence": true,
-      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
-      "title": "mistral-medium-latest",
-      "event_label": "Registry update",
-      "registry_update": true,
-      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
-      "confidence": {
-        "existence": {
-          "level": "unverified"
-        },
-        "attribution": {
-          "level": "unknown"
-        },
-        "availability": {
-          "level": "unknown"
-        },
-        "novelty": {
-          "level": "candidate"
-        }
-      },
-      "candidate_only": true,
-      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
-      "family": "mistral-medium-latest",
-      "provider_slug": "mistral",
-      "provider_name": "Mistral",
-      "provider_evidence": "Registry metadata",
-      "models": [
-        {
-          "id": "mistral/mistral-medium-latest",
-          "name": "mistral/mistral-medium-latest",
-          "registry_update": true
-        }
-      ],
-      "detected_at": "2026-11-23T19:57:35.712816+00:00",
-      "first_seen": "2026-11-23T19:54:45+00:00",
-      "observed_at": "2026-11-23T19:57:35.712816+00:00",
-      "backfill": false,
-      "build_label": "models.dev source definitions",
-      "build_transition": "b55f4ee20cd55b7ad6386812d99462875cbba044 -> 5cc5aae07c228b523b3554998df2721fe8e92982",
-      "build": "5cc5aae07c228b523b3554998df2721fe8e92982",
-      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/5cc5aae07c228b523b3554998df2721fe8e92982",
-      "artifact_sha256": "119525d7a0f01b94358210702f44cb9d341aeeab184744b3bfd3d5813510464d",
-      "verification": "Commit-pinned source definitions; local SHA-256 retained",
-      "evidence": "data/intelligence/evidence/models-dev-git/119525d7a0f01b94358210702f44cb9d341aeeab184744b3bfd3d5813510464d.json.gz",
-      "evidence_path": "data/intelligence/evidence/models-dev-git/119525d7a0f01b94358210702f44cb9d341aeeab184744b3bfd3d5813510464d.json.gz",
-      "evidence_retained": true,
-      "registry_evidence": [
-        {
-          "id": "mistral/mistral-medium-latest",
-          "family": "mistral-medium-latest",
-          "file_path": "providers/mistral/models/mistral-medium-latest.toml",
-          "file_sha256": "0638922630160762de3aff32cc80ec2ccc6aa0c422e7d9dfe9aafcec71b79a8c",
-          "excerpt": "{\"mistral/mistral-medium-latest\": {\"schema\": 2, \"base_model\": \"mistral/mistral-medium-latest\", \"status\": \"deprecated\", \"modalities\": {\"input\": [\"text\", \"image/png\", \"image/jpeg\", \"image/webp\", \"image/gif\", \"application/pdf\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": true, \"strict\": true, \"choice\": [\"auto\", \"none\", \"required\", \"tool\"]}, \"reasoning\": {\"supported\": true, \"default\": {\"type\": \"effort\", \"value\": \"none\"}, \"effort\": [\"none\", \"high\"]}, \"structured_output\": true, \"top_k\": false, \"system_updates\": true, \"stream_usage\": true, \"prompt_cache_key\": true, \"cache\": {\"implicit\": {\"min_tokens\": 64}}}, \"cost\": {\"text\": {\"input\": {\"price\": 1.5, \"cache\": {\"read\": 0.15}}, \"output\": {\"price\": 7.5}}}}}",
-          "canonical_id": "mistral/mistral-medium-latest",
-          "provider": "mistral",
-          "provider_evidence": "Explicit canonical catalog mapping",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/5cc5aae07c228b523b3554998df2721fe8e92982/providers/mistral/models/mistral-medium-latest.toml",
-          "build": "5cc5aae07c228b523b3554998df2721fe8e92982",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/5cc5aae07c228b523b3554998df2721fe8e92982",
-          "first_seen": "2026-11-23T19:54:45+00:00"
-        }
-      ],
-      "sightings": [
-        {
-          "source": "litellm-intelligence",
-          "identifier": "mistral/mistral-medium-latest",
-          "first_seen": "2026-11-18T06:03:29+00:00",
-          "evidence_path": "data/intelligence/evidence/litellm-intelligence/21523c8f267eac4c915855af42a70d00b2c878e13b8a85547fd8855b49c69dec.json.gz"
-        }
-      ],
-      "accent_color": "#0891b2",
-      "links": [
-        {
-          "label": "models.dev source definitions",
-          "url": "https://codeload.github.com/anomalyco/models.dev/zip/5cc5aae07c228b523b3554998df2721fe8e92982"
-        },
-        {
-          "label": "Release metadata",
-          "url": "https://github.com/anomalyco/models.dev/commit/5cc5aae07c228b523b3554998df2721fe8e92982"
-        }
-      ],
-      "tracker_observed_at": "2026-12-07T20:06:22.073945+00:00",
-      "pricing": null,
-      "x_post_text": "models.dev source definitions 5cc5aae07c22: mistral/mistral-medium-latest\n\nunverified candidate, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/5cc5aae07c228b523b3554998df2721fe8e92982"
-    },
-    {
-      "id": "intel-cc8a53fb601f54d452d3",
-      "scanner": "litellm-intelligence",
-      "intelligence": true,
-      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
-      "title": "gemini-4-neon-cyber-permissive",
-      "event_label": "Registry update",
-      "registry_update": true,
-      "subtitle": "1 identifier(s) observed in LiteLLM model registry; not a model release claim.",
-      "confidence": {
-        "existence": {
-          "level": "high",
-          "basis": "Identifier present in retained static evidence; not proof of a serving model"
-        },
-        "attribution": {
-          "level": "unknown",
-          "basis": "Explicit source metadata only; not independently verified lab ownership"
-        },
-        "availability": {
-          "level": "unknown",
-          "basis": "No authenticated inference or official launch verification performed"
-        },
-        "novelty": {
-          "level": "registry update",
-          "basis": "Never-forget source baseline; registry changes are not launches"
-        }
-      },
-      "candidate_only": false,
-      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
-      "family": "gemini-4-neon-cyber-permissive",
-      "provider_slug": "unknown",
-      "provider_name": "Unattributed",
-      "provider_evidence": "No lab attribution established",
-      "models": [
-        {
-          "id": "vertex_ai/gemini-4-neon-cyber-permissive",
-          "name": "vertex_ai/gemini-4-neon-cyber-permissive",
-          "registry_update": true
-        }
-      ],
-      "detected_at": "2026-11-23T19:53:09.963728+00:00",
-      "first_seen": "2026-11-23T19:51:39+00:00",
-      "observed_at": "2026-11-23T19:53:09.963728+00:00",
-      "backfill": false,
-      "build_label": "LiteLLM model registry",
-      "build_transition": "a0873e561bdeeee8808aa712c6a80dc48f00d611 -> 9bf9d88111b27f9978de80a3149e381849da83ba",
-      "build": "9bf9d88111b27f9978de80a3149e381849da83ba",
-      "source_text": "https://raw.githubusercontent.com/BerriAI/litellm/9bf9d88111b27f9978de80a3149e381849da83ba/model_prices_and_context_window.json",
-      "artifact_sha256": "21523c8f267eac4c915855af42a70d00b2c878e13b8a85547fd8855b49c69dec",
-      "verification": "Commit-pinned upstream registry; local SHA-256 retained",
-      "evidence": "data/intelligence/evidence/litellm-intelligence/21523c8f267eac4c915855af42a70d00b2c878e13b8a85547fd8855b49c69dec.json.gz",
-      "evidence_path": "data/intelligence/evidence/litellm-intelligence/21523c8f267eac4c915855af42a70d00b2c878e13b8a85547fd8855b49c69dec.json.gz",
-      "evidence_retained": true,
-      "registry_evidence": [
-        {
-          "id": "vertex_ai/gemini-4-neon-cyber-permissive",
-          "family": "gemini-4-neon-cyber-permissive",
-          "file_path": "model_prices_and_context_window.json",
-          "excerpt": "{\"vertex_ai/gemini-4-neon-cyber-permissive\": {\"cache_read_input_token_cost\": 1.5e-07, \"cache_read_input_token_cost_batches\": 7.5e-08, \"cache_read_input_token_cost_priority\": 2.7e-07, \"google_maps_grounding_cost_per_query\": 0.014, \"input_cost_per_audio_token\": 3e-06, \"input_cost_per_audio_token_batches\": 1.5e-06, \"input_cost_per_audio_token_priority\": 5.4e-06, \"input_cost_per_token\": 3e-06, \"input_cost_per_token_batches\": 1.5e-06, \"input_cost_per_token_priority\": 5.4e-06, \"litellm_provider\": \"vertex_ai\", \"max_input_tokens\": 1048576, \"max_output_tokens\": 1048576, \"mode\": \"chat\", \"output_cost_per_reasoning_token\": 1.5e-05, \"output_cost_per_token\": 1.5e-05, \"output_cost_per_token_batches\": 7.5e-06, \"output_cost_per_token_priority\": 2.7e-05, \"prompt_cache_min_tokens\": 4096.0, \"regional_endpoint_uplift_multiplier\": 1.1, \"search_context_cost_per_query\": {\"search_context_size_high\": 0.014, \"search_context_size_low\": 0.014, \"search_context_size_medium\": 0.014}, \"search_free_requests\": {\"count\": 5000, \"period\": \"month\", \"shared_group\": \"gemini-3\"}, \"source\": \"https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing\", \"supported_endpoints\": [\"/v1/chat/completions\", \"/v1",
-          "provider": "unknown",
-          "provider_evidence": "Integration route is not lab ownership",
-          "file_sha256": "21523c8f267eac4c915855af42a70d00b2c878e13b8a85547fd8855b49c69dec",
-          "method": "structured registry",
-          "build": "9bf9d88111b27f9978de80a3149e381849da83ba",
-          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/9bf9d88111b27f9978de80a3149e381849da83ba/model_prices_and_context_window.json",
-          "first_seen": "2026-11-23T19:51:39+00:00"
-        }
-      ],
-      "sightings": [],
-      "accent_color": "#0891b2",
-      "links": [
-        {
-          "label": "LiteLLM model registry",
-          "url": "https://raw.githubusercontent.com/BerriAI/litellm/9bf9d88111b27f9978de80a3149e381849da83ba/model_prices_and_context_window.json"
-        },
-        {
-          "label": "Release metadata",
-          "url": "https://github.com/BerriAI/litellm/commit/9bf9d88111b27f9978de80a3149e381849da83ba"
-        }
-      ],
-      "tracker_observed_at": "2026-12-07T20:06:22.305745+00:00",
-      "pricing": null,
-      "x_post_text": "registry evidence, not a launch: vertex_ai/gemini-4-neon-cyber-permissive\nhttps://raw.githubusercontent.com/BerriAI/litellm/9bf9d88111b27f9978de80a3149e381849da83ba/model_prices_and_context_window.json"
-    },
-    {
       "id": "ag-acp-1.5.0-1.5.2-diff",
       "category": "desktop-diff",
       "scanner": "antigravity-acp",
@@ -101431,52 +101246,6 @@
       "filtered_released": 1,
       "pricing": null,
       "x_post_text": "🚨 ANTIGRAVITY ACP (UNMANIFESTED DROP) · GOOGLE\nSonnet 5.5 High BoN LE (ACP v1.4.2 Discovery Doc) spotted in Discovery Doc Diff v1.4.1 -> v1.4.2 · 1,478,577 -> 1,489,047 bytes (+10,470)!\n\n• Sonnet 5.5 High BoN LE (sonnet-5.5-high-bon-le)\n• Gemini 4 Argon Disabled (gemini-4-argon-disabled)\n• Barium B Concise Final Response DI TF (barium-b-concise-final-response-di-tf)\n• Barium B Final Visibles v7 TF (barium-b-final-visibles-v7-tf)\n• Gemini 4 Argon Cyber Permissive (gemini-4-argon-cyber-permissive)\n\nEvidence: agy_acp_server.par -> google3/google/internal/cloud/code/cloudcode-pa_prod_google_rest_v1internal.json\nSource: official Google Antigravity ACP Server release archives on dl.google.com.\n\nTracked by @StatsWire"
-    },
-    {
-      "id": "gh-python-genai-gemini-4-flash-scrubbed",
-      "category": "cli-sdk-diff",
-      "scanner": "git-forensics",
-      "header": "GOOGLE PYTHON-GENAI SDK GIT FORENSICS · GOOGLE",
-      "title": "Gemini 4 Flash Preview (Added Jun 10 -> Removed Aug 10)",
-      "subtitle": "Historical SDK tokenizer commit scrubbed 2.5 months ago — NOT in current main",
-      "build_label": "Git Commit History",
-      "build_transition": "ca97c580 (2026-06-10 Added) -> 6a4c0b0a (2026-08-10 Removed)",
-      "models": [
-        {
-          "id": "gemini-4-flash-preview",
-          "name": "Added Jun 10, 2026 (Gemma 4 Tokenizer · Commit ca97c580)"
-        },
-        {
-          "id": "-gemini-4-flash-preview",
-          "name": "Removed Aug 10, 2026 (Scrubbed from main · Commit 6a4c0b0a)"
-        },
-        {
-          "id": "gemini-3.8-flash",
-          "name": "Current Active Latest Flash in Google SDK / CLI Today",
-          "released_on": "2026-09-02"
-        }
-      ],
-      "evidence": "googleapis/python-genai -> google/genai/_local_tokenizer_loader.py",
-      "source_text": "official googleapis/python-genai git history (added Jun 10, 2026 in ca97c580; deleted Aug 10, 2026 in 6a4c0b0a — not present in main today).",
-      "disclaimer_1": "Fact-check note: circulating screenshots of gemini-4-flash-preview come from a June 10, 2026 commit removed by Google on August 10, 2026.",
-      "disclaimer_2": "Not a live API rollout; live monitoring is active if Google re-adds gemini-4-flash.",
-      "provider_name": "GOOGLE",
-      "provider_slug": "google",
-      "accent_color": "#38bdf8",
-      "links": [
-        {
-          "label": "Added Commit (Jun 10)",
-          "url": "https://github.com/googleapis/python-genai/commit/ca97c5805666f6386d0148848132c07ce81e2c72"
-        },
-        {
-          "label": "Removed Commit (Aug 10)",
-          "url": "https://github.com/googleapis/python-genai/commit/6a4c0b0a1748bf42ecd78bae9d401592be32eaca"
-        }
-      ],
-      "detected_at": "2026-08-10T16:50:03+00:00",
-      "x_post_text": "🚨 GOOGLE PYTHON-GENAI SDK GIT FORENSICS · GOOGLE\nGemini 4 Flash Preview (Added Jun 10 -> Removed Aug 10) spotted in Git Commit History ca97c580 (2026-06-10 Added) -> 6a4c0b0a (2026-08-10 Removed)!\n\n• Added Jun 10, 2026 (Gemma 4 Tokenizer · Commit ca97c580) (gemini-4-flash-preview)\n• Removed Aug 10, 2026 (Scrubbed from main · Commit 6a4c0b0a) (-gemini-4-flash-preview)\n• Current Active Latest Flash in Google SDK / CLI Today (gemini-3.8-flash)\n\nEvidence: googleapis/python-genai -> google/genai/_local_tokenizer_loader.py\nSource: official googleapis/python-genai git history (added Jun 10, 2026 in ca97c580; deleted Aug 10, 2026 in 6a4c0b0a — not present in main today).\n\nTracked by @StatsWire",
-      "tracker_observed_at": "2026-12-07T20:06:49.162346+00:00",
-      "pricing": null
     }
   ],
   "intelligence_status": {
@@ -101608,52 +101377,52 @@
         },
         "gemini-v1alpha": {
           "status": "ok",
-          "checked_at": "2026-12-07T20:09:13.149463+00:00",
+          "checked_at": "2026-12-07T20:09:32.927614+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "checked_at": "2026-12-07T20:09:13.236284+00:00",
+          "checked_at": "2026-12-07T20:09:33.022081+00:00",
           "reason": ""
         },
         "live-api-openai": {
           "status": "ok",
-          "checked_at": "2026-12-07T20:09:13.872070+00:00",
+          "checked_at": "2026-12-07T20:09:33.607566+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "checked_at": "2026-12-07T20:09:13.872188+00:00",
+          "checked_at": "2026-12-07T20:09:33.607682+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "checked_at": "2026-12-07T20:09:13.872256+00:00",
+          "checked_at": "2026-12-07T20:09:33.607731+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "checked_at": "2026-12-07T20:09:13.872270+00:00",
+          "checked_at": "2026-12-07T20:09:33.607746+00:00",
           "reason": ""
         },
         "live-api-moonshot": {
           "status": "ok",
-          "checked_at": "2026-12-07T20:09:13.872281+00:00",
+          "checked_at": "2026-12-07T20:09:33.607759+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "checked_at": "2026-12-07T20:09:13.872294+00:00",
+          "checked_at": "2026-12-07T20:09:33.607774+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "ok",
-          "checked_at": "2026-12-07T20:09:13.236383+00:00",
+          "checked_at": "2026-12-07T20:09:33.022178+00:00",
           "reason": "cooldown"
         },
         "design-arena": {
           "status": "ok",
-          "checked_at": "2026-12-07T20:09:13.154305+00:00",
+          "checked_at": "2026-12-07T20:09:32.959307+00:00",
           "reason": ""
         },
         "artificial-analysis": {
@@ -101663,27 +101432,27 @@
         },
         "keyless-provider-catalogs": {
           "status": "ok",
-          "checked_at": "2026-12-07T20:09:12.834267+00:00",
+          "checked_at": "2026-12-07T20:09:32.830752+00:00",
           "reason": "cooldown"
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-07T20:09:13.435817+00:00",
+          "checked_at": "2026-12-07T20:09:34.106569+00:00",
           "reason": ""
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-07T20:09:13.435966+00:00",
+          "checked_at": "2026-12-07T20:09:34.106800+00:00",
           "reason": ""
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-07T20:09:13.437274+00:00",
+          "checked_at": "2026-12-07T20:09:34.108085+00:00",
           "reason": ""
         },
         "chutes-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-07T20:09:13.437789+00:00",
+          "checked_at": "2026-12-07T20:09:34.108664+00:00",
           "reason": ""
         },
         "docker-hub-tags": {
@@ -101869,87 +101638,87 @@
     "high-alpha-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-07T20:09:12.749767+00:00",
+      "last_attempt": "2026-12-07T20:09:32.749827+00:00",
       "status": "ok",
-      "last_success": "2026-12-07T20:09:13.876246+00:00",
+      "last_success": "2026-12-07T20:09:34.154153+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.126,
+      "duration_seconds": 1.404,
       "subsources": {
         "keyless-provider-catalogs": {
           "status": "ok",
-          "checked_at": "2026-12-07T20:09:12.834267+00:00",
+          "checked_at": "2026-12-07T20:09:32.830752+00:00",
           "reason": "cooldown"
         },
         "gemini-v1alpha": {
           "status": "ok",
-          "checked_at": "2026-12-07T20:09:13.149463+00:00",
+          "checked_at": "2026-12-07T20:09:32.927614+00:00",
           "reason": ""
         },
         "design-arena": {
           "status": "ok",
-          "checked_at": "2026-12-07T20:09:13.154305+00:00",
+          "checked_at": "2026-12-07T20:09:32.959307+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "checked_at": "2026-12-07T20:09:13.236284+00:00",
+          "checked_at": "2026-12-07T20:09:33.022081+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "ok",
-          "checked_at": "2026-12-07T20:09:13.236383+00:00",
+          "checked_at": "2026-12-07T20:09:33.022178+00:00",
           "reason": "cooldown"
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-07T20:09:13.435817+00:00",
+          "checked_at": "2026-12-07T20:09:34.106569+00:00",
           "reason": ""
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-07T20:09:13.435966+00:00",
+          "checked_at": "2026-12-07T20:09:34.106800+00:00",
           "reason": ""
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-07T20:09:13.437274+00:00",
+          "checked_at": "2026-12-07T20:09:34.108085+00:00",
           "reason": ""
         },
         "chutes-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-07T20:09:13.437789+00:00",
+          "checked_at": "2026-12-07T20:09:34.108664+00:00",
           "reason": ""
         },
         "live-api-openai": {
           "status": "ok",
-          "checked_at": "2026-12-07T20:09:13.872070+00:00",
+          "checked_at": "2026-12-07T20:09:33.607566+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "checked_at": "2026-12-07T20:09:13.872188+00:00",
+          "checked_at": "2026-12-07T20:09:33.607682+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "checked_at": "2026-12-07T20:09:13.872256+00:00",
+          "checked_at": "2026-12-07T20:09:33.607731+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "checked_at": "2026-12-07T20:09:13.872270+00:00",
+          "checked_at": "2026-12-07T20:09:33.607746+00:00",
           "reason": ""
         },
         "live-api-moonshot": {
           "status": "ok",
-          "checked_at": "2026-12-07T20:09:13.872281+00:00",
+          "checked_at": "2026-12-07T20:09:33.607759+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "checked_at": "2026-12-07T20:09:13.872294+00:00",
+          "checked_at": "2026-12-07T20:09:33.607774+00:00",
           "reason": ""
         }
       }
@@ -101957,13 +101726,13 @@
     "openrouter-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-07T20:09:12.749880+00:00",
+      "last_attempt": "2026-12-07T20:09:32.749930+00:00",
       "status": "ok",
-      "last_success": "2026-12-07T20:09:13.235727+00:00",
+      "last_success": "2026-12-07T20:09:33.018117+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.486
+      "duration_seconds": 0.268
     },
     "antigravity-ide": {
       "poll_interval_seconds": 900,
@@ -101996,8 +101765,8 @@
   "intelligence_metrics": {
     "window": "Retained non-backfill cards; not an all-time performance claim",
     "detection_lag": {
-      "samples": 442,
-      "seconds_mean": 4047.292462228507,
+      "samples": 440,
+      "seconds_mean": 4065.0945267295456,
       "basis": "Observation minus first inspected build timestamp; upper-bound publication lag, not exact introduction time"
     },
     "missed_discoveries": {
@@ -102011,9 +101780,9 @@
       "rate": null
     },
     "evidence_completeness": {
-      "complete": 552,
-      "events": 590,
-      "rate": 0.9355932203389831
+      "complete": 550,
+      "events": 588,
+      "rate": 0.935374149659864
     },
     "source_health": {
       "sources": 19,
