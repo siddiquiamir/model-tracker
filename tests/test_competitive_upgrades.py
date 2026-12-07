@@ -450,7 +450,7 @@ class Phase2ExpansionAndDiffTests(unittest.TestCase):
                 "SCANNER_RUNS_FILE": root / "cache/runs.json",
             }.items():
                 stack.enter_context(patch("tracker.engine." + name, path))
-            for attr in ("ag_scanner", "ag_cli_scanner", "ag_acp_scanner", "npm_scanner", "docs_scanner", "arena_scanner", "hf_scanner", "high_alpha_scanner", "openai_spec_scanner"):
+            for attr in ("ag_scanner", "ag_ide_scanner", "ag_cli_scanner", "ag_acp_scanner", "cli_insights_scanner", "npm_scanner", "docs_scanner", "arena_scanner", "hf_scanner", "high_alpha_scanner", "openai_spec_scanner"):
                 stack.enter_context(patch.object(getattr(engine, attr), "scan", return_value=[]))
             stack.enter_context(patch.object(engine.kimi_router_scanner, "scan", return_value=[c2[0], c3[0]]))
             stack.enter_context(patch("tracker.engine._public_names_snapshot", return_value=[]))

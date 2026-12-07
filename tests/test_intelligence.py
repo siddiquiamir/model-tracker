@@ -230,7 +230,7 @@ class StoryAlertTests(unittest.TestCase):
             (root / "data/seen_ids.json").write_text(json.dumps([story["id"]]), encoding="utf-8")
             for name, path in {"ROOT_DIR": root, "DATA_DIR": root / "data", "DOCS_DATA_DIR": root / "docs/data", "FEED_FILE": root / "data/feed.json", "DOCS_FEED_FILE": root / "docs/data/feed.json", "SEEN_FILE": root / "data/seen_ids.json", "SCANNER_RUNS_FILE": root / "cache/runs.json"}.items():
                 stack.enter_context(patch("tracker.engine." + name, path))
-            for attribute in ("ag_scanner", "ag_cli_scanner", "ag_acp_scanner", "npm_scanner", "kimi_router_scanner", "docs_scanner", "arena_scanner", "hf_scanner", "high_alpha_scanner", "openai_spec_scanner"):
+            for attribute in ("ag_scanner", "ag_ide_scanner", "ag_cli_scanner", "ag_acp_scanner", "cli_insights_scanner", "npm_scanner", "kimi_router_scanner", "docs_scanner", "arena_scanner", "hf_scanner", "high_alpha_scanner", "openai_spec_scanner"):
                 stack.enter_context(patch.object(getattr(engine, attribute), "scan", return_value=[]))
             stack.enter_context(patch("tracker.engine._public_names_snapshot", return_value=[]))
             stack.enter_context(patch("tracker.engine.novelty.get_catalog", return_value=None))
@@ -655,7 +655,7 @@ class RegistryTests(unittest.TestCase):
                 stack.enter_context(patch.object(source, "scan", return_value=cards if source.source == "devin-cli" else []))
             desktop = next(source for source in engine.intelligence_scanners if source.source == "devin-desktop")
             desktop_scan = stack.enter_context(patch.object(desktop, "scan", side_effect=RuntimeError("unavailable")))
-            for attribute in ("ag_scanner", "ag_cli_scanner", "ag_acp_scanner", "npm_scanner", "kimi_router_scanner", "docs_scanner", "arena_scanner", "hf_scanner", "high_alpha_scanner", "openai_spec_scanner"):
+            for attribute in ("ag_scanner", "ag_ide_scanner", "ag_cli_scanner", "ag_acp_scanner", "cli_insights_scanner", "npm_scanner", "kimi_router_scanner", "docs_scanner", "arena_scanner", "hf_scanner", "high_alpha_scanner", "openai_spec_scanner"):
                 stack.enter_context(patch.object(getattr(engine, attribute), "scan", return_value=[]))
             stack.enter_context(patch("tracker.engine._public_names_snapshot", return_value=[]))
             stack.enter_context(patch("tracker.engine.novelty.get_catalog", return_value=None))
@@ -1211,7 +1211,7 @@ class OldModelAndAlertRegressionTests(unittest.TestCase):
                     stack.enter_context(patch.object(src, "scan", return_value=[reg_intel_card]))
                 else:
                     stack.enter_context(patch.object(src, "scan", return_value=[]))
-            for attr in ("ag_scanner", "ag_cli_scanner", "ag_acp_scanner", "npm_scanner", "kimi_router_scanner", "docs_scanner", "arena_scanner", "hf_scanner", "high_alpha_scanner", "openai_spec_scanner"):
+            for attr in ("ag_scanner", "ag_ide_scanner", "ag_cli_scanner", "ag_acp_scanner", "cli_insights_scanner", "npm_scanner", "kimi_router_scanner", "docs_scanner", "arena_scanner", "hf_scanner", "high_alpha_scanner", "openai_spec_scanner"):
                 stack.enter_context(patch.object(getattr(engine, attr), "scan", return_value=[]))
             stack.enter_context(patch("tracker.engine._public_names_snapshot", return_value=[]))
             stack.enter_context(patch("tracker.engine.novelty.get_catalog", return_value=None))
