@@ -131,7 +131,7 @@ def call_model(
     *,
     task_id: str = "",
     temperature: float = 0.0,
-    max_tokens: int = 8192,
+    max_tokens: int = 2048,
     timeout: float = 120.0,
     input_price_per_1m: Optional[float] = None,
     output_price_per_1m: Optional[float] = None,
@@ -238,8 +238,17 @@ def call_model(
                 if prov == "openai" and e_first.code == 400 and "temperature" in err_body.lower():
                     payload.pop("temperature", None)
                     data = _post_json(url_map[prov], payload, extra, timeout=timeout)
+                elif prov == "openrouter" and e_first.code == 402 and "can only afford" in err_body.lower():
+                    import re as _re
+                    m_aff = _re.search(r"can only afford\s+(\d+)", err_body, _re.I)
+                    afford = int(m_aff.group(1)) if m_aff else 0
+                    if afford >= 400:
+                        payload["max_tokens"] = min(max_tokens, max(400, afford - 64))
+                        data = _post_json(url_map[prov], payload, extra, timeout=timeout)
+                    else:
+                        raise RuntimeError(f"HTTP 402: {err_body[:260]}")
                 else:
-                    raise RuntimeError(f"HTTP {e_first.code}: {err_body[:160]}")
+                    raise RuntimeError(f"HTTP {e_first.code}: {err_body[:260]}")
             msg = ((data.get("choices") or [{}])[0].get("message") or {})
             text = str(msg.get("content") or "")
             usage = data.get("usage") or {}

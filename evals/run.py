@@ -138,7 +138,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         )
         if run_rec["total"] > 0 and run_rec.get("api_errors", 0) >= run_rec["total"]:
             first_err = (run_rec.get("tasks") or [{}])[0].get("detail", "unknown API error")
-            print(f"[eval] SKIPPING {model}: all {run_rec['total']} tasks hit API/billing errors ({first_err[:120]})", file=sys.stderr)
+            print(f"[eval] SKIPPING {model}: all {run_rec['total']} tasks hit API/billing errors ({first_err[:260]})", file=sys.stderr)
             continue
         all_runs.append(run_rec)
         if not args.no_save:
