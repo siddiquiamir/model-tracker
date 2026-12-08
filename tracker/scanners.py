@@ -6610,6 +6610,11 @@ class HighAlphaLeakChannelsScanner:
                         if (
                             not is_legacy_model_id(tail)
                             and "_" not in tail
+                            and not re.search(
+                                r"(?:renderer|parser|tokenizer|processor|config|handler|loader|adapter|wrapper|runner|formatter|builder|factory|manager|helper|encoder|decoder|kernels?|attention|layer|block|module|plugin|backend|worker|planner|scheduler|registry|tests?|mock|spec|schema|mixin|pipeline|sampler|extractor|converter)$",
+                                tail,
+                                re.I,
+                            )
                             and not tail.lower().endswith((
                                 "-tokenizer", "-processor", "-config",
                                 ".py", ".pyc", ".pyi", ".p", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx",
@@ -6620,9 +6625,22 @@ class HighAlphaLeakChannelsScanner:
                             ))
                         ):
                             candidates.append(m)
+                    _code_class_suffix_re = re.compile(
+                        r"(?:renderer|parser|tokenizer|processor|config|handler|loader|adapter|wrapper|"
+                        r"runner|client|server|engine|cache|router|formatter|builder|factory|manager|"
+                        r"helper|encoder|decoder|kernels?|attention|layer|block|module|plugin|backend|"
+                        r"worker|planner|scheduler|registry|tests?|mock|spec|schema|mixin|pipeline|"
+                        r"sampler|extractor|converter)$",
+                        re.I,
+                    )
                     for m in self.PR_UNRELEASED_ID_RE.findall(title):
                         m_clean = re.sub(r"\s+", "-", m.rstrip("."))
-                        if m_clean and not is_legacy_model_id(m_clean) and "_" not in m_clean:
+                        if (
+                            m_clean
+                            and not is_legacy_model_id(m_clean)
+                            and "_" not in m_clean
+                            and not _code_class_suffix_re.search(m_clean)
+                        ):
                             candidates.append(m_clean)
 
                     if not candidates:
