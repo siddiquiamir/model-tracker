@@ -301,6 +301,7 @@
     .kind-tag.diff { background: rgba(168, 85, 247, 0.18); color: #c084fc; }
     .kind-tag.bench { background: rgba(124, 58, 237, 0.22); color: #c4b5fd; }
     .kind-tag.insights { background: rgba(66, 133, 244, 0.20); color: #93c5fd; }
+    .kind-tag.billing { background: rgba(16, 185, 129, 0.20); color: #34d399; }
     .insight-ver {
       font-size: 0.92rem; font-weight: 700; color: #f2f3f5;
       display: flex; align-items: center; gap: 8px;
@@ -605,6 +606,7 @@
       <div class="tabs" id="tabs">
         <button class="tab active" data-tab="all">All Drops</button>
         <button class="tab" data-tab="leak">Leaks</button>
+        <button class="tab" data-tab="billing">Pricing</button>
         <button class="tab" data-tab="release">New Models</button>
         <button class="tab" data-tab="open">Open Weights</button>
         <button class="tab" data-tab="benchmark">Benchmarks</button>
@@ -864,6 +866,7 @@
     }
     const isRecent = (s, hours, now = Date.now()) => activityTime(s) >= now - hours * 3600000;
     const stageOf = s => {
+      if (s.is_billing) return "billing";
       if (s.is_cli_insights || (Array.isArray(s.cli_insights) && s.cli_insights.length)) return "insights";
       if (s.is_metadata_diff) return "diff";
       if (s.is_removal || s.pulled_from_api) return "removed";
@@ -883,6 +886,7 @@
       diff: "SPEC DIFF",
       bench: "BENCHMARK",
       insights: "CLI INSIGHTS",
+      billing: "PRICING",
     };
 
     function storiesFromFeed(feed) {
@@ -1068,6 +1072,9 @@
       if (Array.isArray(s.cli_insights) && s.cli_insights.length) {
         return s.insights_title || s.title || "New CLI Insights";
       }
+      if (s.is_billing) {
+        return `${providerDisplay(s.provider_slug, s.provider_name)} Billing Listing`;
+      }
       if (s.is_metadata_diff && s.title) return s.title;
       const disp = providerDisplay(s.provider_slug, s.provider_name);
       if (s.is_removal || s.pulled_from_api) return `Removed ${disp} ${models.length > 1 ? "Models" : "Model"}`;
@@ -1117,7 +1124,16 @@
       let bodyHtml = "";
       const isLb = Array.isArray(s.leaderboard_top20) && s.leaderboard_top20.length;
       const isInsights = Array.isArray(s.cli_insights) && s.cli_insights.length;
-      if (isInsights) {
+      const isBilling = Boolean(s.is_billing);
+      if (isBilling) {
+        const bp = s.billing_pricing || {};
+        const bRows = Array.isArray(bp.rows) ? bp.rows.slice(0, 3) : [];
+        const modelLine = `<ul class="model-list"><li><span class="m-dot">•</span><span class="m-id">${escapeHtml(s.title || (models[0]?.name || models[0]?.id || ""))}</span>${bp.total_skus ? `<span class="m-meta">· ${escapeHtml(String(bp.total_skus))} SKUs (${escapeHtml(bp.services_label || "Google Cloud")})</span>` : ""}</li></ul>`;
+        const pHtml = bRows.length
+          ? `<ul class="insight-list">${bRows.map(r => `<li><strong>${escapeHtml(r.label || "")}:</strong> ${formatInsightMd(r.text || "")}</li>`).join("")}</ul>`
+          : "";
+        bodyHtml = `${modelLine}${pHtml}`;
+      } else if (isInsights) {
         const verStr = String(s.build_transition || s.new_version || "").replace(/->/g, "→").trim();
         const verRow = verStr ? `<div class="insight-ver"><span>Version:</span> ${escapeHtml(verStr)}</div>` : "";
         const itemsHtml = s.cli_insights.slice(0, 4).map(ins => {
@@ -1280,7 +1296,8 @@
       STORIES_VIEW = STORIES.filter(s => {
         if (!showAllDates && !isRecent(s, Number(range), now)) return false;
         if (TAB === "all" && !showAllDates && ((s.kind === "registry" && !s.is_removal) || s.is_metadata_diff)) return false;
-        if (TAB === "leak" && s.kind !== "leak") return false;
+        if (TAB === "leak" && (s.kind !== "leak" || s.is_billing)) return false;
+        if (TAB === "billing" && !s.is_billing) return false;
         if (TAB === "release" && s.kind !== "release") return false;
         if (TAB === "unverified" && s.kind !== "unverified") return false;
         if (TAB === "open" && !s.open_weights) return false;

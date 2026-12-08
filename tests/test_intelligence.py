@@ -215,6 +215,67 @@ class CloudBillingTests(unittest.TestCase):
         self.assertEqual(scanner2.source_health["live-api-xai"]["status"], "failed")
         self.assertIn("permission-denied", scanner2.source_health["live-api-xai"]["reason"])
 
+    def test_cloud_billing_stays_separate_story_and_renders_dedicated_pricing_card(self):
+        from tracker.card_renderer import render_alert_card_png
+        from tracker.pricing import PricingCatalog
+        from tracker.scanners import HighAlphaLeakChannelsScanner
+        from tracker.stories import build_stories, story_x_text
+
+        skus = [
+            {"skuId": "1", "serviceId": "AEFD-7695-64FA", "serviceName": "Gemini API", "rawDescription": "Generate content input token count gemini nano banana 3 text", "description": "Generate content input token count gemini nano banana 3 text (1.50 USD per 1,000,000 count)"},
+            {"skuId": "2", "serviceId": "AEFD-7695-64FA", "serviceName": "Gemini API", "rawDescription": "Generate content output token count gemini nano banana 3 text", "description": "Generate content output token count gemini nano banana 3 text (7.50 USD per 1,000,000 count)"},
+            {"skuId": "3", "serviceId": "AEFD-7695-64FA", "serviceName": "Gemini API", "rawDescription": "Generate content cached input token count gemini nano banana 3 text", "description": "Generate content cached input token count gemini nano banana 3 text (0.15 USD per 1,000,000 count)"},
+            {"skuId": "4", "serviceId": "C7E2-9256-1C43", "serviceName": "Vertex AI", "rawDescription": "Gemini Nano Banana 3 Global Image Output - Online Predictions", "description": "Gemini Nano Banana 3 Global Image Output - Online Predictions (30.00 USD per 1,000,000 count)"},
+            {"skuId": "5", "serviceId": "C7E2-9256-1C43", "serviceName": "Vertex AI", "rawDescription": "Gemini Nano Banana 3 Global Image Output - Batch Predictions", "description": "Gemini Nano Banana 3 Global Image Output - Batch Predictions (15.00 USD per 1,000,000 count)"},
+            {"skuId": "6", "serviceId": "C7E2-9256-1C43", "serviceName": "Vertex AI", "rawDescription": "Gemini Nano Banana 3 Global Image Output - Priority Predictions", "description": "Gemini Nano Banana 3 Global Image Output - Priority Predictions (54.00 USD per 1,000,000 count)"},
+        ]
+        bp = HighAlphaLeakChannelsScanner._summarize_billing_skus(skus, "gemini-nano-banana-3")
+        self.assertEqual(bp["services_label"], "Gemini API & Vertex AI")
+        self.assertEqual(bp["headline_price"], "$1.50 / $7.50 per 1M")
+        self.assertTrue(any(r["label"] == "Image Output" and "$30.00" in r["text"] for r in bp["rows"]))
+
+        quota_card = {
+            "id": "vertex-quota-google-f8d368ea",
+            "scanner": "vertex-ai-quotas",
+            "header": "GOOGLE CLOUD QUOTA REGISTRY · GOOGLE",
+            "title": "New GOOGLE Model(s) on Google Gemini API: gemini-nano-banana-3",
+            "models": [{"id": "gemini-nano-banana-3", "name": "base_model:gemini-nano-banana-3"}],
+            "provider_name": "GOOGLE",
+            "provider_slug": "google",
+            "detected_at": "2026-12-08T03:33:53Z",
+        }
+        billing_card = {
+            "id": "cloud-billing-vertex-698aeef8",
+            "scanner": "cloud-billing",
+            "header": "CLOUD BILLING PRICING · GOOGLE",
+            "title": "Gemini Nano Banana 3 Spotted in Google Cloud Billing Catalog (65 Gemini API & Vertex AI SKUs)",
+            "models": [{"id": "gemini-nano-banana-3", "name": "Gemini Nano Banana 3 (65 billing SKUs)"}],
+            "provider_name": "GOOGLE",
+            "provider_slug": "google",
+            "billing_pricing": bp,
+            "detected_at": "2026-12-08T10:55:10Z",
+        }
+        stories = build_stories(
+            [quota_card, billing_card],
+            now=datetime(2026, 12, 8, 12, 0, tzinfo=timezone.utc),
+            pricing_catalog=PricingCatalog({}),
+        )
+        by_id = {s["id"]: s for s in stories}
+        self.assertIn("story-gemini-nano-banana-3", by_id)
+        self.assertIn("story-billing-gemini-nano-banana-3", by_id)
+        # Original leak story keeps its 03:33 UTC timestamp and single Vertex Quota source untouched
+        self.assertEqual(by_id["story-gemini-nano-banana-3"]["updated_at"], "2026-12-08T03:33:53Z")
+        self.assertEqual(by_id["story-gemini-nano-banana-3"]["source_count"], 1)
+        self.assertFalse(by_id["story-gemini-nano-banana-3"].get("is_billing"))
+        # Separate billing story carries clean title, pricing rows, X draft, and renders a PNG card
+        b_story = by_id["story-billing-gemini-nano-banana-3"]
+        self.assertTrue(b_story.get("is_billing"))
+        self.assertEqual(b_story["title"], "Gemini Nano Banana 3")
+        self.assertIn("$30.00", story_x_text(b_story))
+        png = render_alert_card_png(b_story)
+        self.assertIsNotNone(png)
+        self.assertTrue(png.startswith(b"\x89PNG"))
+
 
 class GoogleNpmTests(unittest.TestCase):
     def test_cli_and_core_are_registered(self):

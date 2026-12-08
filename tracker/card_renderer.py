@@ -1095,6 +1095,201 @@ def _render_cli_insights_card_png(item: Dict[str, Any]) -> Optional[bytes]:
     return buf.getvalue()
 
 
+def _render_billing_pricing_card_png(item: Dict[str, Any]) -> Optional[bytes]:
+    """Render a dedicated, low-text 1200px @StatsWire Cloud Billing Pricing PNG card."""
+    if Image is None or ImageDraw is None or ImageFont is None:
+        return None
+
+    W = 1200
+    MIN_H = 600
+    BG_OUTER = (26, 27, 30)
+    BG_EMBED = (35, 36, 40)
+    BD_EMBED = (49, 51, 56)
+    BG_PILL = (24, 25, 28)
+    BD_PILL = (62, 66, 75)
+    LINK_BLUE = (122, 162, 247)
+    DISCORD_BLURPLE = (88, 101, 242)
+
+    slug = str(item.get("provider_slug") or "google").lower().strip()
+    default_disp, default_mention = PROVIDER_DISPLAY.get(slug, (str(item.get("provider_name") or "Google").strip(), "@Google"))
+    prov_display = default_disp if slug in PROVIDER_DISPLAY else (str(item.get("provider_name") or "").strip() or default_disp)
+    mention_text = default_mention if slug in PROVIDER_DISPLAY else f"@{re.sub(r'[^A-Za-z0-9._-]', '', prov_display) or 'Google'}"
+    accent_rgb = PROVIDER_PALETTE.get(slug, (_parse_hex_rgb(str(item.get("accent_color") or "#eab308")), ""))[0]
+    mention_bg, mention_fg = _mention_colors(accent_rgb)
+
+    f_bot = _load_font(_SANS_BOLD_FONTS, 28)
+    f_app = _load_font(_SANS_BOLD_FONTS, 17)
+    f_time = _load_font(_SANS_REG_FONTS, 21)
+    f_sub = _load_font(_SANS_REG_FONTS, 21)
+    f_headline = _load_font(_SANS_BOLD_FONTS, 44)
+    f_meta_lbl = _load_font(_SANS_BOLD_FONTS, 21)
+    f_meta_val = _load_font(_SANS_REG_FONTS, 20)
+    f_model = _load_font(_SANS_BOLD_FONTS, 34)
+    f_body = _load_font(_SANS_REG_FONTS, 23)
+    f_body_bold = _load_font(_SANS_BOLD_FONTS, 23)
+    f_code = _load_font(_MONO_BOLD_FONTS, 20)
+    f_note = _load_font(_SANS_REG_FONTS, 19)
+    f_foot = _load_font(_SANS_BOLD_FONTS, 22)
+
+    iso_ts = str(item.get("updated_at") or item.get("detected_at") or item.get("observed_at") or "")
+    ts_short = _fmt_hhmm_utc(iso_ts)
+    ts_full = _fmt_utc_compact(iso_ts)
+
+    bp = item.get("billing_pricing") if isinstance(item.get("billing_pricing"), dict) else {}
+    total_skus = int(bp.get("total_skus") or 0)
+    svc_lbl = str(bp.get("services_label") or "Google Cloud").strip()
+    catalog_pill = f"{total_skus} SKUs · {svc_lbl}" if total_skus else svc_lbl
+
+    raw_models = item.get("models") or []
+    model_name = str(item.get("title") or "").strip()
+    if not model_name or "spotted in google cloud" in model_name.lower():
+        first_m = raw_models[0] if raw_models and isinstance(raw_models[0], dict) else {}
+        model_name = re.sub(r"\s*\([^)]*SKUs?\)\s*$", "", str(first_m.get("name") or first_m.get("id") or "Cloud Model"), flags=re.I).strip()
+    headline = f"{prov_display} Billing Listing"
+
+    pricing_rows = [r for r in (bp.get("rows") or [])[:3] if isinstance(r, dict) and r.get("text")]
+
+    outer_pad_x, outer_pad_y = 36, 28
+    avatar_sz = 58
+    embed_x0 = outer_pad_x + avatar_sz + 18
+    embed_x1 = W - outer_pad_x
+    embed_y0 = outer_pad_y + 72
+    inner_lx = embed_x0 + 36
+    inner_rx = embed_x1 - 34
+    bullet_x = inner_lx + 22
+    bullet_max_w = inner_rx - bullet_x
+
+    probe_img = Image.new("RGB", (10, 10), BG_OUTER)
+    probe_draw = ImageDraw.Draw(probe_img)
+    laid_out: List[List[List[Tuple[str, str, int]]]] = []
+    line_h = 36
+    row_gap = 14
+    total_rows_h = 0
+    for r in pricing_rows:
+        lbl = str(r.get("label") or "").strip()
+        txt = str(r.get("text") or "").strip()
+        md = f"**{lbl}:** {txt}" if lbl else txt
+        toks = _tokenize_rich_markdown(md)
+        lines = _layout_rich_lines(probe_draw, toks, bullet_max_w, f_body, f_body_bold, f_code)
+        laid_out.append(lines)
+        total_rows_h += len(lines) * line_h + row_gap
+
+    header_block_h = 198
+    note_h = 38
+    footer_h = 66
+    embed_h = header_block_h + total_rows_h + note_h + 18 + footer_h
+    H = max(MIN_H, embed_y0 + embed_h + outer_pad_y)
+    embed_y1 = H - outer_pad_y
+    y_footer = embed_y1 - footer_h
+
+    base = Image.new("RGB", (W, H), BG_OUTER)
+    draw = ImageDraw.Draw(base)
+
+    avatar = _make_sw_square(avatar_sz, circular=True)
+    base.paste(avatar, (outer_pad_x, outer_pad_y), avatar)
+
+    hx, hy = embed_x0, outer_pad_y + 18
+    hx += _draw_vcenter_text(draw, hx, hy, "Stats Wire Model Tracker", f_bot, (242, 243, 245)) + 12
+    w_app, _ = _draw_pill(draw, hx, hy - 14, "APP", f_app, text_fill=(255, 255, 255), bg_fill=DISCORD_BLURPLE, pad_x=9, radius=6, fixed_h=28)
+    hx += w_app + 12
+    _draw_vcenter_text(draw, hx, hy, ts_short, f_time, (148, 155, 164))
+
+    sub_y = outer_pad_y + 49
+    w_m, _ = _draw_pill(draw, embed_x0, sub_y - 13, mention_text, f_time, text_fill=mention_fg, bg_fill=mention_bg, pad_x=10, radius=6, fixed_h=28)
+    _draw_vcenter_text(draw, embed_x0 + w_m + 10, sub_y + 1, f"—  {headline}", f_sub, (181, 186, 193))
+
+    # Inner embed card + left accent stripe
+    draw.rounded_rectangle([embed_x0, embed_y0, embed_x1, embed_y1], radius=18, fill=BG_EMBED, outline=BD_EMBED, width=2)
+    embed_mask = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(embed_mask).rounded_rectangle([embed_x0, embed_y0, embed_x1, embed_y1], radius=18, fill=255)
+    stripe_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(stripe_layer).rectangle([embed_x0, embed_y0, embed_x0 + 9, embed_y1], fill=(*accent_rgb, 255))
+    stripe_layer.putalpha(Image.composite(stripe_layer.split()[3], Image.new("L", (W, H), 0), embed_mask))
+    base = Image.alpha_composite(base.convert("RGBA"), stripe_layer).convert("RGB")
+    draw = ImageDraw.Draw(base)
+
+    # Right-side official logo
+    logo_sz = 132
+    logo = _make_provider_badge(slug, accent_rgb, size=logo_sz)
+    logo_x = inner_rx - logo_sz
+    logo_y = embed_y0 + 28
+    base.paste(logo, (logo_x, logo_y), logo)
+
+    # Bold white headline + Discovered & Catalog pills + Link-blue Model Name
+    title_max_w = max(240, logo_x - inner_lx - 24)
+    draw.text((inner_lx, embed_y0 + 26), _truncate(headline, f_headline, title_max_w, draw), font=f_headline, fill=(255, 255, 255))
+
+    meta_y = embed_y0 + 102
+    mx = inner_lx
+    mx += _draw_vcenter_text(draw, mx, meta_y, "Discovered:", f_meta_lbl, (235, 237, 240)) + 12
+    w_ts, _ = _draw_pill(draw, mx, meta_y - 16, ts_full, f_meta_val, text_fill=(218, 222, 229), bg_fill=BG_PILL, border_fill=BD_PILL, pad_x=11, radius=7, fixed_h=32)
+    mx += w_ts + 10
+    max_cat_w = max(120, logo_x - mx - 18)
+    cat_fit = _truncate(catalog_pill, f_meta_val, max_cat_w - 22, draw)
+    _draw_pill(draw, mx, meta_y - 16, cat_fit, f_meta_val, text_fill=(218, 222, 229), bg_fill=BG_PILL, border_fill=BD_PILL, pad_x=11, radius=7, fixed_h=32)
+
+    # Model bullet in crisp link-blue
+    model_y = embed_y0 + 156
+    draw.ellipse([inner_lx + 2, model_y - 5, inner_lx + 12, model_y + 5], fill=(242, 243, 245))
+    _draw_vcenter_text(draw, inner_lx + 24, model_y, _truncate(model_name, f_model, title_max_w, draw), f_model, LINK_BLUE)
+
+    # Clean pricing rows
+    cur_y = embed_y0 + header_block_h + 6
+    for lines in laid_out:
+        dot_y = cur_y + line_h // 2
+        draw.ellipse([inner_lx + 3, dot_y - 4, inner_lx + 11, dot_y + 4], fill=(148, 163, 184))
+        for line in lines:
+            cx = bullet_x
+            cy = cur_y + line_h // 2
+            baseline_y = cur_y + 26
+            prev_kind = ""
+            for kind, val, tw in line:
+                if prev_kind and (kind == "code" or prev_kind == "code"):
+                    cx += 4
+                if kind == "code":
+                    _draw_pill(
+                        draw,
+                        cx,
+                        cy - 14,
+                        val,
+                        f_code,
+                        text_fill=(236, 240, 246),
+                        bg_fill=BG_PILL,
+                        border_fill=BD_PILL,
+                        pad_x=8,
+                        radius=6,
+                        fixed_h=28,
+                    )
+                    cx += tw
+                elif kind == "bold":
+                    draw.text((cx, baseline_y), val, font=f_body_bold, fill=(245, 247, 250), anchor="ls")
+                    cx += tw
+                else:
+                    draw.text((cx, baseline_y), val, font=f_body, fill=(209, 213, 219), anchor="ls")
+                    cx += tw
+                prev_kind = kind
+            cur_y += line_h
+        cur_y += row_gap
+
+    # Quiet single-line disclaimer
+    note_y = y_footer - 26
+    _draw_vcenter_text(draw, inner_lx, note_y, "Billing listing only; public API access unconfirmed.", f_note, (132, 140, 152))
+
+    # Footer
+    draw.line([(inner_lx, y_footer), (inner_rx, y_footer)], fill=(48, 50, 56), width=1)
+    sw = _make_sw_square(32, circular=True)
+    fy = y_footer + footer_h // 2
+    base.paste(sw, (inner_lx, fy - 16), sw)
+    fx = inner_lx + 44
+    fx += _draw_vcenter_text(draw, fx, fy, "Developed by ", f_foot, (181, 186, 193))
+    fx += _draw_vcenter_text(draw, fx, fy, "@StatsWire", f_foot, LINK_BLUE)
+    _draw_vcenter_text(draw, fx, fy, " on X", f_foot, (181, 186, 193))
+
+    buf = io.BytesIO()
+    base.save(buf, format="PNG", optimize=True)
+    return buf.getvalue()
+
+
 def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
     """Render an authentic live-drop Discord-tracker @StatsWire PNG alert card.
 
@@ -1108,6 +1303,8 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
         return _render_leaderboard_card_png(item)
     if item.get("cli_insights"):
         return _render_cli_insights_card_png(item)
+    if item.get("is_billing") or item.get("scanner") == "cloud-billing":
+        return _render_billing_pricing_card_png(item)
 
     W = 1200
     MIN_H = 630

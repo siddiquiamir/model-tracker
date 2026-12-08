@@ -239,6 +239,8 @@ def _card_keys(card: Dict[str, Any]) -> List[Tuple[str, Dict[str, Any]]]:
         key_prefix = "diff-"
     elif card.get("is_removal") and card.get("scanner") == "openrouter-removal":
         key_prefix = "removed-"
+    elif card.get("scanner") == "cloud-billing":
+        key_prefix = "billing-"
     out: List[Tuple[str, Dict[str, Any]]] = []
     models = card.get("models") or []
     if card.get("scanner") == "engine-pr-leak":
@@ -397,6 +399,9 @@ def _make_story(
         provider_slug = next(iter(explicit_providers)) if len(explicit_providers) == 1 else "unknown"
         provider_name = next((card["provider_name"] for card in cards if card.get("provider_slug") == provider_slug), "Unattributed") if provider_slug != "unknown" else "Unattributed"
 
+    is_billing_story = bool(cards) and all(c.get("scanner") == "cloud-billing" for c in cards)
+    title_key = key[len("billing-"):] if (is_billing_story and key.startswith("billing-")) else key
+
     # Display name: the most-used clean catalog name that maps back to this story
     names: Counter = Counter()
     for c in cards:
@@ -407,13 +412,13 @@ def _make_story(
                 n = label.rsplit("/", 1)[-1].replace("-", " ").replace("_", " ")
             else:
                 n = _clean_name(str(m.get("name") or ""))
-            if n and key in (story_key(n), story_key(label)):
+            if n and title_key in (story_key(n), story_key(label)):
                 names[n] += bonus
     pretty = [n for n in names if " " in n or any(ch.isupper() for ch in n)]
     if pretty:
         title = sorted(pretty, key=lambda n: (-names[n], len(n)))[0]
     else:
-        title = _humanize(key)
+        title = _humanize(title_key)
     model_ids_lower = {str(m.get("id", "")).lower() for m in models}
     if key == "cactus" and any(mid.startswith("kraken-") for mid in model_ids_lower):
         title = "Cactus & Kraken"
@@ -589,6 +594,8 @@ def _make_story(
         stage_word = "SPEC DIFF"
     elif is_removal_story:
         stage_word = "REMOVED"
+    elif is_billing_story:
+        stage_word = "BILLING PRICING"
     event_label = ""
     intelligence_cards = [card for card in cards if card.get("intelligence")]
     if intelligence_cards:
@@ -738,6 +745,30 @@ def _make_story(
             story_out["title"] = str(first["title"])
     if is_benchmark:
         story_out["is_benchmark"] = True
+    if is_billing_story:
+        story_out["is_billing"] = True
+        story_out["header"] = f"CLOUD BILLING PRICING · {provider_name.upper()}".strip(" ·")
+        bp = next((c.get("billing_pricing") for c in reversed(cards) if isinstance(c.get("billing_pricing"), dict)), None)
+        if not bp:
+            from tracker.scanners import HighAlphaLeakChannelsScanner
+
+            raw_samples = [
+                {"description": s, "rawDescription": s}
+                for c in cards
+                for s in (c.get("sku_samples") or [])
+                if isinstance(s, str) and s.strip()
+            ]
+            bp = HighAlphaLeakChannelsScanner._summarize_billing_skus(raw_samples, title_key)
+            cnt_m = re.search(r"\((\d+)\s+[^)]*SKUs?\)", str(cards[-1].get("title") or ""), re.I)
+            if cnt_m and int(cnt_m.group(1)) > int(bp.get("total_skus") or 0):
+                bp["total_skus"] = int(cnt_m.group(1))
+        if bp:
+            story_out["billing_pricing"] = bp
+            if bp.get("headline_price"):
+                story_out["pricing"] = str(bp["headline_price"])
+        sku_samples = [s for c in cards for s in (c.get("sku_samples") or []) if isinstance(s, str)][:8]
+        if sku_samples:
+            story_out["sku_samples"] = sku_samples
     if org_listing_flip:
         story_out["org_listing_flip"] = True
     if skip_discord:
@@ -753,6 +784,24 @@ def _make_story(
 
 def story_x_text(story: Dict[str, Any]) -> str:
     """Post copy that fits X's 280-character limit (optional lines are dropped until it fits)."""
+    if story.get("is_billing"):
+        title = str(story.get("title") or "Cloud Billing Listing").strip()
+        bp = story.get("billing_pricing") if isinstance(story.get("billing_pricing"), dict) else {}
+        total_skus = int(bp.get("total_skus") or 0)
+        svc_lbl = str(bp.get("services_label") or "Google Cloud").strip()
+        head = f"💳 {title} — {svc_lbl} Billing" + (f" ({total_skus} SKUs)" if total_skus else "")
+        rows = [
+            f"• {r.get('label')}: {re.sub(r'`([^`]+)`', r'\1', str(r.get('text') or ''))}"
+            for r in (bp.get("rows") or [])[:3]
+            if isinstance(r, dict) and r.get("text")
+        ]
+        body = "\n".join(rows) if rows else f"Listed in {story.get('first_source') or 'Google Cloud Billing catalog'}."
+        draft = f"{head}\n\n{body}\n\nvia @StatsWire"
+        if len(draft) > 280 and len(rows) > 2:
+            draft = f"{head}\n\n" + "\n".join(rows[:2]) + "\n\nvia @StatsWire"
+        if len(draft) > 280:
+            draft = draft[:277].rstrip() + "..."
+        return draft
     if story.get("cli_insights"):
         title = str(story.get("insights_title") or story.get("title") or "New CLI Insights").strip()
         ver = str(story.get("build_transition") or story.get("new_version") or "").strip()
