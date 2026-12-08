@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-08T14:14:11.510666+00:00",
-  "scan_completed_at": "2026-12-08T14:19:15.539374+00:00",
+  "generated_at": "2026-12-08T14:18:21.076851+00:00",
+  "scan_completed_at": "2026-12-08T14:20:32.919338+00:00",
   "github_user": "statswire",
   "stats": {
-    "stories": 458,
-    "leaks": 56,
+    "stories": 463,
+    "leaks": 57,
     "releases": 132,
-    "stories_24h": 101,
-    "sources_ok": 19,
-    "total_cards": 915,
+    "stories_24h": 102,
+    "sources_ok": 17,
+    "total_cards": 927,
     "new_in_this_scan": 0,
     "scan_mode": "fast"
   },
@@ -576,6 +576,53 @@
         }
       ],
       "x_post_text": "🔵 REGISTRY UPDATE: Removed OpenRouter Model: openai/gpt-5-pro:batch\n\nFirst detected 08 Dec 14:10 UTC in OpenRouter Removal\n📅 First released: 2025-08-07\nIDs: gpt-5:batch, gpt-5-pro:batch\n\nvia @StatsWire"
+    },
+    {
+      "id": "story-qwen-4renderer",
+      "group": "qwen-4renderer",
+      "kind": "leak",
+      "open_weights": true,
+      "title": "Qwen4Renderer",
+      "provider_slug": "qwen",
+      "provider_name": "Qwen",
+      "accent_color": "#3b82f6",
+      "detected_at": "2026-12-08T14:12:47Z",
+      "updated_at": "2026-12-08T14:12:47Z",
+      "first_source": "vLLM pull request",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "Qwen4Renderer",
+          "name": "Qwen4Renderer"
+        }
+      ],
+      "sources": [
+        {
+          "label": "vLLM pull request",
+          "scanner": "engine-pr-leak",
+          "detected_at": "2026-12-08T14:12:47Z",
+          "title": "Qwen4Renderer (vLLM PR #72837)",
+          "url": "https://github.com/vllm-project/vllm/pull/72837",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        }
+      ],
+      "source_count": 1,
+      "backfill": false,
+      "header": "LEAK · QWEN",
+      "card_ids": [
+        "engine-pr-vllm-project_vllm-72837"
+      ],
+      "event_label": "",
+      "intelligence_only": false,
+      "candidate_only": false,
+      "registry_evidence": [],
+      "x_post_text": "🟠 LEAK: Qwen4Renderer by Qwen\n\nFirst detected 08 Dec 14:12 UTC in vLLM pull request\n\nvia @StatsWire",
+      "discord_alerted_at": "2026-12-08T14:19:22.279381+00:00"
     },
     {
       "id": "story-removed-claude-fable-5",
@@ -3702,9 +3749,9 @@
       "provider_slug": "minimax",
       "provider_name": "MiniMax",
       "accent_color": "#0891b2",
-      "detected_at": "2026-11-30T17:14:44.434656+00:00",
+      "detected_at": "2026-11-24T05:57:50.610760+00:00",
       "updated_at": "2026-12-08T06:08:31.728784+00:00",
-      "first_source": "Registry Update",
+      "first_source": "LiteLLM commit-pinned registry",
       "lead": "",
       "released_on": "",
       "pricing": "",
@@ -3717,6 +3764,16 @@
       ],
       "sources": [
         {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-11-24T05:57:50.610760+00:00",
+          "title": "minimax-h3-image",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/dfcb9e7b21fa7d712fbcb91146d1fc6fe00a901c/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "dfcb9e7b21fa7d712fbcb91146d1fc6fe00a901c",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/33baa155f99426fa03f06b8d5e74f333685d55957559fdac0cab3d4545afd136.json.gz"
+        },
+        {
           "label": "Registry Update",
           "scanner": "models-dev-git",
           "detected_at": "2026-11-30T17:14:44.434656+00:00",
@@ -3727,10 +3784,11 @@
           "evidence_path": "data/intelligence/evidence/models-dev-git/9b4e31de86299bca497a383c6933eb5f8c55191015d3d751dc65cdc699b9cc1b.json.gz"
         }
       ],
-      "source_count": 1,
+      "source_count": 2,
       "backfill": false,
       "header": "REGISTRY UPDATE · MINIMAX",
       "card_ids": [
+        "intel-83e8b80634d8e9c156b9",
         "intel-99e484604d2fee585fea",
         "intel-551fec4fe700aeb46cf0"
       ],
@@ -3738,6 +3796,19 @@
       "intelligence_only": true,
       "candidate_only": false,
       "registry_evidence": [
+        {
+          "id": "minimax/MiniMax-H3-Image",
+          "family": "minimax-h3-image",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"minimax/MiniMax-H3-Image\": {\"litellm_provider\": \"minimax\", \"mode\": \"image_generation\", \"source\": \"https://platform.minimax.io/docs/guides/image-generation\", \"input_cost_per_token\": 2.3e-06, \"input_cost_per_image_token\": 1.5e-06, \"output_cost_per_image_token\": 3.8e-06, \"supported_modalities\": [\"text\", \"image\"], \"supported_output_modalities\": [\"image\"], \"supported_endpoints\": [\"/v1/images/generations\", \"/v1/images/edits\"]}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "33baa155f99426fa03f06b8d5e74f333685d55957559fdac0cab3d4545afd136",
+          "method": "structured registry",
+          "build": "dfcb9e7b21fa7d712fbcb91146d1fc6fe00a901c",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/dfcb9e7b21fa7d712fbcb91146d1fc6fe00a901c/model_prices_and_context_window.json",
+          "first_seen": "2026-11-24T05:54:43+00:00"
+        },
         {
           "id": "minimax-cn/MiniMax-H3-Image",
           "family": "minimax-h3-image",
@@ -3814,7 +3885,7 @@
           "first_seen": "2026-12-08T06:07:19+00:00"
         }
       ],
-      "x_post_text": "Registry Update 5e15c393b9a9: MiniMax-H3-Image\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/5e15c393b9a9f33fe4db6de76519d97264c63d5b"
+      "x_post_text": "registry evidence, not a launch: MiniMax-H3-Image\nhttps://raw.githubusercontent.com/BerriAI/litellm/dfcb9e7b21fa7d712fbcb91146d1fc6fe00a901c/model_prices_and_context_window.json"
     },
     {
       "id": "story-minimax-h-3-image-highspeed",
@@ -3825,9 +3896,9 @@
       "provider_slug": "minimax",
       "provider_name": "MiniMax",
       "accent_color": "#0891b2",
-      "detected_at": "2026-11-30T17:14:44.434656+00:00",
+      "detected_at": "2026-11-24T05:57:50.610760+00:00",
       "updated_at": "2026-12-08T06:08:31.728784+00:00",
-      "first_source": "Registry Update",
+      "first_source": "LiteLLM commit-pinned registry",
       "lead": "",
       "released_on": "",
       "pricing": "",
@@ -3840,6 +3911,16 @@
       ],
       "sources": [
         {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-11-24T05:57:50.610760+00:00",
+          "title": "minimax-h3-image-highspeed",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/dfcb9e7b21fa7d712fbcb91146d1fc6fe00a901c/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "dfcb9e7b21fa7d712fbcb91146d1fc6fe00a901c",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/33baa155f99426fa03f06b8d5e74f333685d55957559fdac0cab3d4545afd136.json.gz"
+        },
+        {
           "label": "Registry Update",
           "scanner": "models-dev-git",
           "detected_at": "2026-11-30T17:14:44.434656+00:00",
@@ -3850,10 +3931,11 @@
           "evidence_path": "data/intelligence/evidence/models-dev-git/9b4e31de86299bca497a383c6933eb5f8c55191015d3d751dc65cdc699b9cc1b.json.gz"
         }
       ],
-      "source_count": 1,
+      "source_count": 2,
       "backfill": false,
       "header": "REGISTRY UPDATE · MINIMAX",
       "card_ids": [
+        "intel-10aec87603775494bb38",
         "intel-4d1f7f1394c6bb33cd95",
         "intel-1ddda3eb5ac7fcbcf747"
       ],
@@ -3861,6 +3943,19 @@
       "intelligence_only": true,
       "candidate_only": false,
       "registry_evidence": [
+        {
+          "id": "minimax/MiniMax-H3-Image-Highspeed",
+          "family": "minimax-h3-image-highspeed",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"minimax/MiniMax-H3-Image-Highspeed\": {\"litellm_provider\": \"minimax\", \"mode\": \"image_generation\", \"source\": \"https://platform.minimax.io/docs/guides/image-generation\", \"input_cost_per_token\": 2.3e-06, \"input_cost_per_image_token\": 3e-06, \"output_cost_per_image_token\": 7.6e-06, \"supported_modalities\": [\"text\", \"image\"], \"supported_output_modalities\": [\"image\"], \"supported_endpoints\": [\"/v1/images/generations\", \"/v1/images/edits\"]}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "33baa155f99426fa03f06b8d5e74f333685d55957559fdac0cab3d4545afd136",
+          "method": "structured registry",
+          "build": "dfcb9e7b21fa7d712fbcb91146d1fc6fe00a901c",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/dfcb9e7b21fa7d712fbcb91146d1fc6fe00a901c/model_prices_and_context_window.json",
+          "first_seen": "2026-11-24T05:54:43+00:00"
+        },
         {
           "id": "minimax-cn/MiniMax-H3-Image-Highspeed",
           "family": "minimax-h3-image-highspeed",
@@ -3923,7 +4018,7 @@
         }
       ],
       "discord_alerted_at": "2026-11-24T05:58:31.943831+00:00",
-      "x_post_text": "Registry Update 5e15c393b9a9: MiniMax-H3-Image-Highspeed\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/5e15c393b9a9f33fe4db6de76519d97264c63d5b"
+      "x_post_text": "registry evidence, not a launch: MiniMax-H3-Image-Highspeed\nhttps://raw.githubusercontent.com/BerriAI/litellm/dfcb9e7b21fa7d712fbcb91146d1fc6fe00a901c/model_prices_and_context_window.json"
     },
     {
       "id": "story-transcribe-2-nano",
@@ -8169,7 +8264,7 @@
       "provider_slug": "unknown",
       "provider_name": "Unattributed",
       "accent_color": "#0891b2",
-      "detected_at": "2026-12-07T16:26:06.703615+00:00",
+      "detected_at": "2026-11-24T00:23:39.329828+00:00",
       "updated_at": "2026-12-07T16:26:06.703615+00:00",
       "first_source": "LiteLLM commit-pinned registry",
       "lead": "",
@@ -8186,24 +8281,38 @@
         {
           "label": "LiteLLM commit-pinned registry",
           "scanner": "litellm-intelligence",
-          "detected_at": "2026-12-07T16:26:06.703615+00:00",
+          "detected_at": "2026-11-24T00:23:39.329828+00:00",
           "title": "image-to-video",
-          "url": "https://raw.githubusercontent.com/BerriAI/litellm/dd2fdfc0ee0bf46acdf2024f6d70a6c23a7e4821/model_prices_and_context_window.json",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb/model_prices_and_context_window.json",
           "backfill": false,
-          "build": "dd2fdfc0ee0bf46acdf2024f6d70a6c23a7e4821",
-          "evidence_path": "data/intelligence/evidence/litellm-intelligence/b94344e520d6f060813b429ec9ef373c2563fd7ca9179f1fe6ab45ceb48e4521.json.gz"
+          "build": "8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/9a41bbaca5b40aea6c815ba6b9dc7e953f8f8491cc4da188402f9504376cc65c.json.gz"
         }
       ],
       "source_count": 1,
       "backfill": false,
       "header": "REGISTRY UPDATE · UNATTRIBUTED",
       "card_ids": [
+        "intel-f1b7fbf0f24a960cbd34",
         "intel-8b6086e6de82611345b6"
       ],
       "event_label": "Registry update",
       "intelligence_only": true,
       "candidate_only": false,
       "registry_evidence": [
+        {
+          "id": "fal_ai/blackforestlabs/flux-3-max/image-to-video",
+          "family": "image-to-video",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"fal_ai/blackforestlabs/flux-3-max/image-to-video\": {\"litellm_provider\": \"fal_ai\", \"metadata\": {\"comment\": \"per second of generated video by resolution; output_cost_per_second is the default resolution 720p rate; promotional 35% off rate through 2026-12-07 (UTC) per the page; the regular rates of $0.17 (720p), $0.29 (1080p), $0.40 (2K) and $0.80 (4K) per second apply from 2026-12-08 (ruling fal-ai-promotional-rates-apply-until-promotion-ends, 2026-11-10)\"}, \"mode\": \"video_generation\", \"output_cost_per_second\": 0.1105, \"output_cost_per_second_1080p\": 0.1885, \"output_cost_per_second_2k\": 0.26, \"output_cost_per_second_4k\": 0.52, \"output_cost_per_second_720p\": 0.1105, \"source\": \"https://fal.ai/models/blackforestlabs/flux-3-max/image-to-video\", \"supported_endpoints\": [\"/v1/videos\"], \"supported_modalities\": [\"text\", \"image\"], \"supported_output_modalities\": [\"video\"]}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "9a41bbaca5b40aea6c815ba6b9dc7e953f8f8491cc4da188402f9504376cc65c",
+          "method": "structured registry",
+          "build": "8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb/model_prices_and_context_window.json",
+          "first_seen": "2026-11-24T00:20:12+00:00"
+        },
         {
           "id": "fal_ai/alibaba/happy-wan/image-to-video",
           "family": "image-to-video",
@@ -8218,7 +8327,7 @@
           "first_seen": "2026-12-07T16:24:50+00:00"
         }
       ],
-      "x_post_text": "registry evidence, not a launch: image-to-video\nhttps://raw.githubusercontent.com/BerriAI/litellm/dd2fdfc0ee0bf46acdf2024f6d70a6c23a7e4821/model_prices_and_context_window.json"
+      "x_post_text": "registry evidence, not a launch: image-to-video\nhttps://raw.githubusercontent.com/BerriAI/litellm/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb/model_prices_and_context_window.json"
     },
     {
       "id": "story-text-to-video",
@@ -8229,7 +8338,7 @@
       "provider_slug": "unknown",
       "provider_name": "Unattributed",
       "accent_color": "#0891b2",
-      "detected_at": "2026-12-07T16:26:06.703615+00:00",
+      "detected_at": "2026-11-24T00:23:39.329828+00:00",
       "updated_at": "2026-12-07T16:26:06.703615+00:00",
       "first_source": "LiteLLM commit-pinned registry",
       "lead": "",
@@ -8246,24 +8355,38 @@
         {
           "label": "LiteLLM commit-pinned registry",
           "scanner": "litellm-intelligence",
-          "detected_at": "2026-12-07T16:26:06.703615+00:00",
+          "detected_at": "2026-11-24T00:23:39.329828+00:00",
           "title": "text-to-video",
-          "url": "https://raw.githubusercontent.com/BerriAI/litellm/dd2fdfc0ee0bf46acdf2024f6d70a6c23a7e4821/model_prices_and_context_window.json",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb/model_prices_and_context_window.json",
           "backfill": false,
-          "build": "dd2fdfc0ee0bf46acdf2024f6d70a6c23a7e4821",
-          "evidence_path": "data/intelligence/evidence/litellm-intelligence/b94344e520d6f060813b429ec9ef373c2563fd7ca9179f1fe6ab45ceb48e4521.json.gz"
+          "build": "8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/9a41bbaca5b40aea6c815ba6b9dc7e953f8f8491cc4da188402f9504376cc65c.json.gz"
         }
       ],
       "source_count": 1,
       "backfill": false,
       "header": "REGISTRY UPDATE · UNATTRIBUTED",
       "card_ids": [
+        "intel-629b82b484321b05c41e",
         "intel-0b02b68af68727010266"
       ],
       "event_label": "Registry update",
       "intelligence_only": true,
       "candidate_only": false,
       "registry_evidence": [
+        {
+          "id": "fal_ai/blackforestlabs/flux-3-max/text-to-video",
+          "family": "text-to-video",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"fal_ai/blackforestlabs/flux-3-max/text-to-video\": {\"litellm_provider\": \"fal_ai\", \"metadata\": {\"comment\": \"per second of generated video by resolution; output_cost_per_second is the default resolution 720p rate; promotional 35% off rate through 2026-12-07 (UTC) per the page; the regular rates of $0.17 (720p), $0.29 (1080p), $0.40 (2K) and $0.80 (4K) per second apply from 2026-12-08 (ruling fal-ai-promotional-rates-apply-until-promotion-ends, 2026-11-10)\"}, \"mode\": \"video_generation\", \"output_cost_per_second\": 0.1105, \"output_cost_per_second_1080p\": 0.1885, \"output_cost_per_second_2k\": 0.26, \"output_cost_per_second_4k\": 0.52, \"output_cost_per_second_720p\": 0.1105, \"source\": \"https://fal.ai/models/blackforestlabs/flux-3-max/text-to-video\", \"supported_endpoints\": [\"/v1/videos\"], \"supported_modalities\": [\"text\"], \"supported_output_modalities\": [\"video\"]}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "9a41bbaca5b40aea6c815ba6b9dc7e953f8f8491cc4da188402f9504376cc65c",
+          "method": "structured registry",
+          "build": "8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb/model_prices_and_context_window.json",
+          "first_seen": "2026-11-24T00:20:12+00:00"
+        },
         {
           "id": "fal_ai/alibaba/happy-wan/text-to-video",
           "family": "text-to-video",
@@ -8278,7 +8401,7 @@
           "first_seen": "2026-12-07T16:24:50+00:00"
         }
       ],
-      "x_post_text": "registry evidence, not a launch: text-to-video\nhttps://raw.githubusercontent.com/BerriAI/litellm/dd2fdfc0ee0bf46acdf2024f6d70a6c23a7e4821/model_prices_and_context_window.json"
+      "x_post_text": "registry evidence, not a launch: text-to-video\nhttps://raw.githubusercontent.com/BerriAI/litellm/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb/model_prices_and_context_window.json"
     },
     {
       "id": "story-dswm",
@@ -34877,9 +35000,9 @@
       "provider_slug": "openai",
       "provider_name": "OpenAI",
       "accent_color": "#0891b2",
-      "detected_at": "2026-11-24T17:29:39.866635+00:00",
+      "detected_at": "2026-11-24T05:49:00.100160+00:00",
       "updated_at": "2026-11-24T18:40:33.111593+00:00",
-      "first_source": "Registry Update",
+      "first_source": "LiteLLM commit-pinned registry",
       "lead": "",
       "released_on": "2026-11-17",
       "pricing": "",
@@ -34903,6 +35026,16 @@
       ],
       "sources": [
         {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-11-24T05:49:00.100160+00:00",
+          "title": "gpt-6.2-astra",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/4634f6c37bdf838760c39afe3c9d4a7cd44c576e/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "4634f6c37bdf838760c39afe3c9d4a7cd44c576e",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/2c40a1d3d9b0bce4bd20abbb3a461178b96b41e2313e9a2fa3eab903db4a9fe7.json.gz"
+        },
+        {
           "label": "Registry Update",
           "scanner": "models-dev-api",
           "detected_at": "2026-11-24T17:29:39.866635+00:00",
@@ -34913,10 +35046,11 @@
           "evidence_path": "data/intelligence/evidence/models-dev-api/63b1a3c9b12200fd25c85e3d2a29303fc4f5664c8b8f99ea753d719c438eb474.json.gz"
         }
       ],
-      "source_count": 1,
+      "source_count": 2,
       "backfill": false,
       "header": "REGISTRY UPDATE · OPENAI",
       "card_ids": [
+        "intel-b52c54b7047e19695862",
         "intel-85bc8b8cda86d1849863",
         "intel-6ef71254a1add744e0d2",
         "intel-b98d2ee0f6968cd7323d",
@@ -34929,6 +35063,19 @@
       "intelligence_only": true,
       "candidate_only": false,
       "registry_evidence": [
+        {
+          "id": "perplexity/openai/gpt-6.2-astra",
+          "family": "gpt-6.2-astra",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"perplexity/openai/gpt-6.2-astra\": {\"litellm_provider\": \"perplexity\", \"mode\": \"responses\", \"supports_function_calling\": true, \"input_cost_per_token\": 8e-06, \"output_cost_per_token\": 4e-05, \"cache_read_input_token_cost\": 4e-07, \"cache_creation_input_token_cost\": 1e-05, \"input_cost_per_token_above_272k_tokens\": 1.6e-05, \"output_cost_per_token_above_272k_tokens\": 6e-05, \"cache_read_input_token_cost_above_272k_tokens\": 8e-07, \"cache_creation_input_token_cost_above_272k_tokens\": 2e-05, \"source\": \"https://docs.perplexity.ai/docs/agent-api/models\"}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "2c40a1d3d9b0bce4bd20abbb3a461178b96b41e2313e9a2fa3eab903db4a9fe7",
+          "method": "structured registry",
+          "build": "4634f6c37bdf838760c39afe3c9d4a7cd44c576e",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/4634f6c37bdf838760c39afe3c9d4a7cd44c576e/model_prices_and_context_window.json",
+          "first_seen": "2026-11-24T05:46:28+00:00"
+        },
         {
           "id": "databricks/system.ai.gpt-6-2-astra",
           "family": "system.ai.gpt-6-2-astra",
@@ -35077,7 +35224,7 @@
         }
       ],
       "discord_alerted_at": "2026-11-19T05:31:35.527382+00:00",
-      "x_post_text": "Registry Update 63b1a3c9b122: gpt-6.2-astra, gpt-6.2-astra-pro, gpt-6.2-astra-fast\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
+      "x_post_text": "registry evidence, not a launch: gpt-6.2-astra\nhttps://raw.githubusercontent.com/BerriAI/litellm/4634f6c37bdf838760c39afe3c9d4a7cd44c576e/model_prices_and_context_window.json"
     },
     {
       "id": "story-gpt-6-2-sol",
@@ -35088,9 +35235,9 @@
       "provider_slug": "openai",
       "provider_name": "OpenAI",
       "accent_color": "#0891b2",
-      "detected_at": "2026-11-24T17:29:39.866635+00:00",
+      "detected_at": "2026-11-24T05:49:00.100160+00:00",
       "updated_at": "2026-11-24T18:40:33.111593+00:00",
-      "first_source": "Registry Update",
+      "first_source": "LiteLLM commit-pinned registry",
       "lead": "",
       "released_on": "2026-11-17",
       "pricing": "",
@@ -35114,6 +35261,16 @@
       ],
       "sources": [
         {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-11-24T05:49:00.100160+00:00",
+          "title": "gpt-6.2-sol",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/4634f6c37bdf838760c39afe3c9d4a7cd44c576e/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "4634f6c37bdf838760c39afe3c9d4a7cd44c576e",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/2c40a1d3d9b0bce4bd20abbb3a461178b96b41e2313e9a2fa3eab903db4a9fe7.json.gz"
+        },
+        {
           "label": "Registry Update",
           "scanner": "models-dev-api",
           "detected_at": "2026-11-24T17:29:39.866635+00:00",
@@ -35124,10 +35281,11 @@
           "evidence_path": "data/intelligence/evidence/models-dev-api/63b1a3c9b12200fd25c85e3d2a29303fc4f5664c8b8f99ea753d719c438eb474.json.gz"
         }
       ],
-      "source_count": 1,
+      "source_count": 2,
       "backfill": false,
       "header": "REGISTRY UPDATE · OPENAI",
       "card_ids": [
+        "intel-37cacd027f8a4db4b36b",
         "intel-13a8245eb540d3c7563d",
         "intel-740cc3af8a74df99e058",
         "intel-85e044b3e4e42e7c983c",
@@ -35142,6 +35300,19 @@
       "intelligence_only": true,
       "candidate_only": false,
       "registry_evidence": [
+        {
+          "id": "perplexity/openai/gpt-6.2-sol",
+          "family": "gpt-6.2-sol",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"perplexity/openai/gpt-6.2-sol\": {\"litellm_provider\": \"perplexity\", \"mode\": \"responses\", \"supports_function_calling\": true, \"input_cost_per_token\": 2e-06, \"output_cost_per_token\": 1e-05, \"cache_read_input_token_cost\": 1e-07, \"cache_creation_input_token_cost\": 2.5e-06, \"input_cost_per_token_above_272k_tokens\": 4e-06, \"output_cost_per_token_above_272k_tokens\": 1.5e-05, \"cache_read_input_token_cost_above_272k_tokens\": 2e-07, \"cache_creation_input_token_cost_above_272k_tokens\": 5e-06, \"source\": \"https://docs.perplexity.ai/docs/agent-api/models\"}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "2c40a1d3d9b0bce4bd20abbb3a461178b96b41e2313e9a2fa3eab903db4a9fe7",
+          "method": "structured registry",
+          "build": "4634f6c37bdf838760c39afe3c9d4a7cd44c576e",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/4634f6c37bdf838760c39afe3c9d4a7cd44c576e/model_prices_and_context_window.json",
+          "first_seen": "2026-11-24T05:46:28+00:00"
+        },
         {
           "id": "databricks/system.ai.gpt-6-2-sol",
           "family": "system.ai.gpt-6-2-sol",
@@ -35319,7 +35490,7 @@
         }
       ],
       "discord_alerted_at": "2026-11-24T17:20:02.864190+00:00",
-      "x_post_text": "Registry Update 63b1a3c9b122: gpt-6.2-sol, gpt-6.2-sol-pro, gpt-6.2-sol-fast\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
+      "x_post_text": "LiteLLM commit-pinned registry 4634f6c37bdf: gpt-6.2-sol\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://raw.githubusercontent.com/BerriAI/litellm/4634f6c37bdf838760c39afe3c9d4a7cd44c576e/model_prices_and_context_window.json"
     },
     {
       "id": "story-qwen-plus-character-ja",
@@ -36990,6 +37161,280 @@
       "x_post_text": "registry evidence, not a launch: claude-mythos-preview\nhttps://raw.githubusercontent.com/BerriAI/litellm/85ba26ff5f0a566026c5cd172341c6c64322e16e/model_prices_and_context_window.json"
     },
     {
+      "id": "story-parse",
+      "group": "parse",
+      "kind": "registry",
+      "open_weights": false,
+      "title": "Parse",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-11-24T05:53:28.608858+00:00",
+      "updated_at": "2026-11-24T05:53:28.608858+00:00",
+      "first_source": "LiteLLM commit-pinned registry",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "parse-low",
+          "name": "nace/parse-low"
+        },
+        {
+          "id": "parse-high",
+          "name": "nace/parse-high"
+        },
+        {
+          "id": "parse-medium",
+          "name": "nace/parse-medium"
+        }
+      ],
+      "sources": [
+        {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-11-24T05:53:28.608858+00:00",
+          "title": "parse",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/e4bc52a83da0483d61c637cd193c7e3f30c314e7/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "e4bc52a83da0483d61c637cd193c7e3f30c314e7",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/4fd0a9f2b35fd877a5c3836ba56f0e43b4e97c488ab9f012c9448cce54d568e2.json.gz"
+        }
+      ],
+      "source_count": 1,
+      "backfill": false,
+      "header": "REGISTRY UPDATE · UNATTRIBUTED",
+      "card_ids": [
+        "intel-a5392156b91e9f7b8430"
+      ],
+      "event_label": "Registry update",
+      "intelligence_only": true,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "nace/parse-high",
+          "family": "parse",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"nace/parse-high\": {\"litellm_provider\": \"nace\", \"mode\": \"ocr\", \"ocr_cost_per_page\": 0.007, \"source\": \"https://console.nace.ai/docs/perception/pricing\", \"supported_endpoints\": [\"/v1/ocr\"]}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "4fd0a9f2b35fd877a5c3836ba56f0e43b4e97c488ab9f012c9448cce54d568e2",
+          "method": "structured registry",
+          "build": "e4bc52a83da0483d61c637cd193c7e3f30c314e7",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/e4bc52a83da0483d61c637cd193c7e3f30c314e7/model_prices_and_context_window.json",
+          "first_seen": "2026-11-24T05:50:07+00:00"
+        },
+        {
+          "id": "nace/parse-low",
+          "family": "parse",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"nace/parse-low\": {\"litellm_provider\": \"nace\", \"mode\": \"ocr\", \"ocr_cost_per_page\": 0.0035, \"source\": \"https://console.nace.ai/docs/perception/pricing\", \"supported_endpoints\": [\"/v1/ocr\"]}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "4fd0a9f2b35fd877a5c3836ba56f0e43b4e97c488ab9f012c9448cce54d568e2",
+          "method": "structured registry",
+          "build": "e4bc52a83da0483d61c637cd193c7e3f30c314e7",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/e4bc52a83da0483d61c637cd193c7e3f30c314e7/model_prices_and_context_window.json",
+          "first_seen": "2026-11-24T05:50:07+00:00"
+        },
+        {
+          "id": "nace/parse-medium",
+          "family": "parse",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"nace/parse-medium\": {\"litellm_provider\": \"nace\", \"mode\": \"ocr\", \"ocr_cost_per_page\": 0.005, \"source\": \"https://console.nace.ai/docs/perception/pricing\", \"supported_endpoints\": [\"/v1/ocr\"]}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "4fd0a9f2b35fd877a5c3836ba56f0e43b4e97c488ab9f012c9448cce54d568e2",
+          "method": "structured registry",
+          "build": "e4bc52a83da0483d61c637cd193c7e3f30c314e7",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/e4bc52a83da0483d61c637cd193c7e3f30c314e7/model_prices_and_context_window.json",
+          "first_seen": "2026-11-24T05:50:07+00:00"
+        }
+      ],
+      "x_post_text": "LiteLLM commit-pinned registry e4bc52a83da0: parse-low\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://raw.githubusercontent.com/BerriAI/litellm/e4bc52a83da0483d61c637cd193c7e3f30c314e7/model_prices_and_context_window.json"
+    },
+    {
+      "id": "story-fallback-generalizations",
+      "group": "fallback-generalizations",
+      "kind": "registry",
+      "open_weights": false,
+      "title": "Fallback Generalizations",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-11-24T03:12:43.437886+00:00",
+      "updated_at": "2026-11-24T03:12:43.437886+00:00",
+      "first_source": "LiteLLM commit-pinned registry",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "fallback_generalizations",
+          "name": "fallback_generalizations"
+        }
+      ],
+      "sources": [
+        {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-11-24T03:12:43.437886+00:00",
+          "title": "fallback_generalizations",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/ea8285796787367ae925c12d1903a1ba7f5b23cd/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "ea8285796787367ae925c12d1903a1ba7f5b23cd",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/0fe20f61e962a4a297e10d566f74dbef963daa6164feb14f76017b0a4a346427.json.gz"
+        }
+      ],
+      "source_count": 1,
+      "backfill": false,
+      "header": "REGISTRY UPDATE · UNATTRIBUTED",
+      "card_ids": [
+        "intel-993a631a21bd2acaac20"
+      ],
+      "event_label": "Registry update",
+      "intelligence_only": true,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "fallback_generalizations",
+          "family": "fallback_generalizations",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"fallback_generalizations\": {\"rules\": [{\"name\": \"bedrock-claude-ids\", \"pattern\": \"^(?:[a-z-]+\\\\.)?anthropic\\\\.claude-\", \"description\": \"A Bedrock-syntax Claude id, for every version: anthropic.claude- at the start of the name, optionally behind a single dotted geo segment (us./eu./au./jp./apac./global./us-gov.). Anchored to the start because routing rules see the raw request string and provider inference feeds the proxy's provider/* wildcard access checks: an id under an unrecognized namespace such as bedrockz/anthropic.claude-... must stay unroutable rather than resolve to bedrock and slip through a bedrock/* key. Routes to bedrock before the bare-id Anthropic rule is consulted.\", \"model_info\": {\"litellm_provider\": \"bedrock\"}}, {\"name\": \"anthropic-claude-ids\", \"pattern\": \"^claude-[a-z]+-\\\\d+(?:[-.]\\\\d+)?(?:-\\\\d{8})?$\", \"description\": \"A bare Claude family-major id with an optional minor and an optional 8-digit date suffix, anchored to the whole name, so claude-newfamily-5 routes like claude-newfamily-5-1 does. Routes an unmapped Claude id that carries no provider namespace to the Anthropic API.\", \"model_info\": {\"litellm_provider\": \"anthropic\"}}, {\"name\": \"typesafe-jev-ids\", \"patt",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "0fe20f61e962a4a297e10d566f74dbef963daa6164feb14f76017b0a4a346427",
+          "method": "structured registry",
+          "build": "ea8285796787367ae925c12d1903a1ba7f5b23cd",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/ea8285796787367ae925c12d1903a1ba7f5b23cd/model_prices_and_context_window.json",
+          "first_seen": "2026-11-24T03:09:16+00:00"
+        }
+      ],
+      "x_post_text": "registry evidence, not a launch: fallback_generalizations\nhttps://raw.githubusercontent.com/BerriAI/litellm/ea8285796787367ae925c12d1903a1ba7f5b23cd/model_prices_and_context_window.json"
+    },
+    {
+      "id": "story-pro",
+      "group": "pro",
+      "kind": "registry",
+      "open_weights": false,
+      "title": "Pro",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-11-24T00:23:39.329828+00:00",
+      "updated_at": "2026-11-24T00:23:39.329828+00:00",
+      "first_source": "LiteLLM commit-pinned registry",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "pro",
+          "name": "fal_ai/recraft/vectorize/pro"
+        }
+      ],
+      "sources": [
+        {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-11-24T00:23:39.329828+00:00",
+          "title": "pro",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/9a41bbaca5b40aea6c815ba6b9dc7e953f8f8491cc4da188402f9504376cc65c.json.gz"
+        }
+      ],
+      "source_count": 1,
+      "backfill": false,
+      "header": "REGISTRY UPDATE · UNATTRIBUTED",
+      "card_ids": [
+        "intel-f7520864f0908ab85fd0"
+      ],
+      "event_label": "Registry update",
+      "intelligence_only": true,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "fal_ai/recraft/vectorize/pro",
+          "family": "pro",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"fal_ai/recraft/vectorize/pro\": {\"litellm_provider\": \"fal_ai\", \"mode\": \"image_generation\", \"output_cost_per_image\": 0.04, \"source\": \"https://fal.ai/models/recraft/vectorize/pro\", \"supported_endpoints\": [\"/v1/images/edits\", \"/v1/images/generations\"], \"supports_vision\": true}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "9a41bbaca5b40aea6c815ba6b9dc7e953f8f8491cc4da188402f9504376cc65c",
+          "method": "structured registry",
+          "build": "8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb/model_prices_and_context_window.json",
+          "first_seen": "2026-11-24T00:20:12+00:00"
+        }
+      ],
+      "x_post_text": "LiteLLM commit-pinned registry 8d50e76ff5f3: pro\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://raw.githubusercontent.com/BerriAI/litellm/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb/model_prices_and_context_window.json"
+    },
+    {
+      "id": "story-keyframes-to-video",
+      "group": "keyframes-to-video",
+      "kind": "registry",
+      "open_weights": false,
+      "title": "Keyframes To Video",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-11-24T00:23:39.329828+00:00",
+      "updated_at": "2026-11-24T00:23:39.329828+00:00",
+      "first_source": "LiteLLM commit-pinned registry",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "keyframes-to-video",
+          "name": "fal_ai/blackforestlabs/flux-3-max/keyframes-to-video"
+        }
+      ],
+      "sources": [
+        {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-11-24T00:23:39.329828+00:00",
+          "title": "keyframes-to-video",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/9a41bbaca5b40aea6c815ba6b9dc7e953f8f8491cc4da188402f9504376cc65c.json.gz"
+        }
+      ],
+      "source_count": 1,
+      "backfill": false,
+      "header": "REGISTRY UPDATE · UNATTRIBUTED",
+      "card_ids": [
+        "intel-2d34ad92cc3956b8b87d"
+      ],
+      "event_label": "Registry update",
+      "intelligence_only": true,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "fal_ai/blackforestlabs/flux-3-max/keyframes-to-video",
+          "family": "keyframes-to-video",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"fal_ai/blackforestlabs/flux-3-max/keyframes-to-video\": {\"litellm_provider\": \"fal_ai\", \"metadata\": {\"comment\": \"per second of generated video by resolution; output_cost_per_second is the default resolution 720p rate; promotional 35% off rate through 2026-12-07 (UTC) per the page; the regular rates of $0.17 (720p), $0.29 (1080p), $0.40 (2K) and $0.80 (4K) per second apply from 2026-12-08 (ruling fal-ai-promotional-rates-apply-until-promotion-ends, 2026-11-10)\"}, \"mode\": \"video_generation\", \"output_cost_per_second\": 0.1105, \"output_cost_per_second_1080p\": 0.1885, \"output_cost_per_second_2k\": 0.26, \"output_cost_per_second_4k\": 0.52, \"output_cost_per_second_720p\": 0.1105, \"source\": \"https://fal.ai/models/blackforestlabs/flux-3-max/keyframes-to-video\", \"supported_endpoints\": [\"/v1/videos\"], \"supported_modalities\": [\"text\", \"image\"], \"supported_output_modalities\": [\"video\"]}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "9a41bbaca5b40aea6c815ba6b9dc7e953f8f8491cc4da188402f9504376cc65c",
+          "method": "structured registry",
+          "build": "8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb/model_prices_and_context_window.json",
+          "first_seen": "2026-11-24T00:20:12+00:00"
+        }
+      ],
+      "x_post_text": "registry evidence, not a launch: keyframes-to-video\nhttps://raw.githubusercontent.com/BerriAI/litellm/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb/model_prices_and_context_window.json"
+    },
+    {
       "id": "story-gemini-4-hydrogen",
       "group": "gemini-4-hydrogen",
       "kind": "leak",
@@ -37406,6 +37851,40 @@
       "tracker_observed_at": "2026-12-08T14:14:12.470430+00:00",
       "pricing": null,
       "x_post_text": "🚨 OPENROUTER MODEL REMOVED · ~UNBIASED\nRemoved OpenRouter Model: ~unbiased/pareto-latest spotted in Catalog Removal ~unbiased/pareto-latest!\n\n• Pareto Latest (~unbiased/pareto-latest)\n\nEvidence: openrouter.ai/api/v1/models?output_modalities=all\nSource: official public OpenRouter /api/v1/models JSON registry.\n\nTracked by @StatsWire"
+    },
+    {
+      "id": "engine-pr-vllm-project_vllm-72837",
+      "category": "open-source",
+      "scanner": "engine-pr-leak",
+      "header": "VLLM PR DAY-0 MODEL ONBOARDING (OPEN)",
+      "title": "Qwen4Renderer (vLLM PR #72837)",
+      "subtitle": "[Feature][Frontend] Support continue_final_message in Qwen4Renderer",
+      "build_label": "vLLM PR",
+      "build_transition": "PR #72837 (open)",
+      "models": [
+        {
+          "id": "Qwen4Renderer",
+          "name": "Qwen4Renderer"
+        }
+      ],
+      "evidence": "vllm-project/vllm/pull/72837",
+      "source_text": "public GitHub pull request #72837 on vllm-project/vllm.",
+      "disclaimer_1": "",
+      "disclaimer_2": "",
+      "provider_name": "QWEN · ALIBABA",
+      "provider_slug": "qwen",
+      "accent_color": "#3b82f6",
+      "links": [
+        {
+          "label": "vllm-project/vllm PR #72837",
+          "url": "https://github.com/vllm-project/vllm/pull/72837"
+        }
+      ],
+      "detected_at": "2026-12-08T14:12:47Z",
+      "tracker_observed_at": "2026-12-08T14:19:20.575318+00:00",
+      "pricing": null,
+      "x_post_text": "🚨 VLLM PR DAY-0 MODEL ONBOARDING (OPEN)\nQwen4Renderer (vLLM PR #72837) spotted in vLLM PR PR #72837 (open)!\n\n• Qwen4Renderer (Qwen4Renderer)\n\nEvidence: vllm-project/vllm/pull/72837\nSource: public GitHub pull request #72837 on vllm-project/vllm.\n\nTracked by @StatsWire",
+      "discord_alerted_at": "2026-12-08T14:19:22.279381+00:00"
     },
     {
       "id": "openrouter-removed-anthropic_claude-fable-5_batch-0540f645",
@@ -109731,6 +110210,924 @@
       "x_post_text": "registry evidence, not a launch: us.anthropic.claude-mythos-preview\nhttps://raw.githubusercontent.com/BerriAI/litellm/85ba26ff5f0a566026c5cd172341c6c64322e16e/model_prices_and_context_window.json"
     },
     {
+      "id": "intel-83e8b80634d8e9c156b9",
+      "scanner": "litellm-intelligence",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "minimax-h3-image",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in LiteLLM model registry; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "minimax-h3-image",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "minimax/MiniMax-H3-Image",
+          "name": "minimax/MiniMax-H3-Image",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-11-24T05:57:50.610760+00:00",
+      "first_seen": "2026-11-24T05:54:43+00:00",
+      "observed_at": "2026-11-24T05:57:50.610760+00:00",
+      "backfill": false,
+      "build_label": "LiteLLM model registry",
+      "build_transition": "e4bc52a83da0483d61c637cd193c7e3f30c314e7 -> dfcb9e7b21fa7d712fbcb91146d1fc6fe00a901c",
+      "build": "dfcb9e7b21fa7d712fbcb91146d1fc6fe00a901c",
+      "source_text": "https://raw.githubusercontent.com/BerriAI/litellm/dfcb9e7b21fa7d712fbcb91146d1fc6fe00a901c/model_prices_and_context_window.json",
+      "artifact_sha256": "33baa155f99426fa03f06b8d5e74f333685d55957559fdac0cab3d4545afd136",
+      "verification": "Commit-pinned upstream registry; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/litellm-intelligence/33baa155f99426fa03f06b8d5e74f333685d55957559fdac0cab3d4545afd136.json.gz",
+      "evidence_path": "data/intelligence/evidence/litellm-intelligence/33baa155f99426fa03f06b8d5e74f333685d55957559fdac0cab3d4545afd136.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "minimax/MiniMax-H3-Image",
+          "family": "minimax-h3-image",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"minimax/MiniMax-H3-Image\": {\"litellm_provider\": \"minimax\", \"mode\": \"image_generation\", \"source\": \"https://platform.minimax.io/docs/guides/image-generation\", \"input_cost_per_token\": 2.3e-06, \"input_cost_per_image_token\": 1.5e-06, \"output_cost_per_image_token\": 3.8e-06, \"supported_modalities\": [\"text\", \"image\"], \"supported_output_modalities\": [\"image\"], \"supported_endpoints\": [\"/v1/images/generations\", \"/v1/images/edits\"]}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "33baa155f99426fa03f06b8d5e74f333685d55957559fdac0cab3d4545afd136",
+          "method": "structured registry",
+          "build": "dfcb9e7b21fa7d712fbcb91146d1fc6fe00a901c",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/dfcb9e7b21fa7d712fbcb91146d1fc6fe00a901c/model_prices_and_context_window.json",
+          "first_seen": "2026-11-24T05:54:43+00:00"
+        }
+      ],
+      "sightings": [
+        {
+          "source": "models-dev-git",
+          "identifier": "minimax/MiniMax-H3-Image",
+          "first_seen": "2026-11-18T12:32:34+00:00",
+          "evidence_path": "data/intelligence/evidence/models-dev-git/3a3ee1cc8fe8f9679df7250762a1458d8c5c8d6afc6ac45a2f258a964e21012a.json.gz"
+        }
+      ],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "LiteLLM model registry",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/dfcb9e7b21fa7d712fbcb91146d1fc6fe00a901c/model_prices_and_context_window.json"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/BerriAI/litellm/commit/dfcb9e7b21fa7d712fbcb91146d1fc6fe00a901c"
+        }
+      ],
+      "tracker_observed_at": "2026-12-08T14:18:21.796683+00:00",
+      "pricing": null,
+      "x_post_text": "registry evidence, not a launch: minimax/MiniMax-H3-Image\nhttps://raw.githubusercontent.com/BerriAI/litellm/dfcb9e7b21fa7d712fbcb91146d1fc6fe00a901c/model_prices_and_context_window.json"
+    },
+    {
+      "id": "intel-10aec87603775494bb38",
+      "scanner": "litellm-intelligence",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "minimax-h3-image-highspeed",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in LiteLLM model registry; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "minimax-h3-image-highspeed",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "minimax/MiniMax-H3-Image-Highspeed",
+          "name": "minimax/MiniMax-H3-Image-Highspeed",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-11-24T05:57:50.610760+00:00",
+      "first_seen": "2026-11-24T05:54:43+00:00",
+      "observed_at": "2026-11-24T05:57:50.610760+00:00",
+      "backfill": false,
+      "build_label": "LiteLLM model registry",
+      "build_transition": "e4bc52a83da0483d61c637cd193c7e3f30c314e7 -> dfcb9e7b21fa7d712fbcb91146d1fc6fe00a901c",
+      "build": "dfcb9e7b21fa7d712fbcb91146d1fc6fe00a901c",
+      "source_text": "https://raw.githubusercontent.com/BerriAI/litellm/dfcb9e7b21fa7d712fbcb91146d1fc6fe00a901c/model_prices_and_context_window.json",
+      "artifact_sha256": "33baa155f99426fa03f06b8d5e74f333685d55957559fdac0cab3d4545afd136",
+      "verification": "Commit-pinned upstream registry; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/litellm-intelligence/33baa155f99426fa03f06b8d5e74f333685d55957559fdac0cab3d4545afd136.json.gz",
+      "evidence_path": "data/intelligence/evidence/litellm-intelligence/33baa155f99426fa03f06b8d5e74f333685d55957559fdac0cab3d4545afd136.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "minimax/MiniMax-H3-Image-Highspeed",
+          "family": "minimax-h3-image-highspeed",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"minimax/MiniMax-H3-Image-Highspeed\": {\"litellm_provider\": \"minimax\", \"mode\": \"image_generation\", \"source\": \"https://platform.minimax.io/docs/guides/image-generation\", \"input_cost_per_token\": 2.3e-06, \"input_cost_per_image_token\": 3e-06, \"output_cost_per_image_token\": 7.6e-06, \"supported_modalities\": [\"text\", \"image\"], \"supported_output_modalities\": [\"image\"], \"supported_endpoints\": [\"/v1/images/generations\", \"/v1/images/edits\"]}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "33baa155f99426fa03f06b8d5e74f333685d55957559fdac0cab3d4545afd136",
+          "method": "structured registry",
+          "build": "dfcb9e7b21fa7d712fbcb91146d1fc6fe00a901c",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/dfcb9e7b21fa7d712fbcb91146d1fc6fe00a901c/model_prices_and_context_window.json",
+          "first_seen": "2026-11-24T05:54:43+00:00"
+        }
+      ],
+      "sightings": [
+        {
+          "source": "models-dev-git",
+          "identifier": "minimax/MiniMax-H3-Image-Highspeed",
+          "first_seen": "2026-11-18T12:32:34+00:00",
+          "evidence_path": "data/intelligence/evidence/models-dev-git/3a3ee1cc8fe8f9679df7250762a1458d8c5c8d6afc6ac45a2f258a964e21012a.json.gz"
+        }
+      ],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "LiteLLM model registry",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/dfcb9e7b21fa7d712fbcb91146d1fc6fe00a901c/model_prices_and_context_window.json"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/BerriAI/litellm/commit/dfcb9e7b21fa7d712fbcb91146d1fc6fe00a901c"
+        }
+      ],
+      "tracker_observed_at": "2026-12-08T14:18:21.796683+00:00",
+      "pricing": null,
+      "x_post_text": "registry evidence, not a launch: minimax/MiniMax-H3-Image-Highspeed\nhttps://raw.githubusercontent.com/BerriAI/litellm/dfcb9e7b21fa7d712fbcb91146d1fc6fe00a901c/model_prices_and_context_window.json"
+    },
+    {
+      "id": "intel-a5392156b91e9f7b8430",
+      "scanner": "litellm-intelligence",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "parse",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "3 identifier(s) observed in LiteLLM model registry; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "parse",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "nace/parse-high",
+          "name": "nace/parse-high",
+          "registry_update": true
+        },
+        {
+          "id": "nace/parse-low",
+          "name": "nace/parse-low",
+          "registry_update": true
+        },
+        {
+          "id": "nace/parse-medium",
+          "name": "nace/parse-medium",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-11-24T05:53:28.608858+00:00",
+      "first_seen": "2026-11-24T05:50:07+00:00",
+      "observed_at": "2026-11-24T05:53:28.608858+00:00",
+      "backfill": false,
+      "build_label": "LiteLLM model registry",
+      "build_transition": "4634f6c37bdf838760c39afe3c9d4a7cd44c576e -> e4bc52a83da0483d61c637cd193c7e3f30c314e7",
+      "build": "e4bc52a83da0483d61c637cd193c7e3f30c314e7",
+      "source_text": "https://raw.githubusercontent.com/BerriAI/litellm/e4bc52a83da0483d61c637cd193c7e3f30c314e7/model_prices_and_context_window.json",
+      "artifact_sha256": "4fd0a9f2b35fd877a5c3836ba56f0e43b4e97c488ab9f012c9448cce54d568e2",
+      "verification": "Commit-pinned upstream registry; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/litellm-intelligence/4fd0a9f2b35fd877a5c3836ba56f0e43b4e97c488ab9f012c9448cce54d568e2.json.gz",
+      "evidence_path": "data/intelligence/evidence/litellm-intelligence/4fd0a9f2b35fd877a5c3836ba56f0e43b4e97c488ab9f012c9448cce54d568e2.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "nace/parse-high",
+          "family": "parse",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"nace/parse-high\": {\"litellm_provider\": \"nace\", \"mode\": \"ocr\", \"ocr_cost_per_page\": 0.007, \"source\": \"https://console.nace.ai/docs/perception/pricing\", \"supported_endpoints\": [\"/v1/ocr\"]}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "4fd0a9f2b35fd877a5c3836ba56f0e43b4e97c488ab9f012c9448cce54d568e2",
+          "method": "structured registry",
+          "build": "e4bc52a83da0483d61c637cd193c7e3f30c314e7",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/e4bc52a83da0483d61c637cd193c7e3f30c314e7/model_prices_and_context_window.json",
+          "first_seen": "2026-11-24T05:50:07+00:00"
+        },
+        {
+          "id": "nace/parse-low",
+          "family": "parse",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"nace/parse-low\": {\"litellm_provider\": \"nace\", \"mode\": \"ocr\", \"ocr_cost_per_page\": 0.0035, \"source\": \"https://console.nace.ai/docs/perception/pricing\", \"supported_endpoints\": [\"/v1/ocr\"]}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "4fd0a9f2b35fd877a5c3836ba56f0e43b4e97c488ab9f012c9448cce54d568e2",
+          "method": "structured registry",
+          "build": "e4bc52a83da0483d61c637cd193c7e3f30c314e7",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/e4bc52a83da0483d61c637cd193c7e3f30c314e7/model_prices_and_context_window.json",
+          "first_seen": "2026-11-24T05:50:07+00:00"
+        },
+        {
+          "id": "nace/parse-medium",
+          "family": "parse",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"nace/parse-medium\": {\"litellm_provider\": \"nace\", \"mode\": \"ocr\", \"ocr_cost_per_page\": 0.005, \"source\": \"https://console.nace.ai/docs/perception/pricing\", \"supported_endpoints\": [\"/v1/ocr\"]}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "4fd0a9f2b35fd877a5c3836ba56f0e43b4e97c488ab9f012c9448cce54d568e2",
+          "method": "structured registry",
+          "build": "e4bc52a83da0483d61c637cd193c7e3f30c314e7",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/e4bc52a83da0483d61c637cd193c7e3f30c314e7/model_prices_and_context_window.json",
+          "first_seen": "2026-11-24T05:50:07+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "LiteLLM model registry",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/e4bc52a83da0483d61c637cd193c7e3f30c314e7/model_prices_and_context_window.json"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/BerriAI/litellm/commit/e4bc52a83da0483d61c637cd193c7e3f30c314e7"
+        }
+      ],
+      "tracker_observed_at": "2026-12-08T14:18:21.796683+00:00",
+      "pricing": null,
+      "x_post_text": "LiteLLM model registry e4bc52a83da0: nace/parse-high\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://raw.githubusercontent.com/BerriAI/litellm/e4bc52a83da0483d61c637cd193c7e3f30c314e7/model_prices_and_context_window.json"
+    },
+    {
+      "id": "intel-b52c54b7047e19695862",
+      "scanner": "litellm-intelligence",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "gpt-6.2-astra",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in LiteLLM model registry; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "gpt-6.2-astra",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "perplexity/openai/gpt-6.2-astra",
+          "name": "perplexity/openai/gpt-6.2-astra",
+          "registry_update": true,
+          "released_on": "2026-11-17"
+        }
+      ],
+      "detected_at": "2026-11-24T05:49:00.100160+00:00",
+      "first_seen": "2026-11-24T05:46:28+00:00",
+      "observed_at": "2026-11-24T05:49:00.100160+00:00",
+      "backfill": false,
+      "build_label": "LiteLLM model registry",
+      "build_transition": "fdf77ad73b482986a9e47c35ce2d35a8c641fcb3 -> 4634f6c37bdf838760c39afe3c9d4a7cd44c576e",
+      "build": "4634f6c37bdf838760c39afe3c9d4a7cd44c576e",
+      "source_text": "https://raw.githubusercontent.com/BerriAI/litellm/4634f6c37bdf838760c39afe3c9d4a7cd44c576e/model_prices_and_context_window.json",
+      "artifact_sha256": "2c40a1d3d9b0bce4bd20abbb3a461178b96b41e2313e9a2fa3eab903db4a9fe7",
+      "verification": "Commit-pinned upstream registry; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/litellm-intelligence/2c40a1d3d9b0bce4bd20abbb3a461178b96b41e2313e9a2fa3eab903db4a9fe7.json.gz",
+      "evidence_path": "data/intelligence/evidence/litellm-intelligence/2c40a1d3d9b0bce4bd20abbb3a461178b96b41e2313e9a2fa3eab903db4a9fe7.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "perplexity/openai/gpt-6.2-astra",
+          "family": "gpt-6.2-astra",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"perplexity/openai/gpt-6.2-astra\": {\"litellm_provider\": \"perplexity\", \"mode\": \"responses\", \"supports_function_calling\": true, \"input_cost_per_token\": 8e-06, \"output_cost_per_token\": 4e-05, \"cache_read_input_token_cost\": 4e-07, \"cache_creation_input_token_cost\": 1e-05, \"input_cost_per_token_above_272k_tokens\": 1.6e-05, \"output_cost_per_token_above_272k_tokens\": 6e-05, \"cache_read_input_token_cost_above_272k_tokens\": 8e-07, \"cache_creation_input_token_cost_above_272k_tokens\": 2e-05, \"source\": \"https://docs.perplexity.ai/docs/agent-api/models\"}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "2c40a1d3d9b0bce4bd20abbb3a461178b96b41e2313e9a2fa3eab903db4a9fe7",
+          "method": "structured registry",
+          "build": "4634f6c37bdf838760c39afe3c9d4a7cd44c576e",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/4634f6c37bdf838760c39afe3c9d4a7cd44c576e/model_prices_and_context_window.json",
+          "first_seen": "2026-11-24T05:46:28+00:00"
+        }
+      ],
+      "sightings": [
+        {
+          "source": "models-dev-api",
+          "identifier": "llmgateway-providers/openai/gpt-6.2-astra",
+          "first_seen": "2026-11-18T12:44:53.499743+00:00",
+          "evidence_path": "data/intelligence/evidence/models-dev-api/adbe1b767b9d4f607a18a3fc0f905d2678ee093a5f284383cfe6f6b3181a9185.json.gz"
+        },
+        {
+          "source": "models-dev-git",
+          "identifier": "openai/gpt-6.2-astra",
+          "first_seen": "2026-11-18T12:32:34+00:00",
+          "evidence_path": "data/intelligence/evidence/models-dev-git/3a3ee1cc8fe8f9679df7250762a1458d8c5c8d6afc6ac45a2f258a964e21012a.json.gz"
+        }
+      ],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "LiteLLM model registry",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/4634f6c37bdf838760c39afe3c9d4a7cd44c576e/model_prices_and_context_window.json"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/BerriAI/litellm/commit/4634f6c37bdf838760c39afe3c9d4a7cd44c576e"
+        }
+      ],
+      "tracker_observed_at": "2026-12-08T14:18:21.796683+00:00",
+      "pricing": null,
+      "x_post_text": "registry evidence, not a launch: perplexity/openai/gpt-6.2-astra\nhttps://raw.githubusercontent.com/BerriAI/litellm/4634f6c37bdf838760c39afe3c9d4a7cd44c576e/model_prices_and_context_window.json"
+    },
+    {
+      "id": "intel-37cacd027f8a4db4b36b",
+      "scanner": "litellm-intelligence",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "gpt-6.2-sol",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in LiteLLM model registry; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "gpt-6.2-sol",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "perplexity/openai/gpt-6.2-sol",
+          "name": "perplexity/openai/gpt-6.2-sol",
+          "registry_update": true,
+          "released_on": "2026-11-17"
+        }
+      ],
+      "detected_at": "2026-11-24T05:49:00.100160+00:00",
+      "first_seen": "2026-11-24T05:46:28+00:00",
+      "observed_at": "2026-11-24T05:49:00.100160+00:00",
+      "backfill": false,
+      "build_label": "LiteLLM model registry",
+      "build_transition": "fdf77ad73b482986a9e47c35ce2d35a8c641fcb3 -> 4634f6c37bdf838760c39afe3c9d4a7cd44c576e",
+      "build": "4634f6c37bdf838760c39afe3c9d4a7cd44c576e",
+      "source_text": "https://raw.githubusercontent.com/BerriAI/litellm/4634f6c37bdf838760c39afe3c9d4a7cd44c576e/model_prices_and_context_window.json",
+      "artifact_sha256": "2c40a1d3d9b0bce4bd20abbb3a461178b96b41e2313e9a2fa3eab903db4a9fe7",
+      "verification": "Commit-pinned upstream registry; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/litellm-intelligence/2c40a1d3d9b0bce4bd20abbb3a461178b96b41e2313e9a2fa3eab903db4a9fe7.json.gz",
+      "evidence_path": "data/intelligence/evidence/litellm-intelligence/2c40a1d3d9b0bce4bd20abbb3a461178b96b41e2313e9a2fa3eab903db4a9fe7.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "perplexity/openai/gpt-6.2-sol",
+          "family": "gpt-6.2-sol",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"perplexity/openai/gpt-6.2-sol\": {\"litellm_provider\": \"perplexity\", \"mode\": \"responses\", \"supports_function_calling\": true, \"input_cost_per_token\": 2e-06, \"output_cost_per_token\": 1e-05, \"cache_read_input_token_cost\": 1e-07, \"cache_creation_input_token_cost\": 2.5e-06, \"input_cost_per_token_above_272k_tokens\": 4e-06, \"output_cost_per_token_above_272k_tokens\": 1.5e-05, \"cache_read_input_token_cost_above_272k_tokens\": 2e-07, \"cache_creation_input_token_cost_above_272k_tokens\": 5e-06, \"source\": \"https://docs.perplexity.ai/docs/agent-api/models\"}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "2c40a1d3d9b0bce4bd20abbb3a461178b96b41e2313e9a2fa3eab903db4a9fe7",
+          "method": "structured registry",
+          "build": "4634f6c37bdf838760c39afe3c9d4a7cd44c576e",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/4634f6c37bdf838760c39afe3c9d4a7cd44c576e/model_prices_and_context_window.json",
+          "first_seen": "2026-11-24T05:46:28+00:00"
+        }
+      ],
+      "sightings": [
+        {
+          "source": "models-dev-api",
+          "identifier": "llmgateway-providers/openai/gpt-6.2-sol",
+          "first_seen": "2026-11-18T12:44:53.499743+00:00",
+          "evidence_path": "data/intelligence/evidence/models-dev-api/adbe1b767b9d4f607a18a3fc0f905d2678ee093a5f284383cfe6f6b3181a9185.json.gz"
+        },
+        {
+          "source": "models-dev-git",
+          "identifier": "openai/gpt-6.2-sol",
+          "first_seen": "2026-11-18T12:32:34+00:00",
+          "evidence_path": "data/intelligence/evidence/models-dev-git/3a3ee1cc8fe8f9679df7250762a1458d8c5c8d6afc6ac45a2f258a964e21012a.json.gz"
+        }
+      ],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "LiteLLM model registry",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/4634f6c37bdf838760c39afe3c9d4a7cd44c576e/model_prices_and_context_window.json"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/BerriAI/litellm/commit/4634f6c37bdf838760c39afe3c9d4a7cd44c576e"
+        }
+      ],
+      "tracker_observed_at": "2026-12-08T14:18:21.796683+00:00",
+      "pricing": null,
+      "x_post_text": "registry evidence, not a launch: perplexity/openai/gpt-6.2-sol\nhttps://raw.githubusercontent.com/BerriAI/litellm/4634f6c37bdf838760c39afe3c9d4a7cd44c576e/model_prices_and_context_window.json"
+    },
+    {
+      "id": "intel-993a631a21bd2acaac20",
+      "scanner": "litellm-intelligence",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "fallback_generalizations",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in LiteLLM model registry; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "fallback_generalizations",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "fallback_generalizations",
+          "name": "fallback_generalizations",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-11-24T03:12:43.437886+00:00",
+      "first_seen": "2026-11-24T03:09:16+00:00",
+      "observed_at": "2026-11-24T03:12:43.437886+00:00",
+      "backfill": false,
+      "build_label": "LiteLLM model registry",
+      "build_transition": "986554827f3d79d6eb659f480d8eaf9b57142778 -> ea8285796787367ae925c12d1903a1ba7f5b23cd",
+      "build": "ea8285796787367ae925c12d1903a1ba7f5b23cd",
+      "source_text": "https://raw.githubusercontent.com/BerriAI/litellm/ea8285796787367ae925c12d1903a1ba7f5b23cd/model_prices_and_context_window.json",
+      "artifact_sha256": "0fe20f61e962a4a297e10d566f74dbef963daa6164feb14f76017b0a4a346427",
+      "verification": "Commit-pinned upstream registry; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/litellm-intelligence/0fe20f61e962a4a297e10d566f74dbef963daa6164feb14f76017b0a4a346427.json.gz",
+      "evidence_path": "data/intelligence/evidence/litellm-intelligence/0fe20f61e962a4a297e10d566f74dbef963daa6164feb14f76017b0a4a346427.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "fallback_generalizations",
+          "family": "fallback_generalizations",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"fallback_generalizations\": {\"rules\": [{\"name\": \"bedrock-claude-ids\", \"pattern\": \"^(?:[a-z-]+\\\\.)?anthropic\\\\.claude-\", \"description\": \"A Bedrock-syntax Claude id, for every version: anthropic.claude- at the start of the name, optionally behind a single dotted geo segment (us./eu./au./jp./apac./global./us-gov.). Anchored to the start because routing rules see the raw request string and provider inference feeds the proxy's provider/* wildcard access checks: an id under an unrecognized namespace such as bedrockz/anthropic.claude-... must stay unroutable rather than resolve to bedrock and slip through a bedrock/* key. Routes to bedrock before the bare-id Anthropic rule is consulted.\", \"model_info\": {\"litellm_provider\": \"bedrock\"}}, {\"name\": \"anthropic-claude-ids\", \"pattern\": \"^claude-[a-z]+-\\\\d+(?:[-.]\\\\d+)?(?:-\\\\d{8})?$\", \"description\": \"A bare Claude family-major id with an optional minor and an optional 8-digit date suffix, anchored to the whole name, so claude-newfamily-5 routes like claude-newfamily-5-1 does. Routes an unmapped Claude id that carries no provider namespace to the Anthropic API.\", \"model_info\": {\"litellm_provider\": \"anthropic\"}}, {\"name\": \"typesafe-jev-ids\", \"patt",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "0fe20f61e962a4a297e10d566f74dbef963daa6164feb14f76017b0a4a346427",
+          "method": "structured registry",
+          "build": "ea8285796787367ae925c12d1903a1ba7f5b23cd",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/ea8285796787367ae925c12d1903a1ba7f5b23cd/model_prices_and_context_window.json",
+          "first_seen": "2026-11-24T03:09:16+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "LiteLLM model registry",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/ea8285796787367ae925c12d1903a1ba7f5b23cd/model_prices_and_context_window.json"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/BerriAI/litellm/commit/ea8285796787367ae925c12d1903a1ba7f5b23cd"
+        }
+      ],
+      "tracker_observed_at": "2026-12-08T14:18:21.796683+00:00",
+      "pricing": null,
+      "x_post_text": "registry evidence, not a launch: fallback_generalizations\nhttps://raw.githubusercontent.com/BerriAI/litellm/ea8285796787367ae925c12d1903a1ba7f5b23cd/model_prices_and_context_window.json"
+    },
+    {
+      "id": "intel-f7520864f0908ab85fd0",
+      "scanner": "litellm-intelligence",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "pro",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in LiteLLM model registry; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "pro",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "fal_ai/recraft/vectorize/pro",
+          "name": "fal_ai/recraft/vectorize/pro",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-11-24T00:23:39.329828+00:00",
+      "first_seen": "2026-11-24T00:20:12+00:00",
+      "observed_at": "2026-11-24T00:23:39.329828+00:00",
+      "backfill": false,
+      "build_label": "LiteLLM model registry",
+      "build_transition": "de0e38a5420a5e8e8a1b0d013ea921a10d1c4dd0 -> 8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb",
+      "build": "8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb",
+      "source_text": "https://raw.githubusercontent.com/BerriAI/litellm/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb/model_prices_and_context_window.json",
+      "artifact_sha256": "9a41bbaca5b40aea6c815ba6b9dc7e953f8f8491cc4da188402f9504376cc65c",
+      "verification": "Commit-pinned upstream registry; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/litellm-intelligence/9a41bbaca5b40aea6c815ba6b9dc7e953f8f8491cc4da188402f9504376cc65c.json.gz",
+      "evidence_path": "data/intelligence/evidence/litellm-intelligence/9a41bbaca5b40aea6c815ba6b9dc7e953f8f8491cc4da188402f9504376cc65c.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "fal_ai/recraft/vectorize/pro",
+          "family": "pro",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"fal_ai/recraft/vectorize/pro\": {\"litellm_provider\": \"fal_ai\", \"mode\": \"image_generation\", \"output_cost_per_image\": 0.04, \"source\": \"https://fal.ai/models/recraft/vectorize/pro\", \"supported_endpoints\": [\"/v1/images/edits\", \"/v1/images/generations\"], \"supports_vision\": true}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "9a41bbaca5b40aea6c815ba6b9dc7e953f8f8491cc4da188402f9504376cc65c",
+          "method": "structured registry",
+          "build": "8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb/model_prices_and_context_window.json",
+          "first_seen": "2026-11-24T00:20:12+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "LiteLLM model registry",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb/model_prices_and_context_window.json"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/BerriAI/litellm/commit/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb"
+        }
+      ],
+      "tracker_observed_at": "2026-12-08T14:18:21.796683+00:00",
+      "pricing": null,
+      "x_post_text": "registry evidence, not a launch: fal_ai/recraft/vectorize/pro\nhttps://raw.githubusercontent.com/BerriAI/litellm/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb/model_prices_and_context_window.json"
+    },
+    {
+      "id": "intel-f1b7fbf0f24a960cbd34",
+      "scanner": "litellm-intelligence",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "image-to-video",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in LiteLLM model registry; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "image-to-video",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "fal_ai/blackforestlabs/flux-3-max/image-to-video",
+          "name": "fal_ai/blackforestlabs/flux-3-max/image-to-video",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-11-24T00:23:39.329828+00:00",
+      "first_seen": "2026-11-24T00:20:12+00:00",
+      "observed_at": "2026-11-24T00:23:39.329828+00:00",
+      "backfill": false,
+      "build_label": "LiteLLM model registry",
+      "build_transition": "de0e38a5420a5e8e8a1b0d013ea921a10d1c4dd0 -> 8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb",
+      "build": "8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb",
+      "source_text": "https://raw.githubusercontent.com/BerriAI/litellm/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb/model_prices_and_context_window.json",
+      "artifact_sha256": "9a41bbaca5b40aea6c815ba6b9dc7e953f8f8491cc4da188402f9504376cc65c",
+      "verification": "Commit-pinned upstream registry; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/litellm-intelligence/9a41bbaca5b40aea6c815ba6b9dc7e953f8f8491cc4da188402f9504376cc65c.json.gz",
+      "evidence_path": "data/intelligence/evidence/litellm-intelligence/9a41bbaca5b40aea6c815ba6b9dc7e953f8f8491cc4da188402f9504376cc65c.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "fal_ai/blackforestlabs/flux-3-max/image-to-video",
+          "family": "image-to-video",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"fal_ai/blackforestlabs/flux-3-max/image-to-video\": {\"litellm_provider\": \"fal_ai\", \"metadata\": {\"comment\": \"per second of generated video by resolution; output_cost_per_second is the default resolution 720p rate; promotional 35% off rate through 2026-12-07 (UTC) per the page; the regular rates of $0.17 (720p), $0.29 (1080p), $0.40 (2K) and $0.80 (4K) per second apply from 2026-12-08 (ruling fal-ai-promotional-rates-apply-until-promotion-ends, 2026-11-10)\"}, \"mode\": \"video_generation\", \"output_cost_per_second\": 0.1105, \"output_cost_per_second_1080p\": 0.1885, \"output_cost_per_second_2k\": 0.26, \"output_cost_per_second_4k\": 0.52, \"output_cost_per_second_720p\": 0.1105, \"source\": \"https://fal.ai/models/blackforestlabs/flux-3-max/image-to-video\", \"supported_endpoints\": [\"/v1/videos\"], \"supported_modalities\": [\"text\", \"image\"], \"supported_output_modalities\": [\"video\"]}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "9a41bbaca5b40aea6c815ba6b9dc7e953f8f8491cc4da188402f9504376cc65c",
+          "method": "structured registry",
+          "build": "8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb/model_prices_and_context_window.json",
+          "first_seen": "2026-11-24T00:20:12+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "LiteLLM model registry",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb/model_prices_and_context_window.json"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/BerriAI/litellm/commit/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb"
+        }
+      ],
+      "tracker_observed_at": "2026-12-08T14:18:21.796683+00:00",
+      "pricing": null,
+      "x_post_text": "registry evidence, not a launch: fal_ai/blackforestlabs/flux-3-max/image-to-video\nhttps://raw.githubusercontent.com/BerriAI/litellm/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb/model_prices_and_context_window.json"
+    },
+    {
+      "id": "intel-2d34ad92cc3956b8b87d",
+      "scanner": "litellm-intelligence",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "keyframes-to-video",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in LiteLLM model registry; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "keyframes-to-video",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "fal_ai/blackforestlabs/flux-3-max/keyframes-to-video",
+          "name": "fal_ai/blackforestlabs/flux-3-max/keyframes-to-video",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-11-24T00:23:39.329828+00:00",
+      "first_seen": "2026-11-24T00:20:12+00:00",
+      "observed_at": "2026-11-24T00:23:39.329828+00:00",
+      "backfill": false,
+      "build_label": "LiteLLM model registry",
+      "build_transition": "de0e38a5420a5e8e8a1b0d013ea921a10d1c4dd0 -> 8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb",
+      "build": "8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb",
+      "source_text": "https://raw.githubusercontent.com/BerriAI/litellm/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb/model_prices_and_context_window.json",
+      "artifact_sha256": "9a41bbaca5b40aea6c815ba6b9dc7e953f8f8491cc4da188402f9504376cc65c",
+      "verification": "Commit-pinned upstream registry; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/litellm-intelligence/9a41bbaca5b40aea6c815ba6b9dc7e953f8f8491cc4da188402f9504376cc65c.json.gz",
+      "evidence_path": "data/intelligence/evidence/litellm-intelligence/9a41bbaca5b40aea6c815ba6b9dc7e953f8f8491cc4da188402f9504376cc65c.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "fal_ai/blackforestlabs/flux-3-max/keyframes-to-video",
+          "family": "keyframes-to-video",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"fal_ai/blackforestlabs/flux-3-max/keyframes-to-video\": {\"litellm_provider\": \"fal_ai\", \"metadata\": {\"comment\": \"per second of generated video by resolution; output_cost_per_second is the default resolution 720p rate; promotional 35% off rate through 2026-12-07 (UTC) per the page; the regular rates of $0.17 (720p), $0.29 (1080p), $0.40 (2K) and $0.80 (4K) per second apply from 2026-12-08 (ruling fal-ai-promotional-rates-apply-until-promotion-ends, 2026-11-10)\"}, \"mode\": \"video_generation\", \"output_cost_per_second\": 0.1105, \"output_cost_per_second_1080p\": 0.1885, \"output_cost_per_second_2k\": 0.26, \"output_cost_per_second_4k\": 0.52, \"output_cost_per_second_720p\": 0.1105, \"source\": \"https://fal.ai/models/blackforestlabs/flux-3-max/keyframes-to-video\", \"supported_endpoints\": [\"/v1/videos\"], \"supported_modalities\": [\"text\", \"image\"], \"supported_output_modalities\": [\"video\"]}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "9a41bbaca5b40aea6c815ba6b9dc7e953f8f8491cc4da188402f9504376cc65c",
+          "method": "structured registry",
+          "build": "8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb/model_prices_and_context_window.json",
+          "first_seen": "2026-11-24T00:20:12+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "LiteLLM model registry",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb/model_prices_and_context_window.json"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/BerriAI/litellm/commit/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb"
+        }
+      ],
+      "tracker_observed_at": "2026-12-08T14:18:21.796683+00:00",
+      "pricing": null,
+      "x_post_text": "registry evidence, not a launch: fal_ai/blackforestlabs/flux-3-max/keyframes-to-video\nhttps://raw.githubusercontent.com/BerriAI/litellm/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb/model_prices_and_context_window.json"
+    },
+    {
+      "id": "intel-629b82b484321b05c41e",
+      "scanner": "litellm-intelligence",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "text-to-video",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in LiteLLM model registry; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "text-to-video",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "fal_ai/blackforestlabs/flux-3-max/text-to-video",
+          "name": "fal_ai/blackforestlabs/flux-3-max/text-to-video",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-11-24T00:23:39.329828+00:00",
+      "first_seen": "2026-11-24T00:20:12+00:00",
+      "observed_at": "2026-11-24T00:23:39.329828+00:00",
+      "backfill": false,
+      "build_label": "LiteLLM model registry",
+      "build_transition": "de0e38a5420a5e8e8a1b0d013ea921a10d1c4dd0 -> 8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb",
+      "build": "8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb",
+      "source_text": "https://raw.githubusercontent.com/BerriAI/litellm/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb/model_prices_and_context_window.json",
+      "artifact_sha256": "9a41bbaca5b40aea6c815ba6b9dc7e953f8f8491cc4da188402f9504376cc65c",
+      "verification": "Commit-pinned upstream registry; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/litellm-intelligence/9a41bbaca5b40aea6c815ba6b9dc7e953f8f8491cc4da188402f9504376cc65c.json.gz",
+      "evidence_path": "data/intelligence/evidence/litellm-intelligence/9a41bbaca5b40aea6c815ba6b9dc7e953f8f8491cc4da188402f9504376cc65c.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "fal_ai/blackforestlabs/flux-3-max/text-to-video",
+          "family": "text-to-video",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"fal_ai/blackforestlabs/flux-3-max/text-to-video\": {\"litellm_provider\": \"fal_ai\", \"metadata\": {\"comment\": \"per second of generated video by resolution; output_cost_per_second is the default resolution 720p rate; promotional 35% off rate through 2026-12-07 (UTC) per the page; the regular rates of $0.17 (720p), $0.29 (1080p), $0.40 (2K) and $0.80 (4K) per second apply from 2026-12-08 (ruling fal-ai-promotional-rates-apply-until-promotion-ends, 2026-11-10)\"}, \"mode\": \"video_generation\", \"output_cost_per_second\": 0.1105, \"output_cost_per_second_1080p\": 0.1885, \"output_cost_per_second_2k\": 0.26, \"output_cost_per_second_4k\": 0.52, \"output_cost_per_second_720p\": 0.1105, \"source\": \"https://fal.ai/models/blackforestlabs/flux-3-max/text-to-video\", \"supported_endpoints\": [\"/v1/videos\"], \"supported_modalities\": [\"text\"], \"supported_output_modalities\": [\"video\"]}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "9a41bbaca5b40aea6c815ba6b9dc7e953f8f8491cc4da188402f9504376cc65c",
+          "method": "structured registry",
+          "build": "8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb/model_prices_and_context_window.json",
+          "first_seen": "2026-11-24T00:20:12+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "LiteLLM model registry",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb/model_prices_and_context_window.json"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/BerriAI/litellm/commit/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb"
+        }
+      ],
+      "tracker_observed_at": "2026-12-08T14:18:21.796683+00:00",
+      "pricing": null,
+      "x_post_text": "registry evidence, not a launch: fal_ai/blackforestlabs/flux-3-max/text-to-video\nhttps://raw.githubusercontent.com/BerriAI/litellm/8d50e76ff5f3f5bf7a05a1f58d52d7f142bda9cb/model_prices_and_context_window.json"
+    },
+    {
       "id": "ag-acp-1.5.0-1.5.2-diff",
       "category": "desktop-diff",
       "scanner": "antigravity-acp",
@@ -109926,18 +111323,64 @@
       "filtered_released": 1,
       "pricing": null,
       "x_post_text": "🚨 ANTIGRAVITY ACP (UNMANIFESTED DROP) · GOOGLE\nSonnet 5.5 High BoN LE (ACP v1.4.2 Discovery Doc) spotted in Discovery Doc Diff v1.4.1 -> v1.4.2 · 1,478,577 -> 1,489,047 bytes (+10,470)!\n\n• Sonnet 5.5 High BoN LE (sonnet-5.5-high-bon-le)\n• Gemini 4 Argon Disabled (gemini-4-argon-disabled)\n• Barium B Concise Final Response DI TF (barium-b-concise-final-response-di-tf)\n• Barium B Final Visibles v7 TF (barium-b-final-visibles-v7-tf)\n• Gemini 4 Argon Cyber Permissive (gemini-4-argon-cyber-permissive)\n\nEvidence: agy_acp_server.par -> google3/google/internal/cloud/code/cloudcode-pa_prod_google_rest_v1internal.json\nSource: official Google Antigravity ACP Server release archives on dl.google.com.\n\nTracked by @StatsWire"
+    },
+    {
+      "id": "gh-python-genai-gemini-4-flash-scrubbed",
+      "category": "cli-sdk-diff",
+      "scanner": "git-forensics",
+      "header": "GOOGLE PYTHON-GENAI SDK GIT FORENSICS · GOOGLE",
+      "title": "Gemini 4 Flash Preview (Added Jun 10 -> Removed Aug 10)",
+      "subtitle": "Historical SDK tokenizer commit scrubbed 2.5 months ago — NOT in current main",
+      "build_label": "Git Commit History",
+      "build_transition": "ca97c580 (2026-06-10 Added) -> 6a4c0b0a (2026-08-10 Removed)",
+      "models": [
+        {
+          "id": "gemini-4-flash-preview",
+          "name": "Added Jun 10, 2026 (Gemma 4 Tokenizer · Commit ca97c580)"
+        },
+        {
+          "id": "-gemini-4-flash-preview",
+          "name": "Removed Aug 10, 2026 (Scrubbed from main · Commit 6a4c0b0a)"
+        },
+        {
+          "id": "gemini-3.8-flash",
+          "name": "Current Active Latest Flash in Google SDK / CLI Today",
+          "released_on": "2026-09-02"
+        }
+      ],
+      "evidence": "googleapis/python-genai -> google/genai/_local_tokenizer_loader.py",
+      "source_text": "official googleapis/python-genai git history (added Jun 10, 2026 in ca97c580; deleted Aug 10, 2026 in 6a4c0b0a — not present in main today).",
+      "disclaimer_1": "Fact-check note: circulating screenshots of gemini-4-flash-preview come from a June 10, 2026 commit removed by Google on August 10, 2026.",
+      "disclaimer_2": "Not a live API rollout; live monitoring is active if Google re-adds gemini-4-flash.",
+      "provider_name": "GOOGLE",
+      "provider_slug": "google",
+      "accent_color": "#38bdf8",
+      "links": [
+        {
+          "label": "Added Commit (Jun 10)",
+          "url": "https://github.com/googleapis/python-genai/commit/ca97c5805666f6386d0148848132c07ce81e2c72"
+        },
+        {
+          "label": "Removed Commit (Aug 10)",
+          "url": "https://github.com/googleapis/python-genai/commit/6a4c0b0a1748bf42ecd78bae9d401592be32eaca"
+        }
+      ],
+      "detected_at": "2026-08-10T16:50:03+00:00",
+      "x_post_text": "🚨 GOOGLE PYTHON-GENAI SDK GIT FORENSICS · GOOGLE\nGemini 4 Flash Preview (Added Jun 10 -> Removed Aug 10) spotted in Git Commit History ca97c580 (2026-06-10 Added) -> 6a4c0b0a (2026-08-10 Removed)!\n\n• Added Jun 10, 2026 (Gemma 4 Tokenizer · Commit ca97c580) (gemini-4-flash-preview)\n• Removed Aug 10, 2026 (Scrubbed from main · Commit 6a4c0b0a) (-gemini-4-flash-preview)\n• Current Active Latest Flash in Google SDK / CLI Today (gemini-3.8-flash)\n\nEvidence: googleapis/python-genai -> google/genai/_local_tokenizer_loader.py\nSource: official googleapis/python-genai git history (added Jun 10, 2026 in ca97c580; deleted Aug 10, 2026 in 6a4c0b0a — not present in main today).\n\nTracked by @StatsWire",
+      "tracker_observed_at": "2026-12-08T14:18:56.349104+00:00",
+      "pricing": null
     }
   ],
   "intelligence_status": {
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-08T14:10:36.490590+00:00",
+      "last_attempt": "2026-12-08T14:18:21.077798+00:00",
       "status": "ok",
-      "last_success": "2026-12-08T14:11:00.291613+00:00",
+      "last_success": "2026-12-08T14:18:21.668657+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 23.801,
+      "duration_seconds": 0.591,
       "latest_build": "00a0734cb639dcdac2a699894bf82ff4068f51336e012695bdcd0d4391337d8e",
       "builds_retained": 473,
       "identifiers": 11024,
@@ -109946,12 +111389,12 @@
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-08T14:10:36.501154+00:00",
+      "last_attempt": "2026-12-08T14:18:21.077914+00:00",
       "status": "ok",
-      "last_success": "2026-12-08T14:10:37.523591+00:00",
+      "last_success": "2026-12-08T14:18:21.796683+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.022,
+      "duration_seconds": 0.719,
       "latest_build": "af4d2c511ecc5681cac744740589f98ca99da7dd",
       "builds_retained": 185,
       "identifiers": 7251,
@@ -109974,13 +111417,13 @@
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-08T14:11:14.226690+00:00",
+      "last_attempt": "2026-12-08T14:18:22.066559+00:00",
       "status": "ok",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.966,
+      "duration_seconds": 0.191,
       "error_detail": null,
-      "last_success": "2026-12-08T14:11:15.193184+00:00",
+      "last_success": "2026-12-08T14:18:22.257692+00:00",
       "latest_build": "3000.16.16",
       "builds_retained": 2,
       "identifiers": 0,
@@ -110005,185 +111448,185 @@
     "npm": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-08T14:10:36.490254+00:00",
+      "last_attempt": "2026-12-08T14:18:21.077370+00:00",
       "status": "ok",
-      "last_success": "2026-12-08T14:10:51.740189+00:00",
+      "last_success": "2026-12-08T14:18:32.450138+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 15.25,
+      "duration_seconds": 11.373,
       "error_detail": null
     },
     "antigravity-acp": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-08T14:10:36.490369+00:00",
+      "last_attempt": "2026-12-08T14:18:21.077550+00:00",
       "status": "ok",
-      "last_success": "2026-12-08T14:10:37.702152+00:00",
+      "last_success": "2026-12-08T14:18:21.781347+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.212,
+      "duration_seconds": 0.704,
       "error_detail": null
     },
     "docs-registries": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-08T14:10:36.490451+00:00",
+      "last_attempt": "2026-12-08T14:18:21.077637+00:00",
       "status": "ok",
-      "last_success": "2026-12-08T14:11:15.793320+00:00",
+      "last_success": "2026-12-08T14:18:56.349104+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 39.303,
+      "duration_seconds": 35.281,
       "error_detail": null
     },
     "high-alpha": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-08T14:10:36.490516+00:00",
+      "last_attempt": "2026-12-08T14:18:21.077683+00:00",
       "status": "ok",
-      "last_success": "2026-12-08T14:13:26.598316+00:00",
+      "last_success": "2026-12-08T14:19:20.575318+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 170.108,
+      "duration_seconds": 59.498,
       "subsources": {
         "cloud-billing": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:11:02.579163+00:00",
+          "checked_at": "2026-12-08T14:18:42.533888+00:00",
           "reason": "fallback via public SKU catalog (HTTP 403)"
         },
         "cloud-billing-public": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:11:02.579142+00:00",
+          "checked_at": "2026-12-08T14:18:42.533864+00:00",
           "reason": ""
         },
         "gemini-v1alpha": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:19:13.505692+00:00",
+          "checked_at": "2026-12-08T14:19:32.233655+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:19:13.956654+00:00",
+          "checked_at": "2026-12-08T14:19:32.437684+00:00",
           "reason": ""
         },
         "live-api-openai": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:19:14.863595+00:00",
+          "checked_at": "2026-12-08T14:19:33.052726+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:19:14.863698+00:00",
+          "checked_at": "2026-12-08T14:19:33.052820+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:19:14.863751+00:00",
+          "checked_at": "2026-12-08T14:19:33.052869+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:19:14.863768+00:00",
+          "checked_at": "2026-12-08T14:19:33.052883+00:00",
           "reason": ""
         },
         "live-api-moonshot": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:19:14.863935+00:00",
+          "checked_at": "2026-12-08T14:19:33.052954+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:19:14.863951+00:00",
+          "checked_at": "2026-12-08T14:19:33.052967+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:19:13.956740+00:00",
+          "checked_at": "2026-12-08T14:19:32.437788+00:00",
           "reason": "cooldown"
         },
         "design-arena": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:19:13.945840+00:00",
+          "checked_at": "2026-12-08T14:19:32.244048+00:00",
           "reason": ""
         },
         "artificial-analysis": {
-          "status": "failed",
-          "checked_at": "2026-12-08T14:10:37.988736+00:00",
-          "reason": "HTTPError (HTTP 429)"
+          "status": "ok",
+          "checked_at": "2026-12-08T14:18:21.456295+00:00",
+          "reason": ""
         },
         "keyless-provider-catalogs": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:19:12.295130+00:00",
+          "checked_at": "2026-12-08T14:19:31.977034+00:00",
           "reason": "cooldown"
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:19:13.965406+00:00",
+          "checked_at": "2026-12-08T14:19:32.639752+00:00",
           "reason": ""
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:19:13.965510+00:00",
+          "checked_at": "2026-12-08T14:19:32.639851+00:00",
           "reason": ""
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:19:13.966669+00:00",
+          "checked_at": "2026-12-08T14:19:32.640977+00:00",
           "reason": ""
         },
         "chutes-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:19:13.967385+00:00",
+          "checked_at": "2026-12-08T14:19:32.641560+00:00",
           "reason": ""
         },
         "docker-hub-tags": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:10:43.124780+00:00",
+          "checked_at": "2026-12-08T14:18:25.277892+00:00",
           "reason": ""
         },
         "cloud-catalog-azure": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:10:46.235809+00:00",
+          "checked_at": "2026-12-08T14:18:25.879211+00:00",
           "reason": ""
         },
         "cloud-catalog-bedrock": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:10:47.175541+00:00",
+          "checked_at": "2026-12-08T14:18:25.879217+00:00",
           "reason": ""
         },
         "media-labs-radar": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:10:48.016759+00:00",
+          "checked_at": "2026-12-08T14:18:25.956035+00:00",
           "reason": ""
         },
         "benchmark-radar": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:10:48.571916+00:00",
+          "checked_at": "2026-12-08T14:18:25.956040+00:00",
           "reason": ""
         },
         "lab-newsrooms-rss": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:10:50.425183+00:00",
+          "checked_at": "2026-12-08T14:18:26.005487+00:00",
           "reason": ""
         },
         "modelscope-hub": {
-          "status": "skipped",
-          "checked_at": "2026-12-08T14:10:55.978569+00:00",
-          "reason": "waf_egress (HTTPError)"
+          "status": "ok",
+          "checked_at": "2026-12-08T14:18:26.021993+00:00",
+          "reason": "cooldown"
         },
         "google-discovery-schemas": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:10:49.315848+00:00",
-          "reason": ""
+          "checked_at": "2026-12-08T14:18:24.974630+00:00",
+          "reason": "cooldown"
         },
         "live-api-xai": {
           "status": "failed",
-          "checked_at": "2026-12-08T14:19:14.863917+00:00",
+          "checked_at": "2026-12-08T14:19:33.052939+00:00",
           "reason": "HTTPError (HTTP 403:permission-denied)"
         },
         "eval-leaderboards": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:10:37.212052+00:00",
-          "reason": ""
+          "checked_at": "2026-12-08T14:18:29.241022+00:00",
+          "reason": "3/3 boards"
         }
       },
       "error_detail": null
@@ -110191,12 +111634,12 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-08T14:10:36.490590+00:00",
+      "last_attempt": "2026-12-08T14:18:21.077798+00:00",
       "status": "ok",
-      "last_success": "2026-12-08T14:11:00.291613+00:00",
+      "last_success": "2026-12-08T14:18:21.668657+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 23.801,
+      "duration_seconds": 0.591,
       "latest_build": "00a0734cb639dcdac2a699894bf82ff4068f51336e012695bdcd0d4391337d8e",
       "builds_retained": 473,
       "identifiers": 11024,
@@ -110205,12 +111648,12 @@
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-08T14:10:36.501154+00:00",
+      "last_attempt": "2026-12-08T14:18:21.077914+00:00",
       "status": "ok",
-      "last_success": "2026-12-08T14:10:37.523591+00:00",
+      "last_success": "2026-12-08T14:18:21.796683+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.022,
+      "duration_seconds": 0.719,
       "latest_build": "af4d2c511ecc5681cac744740589f98ca99da7dd",
       "builds_retained": 185,
       "identifiers": 7251,
@@ -110233,13 +111676,13 @@
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-08T14:11:14.226690+00:00",
+      "last_attempt": "2026-12-08T14:18:22.066559+00:00",
       "status": "ok",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.966,
+      "duration_seconds": 0.191,
       "error_detail": null,
-      "last_success": "2026-12-08T14:11:15.193184+00:00",
+      "last_success": "2026-12-08T14:18:22.257692+00:00",
       "latest_build": "3000.16.16",
       "builds_retained": 2,
       "identifiers": 0,
@@ -110262,158 +111705,158 @@
     "antigravity": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-08T14:10:36.503596+00:00",
+      "last_attempt": "2026-12-08T14:18:21.077993+00:00",
       "status": "ok",
-      "last_success": "2026-12-08T14:11:49.347657+00:00",
+      "last_success": "2026-12-08T14:19:05.787023+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 72.844,
+      "duration_seconds": 44.709,
       "error_detail": null
     },
     "kimi-vllm-openrouter": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-08T14:10:51.740239+00:00",
+      "last_attempt": "2026-12-08T14:18:21.668709+00:00",
       "status": "ok",
-      "last_success": "2026-12-08T14:10:57.924386+00:00",
+      "last_success": "2026-12-08T14:18:28.595181+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 6.184,
+      "duration_seconds": 6.926,
       "error_detail": null
     },
     "arena": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-08T14:10:57.924434+00:00",
+      "last_attempt": "2026-12-08T14:18:21.696020+00:00",
       "status": "ok",
-      "last_success": "2026-12-08T14:11:38.428255+00:00",
+      "last_success": "2026-12-08T14:18:56.020028+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 40.504,
+      "duration_seconds": 34.324,
       "error_detail": null
     },
     "huggingface": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-08T14:11:00.291857+00:00",
+      "last_attempt": "2026-12-08T14:18:21.781373+00:00",
       "status": "ok",
-      "last_success": "2026-12-08T14:11:13.611352+00:00",
+      "last_success": "2026-12-08T14:18:27.967805+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 13.32,
+      "duration_seconds": 6.186,
       "error_detail": null
     },
     "openai-spec": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-08T14:11:13.611387+00:00",
+      "last_attempt": "2026-12-08T14:18:21.796714+00:00",
       "status": "ok",
-      "last_success": "2026-12-08T14:11:14.226647+00:00",
+      "last_success": "2026-12-08T14:18:22.066513+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.615,
+      "duration_seconds": 0.27,
       "error_detail": null
     },
     "antigravity-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-08T14:10:37.702175+00:00",
+      "last_attempt": "2026-12-08T14:18:21.084950+00:00",
       "status": "ok",
-      "last_success": "2026-12-08T14:10:38.383779+00:00",
+      "last_success": "2026-12-08T14:18:21.695985+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.682,
+      "duration_seconds": 0.611,
       "error_detail": null
     },
     "high-alpha-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-08T14:19:12.087340+00:00",
+      "last_attempt": "2026-12-08T14:19:31.848365+00:00",
       "status": "ok",
-      "last_success": "2026-12-08T14:19:15.535760+00:00",
+      "last_success": "2026-12-08T14:19:33.148460+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 3.448,
+      "duration_seconds": 1.3,
       "subsources": {
         "gemini-v1alpha": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:19:13.505692+00:00",
+          "checked_at": "2026-12-08T14:19:32.233655+00:00",
           "reason": ""
         },
         "design-arena": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:19:13.945840+00:00",
+          "checked_at": "2026-12-08T14:19:32.244048+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:19:13.956654+00:00",
+          "checked_at": "2026-12-08T14:19:32.437684+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:19:13.956740+00:00",
+          "checked_at": "2026-12-08T14:19:32.437788+00:00",
           "reason": "cooldown"
         },
         "keyless-provider-catalogs": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:19:12.295130+00:00",
+          "checked_at": "2026-12-08T14:19:31.977034+00:00",
           "reason": "cooldown"
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:19:13.965406+00:00",
+          "checked_at": "2026-12-08T14:19:32.639752+00:00",
           "reason": ""
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:19:13.965510+00:00",
+          "checked_at": "2026-12-08T14:19:32.639851+00:00",
           "reason": ""
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:19:13.966669+00:00",
+          "checked_at": "2026-12-08T14:19:32.640977+00:00",
           "reason": ""
         },
         "chutes-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:19:13.967385+00:00",
+          "checked_at": "2026-12-08T14:19:32.641560+00:00",
           "reason": ""
         },
         "live-api-openai": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:19:14.863595+00:00",
+          "checked_at": "2026-12-08T14:19:33.052726+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:19:14.863698+00:00",
+          "checked_at": "2026-12-08T14:19:33.052820+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:19:14.863751+00:00",
+          "checked_at": "2026-12-08T14:19:33.052869+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:19:14.863768+00:00",
+          "checked_at": "2026-12-08T14:19:33.052883+00:00",
           "reason": ""
         },
         "live-api-xai": {
           "status": "failed",
-          "checked_at": "2026-12-08T14:19:14.863917+00:00",
+          "checked_at": "2026-12-08T14:19:33.052939+00:00",
           "reason": "HTTPError (HTTP 403:permission-denied)"
         },
         "live-api-moonshot": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:19:14.863935+00:00",
+          "checked_at": "2026-12-08T14:19:33.052954+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "checked_at": "2026-12-08T14:19:14.863951+00:00",
+          "checked_at": "2026-12-08T14:19:33.052967+00:00",
           "reason": ""
         }
       }
@@ -110421,13 +111864,13 @@
     "openrouter-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-08T14:19:12.087537+00:00",
+      "last_attempt": "2026-12-08T14:19:31.848590+00:00",
       "status": "ok",
-      "last_success": "2026-12-08T14:19:14.196755+00:00",
+      "last_success": "2026-12-08T14:19:32.496703+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.109
+      "duration_seconds": 0.648
     },
     "antigravity-ide": {
       "poll_interval_seconds": 900,
@@ -110460,8 +111903,8 @@
   "intelligence_metrics": {
     "window": "Retained non-backfill cards; not an all-time performance claim",
     "detection_lag": {
-      "samples": 454,
-      "seconds_mean": 3976.289898473568,
+      "samples": 464,
+      "seconds_mean": 3894.7271590581895,
       "basis": "Observation minus first inspected build timestamp; upper-bound publication lag, not exact introduction time"
     },
     "missed_discoveries": {
@@ -110475,9 +111918,9 @@
       "rate": null
     },
     "evidence_completeness": {
-      "complete": 568,
-      "events": 606,
-      "rate": 0.9372937293729373
+      "complete": 578,
+      "events": 616,
+      "rate": 0.9383116883116883
     },
     "source_health": {
       "sources": 19,

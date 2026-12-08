@@ -10,7 +10,7 @@
       "url": "https://x.com/StatsWire"
     }
   ],
-  "_generated_at": "2026-12-08T14:15:16.227747+00:00",
+  "_generated_at": "2026-12-08T14:19:22.285493+00:00",
   "items": [
     {
       "id": "story-removed-gpt-5-6-cyber",
@@ -530,6 +530,54 @@
             "diff": "--- openrouter.ai/api/v1/models (2026-12-08T14:10:51.937684+00:00)\n+++ openrouter.ai/api/v1/models (2026-12-08T14:14:11.625218+00:00)\n- id: openai/gpt-5:batch\n- status: removed (confirmed across 2 scans)"
           }
         ]
+      }
+    },
+    {
+      "id": "story-qwen-4renderer",
+      "url": "https://statswire.github.io/modelpulse/#model/qwen-4renderer",
+      "external_url": "https://github.com/vllm-project/vllm/pull/72837",
+      "title": "[Leak · Qwen] Qwen4Renderer",
+      "content_text": "Source: vLLM pull request\nModels: Qwen4Renderer",
+      "date_published": "2026-12-08T14:12:47+00:00",
+      "date_modified": "2026-12-08T14:12:47+00:00",
+      "tags": [
+        "leak",
+        "qwen",
+        "open-weights"
+      ],
+      "authors": [
+        {
+          "name": "Qwen"
+        }
+      ],
+      "_modelpulse": {
+        "group": "qwen-4renderer",
+        "kind": "leak",
+        "provider_slug": "qwen",
+        "provider_name": "Qwen",
+        "models": [
+          "Qwen4Renderer"
+        ],
+        "context_length": null,
+        "pricing": "",
+        "prior_absent_at": null,
+        "is_removal": false,
+        "is_metadata_diff": false,
+        "is_benchmark": false,
+        "sources": [
+          {
+            "label": "vLLM pull request",
+            "scanner": "engine-pr-leak",
+            "detected_at": "2026-12-08T14:12:47Z",
+            "title": "Qwen4Renderer (vLLM PR #72837)",
+            "url": "https://github.com/vllm-project/vllm/pull/72837",
+            "backfill": false,
+            "build": "",
+            "evidence_path": ""
+          }
+        ],
+        "metadata_changes": [],
+        "evidence_diffs": []
       }
     },
     {
@@ -5668,81 +5716,6 @@
             "detected_at": "2026-12-07T00:14:23.527673+00:00",
             "prior_absent_at": "2026-12-07T00:12:32.784678+00:00",
             "diff": "--- openrouter.ai/api/v1/models (deepseek/deepseek-chat) (2026-12-07T00:12:32.784678+00:00)\n+++ openrouter.ai/api/v1/models (deepseek/deepseek-chat) (2026-12-07T00:14:23.527673+00:00)\n- pricing: $0.26 / $1.03 per 1M\n+ pricing: $0.32 / $0.89 per 1M"
-          }
-        ]
-      }
-    },
-    {
-      "id": "story-diff-gpt-6-1-terra",
-      "url": "https://statswire.github.io/modelpulse/#model/diff-gpt-6-1-terra",
-      "external_url": "https://openrouter.ai/openai/gpt-6.1-terra-pro:batch",
-      "title": "OpenAI: GPT-6.1 Terra Pro (batch) Spec Diff",
-      "content_text": "Source: OpenRouter Spec Diff\nModels: gpt-6.1-terra:batch, gpt-6.1-terra-pro:batch\nContext: 1,050,000\nPrior absent at: 2026-12-06T12:44:38.397030+00:00\nChange pricing: $0.50 / $2.50 per 1M ($0.02 cached) -> $0.50 / $2.50 per 1M ($0.03 cached)\nChange pricing: $0.50 / $2.50 per 1M ($0.02 cached) -> $0.50 / $2.50 per 1M ($0.03 cached)\nDiff:\n--- openrouter.ai/api/v1/models (openai/gpt-6.1-terra-pro:batch) (2026-12-06T12:44:38.397030+00:00)\n+++ openrouter.ai/api/v1/models (openai/gpt-6.1-terra-pro:batch) (2026-12-06T12:58:50.123589+00:00)\n- pricing: $0.50 / $2.50 per 1M ($0.02 cached)\n+ pricing: $0.50 / $2.50 per 1M ($0.03 cached)",
-      "date_published": "2026-12-06T12:58:50.123589+00:00",
-      "date_modified": "2026-12-06T12:58:50.123589+00:00",
-      "tags": [
-        "registry",
-        "openai",
-        "spec-diff"
-      ],
-      "authors": [
-        {
-          "name": "OpenAI"
-        }
-      ],
-      "_modelpulse": {
-        "group": "diff-gpt-6-1-terra",
-        "kind": "registry",
-        "provider_slug": "openai",
-        "provider_name": "OpenAI",
-        "models": [
-          "gpt-6.1-terra:batch",
-          "gpt-6.1-terra-pro:batch"
-        ],
-        "context_length": 1050000,
-        "pricing": "",
-        "prior_absent_at": "2026-12-06T12:44:38.397030+00:00",
-        "is_removal": false,
-        "is_metadata_diff": true,
-        "is_benchmark": false,
-        "sources": [
-          {
-            "label": "OpenRouter Spec Diff",
-            "scanner": "openrouter-diff",
-            "detected_at": "2026-12-06T12:58:50.123589+00:00",
-            "title": "OpenAI: GPT-6.1 Terra Pro (batch) Spec Diff",
-            "url": "https://openrouter.ai/openai/gpt-6.1-terra-pro:batch",
-            "backfill": false,
-            "build": "",
-            "evidence_path": ""
-          }
-        ],
-        "metadata_changes": [
-          {
-            "field": "pricing",
-            "before": "$0.50 / $2.50 per 1M ($0.02 cached)",
-            "after": "$0.50 / $2.50 per 1M ($0.03 cached)"
-          },
-          {
-            "field": "pricing",
-            "before": "$0.50 / $2.50 per 1M ($0.02 cached)",
-            "after": "$0.50 / $2.50 per 1M ($0.03 cached)"
-          }
-        ],
-        "evidence_diffs": [
-          {
-            "source": "OpenRouter Spec Diff",
-            "scanner": "openrouter-diff",
-            "detected_at": "2026-12-06T12:58:50.123589+00:00",
-            "prior_absent_at": "2026-12-06T12:44:38.397030+00:00",
-            "diff": "--- openrouter.ai/api/v1/models (openai/gpt-6.1-terra-pro:batch) (2026-12-06T12:44:38.397030+00:00)\n+++ openrouter.ai/api/v1/models (openai/gpt-6.1-terra-pro:batch) (2026-12-06T12:58:50.123589+00:00)\n- pricing: $0.50 / $2.50 per 1M ($0.02 cached)\n+ pricing: $0.50 / $2.50 per 1M ($0.03 cached)"
-          },
-          {
-            "source": "OpenRouter Spec Diff",
-            "scanner": "openrouter-diff",
-            "detected_at": "2026-12-06T12:58:50.123589+00:00",
-            "prior_absent_at": "2026-12-06T12:44:38.397030+00:00",
-            "diff": "--- openrouter.ai/api/v1/models (openai/gpt-6.1-terra:batch) (2026-12-06T12:44:38.397030+00:00)\n+++ openrouter.ai/api/v1/models (openai/gpt-6.1-terra:batch) (2026-12-06T12:58:50.123589+00:00)\n- pricing: $0.50 / $2.50 per 1M ($0.02 cached)\n+ pricing: $0.50 / $2.50 per 1M ($0.03 cached)"
           }
         ]
       }
