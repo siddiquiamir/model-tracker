@@ -133,7 +133,7 @@ def call_model(
     *,
     task_id: str = "",
     temperature: float = 0.0,
-    max_tokens: int = 2048,
+    max_tokens: int = 8192,
     timeout: float = 120.0,
     input_price_per_1m: Optional[float] = None,
     output_price_per_1m: Optional[float] = None,
