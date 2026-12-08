@@ -2152,13 +2152,17 @@ class NpmCliAndSdkScanner:
             pattern = re.compile(
                 r"[\"']((?:"
                 r"claude-(?:opus|sonnet|haiku|fable|mythos|5|6)-[a-z0-9._-]{1,35}|"
-                r"gpt-(?:[56789]|oss|image|audio|realtime|live|daybreak)[a-z0-9._-]{0,35}|"
+                r"gpt-(?:[56789]|oss|image|audio|realtime|live|daybreak|rosalind|aurora|marigold|saffron)[a-z0-9._-]{0,35}|"
                 r"o[56789]-(?:mini|preview|pro|deep-research)[a-z0-9._-]{0,25}|"
                 r"codex-[a-z0-9._-]{2,25}|"
                 r"grok-(?:[456789]|imagine|voice|build)[a-z0-9._-]{0,30}|"
-                r"gemini-[345][a-z0-9._-]{1,35}|"
+                r"gemini-(?:[345]|omni|nano-banana)[a-z0-9._-]{1,35}|"
                 r"imagen-[345][a-z0-9._-]{1,30}|"
+                r"lyria-[2345][a-z0-9._-]{1,30}|"
                 r"veo-[2345][a-z0-9._-]{1,30}|"
+                r"seedance-[2345][a-z0-9._-]{1,30}|"
+                r"seedream-[456][a-z0-9._-]{1,30}|"
+                r"magi-[234][a-z0-9._-]{0,25}|"
                 r"mai-(?:code|[234])[a-z0-9._-]{0,25}|"
                 r"astra-cyber[a-z0-9._-]{0,25}|"
                 r"(?:cactus|kraken|silicon)-(?:low|medium|high|xhigh|max)|"
@@ -2374,7 +2378,8 @@ class HuggingFaceOpenSourceScanner:
         ("XiaomiMiMo", "XIAOMI MIMO", "opensource", "#f97316"),
         ("stepfun-ai", "STEPFUN AI", "opensource", "#0ea5e9"),
         ("tencent", "TENCENT HUNYUAN", "opensource", "#3b82f6"),
-        ("ByteDance-Seed", "BYTEDANCE SEED", "opensource", "#06b6d4"),
+        ("ByteDance-Seed", "BYTEDANCE SEED", "bytedance", "#06b6d4"),
+        ("sand-ai", "SAND AI · MAGI", "sandai", "#f43f5e"),
         ("mistralai", "MISTRAL AI", "mistral", "#f59e0b"),
         ("nvidia", "NVIDIA", "nvidia", "#84cc16"),
         ("google", "GOOGLE OPEN MODELS", "google", "#38bdf8"),
@@ -2586,6 +2591,7 @@ class KimiCodeAndRouterScanner:
     OPENROUTER_MODELS_URL = "https://openrouter.ai/api/v1/models?output_modalities=all"
     OPENROUTER_MODELS_FALLBACK_URL = "https://openrouter.ai/api/v1/models"
     OPENROUTER_FRONTEND_URL = "https://openrouter.ai/api/frontend/models"
+    ZAI_GATEWAY_PRICING_URL = "https://api.zai.is/api/pricing"
     VLLM_REGISTRY_URL = "https://raw.githubusercontent.com/vllm-project/vllm/main/vllm/model_executor/models/registry.py"
 
     COMMUNITY_RE = re.compile(r"(?:uncensored|abliterat|heretic|roleplay|nsfw|venice-edition)", re.IGNORECASE)
@@ -2920,6 +2926,111 @@ class KimiCodeAndRouterScanner:
 
         return cards
 
+    def _scan_zai_gateway(self, baselines: Dict[str, Any], now_iso: str) -> List[Dict[str, Any]]:
+        """Poll zAI multi-vendor gateway catalog (api.zai.is/api/pricing) for newly added frontier text/image/video/audio models."""
+        cards: List[Dict[str, Any]] = []
+        prev_checked_at = str(baselines.get("zai_gateway_last_checked_at") or "").strip()
+        try:
+            payload = _http_get_json(self.ZAI_GATEWAY_PRICING_URL, timeout=12)
+            rows = payload.get("data", []) if isinstance(payload, dict) else []
+            if len(rows) < 10:
+                raise ValueError(f"zai.is pricing returned only {len(rows)} models")
+
+            vendor_by_id: Dict[int, str] = {}
+            for v in (payload.get("vendors") or []):
+                if isinstance(v, dict) and v.get("id") is not None and v.get("name"):
+                    try:
+                        vendor_by_id[int(v["id"])] = str(v["name"]).strip()
+                    except Exception:
+                        pass
+
+            by_id: Dict[str, Dict[str, Any]] = {}
+            for m in rows:
+                if not isinstance(m, dict):
+                    continue
+                mid = str(m.get("model_name") or "").strip()
+                if not mid or self.COMMUNITY_RE.search(f"{mid} {m.get('display_name', '')}"):
+                    continue
+                by_id[mid] = m
+
+            added = self._new_ids(baselines, "zai_gateway_models", set(by_id))
+            baselines["zai_gateway_last_checked_at"] = now_iso
+            if not added:
+                return cards
+
+            for mid in added[:12]:
+                m = by_id[mid]
+                mname = str(m.get("display_name") or humanize_model_id(mid)).strip()
+                caps = m.get("capabilities") if isinstance(m.get("capabilities"), dict) else {}
+                ctx_len = int(caps.get("context_window") or 0)
+                ctx_k = ctx_len // 1000
+                in_mods = [str(x).lower().strip() for x in (caps.get("input_modalities") or []) if str(x).strip()]
+                out_mods = [str(x).lower().strip() for x in (caps.get("output_modalities") or []) if str(x).strip()]
+                ep_types = [str(x).strip() for x in (m.get("supported_endpoint_types") or []) if str(x).strip()]
+                vid = m.get("vendor_id")
+                vendor_name = vendor_by_id.get(int(vid)) if isinstance(vid, (int, float)) else None
+                prov_meta = infer_provider(mid)
+                if prov_meta["slug"] == "openrouter" and vendor_name:
+                    prov_meta = infer_provider(f"{vendor_name.lower().replace(' ', '')}/{mid}")
+                prov_label = (vendor_name or prov_meta["name"]).upper()
+
+                model_entry: Dict[str, Any] = {
+                    "id": mid,
+                    "name": f"{mname} ({ctx_k}k context window)" if ctx_k else mname,
+                }
+                if ctx_len > 0:
+                    model_entry["context_length"] = ctx_len
+                if in_mods:
+                    model_entry["input_modalities"] = in_mods
+                if out_mods:
+                    model_entry["output_modalities"] = out_mods
+
+                diff_added = [f"model_name: {mid}", f"display_name: {mname}"]
+                if vendor_name:
+                    diff_added.append(f"vendor: {vendor_name}")
+                if ctx_len > 0:
+                    diff_added.append(f"context_window: {ctx_len:,}")
+                if in_mods or out_mods:
+                    diff_added.append(f"modalities: {'+'.join(in_mods or ['text'])} -> {'+'.join(out_mods or ['text'])}")
+                if ep_types:
+                    diff_added.append(f"endpoints: {', '.join(ep_types[:5])}")
+
+                card: Dict[str, Any] = {
+                    "id": re.sub(r"[^a-zA-Z0-9._-]", "_", f"zai-gateway-model-{mid}"),
+                    "category": "cli-sdk-diff",
+                    "scanner": "zai-gateway",
+                    "header": f"ZAI.IS MULTI-LAB GATEWAY · {prov_label}",
+                    "title": mname,
+                    "subtitle": "Newly listed model in zai.is unified gateway catalog (/api/pricing)",
+                    "build_label": "Gateway Model ID",
+                    "build_transition": mid,
+                    "models": [model_entry],
+                    "evidence": "api.zai.is/api/pricing",
+                    "source_text": "public zai.is /api/pricing JSON model catalog (ByteDance, Sand AI, Google, OpenAI, Moonshot, MiniMax, xAI).",
+                    "disclaimer_1": "Third-party unified API gateway listing; verify first-party lab rollout separately.",
+                    "disclaimer_2": "Public gateway metadata (modalities, context window, supported endpoint types).",
+                    "provider_name": prov_label,
+                    "provider_slug": prov_meta["slug"],
+                    "accent_color": prov_meta["color"],
+                    "links": [
+                        {"label": "zai.is Models Catalog", "url": "https://zai.is/pricing"},
+                        {"label": "zai.is Pricing API", "url": self.ZAI_GATEWAY_PRICING_URL},
+                    ],
+                    "detected_at": now_iso,
+                    **({"prior_absent_at": prev_checked_at} if prev_checked_at else {}),
+                    "evidence_diff": _format_evidence_diff("api.zai.is/api/pricing", prev_checked_at, now_iso, diff_added),
+                }
+                if ctx_len > 0:
+                    card["context_length"] = ctx_len
+                if in_mods:
+                    card["input_modalities"] = in_mods
+                if out_mods:
+                    card["output_modalities"] = out_mods
+                cards.append(card)
+        except Exception as exc:
+            print(f"[zAIGatewayScanner] Warning: {exc}")
+        return cards
+
     def scan_openrouter_only(self) -> List[Dict[str, Any]]:
         """Fast-lane OpenRouter poll (~1s) without downloading vLLM registry or Kimi CDN."""
         baselines = _load_baselines()
@@ -3016,6 +3127,9 @@ class KimiCodeAndRouterScanner:
 
         # 3. OpenRouter /api/v1/models?output_modalities=all (+ /api/frontend/models)
         cards.extend(self._scan_openrouter(baselines, now_iso))
+
+        # 4. zAI.is multi-vendor gateway catalog (ByteDance Seedance/Seedream, Sand AI MAGI, Google media, OpenAI image)
+        cards.extend(self._scan_zai_gateway(baselines, now_iso))
 
         _save_baselines(baselines)
         return cards
@@ -3394,12 +3508,34 @@ class DocsAndGlobalRegistryScanner:
                 "key": "anthropic_llms_model_routes",
                 "url": "https://platform.claude.com/llms.txt",
                 "kind": "anthropic_doc_routes",
-                "header": "ANTHROPIC LLMS.TXT ROUTE SCOUT · ANTHROPIC",
+                "header": "ANTHROPIC LLMS.TXT & SITEMAP SCOUT · ANTHROPIC",
                 "title_prefix": "New Claude Model Doc Page Staged on Anthropic",
-                "evidence": "platform.claude.com/llms.txt (/docs/en/models/*/overview.md)",
+                "evidence": "platform.claude.com/llms.txt & sitemap.xml (/docs/en/models/*)",
                 "link_url": "https://platform.claude.com/docs/en/models/overview",
                 "provider_slug": "anthropic",
                 "accent_color": "#f97316",
+            },
+            {
+                "key": "google_aistudio_model_routes",
+                "url": "https://aistudio.google.com/llms.txt",
+                "kind": "google_aistudio_routes",
+                "header": "GOOGLE AI STUDIO MODEL ROUTE SCOUT · GOOGLE",
+                "title_prefix": "New Model Doc Page Staged on AI Studio",
+                "evidence": "aistudio.google.com/llms.txt (/docs/models/*.md)",
+                "link_url": "https://aistudio.google.com/docs/models",
+                "provider_slug": "google",
+                "accent_color": "#38bdf8",
+            },
+            {
+                "key": "xai_grok_llms_routes",
+                "url": "https://docs.grok.com/llms.txt",
+                "kind": "xai_grok_llms_routes",
+                "header": "XAI / GROK BUILD DOCS ROUTE SCOUT · XAI",
+                "title_prefix": "New Model Route Staged on docs.grok.com",
+                "evidence": "docs.grok.com/llms.txt (/models/*.md & /help/models-and-usage/grok-*.md)",
+                "link_url": "https://docs.grok.com/llms.txt",
+                "provider_slug": "xai",
+                "accent_color": "#e2e8f0",
             },
             {
                 "key": "botocore_bedrock_models",
@@ -3540,10 +3676,30 @@ class DocsAndGlobalRegistryScanner:
                         if slug not in {"all", "compare", "overview", "deprecations"} and not is_legacy_model_id(slug):
                             extracted.add(slug)
                 elif kind == "anthropic_doc_routes":
-                    for slug in re.findall(r"/docs/en/models/([a-z0-9._-]+)/overview\.md", txt):
+                    sm_extra = ""
+                    try:
+                        sm_extra = _http_get_text("https://platform.claude.com/sitemap.xml", timeout=12)
+                    except Exception:
+                        pass
+                    combined_claude = txt + "\n" + sm_extra
+                    for slug in re.findall(r"/docs/en/models/([a-z0-9._-]+)/(?:overview|whats-new[a-z0-9._-]*|migration-guide)(?:\.md)?", combined_claude):
+                        if slug in {"overview", "compare", "deprecations", "pricing"}:
+                            continue
                         mid = slug if slug.startswith("claude-") else f"claude-{slug}"
                         if not is_legacy_model_id(mid):
                             extracted.add(mid)
+                elif kind == "google_aistudio_routes":
+                    for slug in re.findall(r"/docs/models/([a-z0-9._-]+)\.md", txt):
+                        if slug in {"overview", "index", "models", "compare", "deprecations"}:
+                            continue
+                        if not is_legacy_model_id(slug):
+                            extracted.add(slug)
+                elif kind == "xai_grok_llms_routes":
+                    for slug in re.findall(r"/(?:models|help/models-and-usage)/([a-z0-9._-]+)\.md", txt):
+                        if not re.match(r"^(?:grok-|claude-|gemini-|gpt-|cursor-composer-|composer-)", slug):
+                            continue
+                        if not is_legacy_model_id(slug):
+                            extracted.add(slug)
                 elif kind == "botocore_bedrock":
                     for mid in re.findall(r"(?:anthropic|openai|xai)\.(claude-[a-z0-9._-]+|gpt-[a-z0-9._-]+|grok-[a-z0-9._-]+)", txt):
                         clean_m = mid.split(":")[0]
@@ -3576,7 +3732,7 @@ class DocsAndGlobalRegistryScanner:
                     except Exception:
                         pass
                     for slug in re.findall(
-                        r"https://openai\.com/index/((?:introducing-gpt-[6789a-z]|introducing-o[56789]|previewing-gpt-[6789a-z]|gpt-[6789]|o[56789]-|unlocking-[a-z0-9-]*gpt-[6789])[a-z0-9._-]*)/?</loc>",
+                        r"https://openai\.com/index/((?:introducing-(?:gpt-(?:[6789a-z]|image-)|o[56789]|sora-)|previewing-gpt-[6789a-z]|gpt-(?:[6789]|image-|marigold|saffron|aurora|rosalind|daybreak)|o[56789]-|sora-[234]|unlocking-[a-z0-9-]*gpt-[6789])[a-z0-9._-]*)/?</loc>",
                         txt + "\n" + pub_extra,
                     ):
                         if not is_legacy_model_id(slug):
@@ -3653,7 +3809,7 @@ class DocsAndGlobalRegistryScanner:
                 if truly_new:
                     sig = hashlib.sha256(",".join(truly_new[:8]).encode("utf-8")).hexdigest()[:8]
                     inferred = infer_provider(truly_new[0])
-                    infer_kinds = {"botocore_bedrock", "bedrock_model_cards", "cursor_doc_routes", "ms_copilot_waza_evals"}
+                    infer_kinds = {"botocore_bedrock", "bedrock_model_cards", "cursor_doc_routes", "ms_copilot_waza_evals", "xai_grok_llms_routes"}
                     p_slug = inferred["slug"] if kind in infer_kinds and inferred["slug"] != "other" else probe["provider_slug"]
                     p_color = inferred["color"] if kind in infer_kinds and inferred["slug"] != "other" else probe["accent_color"]
                     cards.append(
@@ -5001,7 +5157,8 @@ class HighAlphaLeakChannelsScanner:
         ("MoonshotAI", "MOONSHOT · KIMI", "kimi", "#6366f1"),
         ("Tencent-Hunyuan", "TENCENT HUNYUAN", "opensource", "#3b82f6"),
         ("PaddlePaddle", "BAIDU · ERNIE", "opensource", "#2932e1"),
-        ("ByteDance-Seed", "BYTEDANCE SEED", "opensource", "#06b6d4"),
+        ("ByteDance-Seed", "BYTEDANCE SEED", "bytedance", "#06b6d4"),
+        ("sand-ai", "SAND AI · MAGI", "sandai", "#f43f5e"),
         ("InclusionAI", "ANT GROUP", "opensource", "#1677ff"),
         ("OpenBMB", "OPENBMB · MINICPM", "opensource", "#f97316"),
         ("01ai", "01.AI · YI", "opensource", "#10b981"),

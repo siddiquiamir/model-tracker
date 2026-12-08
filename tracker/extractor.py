@@ -25,6 +25,7 @@ VALID_MODEL_TOKENS: Set[str] = {
     "audio", "realtime", "tts", "stt", "image", "video", "voice", "imagine", "coder", "code",
     "robotics", "omni", "search", "live", "native", "embed", "embedding", "multi", "agent", "build", "composer",
     "edit", "inpaint", "transcribe", "guard", "reward", "vl", "moe", "deep", "research",
+    "extended", "spicy", "music", "speech",
     # Family code-names, noble gases, periodic table elements & series (Hydrogen, Helix, Argon, Carbon, Fable, etc.)
     "hydrogen", "helix", "argon", "helium", "neon", "krypton", "xenon", "radon",
     "carbon", "lithium", "beryllium", "boron", "nitrogen", "oxygen", "fluorine", "sodium", "magnesium",
@@ -40,7 +41,8 @@ VALID_MODEL_TOKENS: Set[str] = {
     "banana", "jarvis", "sc", "1p", "thoughts", "nemotron", "pixtral", "codestral",
     "ministral", "magistral", "devstral", "voxtral", "command", "aya", "solar",
     "jamba", "hermes", "mercury", "kimi", "k3", "glm", "minimax", "mimo", "step",
-    "mai", "muse", "wonder", "lightning", "swe", "obsidian", "theia", "slate",
+    "mai", "muse", "wonder", "ember", "glimmer", "lightning", "swe", "obsidian", "theia", "slate",
+    "seedance", "seedream", "magi", "pixverse", "vidu",
     # Internal Google ACP / Teamfood / Discovery Doc tokens
     "teamfood", "tf", "barium", "discovery", "math", "cyber", "permissive",
     "router", "latency", "benchmark", "disabled", "bon", "le", "concise",
@@ -189,7 +191,10 @@ def clean_go_model_id(raw: str, allow_unknown_tail: bool = False) -> str:
     prefix = parts[0].lower()
     second = parts[1].lower()
 
-    if prefix in {"gemini", "grok", "qwen", "llama", "lyria", "veo", "imagen", "gemma", "kimi", "glm", "minimax"}:
+    if prefix in {
+        "gemini", "grok", "qwen", "llama", "lyria", "veo", "imagen", "gemma",
+        "kimi", "glm", "minimax", "seedance", "seedream", "magi", "pixverse", "vidu",
+    }:
         if not (re.fullmatch(r"[0-9a-z]+(?:\.[0-9a-z]+)?", second) or second in VALID_MODEL_TOKENS):
             return ""
     elif prefix == "claude":
@@ -223,7 +228,7 @@ def clean_go_model_id(raw: str, allow_unknown_tail: bool = False) -> str:
         if not re.fullmatch(r"[567](?:\.[0-9]+)?", second):
             return ""
     elif prefix == "muse":
-        if re.search(r"(?:free-week|pricing|at-a-glance|first-call|overview|docs)$", raw_lower):
+        if re.search(r"(?:free-week|pricing|at-a-glance|first-call|overview|docs)$", raw.lower()):
             return ""
 
     anthropic_tiers = {"opus", "sonnet", "haiku", "fable", "mythos"}
@@ -263,7 +268,11 @@ def clean_go_model_id(raw: str, allow_unknown_tail: bool = False) -> str:
     if candidate in EXCLUDED_EXACT or len(candidate) < 5 or _TEXT_FILE_SUFFIX_RE.search(candidate):
         return ""
     if len(out) == 2 and re.fullmatch(r"[0-9]", out[1]):
-        if not ((prefix == "grok" and int(out[1]) >= 5) or (prefix == "gpt" and int(out[1]) >= 6)):
+        if not (
+            (prefix == "grok" and int(out[1]) >= 5)
+            or (prefix == "gpt" and int(out[1]) >= 6)
+            or (prefix == "magi" and int(out[1]) >= 2)
+        ):
             return ""
     if is_legacy_model_id(candidate):
         return ""
@@ -325,6 +334,11 @@ def extract_models_from_bytes(data: bytes) -> Set[str]:
         r"lyria-[2345]|"
         r"veo-[2345]|"
         r"imagen-[345]|"
+        r"seedance-[2345]|"
+        r"seedream-[456]|"
+        r"magi-[234]|"
+        r"pixverse-[v0-9]|"
+        r"vidu-[q0-9]|"
         r"mai-(?:code|[234])|"
         r"astra-cyber|"
         r"(?:cactus|kraken|silicon)-(?:low|medium|high|xhigh|max)|"
@@ -352,6 +366,11 @@ def extract_models_from_bytes(data: bytes) -> Set[str]:
         r"lyria-[2345][a-z0-9._-]{1,30}|"
         r"veo-[2345][a-z0-9._-]{1,30}|"
         r"imagen-[345][a-z0-9._-]{1,30}|"
+        r"seedance-[2345][a-z0-9._-]{1,30}|"
+        r"seedream-[456][a-z0-9._-]{1,30}|"
+        r"magi-[234][a-z0-9._-]{0,25}|"
+        r"pixverse-[v0-9][a-z0-9._-]{1,25}|"
+        r"vidu-[q0-9][a-z0-9._-]{1,25}|"
         r"mai-(?:code|[234])[a-z0-9._-]{0,25}|"
         r"astra-cyber[a-z0-9._-]{0,25}|"
         r"(?:cactus|kraken|silicon)-(?:low|medium|high|xhigh|max)|"
@@ -383,10 +402,11 @@ def extract_models_from_bytes(data: bytes) -> Set[str]:
 _TEXT_FAMILY_PREFIX = (
     r"gemini|gemma|claude|gpt|o[3-9]|grok|deepseek|qwen[0-9.]*|kimi|glm|minimax|llama|"
     r"mistral|magistral|devstral|codestral|ministral|pixtral|voxtral|lyria|veo|imagen|sora|"
-    r"codex|composer|mai|nemotron|phi|seed|hunyuan|ernie|mimo|step|fable|mythos|astra|muse|swe"
+    r"codex|composer|mai|nemotron|phi|seedance|seedream|seed|magi|pixverse|vidu|"
+    r"hunyuan|ernie|mimo|step|fable|mythos|astra|muse|swe"
 )
 _TEXT_MODEL_RE = re.compile(
-    rf"(?<![A-Za-z0-9_-])((?:{_TEXT_FAMILY_PREFIX})-[a-z0-9][a-z0-9._-]{{1,48}})(?![A-Za-z0-9_-])"
+    rf"(?<![A-Za-z0-9_-])((?:{_TEXT_FAMILY_PREFIX})-(?:[a-z0-9][a-z0-9._-]{{1,48}}|[2-9]))(?![A-Za-z0-9_-])"
 )
 _TEXT_FILE_SUFFIX_RE = re.compile(r"\.(?:js|mjs|cjs|ts|tsx|jsx|md|mdx|json|ya?ml|png|jpe?g|svg|webp|gif|html?|css|py|txt|zip|gz)$")
 
@@ -409,6 +429,8 @@ def extract_models_from_text(text: str) -> Set[str]:
         ):
             continue
         if mid in EXCLUDED_EXACT or len(mid) < 5 or is_legacy_model_id(mid):
+            continue
+        if mid.startswith("muse-") and re.search(r"(?:free-week|pricing|at-a-glance|first-call|overview|docs)$", mid):
             continue
         models.add(mid)
     return models
@@ -467,6 +489,10 @@ def humanize_model_id(model_id: str) -> str:
         "eap": "EAP",
         "mai": "MAI",
         "swe": "SWE",
+        "magi": "MAGI",
+        "seedance": "Seedance",
+        "seedream": "Seedream",
+        "pixverse": "PixVerse",
     }
 
     words = []
@@ -536,6 +562,16 @@ def infer_provider(model_id: str) -> Dict[str, str]:
         return {"name": "MISTRAL AI", "slug": "mistral", "color": "#f59e0b"}
     if mid.startswith(("grok", "x-ai/", "xai/")):
         return {"name": "XAI", "slug": "xai", "color": "#e2e8f0"}
+    if mid.startswith(("seedance", "seedream", "seed-", "bytedance/", "doubao")):
+        return {"name": "BYTEDANCE SEED", "slug": "bytedance", "color": "#06b6d4"}
+    if mid.startswith(("magi-", "sand-ai/", "sandai/")):
+        return {"name": "SAND AI", "slug": "sandai", "color": "#f43f5e"}
+    if mid.startswith(("pixverse",)):
+        return {"name": "PIXVERSE", "slug": "pixverse", "color": "#a855f7"}
+    if mid.startswith(("vidu",)):
+        return {"name": "VIDU", "slug": "vidu", "color": "#ec4899"}
+    if mid.startswith(("reflection",)):
+        return {"name": "REFLECTION AI", "slug": "reflection", "color": "#8b5cf6"}
     # Secondary segment match for container/branch-prefixed tags (e.g. dev-glm53-agentx, nightly-qwen4, rc-deepseek-v4)
     if re.search(r"(?:^|[-_./:])(?:glm-?\d|zai|zhipu|thudm)", mid):
         return {"name": "Z.AI · ZHIPU GLM", "slug": "zai", "color": "#14b8a6"}
