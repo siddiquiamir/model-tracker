@@ -222,6 +222,9 @@ def clean_go_model_id(raw: str, allow_unknown_tail: bool = False) -> str:
     elif prefix == "fable":
         if not re.fullmatch(r"[567](?:\.[0-9]+)?", second):
             return ""
+    elif prefix == "muse":
+        if re.search(r"(?:free-week|pricing|at-a-glance|first-call|overview|docs)$", raw_lower):
+            return ""
 
     anthropic_tiers = {"opus", "sonnet", "haiku", "fable", "mythos"}
     out = [prefix, second]
@@ -329,7 +332,7 @@ def extract_models_from_bytes(data: bytes) -> Set[str]:
         r"(?<!gemini-4-)krypton-(?:[abr]|minimal|low|medium|high|xhigh|max|base)|"
         r"(?<!claude-)fable-[567]|"
         r"composer-[2345]|"
-        r"muse-(?:spark|wonder)|"
+        r"muse-(?:spark|wonder|ember|glimmer|image|voice-transcribe)|"
         r"swe-[23]"
         r"))"
     )
@@ -356,7 +359,7 @@ def extract_models_from_bytes(data: bytes) -> Set[str]:
         r"(?<!gemini-4-)krypton-(?:[abr]|minimal|low|medium|high|xhigh|max|base)|"
         r"fable-[567][a-z0-9._-]{0,20}|"
         r"composer-[2345][a-z0-9._-]{0,20}|"
-        r"muse-(?:spark|wonder)[a-z0-9._-]{0,20}|"
+        r"muse-(?:spark|wonder|ember|glimmer|image|voice-transcribe)-(?:\d+(?:\.\d+)+|open)(?:-(?:contributor|fast|mini|pro|preview|latest|exp))?|"
         r"swe-[23][a-z0-9._-]{1,25}"
         r"))"
     )

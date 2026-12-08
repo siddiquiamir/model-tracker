@@ -2165,7 +2165,7 @@ class NpmCliAndSdkScanner:
                 r"hyperion-(?:minimal|low|medium|high|base)|"
                 r"fable-[567][a-z0-9._-]{0,20}|"
                 r"composer-[2345][a-z0-9._-]{0,20}|"
-                r"muse-(?:spark|wonder)[a-z0-9._-]{0,20}|"
+                r"muse-(?:spark|wonder|ember|glimmer|image|voice-transcribe)-(?:\d+(?:\.\d+)+|open)(?:-(?:contributor|fast|mini|pro|preview|latest|exp))?|"
                 r"swe-[23][a-z0-9._-]{1,25}"
                 r"))[\"']"
             )
@@ -3072,6 +3072,28 @@ class DocsAndGlobalRegistryScanner:
             "provider_slug": "google",
             "accent_color": "#38bdf8",
             "link_url": "https://ai.google.dev/gemini-api/docs/models",
+        },
+        {
+            "key": "google-aistudio-llms-txt",
+            "url": "https://ai.google.dev/gemini-api/docs/llms.txt",
+            "header": "GOOGLE AI STUDIO DOCS INDEX · GOOGLE",
+            "title": "Google AI Studio Live Model Docs Index",
+            "evidence": "ai.google.dev/gemini-api/docs/llms.txt",
+            "source_text": "official Google AI Studio live llms.txt Markdown index.",
+            "provider_slug": "google",
+            "accent_color": "#eab308",
+            "link_url": "https://ai.google.dev/gemini-api/docs/models",
+        },
+        {
+            "key": "meta-dev-docs",
+            "url": "https://dev.meta.ai/docs/overview",
+            "header": "META MODEL API DOCS · META",
+            "title": "Meta Model API Official Docs (dev.meta.ai)",
+            "evidence": "dev.meta.ai/docs/overview",
+            "source_text": "official Meta Superintelligence Labs Model API documentation.",
+            "provider_slug": "meta",
+            "accent_color": "#0082fb",
+            "link_url": "https://dev.meta.ai/docs/overview",
         },
         {
             "key": "gcp-vertex-models",
