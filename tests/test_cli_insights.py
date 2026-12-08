@@ -22,7 +22,7 @@ from tracker.feeds import _story_headline, _story_summary_text
 from tracker.notifiers import build_story_embed
 from tracker.novelty import ReleasedCatalog
 from tracker.pricing import PricingCatalog
-from tracker.scanners import AntigravityAcpScanner, AntigravityDesktopScanner, extract_antigravity_upcoming_features
+from tracker.scanners import AntigravityAcpScanner, AntigravityDesktopScanner, CliInsightsScanner, extract_antigravity_upcoming_features
 from tracker.stories import build_stories
 
 
@@ -195,6 +195,47 @@ class CliInsightsTests(unittest.TestCase):
         kept = novelty.apply([card], catalog=cat)
         self.assertEqual(len(kept), 1)
         self.assertEqual(kept[0]["id"], card["id"])
+
+    def test_codex_alpha_deduplicates_unchanged_cumulative_bullets(self) -> None:
+        scanner = CliInsightsScanner()
+        shared_bullets = [
+            "Add on-demand lookup for subagent model choices",
+            "Support launcher-provided MCP named pipes on Windows",
+        ]
+        fetches = [
+            ("0.174.0", "0.176.0-alpha.41", list(shared_bullets), "2026-12-08T12:00:00Z", "https://example/41"),
+            ("0.174.0", "0.176.0-alpha.42", list(shared_bullets), "2026-12-08T14:00:00Z", "https://example/42"),
+            (
+                "0.174.0",
+                "0.176.0-alpha.43",
+                ["Add voice push-to-talk mode for interactive sessions"] + list(shared_bullets),
+                "2026-12-08T16:00:00Z",
+                "https://example/43",
+            ),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            bl_file = pathlib.Path(tmp) / "baselines.json"
+            with (
+                patch("tracker.scanners.BASELINES_FILE", bl_file),
+                patch.object(scanner, "_fetch_claude_code_latest", return_value=None),
+                patch.object(scanner, "_fetch_github_releases_latest", return_value=None),
+                patch.object(scanner, "_fetch_codex_alpha_upcoming", side_effect=fetches),
+                patch("tracker.cli_insights._llm_polish_insights", return_value=None),
+            ):
+                c1 = scanner.scan()
+                c2 = scanner.scan()
+                c3 = scanner.scan()
+
+        self.assertEqual(len(c1), 1)
+        self.assertEqual(len(c2), 1)
+        # alpha.42 had identical cumulative bullets -> MUST keep alpha.41 card ID (no duplicate Discord ping!)
+        self.assertEqual(c2[0]["id"], c1[0]["id"])
+        # alpha.43 added a genuinely new bullet -> MUST emit a fresh card with ONLY the new feature!
+        self.assertEqual(len(c3), 1)
+        self.assertNotEqual(c3[0]["id"], c1[0]["id"])
+        self.assertIn("alpha.43", c3[0]["id"])
+        self.assertTrue(any("voice" in it["text"].lower() for it in c3[0]["cli_insights"]))
+        self.assertFalse(any("named pipes" in it["text"].lower() for it in c3[0]["cli_insights"]))
 
 
 if __name__ == "__main__":

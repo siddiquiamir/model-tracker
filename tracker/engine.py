@@ -125,6 +125,11 @@ RETIRED_CARD_IDS: Set[str] = {
     "pre-release-openai_sitemap_routes-b5f809a6",
     # Archival Sora 2 system card matched when sitemap regex broadened on 2026-12-08
     "pre-release-openai_sitemap_routes-73224772",
+    # Duplicate Codex Alpha cumulative insights emitted with identical bullets across alpha cuts
+    "cli-insights-codex-alpha-0.176.0-alpha.38-0.176.0-alpha.39",
+    "cli-insights-codex-alpha-0.176.0-alpha.40-0.176.0-alpha.41",
+    "cli-insights-codex-alpha-0.176.0-alpha.41-0.176.0-alpha.42",
+    "cli-insights-codex-alpha-0.176.0-alpha.42-0.176.0-alpha.43",
     # 2026-12-04 vLLM config refactor PR referencing Oct 2025 moonshotai/Kimi-Linear-48B-A3B
     "engine-pr-vllm-project_vllm-71860",
 }

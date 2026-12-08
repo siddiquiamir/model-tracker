@@ -1906,16 +1906,71 @@ class CliInsightsScanner:
 
                 is_initial_seed = prev is None
                 eff_old = (prev.get("version") if prev else "") or old_ver
+                prev_card = prev.get("card") if isinstance(prev, dict) else None
+                prev_seen_bullets = {
+                    str(b).strip().lower()
+                    for b in (prev.get("seen_bullets") or [])
+                    if str(b).strip()
+                } if isinstance(prev, dict) else set()
+                if prev_card and not prev_seen_bullets:
+                    prev_seen_bullets = {
+                        str(it.get("text") or "").strip().lower()
+                        for it in (prev_card.get("cli_insights") or [])
+                        if isinstance(it, dict) and str(it.get("text") or "").strip()
+                    }
+
+                eff_bullets = list(bullets)
+                if slug == "codex-alpha" and prev_seen_bullets:
+                    eff_bullets = [
+                        b for b in bullets
+                        if str(b).strip().lower() not in prev_seen_bullets
+                    ]
+                    if not eff_bullets:
+                        # Cumulative stable...alpha compare had no newly merged feature commits since last alpha cut
+                        state[slug] = {
+                            **prev,
+                            "version": new_ver,
+                            "seen_bullets": sorted(prev_seen_bullets | {str(b).strip().lower() for b in bullets if str(b).strip()})[-80:],
+                        }
+                        changed = True
+                        if prev_card:
+                            cards.append(prev_card)
+                        continue
+
                 insights = summarize_cli_insights(
                     tool_name=tgt["tool_name"],
                     old_ver=eff_old,
                     new_ver=new_ver,
-                    raw_bullets=bullets,
+                    raw_bullets=eff_bullets,
                     max_items=3,
                 )
                 if not insights:
-                    state[slug] = {"version": new_ver, "detected_at": pub_at}
+                    state[slug] = {
+                        **(prev if isinstance(prev, dict) else {}),
+                        "version": new_ver,
+                        "detected_at": pub_at,
+                        "seen_bullets": sorted(prev_seen_bullets | {str(b).strip().lower() for b in bullets if str(b).strip()})[-80:],
+                    }
                     changed = True
+                    if prev_card:
+                        cards.append(prev_card)
+                    continue
+
+                def _insights_sig(items: List[Dict[str, str]]) -> List[Tuple[str, str]]:
+                    return [
+                        (str(it.get("topic") or "").strip().lower(), str(it.get("text") or "").strip().lower())
+                        for it in (items or [])
+                        if isinstance(it, dict)
+                    ]
+
+                if prev_card and _insights_sig(insights) == _insights_sig(prev_card.get("cli_insights") or []):
+                    state[slug] = {
+                        **prev,
+                        "version": new_ver,
+                        "seen_bullets": sorted(prev_seen_bullets | {str(b).strip().lower() for b in bullets if str(b).strip()})[-80:],
+                    }
+                    changed = True
+                    cards.append(prev_card)
                     continue
 
                 card = build_cli_insights_card(
@@ -1934,7 +1989,12 @@ class CliInsightsScanner:
                     skip_discord=is_initial_seed,
                     icon_slug=tgt["icon_slug"],
                 )
-                state[slug] = {"version": new_ver, "detected_at": pub_at, "card": card}
+                state[slug] = {
+                    "version": new_ver,
+                    "detected_at": pub_at,
+                    "card": card,
+                    "seen_bullets": sorted(prev_seen_bullets | {str(b).strip().lower() for b in bullets if str(b).strip()})[-80:],
+                }
                 changed = True
                 cards.append(card)
             except Exception as exc:
