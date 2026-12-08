@@ -47422,10 +47422,10 @@
   },
   "cli_insights_baselines": {
     "claude-code": {
-      "version": "2.1.339",
-      "detected_at": "2026-12-07T21:36:02.333596+00:00",
+      "version": "2.1.340",
+      "detected_at": "2026-12-08T23:25:43.380992+00:00",
       "card": {
-        "id": "cli-insights-claude-code-2.1.337-2.1.339",
+        "id": "cli-insights-claude-code-2.1.339-2.1.340",
         "category": "cli-insights",
         "scanner": "claude-code-insights",
         "header": "CLI INSIGHTS \u00b7 CLAUDE CODE",
@@ -47434,35 +47434,35 @@
         "insights_tool": "Claude Code",
         "insights_tool_slug": "claude-code",
         "insights_icon_slug": "anthropic",
-        "subtitle": "Version 2.1.337 -> 2.1.339",
+        "subtitle": "Version 2.1.339 -> 2.1.340",
         "build_label": "Version",
-        "build_transition": "2.1.337 -> 2.1.339",
-        "old_version": "2.1.337",
-        "new_version": "2.1.339",
+        "build_transition": "2.1.339 -> 2.1.340",
+        "old_version": "2.1.339",
+        "new_version": "2.1.340",
         "cli_insights": [
           {
+            "topic": "Conversation Maintenance",
+            "text": "Added warnings when a plugin that your organization set up can't be installed, and when `claude -p` can't save its transcript."
+          },
+          {
             "topic": "New Capability",
-            "text": "Added a \"don't ask again\" choice to the \"This session belongs to another account\" dialog, and `CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1` to turn the dialog off (anthropics/claude-code#113656)."
+            "text": "Added `lockedEffortLevel` **to managed settings**, so admins can lock the effort level for their organization."
           },
           {
-            "topic": "Remote & Voice Control",
-            "text": "Added Remote Control, `/background` and `/fork` to Code Mode."
-          },
-          {
-            "topic": "Hooks, Plugins & Skills",
-            "text": "Added a warning about what will change for hooks that edit tool input after auto mode's built-in safety check ends, for sessions that connect to Anthropic directly or through a gateway."
+            "topic": "Model & Endpoint Support",
+            "text": "Added Google sign-in in `/login` for organizations that use Vertex AI and are managed in Anthropic's Enterprise Admin Console; it's used instead of your own gcloud credentials."
           }
         ],
         "is_cli_insights": true,
         "models": [
           {
-            "id": "claude-code@2.1.339",
-            "name": "Claude Code 2.1.337 -> 2.1.339"
+            "id": "claude-code@2.1.340",
+            "name": "Claude Code 2.1.339 -> 2.1.340"
           }
         ],
         "evidence": "anthropics/claude-code CHANGELOG.md",
         "source_text": "official Anthropic Claude Code changelog.",
-        "disclaimer_1": "Verified feature diff between official Claude Code releases (2.1.337 -> 2.1.339).",
+        "disclaimer_1": "Verified feature diff between official Claude Code releases (2.1.339 -> 2.1.340).",
         "disclaimer_2": "Summarized directly from official release notes and compiled CLI artifacts.",
         "provider_name": "Anthropic",
         "provider_slug": "anthropic",
@@ -47473,13 +47473,154 @@
             "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md"
           }
         ],
-        "detected_at": "2026-12-07T21:36:02.333596+00:00"
-      }
+        "detected_at": "2026-12-08T23:25:43.380992+00:00"
+      },
+      "seen_bullets": [
+        "[claude code on the web] added live output for more commands in some cloud sessions, so you can follow them while they run",
+        "[claude code on the web] changed archiving an idle cloud session to usually skip the confirmation when background tasks are running; archiving can stop them",
+        "[claude code on the web] fixed `/output-style` being refused in cloud and remote control sessions",
+        "[claude code on the web] fixed claude sometimes starting again just after you press stop in a cloud session",
+        "[claude code on the web] fixed scheduled tasks for draft pull requests often not running, and one-time tasks missing from the scheduled tasks page while they run",
+        "[claude code on the web] fixed the full output of long commands, and files in sessions without a repository, often not opening",
+        "[claude code on the web] improved cloud sessions to accept more images in one message",
+        "[claude code on the web] improved files you have open: they now usually update while claude edits them, not only when it finishes",
+        "[claude code on the web] improved scheduled tasks that can't run because github isn't connected: their page now usually says so",
+        "[claude tag] added a record in the compliance api, on enterprise plans and with slack ids, when claude is first added to or used in a slack channel",
+        "[claude tag] fixed an environment's setup script running again for most new slack threads, so claude can often start sooner",
+        "[claude tag] fixed claude sometimes being unable to use a channel's github repositories when the environment has limited network access",
+        "[remote control] fixed claude.ai/code showing a cost of $0.00 for terminal sessions, and hiding unchanged lines with no way to show them",
+        "[remote control] fixed open in terminal and `/teleport` sometimes giving you a command that opens an empty session",
+        "[remote control] fixed sessions seeming stuck while they wait for an answer that you can only give on your computer; they now say so (requires claude code v2.1.326 or later)",
+        "[vscode] fixed suggested tasks starting in your default mode instead of the one their session uses",
+        "[vscode] fixed the session list showing deleted sessions, and sometimes failing to load web sessions",
+        "[vscode] fixed typed text being lost and clicks being ignored in the chat panel, and keyboard shortcuts acting on the open file after you answer a prompt",
+        "[vscode] improved how quickly claude code first starts after you install the extension, on macos 14 or later",
+        "[vscode] improved memory use, mostly in long sessions, and fixed a short freeze when a very long session opens",
+        "[vscode] improved the start screen in the new look: recent sessions now show which one needs your input",
+        "added `lockedeffortlevel` to managed settings, so admins can lock the effort level for their organization",
+        "added a \"don't ask again\" choice to the \"this session belongs to another account\" dialog, and `claude_code_disable_account_dialog=1` to turn the dialog off (anthropics/claude-code#113656).",
+        "added a warning about what will change for hooks that edit tool input after auto mode's built-in safety check ends, for sessions that connect to anthropic directly or through a gateway.",
+        "added google sign-in in `/login` for organizations that use vertex ai and are managed in anthropic's enterprise admin console; it's used instead of your own gcloud credentials",
+        "added remote control, `/background` and `/fork` to code mode.",
+        "added warnings when a plugin that your organization set up can't be installed, and when `claude -p` can't save its transcript",
+        "changed accept edits mode to ask before every `mv`; headless, background and scheduled runs in that mode now need an allow rule such as `bash(mv *)`",
+        "changed auto mode to block browser and simulator actions from mcp servers, such as playwright clicks, when its safety check flags them, even if a rule allows them",
+        "changed claude code to usually stop when a team or enterprise login expires, instead of continuing on a saved console sign-in",
+        "changed computer use on macos 15 or later to work in the background, so you can keep using your mac; to go back, change \"how claude uses the apps you allow\" in `/config`",
+        "changed esc to also cancel a workflow that you asked to resume while claude was working",
+        "changed plugin downloads to fail when git can't apply an address rewrite (`insteadof`) from your git template",
+        "changed plugins from third-party marketplaces: most edits to a plugin's marketplace listing now reach you only with a new version or a reinstall",
+        "changed remote control to stop when the computer signs in to a different account, and in the desktop app to start without earlier messages that belong to another account",
+        "changed skills, commands, and agents from a project or plugin to not load if the frontmatter at the top of their file is over 64 kb; `/status` names the file",
+        "changed the \"you should know\" plugin to ask why you dismissed a note only about one time in five",
+        "fixed `/goal clear` doing nothing in the desktop app while claude is working",
+        "fixed `/logout` not being available on bedrock, vertex and foundry in organizations managed in anthropic's enterprise admin console",
+        "fixed `claude respawn --all` repeating shell commands that had already run, and leaving finished background sessions on the old version after an update",
+        "fixed `pkill` and `kill` commands that claude runs sometimes crashing the desktop app or ending their own session",
+        "fixed a `grep` or `diff` that was killed being reported as \"no matches found\" or \"files differ\"",
+        "fixed a freeze when a long file or notebook cell is shown in a very narrow window",
+        "fixed a message you type at startup being taken as your answer to the question about remote control",
+        "fixed a mistyped `maxeffortlevel` or `forceloginmethod` in managed settings being ignored without a warning",
+        "fixed artifacts that couldn't be published after `/clear`, a rewind or a fork, couldn't be opened after switching accounts, or were wrongly reported as missing",
+        "fixed auto mode refusing many actions that one of your hooks had changed",
+        "fixed claude being told, in side chats and forks in the desktop app, that running background commands had stopped",
+        "fixed claude code crashing in intel (x64) linux containers on macs with apple silicon",
+        "fixed claude code crashing when `~/.claude.json` contains an invalid value",
+        "fixed claude code hanging when git doesn't respond, such as when you quit, resume a session or use a worktree",
+        "fixed claude code not starting when `node_options` has `--inspect` in it",
+        "fixed code mode sometimes closing questions and permission prompts before you could answer, and holding back your messages while a background agent was busy",
+        "fixed code mode stopping when it took over 20 seconds to read or edit a file; it now waits up to 5 minutes",
+        "fixed computer use not being available after you sign in until you restart claude code",
+        "fixed ctrl+c and ctrl+d doing nothing at some prompts, such as the ones about chrome and remote control",
+        "fixed descriptions of running commands not showing in hindi, thai and some other languages",
+        "fixed http hooks at `localhost` being refused on some computers, and sessionstart hooks' output not reaching claude after you edit an earlier message in the desktop app",
+        "fixed long waits with nothing on screen after an api error when telemetry is turned off",
+        "fixed mcp tools staying unavailable after a slow reply from a remote server, calls hanging after a bad reply, and results with many images being cut short",
+        "fixed messages sometimes missing from a resumed conversation after claude code was killed in the middle of a response",
+        "fixed messages to a running subagent being refused in organizations that turn on the security-guidance plugin",
+        "fixed pasted text being lost when you paste twice in quick succession, and some garbled non-english characters",
+        "fixed pressing esc in a cloud session sometimes stopping background agents too",
+        "fixed some plugins being turned off by an update (regression in 2.1.339)",
+        "fixed workflows sometimes stopping with a \"bad file descriptor\" error",
+        "gateway: added `managed.require_loaded_settings`, which refuses requests from people whose claude code hasn't loaded your organization's settings",
+        "gateway: added sign-ins, and each request's ip address and user agent, to the audit events",
+        "gateway: added startup warnings for four settings that claude desktop stops accepting on december 17, 2026, such as `chattabenabled`",
+        "improved cloud scheduled tasks: if nobody answers when claude asks to open a web page, it now searches for the page instead",
+        "improved the speed of diffs for small edits in very large files",
+        "remote control: fixed messages being lost when claude code closed or restarted before claude had read them",
+        "self-hosted runner: changed (breaking) sessions to use the cloud provider and sign-in command in `managed-settings.json`, on your cloud bill; before you update, delete any there that you don't want",
+        "self-hosted runner: changed the orchestrator to delete the files it wrote to `--debug-dir` when it exits",
+        "windows: changed how bash commands treat backslashes, to match git bash; check skills and instructions for commands with two backslashes in a row",
+        "windows: fixed commands that hang or keep running after you stop them, on an unreachable network drive or over ssh",
+        "windows: fixed tools of local python mcp servers hanging when they start another program, such as git",
+        "windows: improved memory use, by about a quarter for each session, and how quickly hooks start on bedrock, vertex and foundry"
+      ]
     },
     "gemini-cli": {
-      "version": "0.72.1",
-      "detected_at": "2026-12-07T09:17:40Z",
+      "version": "0.73.0",
+      "detected_at": "2026-12-08T22:45:44Z",
+      "card": {
+        "id": "cli-insights-gemini-cli-0.72.1-0.73.0",
+        "category": "cli-insights",
+        "scanner": "gemini-cli-insights",
+        "header": "CLI INSIGHTS \u00b7 GEMINI CLI",
+        "title": "New Gemini CLI Insights",
+        "insights_title": "New Gemini CLI Insights",
+        "insights_tool": "Gemini CLI",
+        "insights_tool_slug": "gemini-cli",
+        "insights_icon_slug": "google",
+        "subtitle": "Version 0.72.1 -> 0.73.0",
+        "build_label": "Version",
+        "build_transition": "0.72.1 -> 0.73.0",
+        "old_version": "0.72.1",
+        "new_version": "0.73.0",
+        "cli_insights": [
+          {
+            "topic": "Hooks, Plugins & Skills",
+            "text": "fix(core): normalize hook command names with leading environment variable assignments."
+          },
+          {
+            "topic": "MCP Hook Metadata",
+            "text": "fix(core): enforce origin consistency and display endpoint origin in MCP OAuth flow."
+          },
+          {
+            "topic": "Agent & Swarm Orchestration",
+            "text": "fix(acp): implement session/close and advertise capability."
+          }
+        ],
+        "is_cli_insights": true,
+        "models": [
+          {
+            "id": "gemini-cli@0.73.0",
+            "name": "Gemini CLI 0.72.1 -> 0.73.0"
+          }
+        ],
+        "evidence": "google-gemini/gemini-cli GitHub Releases",
+        "source_text": "official Google Gemini CLI release notes.",
+        "disclaimer_1": "Verified feature diff between official Gemini CLI releases (0.72.1 -> 0.73.0).",
+        "disclaimer_2": "Summarized directly from official release notes and compiled CLI artifacts.",
+        "provider_name": "Google",
+        "provider_slug": "google",
+        "accent_color": "#38bdf8",
+        "links": [
+          {
+            "label": "Gemini CLI release notes",
+            "url": "https://github.com/google-gemini/gemini-cli/releases/tag/v0.73.0"
+          }
+        ],
+        "detected_at": "2026-12-08T22:45:44Z"
+      },
       "seen_bullets": [
+        "@azarmajd made their first contribution in https://github.com/google-gemini/gemini-cli/pull/30493",
+        "changelog for v0.71.0",
+        "chore(release): bump version to 0.73.0-nightly.20261123.gaafdfdfb5",
+        "fix(acp): implement session/close and advertise capability",
+        "fix(cli): cover all extension content in install and update consent",
+        "fix(core): enforce origin consistency and display endpoint origin in mcp oauth flow",
+        "fix(core): inspect shell wrapper variants for command substitution and policy checks",
+        "fix(core): normalize hook command names with leading environment variable assignments",
+        "fix(core): quote ide cli command path on windows for cmd.exe",
+        "fix(core,cli): consistently support google_cloud_project_id fallback",
         "fix(patch): cherry-pick d2d10b9 to release/v0.72.0-pr-30415 to patch version v0.72.0 and create version 0.72.1"
       ]
     },
