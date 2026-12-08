@@ -43,8 +43,11 @@ MODEL_PRICE_PER_1M: Dict[str, Tuple[float, float]] = {
     "gpt-6.2-sol": (1.25, 10.00),
     "gpt-6-astra": (2.50, 15.00),
     "claude-opus-5-5": (5.00, 25.00),
+    "claude-opus-5.5": (5.00, 25.00),
     "claude-sonnet-5-5": (3.00, 15.00),
+    "claude-sonnet-5.5": (3.00, 15.00),
     "claude-haiku-5-5": (1.00, 5.00),
+    "claude-haiku-5.5": (1.00, 5.00),
     "grok-4.7": (3.00, 15.00),
 }
 
@@ -151,6 +154,7 @@ def call_model(
             cost_usd=estimate_cost_usd(model, in_tok, out_tok, input_price_per_1m, output_price_per_1m),
         )
 
+    api_cost = None
     try:
         if prov == "google":
             api_key = (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
@@ -241,11 +245,18 @@ def call_model(
             usage = data.get("usage") or {}
             in_tok = int(usage.get("prompt_tokens") or 0)
             out_tok = int(usage.get("completion_tokens") or 0)
+            api_cost = usage.get("cost")
         else:
             raise ValueError(f"Unsupported provider: {prov}")
 
         lat_ms = round((time.perf_counter() - t0) * 1000.0, 1)
-        cost = estimate_cost_usd(model, in_tok, out_tok, input_price_per_1m, output_price_per_1m)
+        if prov == "openrouter" and api_cost is not None:
+            try:
+                cost = round(float(api_cost), 6)
+            except (TypeError, ValueError):
+                cost = estimate_cost_usd(model, in_tok, out_tok, input_price_per_1m, output_price_per_1m)
+        else:
+            cost = estimate_cost_usd(model, in_tok, out_tok, input_price_per_1m, output_price_per_1m)
         return CompletionResult(text=text, input_tokens=in_tok, output_tokens=out_tok, latency_ms=lat_ms, cost_usd=cost)
 
     except urllib.error.HTTPError as e:
