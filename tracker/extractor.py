@@ -32,7 +32,7 @@ VALID_MODEL_TOKENS: Set[str] = {
     "fable", "opus", "sonnet", "haiku", "mythos", "fennec", "capybara", "orion", "strawberry", "behemoth",
     "donut", "onigiri", "odango", "honeycomb", "marshmallow", "melon", "eap",
     "astra", "sol", "luna", "terra", "sunburst", "flare", "daybreak", "rosalind", "heisenberg", "glacier", "arcanine",
-    "cactus", "kraken",
+    "cactus", "kraken", "marigold", "saffron", "opera",
     "blue", "red", "translate",
     "aurora", "vega", "stella", "eclipse", "sirius", "hyperion", "titan", "atlas",
     "solaris", "nebula", "cosmos", "nova", "apex", "zenith", "horizon", "pegasus",
@@ -204,7 +204,7 @@ def clean_go_model_id(raw: str, allow_unknown_tail: bool = False) -> str:
     elif prefix == "gpt":
         if not (
             (re.fullmatch(r"[0-9]+(?:\.[0-9]+)?[a-z]?", second) and not re.fullmatch(r"[56789][0-9]", second))
-            or second in {"oss", "image", "audio", "realtime", "live", "daybreak", "rosalind", "aurora", "astra", "sol", "luna", "terra"}
+            or second in {"oss", "image", "audio", "realtime", "live", "daybreak", "rosalind", "aurora", "astra", "sol", "luna", "terra", "marigold", "saffron"}
         ):
             return ""
     elif prefix == "mai":
@@ -310,7 +310,7 @@ def extract_models_from_bytes(data: bytes) -> Set[str]:
         r"(?=(?:"
         r"gemini-[0-9a-z]|"
         r"claude-(?:opus|sonnet|haiku|fable|mythos|[a-z]{3,14}-(?:[0-9]|eap\b))|"
-        r"gpt-(?:[56789]|oss|image|audio|realtime|live|daybreak|rosalind|aurora)|"
+        r"gpt-(?:[56789]|oss|image|audio|realtime|live|daybreak|rosalind|aurora|marigold|saffron)|"
         r"o[56789]-(?:mini|preview|pro|high|low|medium)|"
         r"grok-(?:[3456789]|imagine|voice|build)|"
         r"deepseek-(?:r[2345]|v[4567]|chat|coder|reasoner)|"
@@ -339,7 +339,7 @@ def extract_models_from_bytes(data: bytes) -> Set[str]:
         r"((?:"
         r"gemini-[0-9a-z][a-z0-9._-]{1,42}|"
         r"claude-(?:opus|sonnet|haiku|fable|mythos|[a-z]{3,14})-[0-9a-z][a-z0-9._-]{0,38}|"
-        r"gpt-(?:[56789]|oss|image|audio|realtime|live|daybreak|rosalind|aurora)[a-z0-9._-]{0,35}|"
+        r"gpt-(?:[56789]|oss|image|audio|realtime|live|daybreak|rosalind|aurora|marigold|saffron)[a-z0-9._-]{0,35}|"
         r"o[56789]-(?:mini|preview|pro)[a-z0-9._-]{0,25}|"
         r"grok-(?:[3456789]|imagine|voice|build)[a-z0-9._-]{0,30}|"
         r"deepseek-(?:r[2345]|v[4567]|chat|coder|reasoner)[a-z0-9._-]{0,30}|"
@@ -388,6 +388,9 @@ _TEXT_MODEL_RE = re.compile(
 _TEXT_FILE_SUFFIX_RE = re.compile(r"\.(?:js|mjs|cjs|ts|tsx|jsx|md|mdx|json|ya?ml|png|jpe?g|svg|webp|gif|html?|css|py|txt|zip|gz)$")
 
 
+_DIGITLESS_TEXT_PREFIXES = ("gpt-marigold", "gpt-saffron", "gpt-rosalind", "gpt-daybreak", "gpt-aurora")
+
+
 def extract_models_from_text(text: str) -> Set[str]:
     """
     Extract model IDs from delimited text without a token whitelist, so brand-new
@@ -396,7 +399,11 @@ def extract_models_from_text(text: str) -> Set[str]:
     models: Set[str] = set()
     for m in _TEXT_MODEL_RE.finditer(text):
         mid = m.group(1).rstrip(".-_")
-        if _TEXT_FILE_SUFFIX_RE.search(mid) or (not any(ch.isdigit() for ch in mid) and not mid.endswith("-eap")):
+        if _TEXT_FILE_SUFFIX_RE.search(mid) or (
+            not any(ch.isdigit() for ch in mid)
+            and not mid.endswith("-eap")
+            and not mid.startswith(_DIGITLESS_TEXT_PREFIXES)
+        ):
             continue
         if mid in EXCLUDED_EXACT or len(mid) < 5 or is_legacy_model_id(mid):
             continue

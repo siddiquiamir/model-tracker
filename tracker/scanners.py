@@ -8431,7 +8431,7 @@ class HighAlphaLeakChannelsScanner:
 
     GITHUB_LEAK_QUERIES = [
         '"deepseek-v4.1-pro" OR "deepseek-v4.2" OR "deepseek-v5"',
-        '"gpt-6.3" OR "gpt-6.3-astra" OR "gpt-6.2-betelgeuse" OR "gpt-6-rosalind"',
+        '"gpt-6.3" OR "gpt-6.3-astra" OR "gpt-marigold" OR "gpt-saffron"',
         '"claude-fable-5.3" OR "claude-opus-5.6" OR "claude-sonnet-5.6" OR "claude-opus-6"',
         '"gemini-4-pro" OR "gemini-4-flash" OR "gemini-4-ultra" OR "grok-4.8" OR "grok-5"',
         '"gemini-nano-banana-3" OR "gemini-4-cobalt" OR "magenta-realtime-3"',
@@ -10128,6 +10128,142 @@ class HighAlphaLeakChannelsScanner:
         baselines["factory_droid_cli"] = droid_state
         return cards, True
 
+    _AMP_NON_MODEL_GPT_TAILS: Set[str] = {
+        "token", "tokens", "tokenizer", "model", "models", "prompt", "prompts", "client",
+        "config", "default", "error", "cache", "proxy", "stream", "style", "index", "tools",
+        "vision", "turbo", "chat", "mini", "nano", "pro", "fast", "base", "plus", "auto",
+        "code", "codex", "batch", "flex", "free", "paid", "beta", "alpha", "latest", "preview",
+    }
+
+    @classmethod
+    def _extract_amp_registry_codenames(cls, bun_text: str) -> Set[str]:
+        """Extract unseen word-codename `gpt-<word>` entries sitting directly inside AMP CLI's model registry cluster."""
+        out: Set[str] = set()
+        for anchor in re.finditer(r"\bgpt-(?:6-astra|6-cyber|6\.2-astra|6\.1-sol)\b", bun_text, re.I):
+            win = bun_text[max(0, anchor.start() - 320) : min(len(bun_text), anchor.end() + 480)]
+            for m in re.findall(r"\bgpt-([a-z]{4,16})\b", win, re.I):
+                tail = m.lower()
+                if tail not in cls._AMP_NON_MODEL_GPT_TAILS:
+                    out.add(f"gpt-{tail}")
+        return out
+
+    def _scan_amp_cli(
+        self,
+        baselines: Dict[str, Any],
+        known_canon: Set[str],
+    ) -> Tuple[List[Dict[str, Any]], bool]:
+        """
+        Monitor Sourcegraph/Amp CLI (static.ampcode.com/cli/cli-version.txt & amp-linux-x64)
+        by reading its .bun ELF section via HTTP Range requests whenever a new build ships.
+        """
+        import struct
+
+        cards: List[Dict[str, Any]] = []
+        changed = False
+        amp_state: Dict[str, Any] = dict(baselines.get("amp_cli", {}))
+        last_ver = str(amp_state.get("version") or "").strip()
+        seen_models: Set[str] = set(amp_state.get("models", []))
+
+        ver_txt = _http_get_text("https://static.ampcode.com/cli/cli-version.txt", timeout=12).strip()
+        curr_ver = ver_txt.splitlines()[0].strip() if ver_txt else ""
+        if not curr_ver or curr_ver == last_ver:
+            return cards, changed
+
+        bin_url = f"https://static.ampcode.com/cli/{curr_ver}/amp-linux-x64"
+        artifact_modified_at = ""
+
+        def _range_get(start: int, end: int) -> bytes:
+            nonlocal artifact_modified_at
+            req = urllib.request.Request(
+                bin_url,
+                headers={"User-Agent": "ModelPulse-Tracker/2.0", "Range": f"bytes={start}-{end}"},
+            )
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                expected = end - start + 1
+                if resp.status != 206 or not re.fullmatch(rf"bytes {start}-{end}/\d+", resp.headers.get("Content-Range", "")):
+                    raise ValueError("AMP CLI binary did not honor requested byte range")
+                artifact_modified_at = artifact_modified_at or resp.headers.get("Last-Modified", "")
+                data = resp.read(expected + 1)
+                if len(data) != expected:
+                    raise ValueError("AMP CLI binary returned an incomplete byte range")
+                return data
+
+        head = _range_get(0, 4095)
+        if len(head) < 64 or head[:4] != b"\x7fELF":
+            return cards, changed
+        e_shoff = struct.unpack_from("<Q", head, 40)[0]
+        e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", head, 58)
+        sh_table = _range_get(e_shoff, e_shoff + e_shentsize * e_shnum - 1)
+        str_sec = sh_table[e_shstrndx * e_shentsize : (e_shstrndx + 1) * e_shentsize]
+        str_off, str_size = struct.unpack_from("<QQ", str_sec, 24)
+        shstrtab = _range_get(str_off, str_off + str_size - 1)
+
+        bun_text = ""
+        for i in range(e_shnum):
+            ent = sh_table[i * e_shentsize : (i + 1) * e_shentsize]
+            sh_name = struct.unpack_from("<I", ent, 0)[0]
+            sh_offset, sh_size = struct.unpack_from("<QQ", ent, 24)
+            name_end = shstrtab.find(b"\x00", sh_name)
+            sec_name = shstrtab[sh_name:name_end].decode("ascii", errors="ignore")
+            if sec_name == ".bun":
+                cap = min(sh_size, 64 * 1024 * 1024)
+                chunk_sz = 8 * 1024 * 1024
+                slices = [
+                    (sh_offset + off, sh_offset + min(cap, off + chunk_sz) - 1)
+                    for off in range(0, cap, chunk_sz)
+                ]
+                with ThreadPoolExecutor(max_workers=min(6, len(slices))) as rpool:
+                    raw_parts = list(rpool.map(lambda r: _range_get(r[0], r[1]), slices))
+                raw_bun = b"".join(raw_parts)
+                raw_bun = re.sub(rb".[\x00-\x03]\x00\x80.{3}\x00", b"\n", raw_bun, flags=re.DOTALL)
+                bun_text = raw_bun.decode("utf-8", errors="ignore")
+                break
+
+        if not bun_text:
+            return cards, changed
+
+        found_set = extract_models_from_text(bun_text) | self._extract_amp_registry_codenames(bun_text)
+        found = sorted(m for m in found_set if not is_legacy_model_id(m))
+        added = [
+            m for m in found
+            if m not in seen_models and _canonical_model_slug(m) not in known_canon
+        ]
+        if added and seen_models:
+            p_info = infer_provider(added[0])
+            cards.append(
+                {
+                    "id": f"cli-amp-{last_ver}-{curr_ver}",
+                    "category": "cli-sdk-diff",
+                    "scanner": "npm",
+                    "header": f"CLI BINARY DIFF · AMP CLI · {p_info['name']}",
+                    "title": f"AMP CLI v{curr_ver} ({', '.join(added[:3])})",
+                    "subtitle": f"Added to AMP CLI (@ampcode/cli {last_ver} -> {curr_ver}) built-in model registry.",
+                    "build_label": "AMP CLI Diff",
+                    "build_transition": f"{last_ver} -> {curr_ver}",
+                    "old_version": last_ver,
+                    "new_version": curr_ver,
+                    "models": [{"id": m, "name": humanize_model_id(m)} for m in added[:8]],
+                    "evidence": f"@ampcode/cli v{curr_ver} (.bun ELF section in static.ampcode.com/cli/{curr_ver}/amp-linux-x64)",
+                    "source_text": "AMP CLI standalone binary (.bun ELF section).",
+                    "disclaimer_1": "",
+                    "disclaimer_2": "",
+                    "provider_name": p_info["name"],
+                    "provider_slug": p_info["slug"],
+                    "accent_color": p_info["color"],
+                    "links": [
+                        {"label": "npm (@ampcode/cli)", "url": "https://www.npmjs.com/package/@ampcode/cli?activeTab=versions"},
+                        {"label": "Amp Docs", "url": "https://ampcode.com/docs"},
+                    ],
+                    "detected_at": datetime.now(timezone.utc).isoformat(),
+                    "artifact_modified_at": artifact_modified_at,
+                }
+            )
+
+        amp_state["version"] = curr_ver
+        amp_state["models"] = sorted(seen_models | set(found))
+        baselines["amp_cli"] = amp_state
+        return cards, True
+
     def _run_parallel_subscanners(
         self,
         baselines: Dict[str, Any],
@@ -10203,6 +10339,7 @@ class HighAlphaLeakChannelsScanner:
         tasks: List[Tuple[str, Callable[[Dict[str, Any]], Tuple[List[Dict[str, Any]], bool]]]] = [
             ("cloud-billing", lambda b: self._scan_cloud_billing_pair(b, known_canon)),
             ("factory-droid-cli", lambda b: self._scan_factory_droid_cli(b, known_canon)),
+            ("amp-cli", lambda b: self._scan_amp_cli(b, known_canon)),
             ("provider-apis", lambda b: self._scan_live_provider_apis(b)),
             ("design-arena", lambda b: self._scan_design_arena(b)),
             ("artificial-analysis", lambda b: self._scan_artificial_analysis(b)),

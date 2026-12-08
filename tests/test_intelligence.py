@@ -276,6 +276,73 @@ class CloudBillingTests(unittest.TestCase):
         self.assertIsNotNone(png)
         self.assertTrue(png.startswith(b"\x89PNG"))
 
+    def test_amp_cli_extractor_and_elf_bun_diff(self):
+        import re
+        import struct
+        from tracker.extractor import extract_models_from_text
+        from tracker.scanners import HighAlphaLeakChannelsScanner
+
+        sample = "claude-mythos-5-2 gpt-6-astra gpt-6-cyber gpt-saffron gpt-marigold gpt-indigo gpt-token gpt-client"
+        extracted = extract_models_from_text(sample)
+        self.assertIn("gpt-saffron", extracted)
+        self.assertIn("gpt-marigold", extracted)
+        codenames = HighAlphaLeakChannelsScanner._extract_amp_registry_codenames(sample)
+        self.assertIn("gpt-indigo", codenames)
+        self.assertNotIn("gpt-token", codenames)
+        self.assertNotIn("gpt-client", codenames)
+
+        def make_fake_bun_elf(payload: bytes) -> bytes:
+            shstr = b"\x00.shstrtab\x00.bun\x00"
+            bun_off = 4096
+            shstr_off = bun_off + len(payload)
+            sh_off = shstr_off + len(shstr)
+            head = bytearray(64)
+            head[0:4] = b"\x7fELF"
+            struct.pack_into("<Q", head, 40, sh_off)
+            struct.pack_into("<HHH", head, 58, 64, 3, 1)
+            sec0 = bytes(64)
+            sec1 = bytearray(64)
+            struct.pack_into("<I", sec1, 0, 1)  # .shstrtab
+            struct.pack_into("<QQ", sec1, 24, shstr_off, len(shstr))
+            sec2 = bytearray(64)
+            struct.pack_into("<I", sec2, 0, 11)  # .bun
+            struct.pack_into("<QQ", sec2, 24, bun_off, len(payload))
+            pad = bytes(bun_off - 64)
+            return bytes(head) + pad + payload + shstr + sec0 + bytes(sec1) + bytes(sec2)
+
+        elf_v2 = make_fake_bun_elf(b"gpt-6-astra gpt-6-cyber gpt-saffron gpt-marigold gemini-4-neon")
+
+        class _FakeResp:
+            def __init__(self, data: bytes, start: int, end: int, total: int):
+                self._data = data
+                self.status = 206
+                self.headers = {"Content-Range": f"bytes {start}-{end}/{total}", "Last-Modified": "Tue, 08 Dec 2026 08:00:35 GMT"}
+            def read(self, n: int = -1) -> bytes:
+                return self._data
+            def __enter__(self):
+                return self
+            def __exit__(self, *a):
+                return False
+
+        def fake_urlopen(req, timeout=30):
+            rng = req.get_header("Range")
+            m = re.match(r"bytes=(\d+)-(\d+)", rng)
+            s, e = int(m.group(1)), int(m.group(2))
+            return _FakeResp(elf_v2[s : e + 1], s, e, len(elf_v2))
+
+        scanner = HighAlphaLeakChannelsScanner()
+        baselines = {"amp_cli": {"version": "0.0.1796702438-g53683a", "models": ["gpt-6-astra", "gpt-6-cyber", "gemini-4-neon"]}}
+        with (
+            patch("tracker.scanners._http_get_text", return_value="0.0.1796716835-g8f3db1\n"),
+            patch("urllib.request.urlopen", side_effect=fake_urlopen),
+        ):
+            cards, changed = scanner._scan_amp_cli(baselines, {"gpt6astra", "gpt6cyber", "gemini4neon"})
+        self.assertTrue(changed)
+        self.assertEqual(len(cards), 1)
+        self.assertEqual(sorted(m["id"] for m in cards[0]["models"]), ["gpt-marigold", "gpt-saffron"])
+        self.assertEqual(cards[0]["provider_slug"], "openai")
+        self.assertEqual(baselines["amp_cli"]["version"], "0.0.1796716835-g8f3db1")
+
 
 class GoogleNpmTests(unittest.TestCase):
     def test_cli_and_core_are_registered(self):
