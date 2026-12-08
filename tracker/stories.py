@@ -15,7 +15,7 @@ from tracker.pricing import PricingCatalog, get_pricing_catalog
 RELEASE_SCANNERS: Set[str] = {"openrouter", "huggingface", "modelscope", "gateway-radar", "provider-openapi", "pricing-radar", "artificial-analysis", "newsroom-rss", "cloud-catalog", "media-labs", "benchmark-radar"}
 UNVERIFIED_SCANNERS: Set[str] = {"github-code-leak"}
 OPEN_WEIGHT_SCANNERS: Set[str] = {"huggingface", "modelscope", "engine-pr-leak", "docker-hub"}
-BENCHMARK_SCANNERS: Set[str] = {"artificial-analysis", "lmarena", "design-arena", "benchmark-radar"}
+BENCHMARK_SCANNERS: Set[str] = {"artificial-analysis", "lmarena", "design-arena", "benchmark-radar", "eval-leaderboards", "statswire-eval"}
 EXCLUDED_SCANNERS: Set[str] = {"cert-transparency", "cert-transparency-snapshot"}
 GENERIC_PROVIDERS: Set[str] = {"modelsdev", "openrouter", "opensource", "unknown", ""}
 STORY_WINDOW = timedelta(days=21)
@@ -99,6 +99,8 @@ SCANNER_LABELS: Dict[str, str] = {
     "cloud-catalog": "Cloud Model Catalog",
     "media-labs": "Direct Media Lab",
     "benchmark-radar": "SWE-bench Leaderboard",
+    "eval-leaderboards": "Live Eval Leaderboard",
+    "statswire-eval": "StatsWire Canary Eval",
     "newsroom-rss": "Official Newsroom",
     "openrouter-diff": "OpenRouter Spec Diff",
     "openrouter-removal": "OpenRouter Removal",
@@ -697,6 +699,10 @@ def _make_story(
     if lb_card:
         story_out["leaderboard_top20"] = lb_card["leaderboard_top20"]
         story_out["leaderboard_title"] = lb_card.get("leaderboard_title") or lb_card.get("title") or "Artificial Analysis — Intelligence Index · Top 20"
+        if lb_card.get("leaderboard_source"):
+            story_out["leaderboard_source"] = str(lb_card["leaderboard_source"])
+        if lb_card.get("leaderboard_unit") is not None:
+            story_out["leaderboard_unit"] = str(lb_card["leaderboard_unit"])
         story_out["title"] = story_out["leaderboard_title"]
         story_out["accent_color"] = "#7c3aed"
     if insights_card:

@@ -1145,10 +1145,11 @@
         bodyHtml = `${verRow}<ul class="insight-list">${itemsHtml}</ul>`;
       } else if (isLb) {
         const medals = { 1: "🥇", 2: "🥈", 3: "🥉" };
+        const lbUnit = String(s.leaderboard_unit || "");
         const rowsHtml = s.leaderboard_top20.slice(0, 20).map(r => {
           const rankNum = Number(r.rank || 0);
           const rankTok = medals[rankNum] || `${rankNum}.`;
-          const scoreTxt = Number(r.score || 0).toFixed(2);
+          const scoreTxt = `${Number(r.score || 0).toFixed(2)}${lbUnit}`;
           const deltaNum = Number(r.delta || 0);
           let badge = "";
           if (r.is_new) badge = '<span class="lb-new">NEW ENTRY</span>';
@@ -1197,7 +1198,7 @@
       if (s.title && !models.some(m => String(m.id || "").toLowerCase() === s.title.toLowerCase()) && !headline.toLowerCase().includes(s.title.toLowerCase())) {
         noteParts.push(s.title);
       }
-      if (isLb) noteParts.push("Data: artificialanalysis.ai");
+      if (isLb) noteParts.push(`Data: ${s.leaderboard_source || "artificialanalysis.ai"}`);
       if (s.pricing) noteParts.push(`Pricing: ${s.pricing}`);
       if (minted && !isCkpt) noteParts.push(`DB minted ${minted}`);
       if ((s.codenames || []).length) noteParts.push(`Codename: ${s.codenames.join(", ")}`);
@@ -1484,16 +1485,18 @@
       if (Array.isArray(s.leaderboard_top20) && s.leaderboard_top20.length) {
         const lines = [headline, ""];
         const medals = { 1: "🥇", 2: "🥈", 3: "🥉" };
+        const lbUnit = String(s.leaderboard_unit || "");
+        const lbSrc = String(s.leaderboard_source || "artificialanalysis.ai");
         const shown = new Set();
         s.leaderboard_top20.slice(0, 5).forEach(r => {
           shown.add(r.slug || r.name);
           const rk = medals[r.rank] || `${r.rank}.`;
-          lines.push(`${rk} ${r.name} — ${Number(r.score || 0).toFixed(2)}${r.is_new ? " · NEW ENTRY" : ""}`);
+          lines.push(`${rk} ${r.name} — ${Number(r.score || 0).toFixed(2)}${lbUnit}${r.is_new ? " · NEW ENTRY" : ""}`);
         });
         s.leaderboard_top20.filter(r => r.is_new && !shown.has(r.slug || r.name)).forEach(r => {
-          lines.push(`${r.rank}. ${r.name} — ${Number(r.score || 0).toFixed(2)} · NEW ENTRY`);
+          lines.push(`${r.rank}. ${r.name} — ${Number(r.score || 0).toFixed(2)}${lbUnit} · NEW ENTRY`);
         });
-        lines.push("", "Data: artificialanalysis.ai", "Tracked by @StatsWire");
+        lines.push("", `Data: ${lbSrc}`, "Tracked by @StatsWire");
         return lines.join("\n");
       }
       const lines = [headline, ""];
@@ -2150,7 +2153,8 @@
             ctx.fillStyle = medalCols[rankNum] || "#9ca3af";
             ctx.fillText(`#${rankNum}`, bx + 2, cy);
 
-            const scoreTxt = Number(r.score || 0).toFixed(2);
+            const lbUnit = String(story.leaderboard_unit || "");
+            const scoreTxt = `${Number(r.score || 0).toFixed(2)}${lbUnit}`;
             const deltaVal = Number(r.delta || 0);
             let rightX = bx + colW;
 
@@ -2213,7 +2217,8 @@
           ctx.fillText("@StatsWire", fx, fyC);
           fx += ctx.measureText("@StatsWire").width;
           ctx.fillStyle = "#b5bac1";
-          ctx.fillText(" on X  ·  Data: artificialanalysis.ai", fx, fyC);
+          const lbSrc = String(story.leaderboard_source || "artificialanalysis.ai");
+          ctx.fillText(` on X  ·  Data: ${lbSrc}`, fx, fyC);
           ctx.textBaseline = "alphabetic";
 
           const dimEl = document.getElementById("share-dim");

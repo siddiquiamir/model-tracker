@@ -787,7 +787,8 @@ def _render_leaderboard_card_png(item: Dict[str, Any]) -> Optional[bytes]:
             score_val = float(r.get("score") or 0.0)
         except (TypeError, ValueError):
             score_val = 0.0
-        score_txt = f"{score_val:.2f}"
+        unit_txt = str(item.get("leaderboard_unit") or "")
+        score_txt = f"{score_val:.2f}{unit_txt}"
         try:
             delta_val = int(r.get("delta") or 0)
         except (TypeError, ValueError):
@@ -822,7 +823,8 @@ def _render_leaderboard_card_png(item: Dict[str, Any]) -> Optional[bytes]:
     fx = inner_lx + 42
     fx += _draw_vcenter_text(draw, fx, fy_c, "Developed by ", f_foot, (181, 186, 193))
     fx += _draw_vcenter_text(draw, fx, fy_c, "@StatsWire", f_foot, LINK_BLUE)
-    _draw_vcenter_text(draw, fx, fy_c, " on X  ·  Data: artificialanalysis.ai", f_foot, (181, 186, 193))
+    lb_src = str(item.get("leaderboard_source") or "artificialanalysis.ai").strip()
+    _draw_vcenter_text(draw, fx, fy_c, f" on X  ·  Data: {lb_src}", f_foot, (181, 186, 193))
 
     buf = io.BytesIO()
     base.save(buf, format="PNG", optimize=True)

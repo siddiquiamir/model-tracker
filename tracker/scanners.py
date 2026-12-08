@@ -10264,6 +10264,336 @@ class HighAlphaLeakChannelsScanner:
         baselines["amp_cli"] = amp_state
         return cards, True
 
+    EVAL_LEADERBOARDS_POLL_SECONDS = 1800
+    TERMINAL_BENCH_URL = "https://www.tbench.ai/leaderboard"
+    ARC_AGI_URL = "https://arcprize.org/leaderboard"
+    LIVEBENCH_URL = "https://livebench.ai/"
+
+    @staticmethod
+    def _parse_terminal_bench_html(html_text: str) -> List[Dict[str, Any]]:
+        """Parse Terminal-Bench live SSR Next.js RSC rows into normalized Top-20 candidates."""
+        if not html_text:
+            return []
+        unesc = html_text.replace('\\"', '"')
+        pat = re.compile(
+            r'"display_date":"([^"]+)","agent_display":\{"url":"[^"]*","label":"([^"]+)"\},'
+            r'"model_display":\{"url":"[^"]*","label":"([^"]+)"\}(?:,"reasoning_effort":"([^"]+)")?'
+            r'.*?"accuracy":([0-9.]+)(?:.*?"total_cost_usd":([0-9.]+))?'
+        )
+        best_by_key: Dict[str, Dict[str, Any]] = {}
+        for m in pat.finditer(unesc):
+            dt, agent, model, effort, acc_s, cost_s = m.groups()
+            try:
+                acc = round(float(acc_s), 2)
+            except ValueError:
+                continue
+            cost = round(float(cost_s), 2) if cost_s else 0.0
+            label = f"{model} ({effort})" if effort else model
+            slug = re.sub(r"[^a-z0-9]+", "-", f"{model}-{effort or ''}-{agent}".lower()).strip("-")
+            row = {
+                "slug": slug,
+                "name": label,
+                "model": model,
+                "creator": agent,
+                "score": acc,
+                "date": dt,
+                "cost_usd": cost,
+            }
+            if slug not in best_by_key or acc > best_by_key[slug]["score"]:
+                best_by_key[slug] = row
+        return sorted(best_by_key.values(), key=lambda x: (-x["score"], x["name"]))
+
+    @staticmethod
+    def _parse_arc_agi_html(html_text: str) -> List[Dict[str, Any]]:
+        """Parse ARC-AGI public leaderboard HTML cards (ARC-AGI-1, ARC-AGI-2, ARC-AGI-3)."""
+        if not html_text:
+            return []
+        import html as _html
+
+        cards = re.findall(
+            r'<div data-model-key="([^"]+)"[^>]*class="leaderboard-model-card[^"]*">(.*?)</div>\s*(?=<div data-model-key=|</div>)',
+            html_text,
+            re.S,
+        )
+        best_by_slug: Dict[str, Dict[str, Any]] = {}
+        for mk_raw, body in cards:
+            try:
+                mk = json.loads(_html.unescape(mk_raw))
+                org = str(mk[0]).strip() if len(mk) > 0 else ""
+                model = str(mk[1]).strip() if len(mk) > 1 else ""
+                dt = str(mk[2])[:10] if len(mk) > 2 else ""
+            except Exception:
+                continue
+            if not model or "human" in model.lower() or "human" in org.lower():
+                continue
+            tds = [
+                re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", td)).strip()
+                for td in re.findall(r"<td[^>]*>(.*?)</td>", body, re.S)
+            ]
+
+            def _pct(val: str) -> Optional[float]:
+                mm = re.search(r"([0-9]+(?:\.[0-9]+)?)\s*%", val or "")
+                return round(float(mm.group(1)), 2) if mm else None
+
+            arc1 = _pct(tds[2]) if len(tds) > 2 else None
+            arc2 = _pct(tds[3]) if len(tds) > 3 else None
+            arc3 = _pct(tds[4]) if len(tds) > 4 else None
+            if arc2 is None:
+                continue
+            slug = re.sub(r"[^a-z0-9]+", "-", f"{org}-{model}".lower()).strip("-")
+            row = {
+                "slug": slug,
+                "name": model,
+                "model": model,
+                "creator": org,
+                "score": arc2,
+                "arc1": arc1,
+                "arc3": arc3,
+                "date": dt,
+            }
+            if slug not in best_by_slug or arc2 > best_by_slug[slug]["score"]:
+                best_by_slug[slug] = row
+        return sorted(best_by_slug.values(), key=lambda x: (-x["score"], x["name"]))
+
+    @staticmethod
+    def _parse_livebench_csv(csv_text: str, categories: Dict[str, Any]) -> List[Dict[str, Any]]:
+        """Parse LiveBench table.csv + categories.json into weighted global scores."""
+        import csv as _csv
+        import io as _io
+
+        if not csv_text or not isinstance(categories, dict):
+            return []
+        weights = categories.get("_overall_weights") if isinstance(categories.get("_overall_weights"), dict) else {}
+        cat_cols: List[Tuple[str, List[str], float]] = []
+        for cat, cols in categories.items():
+            if str(cat).startswith("_") or not isinstance(cols, list):
+                continue
+            try:
+                w = float(weights.get(cat, 1.0))
+            except (TypeError, ValueError):
+                w = 1.0
+            cat_cols.append((str(cat), [str(c) for c in cols], w))
+        if not cat_cols:
+            return []
+
+        rows = list(_csv.DictReader(_io.StringIO(csv_text)))
+        out: List[Dict[str, Any]] = []
+        for r in rows:
+            mid = str(r.get("model") or "").strip()
+            if not mid:
+                continue
+            w_sum = 0.0
+            v_sum = 0.0
+            for _, cols, w in cat_cols:
+                vals: List[float] = []
+                for c in cols:
+                    raw = r.get(c)
+                    if raw not in (None, "", "—", "nan", "NaN"):
+                        try:
+                            vals.append(float(raw))
+                        except ValueError:
+                            pass
+                if vals:
+                    v_sum += (sum(vals) / len(vals)) * w
+                    w_sum += w
+            if w_sum <= 0:
+                continue
+            score = round(v_sum / w_sum, 2)
+            slug = re.sub(r"[^a-z0-9]+", "-", mid.lower()).strip("-")
+            out.append({
+                "slug": slug,
+                "name": humanize_model_id(mid),
+                "model": mid,
+                "creator": "",
+                "score": score,
+            })
+        return sorted(out, key=lambda x: (-x["score"], x["name"]))
+
+    def _scan_eval_leaderboards(
+        self,
+        baselines: Dict[str, Any],
+    ) -> Tuple[List[Dict[str, Any]], bool]:
+        """
+        Monitor live frontier eval leaderboards (Terminal-Bench, ARC-AGI-2, LiveBench)
+        and emit Top-20 benchmark cards whenever a new model enters or shifts significantly.
+        """
+        cards: List[Dict[str, Any]] = []
+        now_dt = datetime.now(timezone.utc)
+        now_iso = now_dt.isoformat()
+        state: Dict[str, Any] = dict(baselines.get("eval_leaderboards") or {})
+        last_checked = str(state.get("last_checked") or "").strip()
+        if last_checked:
+            try:
+                prev_dt = datetime.fromisoformat(last_checked.replace("Z", "+00:00"))
+                if prev_dt.tzinfo is None:
+                    prev_dt = prev_dt.replace(tzinfo=timezone.utc)
+                if (now_dt - prev_dt).total_seconds() < self.EVAL_LEADERBOARDS_POLL_SECONDS:
+                    self._record_source_health("eval-leaderboards", "ok")
+                    return cards, False
+            except Exception:
+                pass
+
+        ua_hdrs = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/134.0.0.0 Safari/537.36"
+        }
+        boards_fetched: List[Tuple[str, str, str, str, str, List[Dict[str, Any]]]] = []
+        errs: List[str] = []
+
+        try:
+            tb_html = _http_get_text(self.TERMINAL_BENCH_URL, timeout=16, extra_headers=ua_hdrs)
+            tb_rows = self._parse_terminal_bench_html(tb_html)
+            if tb_rows:
+                boards_fetched.append((
+                    "terminal-bench",
+                    "Terminal-Bench — Agentic Coding · Top 20",
+                    "tbench.ai",
+                    "%",
+                    self.TERMINAL_BENCH_URL,
+                    tb_rows,
+                ))
+        except Exception as exc:
+            errs.append(f"tbench:{type(exc).__name__}")
+
+        try:
+            arc_html = _http_get_text(self.ARC_AGI_URL, timeout=16, extra_headers=ua_hdrs)
+            arc_rows = self._parse_arc_agi_html(arc_html)
+            if arc_rows:
+                boards_fetched.append((
+                    "arc-agi-2",
+                    "ARC-AGI-2 — Frontier Reasoning · Top 20",
+                    "arcprize.org",
+                    "%",
+                    self.ARC_AGI_URL,
+                    arc_rows,
+                ))
+        except Exception as exc:
+            errs.append(f"arc:{type(exc).__name__}")
+
+        try:
+            lb_html = _http_get_text(self.LIVEBENCH_URL, timeout=14, extra_headers=ua_hdrs)
+            js_m = re.search(r'src="(\./static/js/main\.[^"]+\.js)"', lb_html or "")
+            if js_m:
+                js_url = "https://livebench.ai/" + js_m.group(1).lstrip("./")
+                lb_js = _http_get_text(js_url, timeout=16, extra_headers=ua_hdrs)
+                rel_ids = re.findall(r'"(202[5-9]\d{4})"', lb_js or "")
+                if rel_ids:
+                    rel_id = sorted(set(rel_ids))[-1]
+                    csv_txt = _http_get_text(
+                        f"https://livebench.ai/data/{rel_id}/table.csv", timeout=14, extra_headers=ua_hdrs
+                    )
+                    cats = _http_get_json(
+                        f"https://livebench.ai/data/{rel_id}/categories.json", timeout=14, extra_headers=ua_hdrs
+                    )
+                    lb_rows = self._parse_livebench_csv(csv_txt, cats)
+                    if lb_rows:
+                        boards_fetched.append((
+                            "livebench",
+                            f"LiveBench ({rel_id[:4]}-{rel_id[4:6]}-{rel_id[6:]}) · Top 20",
+                            "livebench.ai",
+                            "",
+                            self.LIVEBENCH_URL,
+                            lb_rows,
+                        ))
+        except Exception as exc:
+            errs.append(f"livebench:{type(exc).__name__}")
+
+        if not boards_fetched:
+            self._record_source_health("eval-leaderboards", "failed", "; ".join(errs) or "empty")
+            return cards, False
+
+        boards_state: Dict[str, Any] = dict(state.get("boards") or {})
+        for b_key, lb_title, source_domain, unit, url, entries in boards_fetched:
+            prev_b = boards_state.get(b_key) if isinstance(boards_state.get(b_key), dict) else {}
+            had_seed = bool(prev_b.get("scores"))
+            prev_scores: Dict[str, float] = {
+                str(k): float(v) for k, v in (prev_b.get("scores") or {}).items()
+            }
+            prev_ranks: Dict[str, int] = {
+                str(k): int(v) for k, v in (prev_b.get("ranks") or {}).items()
+            }
+
+            top20: List[Dict[str, Any]] = []
+            new_entries: List[Dict[str, Any]] = []
+            shifted_entries: List[Dict[str, Any]] = []
+            for rank_i, row in enumerate(entries[:20], start=1):
+                slug = row["slug"]
+                score = float(row["score"])
+                is_new = had_seed and (slug not in prev_scores)
+                old_rank = prev_ranks.get(slug)
+                rank_delta = (old_rank - rank_i) if (had_seed and old_rank is not None) else 0
+                old_score = prev_scores.get(slug)
+                score_delta = round(score - old_score, 2) if (had_seed and old_score is not None) else 0.0
+                lb_row = {
+                    "rank": rank_i,
+                    "name": row["name"],
+                    "slug": slug,
+                    "creator": row.get("creator") or "",
+                    "score": score,
+                    "is_new": is_new,
+                    "delta": rank_delta,
+                }
+                top20.append(lb_row)
+                if is_new:
+                    new_entries.append(lb_row)
+                elif had_seed and abs(score_delta) >= 0.5:
+                    shifted_entries.append({**lb_row, "score_delta": score_delta})
+
+            boards_state[b_key] = {
+                "ranks": {r["slug"]: r["rank"] for r in top20},
+                "scores": {e["slug"]: float(e["score"]) for e in entries[:80]},
+                "updated_at": now_iso,
+            }
+
+            if (not had_seed) or new_entries or shifted_entries:
+                highlight = (new_entries or shifted_entries or top20)[0]
+                sig_src = ",".join(f"{r['slug']}:{r['score']}" for r in top20[:8])
+                sig = hashlib.sha256(f"{b_key}:{sig_src}".encode("utf-8")).hexdigest()[:8]
+                models_list = [
+                    {
+                        "id": r["name"],
+                        "name": f"{r['name']} (#{r['rank']} · {r['score']:.2f}{unit})",
+                    }
+                    for r in (new_entries or shifted_entries or top20[:3])[:6]
+                ]
+                if not had_seed:
+                    sub = f"Top 20 snapshot · #1 {top20[0]['name']} ({top20[0]['score']:.2f}{unit})"
+                elif new_entries:
+                    sub = f"New Top 20 entry: {highlight['name']} (#{highlight['rank']} · {highlight['score']:.2f}{unit})"
+                else:
+                    sd = highlight.get("score_delta", 0.0)
+                    sub = f"Score shift: {highlight['name']} (#{highlight['rank']} · {highlight['score']:.2f}{unit}, {sd:+.2f})"
+                cards.append({
+                    "id": f"eval-lb-{b_key}-{sig}",
+                    "category": "benchmark",
+                    "scanner": "eval-leaderboards",
+                    "header": f"LIVE EVAL LEADERBOARD · {source_domain.upper()}",
+                    "title": lb_title,
+                    "subtitle": sub,
+                    "build_label": lb_title.split("—")[0].strip(),
+                    "build_transition": f"#{highlight['rank']} ({highlight['score']:.2f}{unit})",
+                    "models": models_list,
+                    "leaderboard_title": lb_title,
+                    "leaderboard_source": source_domain,
+                    "leaderboard_unit": unit,
+                    "leaderboard_top20": top20,
+                    "evidence": url.replace("https://", ""),
+                    "source_text": f"official {lb_title.split('—')[0].strip()} public leaderboard ({source_domain}).",
+                    "disclaimer_1": f"Data attribution: {source_domain}.",
+                    "disclaimer_2": "",
+                    "provider_name": "EVAL LEADERBOARD",
+                    "provider_slug": "benchmark",
+                    "accent_color": "#7c3aed",
+                    "links": [{"label": lb_title.split("·")[0].strip(), "url": url}],
+                    "detected_at": now_iso,
+                    "backfill": not had_seed,
+                })
+
+        state["boards"] = boards_state
+        state["last_checked"] = now_iso
+        baselines["eval_leaderboards"] = state
+        self._record_source_health("eval-leaderboards", "ok", f"{len(boards_fetched)}/3 boards")
+        return cards, True
+
     def _run_parallel_subscanners(
         self,
         baselines: Dict[str, Any],
@@ -10343,6 +10673,7 @@ class HighAlphaLeakChannelsScanner:
             ("provider-apis", lambda b: self._scan_live_provider_apis(b)),
             ("design-arena", lambda b: self._scan_design_arena(b)),
             ("artificial-analysis", lambda b: self._scan_artificial_analysis(b)),
+            ("eval-leaderboards", lambda b: self._scan_eval_leaderboards(b)),
             ("vertex-ai-quotas", lambda b: self._scan_vertex_ai_quotas(b, known_canon)),
             ("web-bundles", lambda b: self._scan_google_web_bundles(b)),
             ("gateways", lambda b: self._scan_public_gateways(b, known_canon)),
