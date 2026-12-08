@@ -12,7 +12,7 @@
       "model": "groq:openai/gpt-oss-120b",
       "slug": "groq-openai-gpt-oss-120b",
       "provider": "groq",
-      "timestamp": "2026-12-08T14:09:25.665613+00:00",
+      "timestamp": "2026-12-08T17:20:50.633183+00:00",
       "score_pct": 87.5,
       "passed": 21,
       "total": 24,
@@ -38,18 +38,44 @@
           "score_pct": 83.3
         }
       },
-      "median_latency_ms": 1627.8,
+      "median_latency_ms": 1588.7,
       "total_cost_usd": 0.0,
       "cost_per_solved_usd": 0.0,
-      "run_count": 1
+      "run_count": 2,
+      "drift": {
+        "model": "groq:openai/gpt-oss-120b",
+        "provider": "groq",
+        "baseline_timestamp": "2026-12-08T14:09:25.665613+00:00",
+        "latest_timestamp": "2026-12-08T17:20:50.633183+00:00",
+        "shared_tasks": 24,
+        "baseline_score_pct": 87.5,
+        "latest_score_pct": 87.5,
+        "score_delta_pct": 0.0,
+        "regressions": [
+          "cn-05-exact-csv-sort",
+          "sv-04-clock-300"
+        ],
+        "improvements": [
+          "cn-04-temporal-override",
+          "sv-03-grid-3x3"
+        ],
+        "baseline_latency_ms": 1627.8,
+        "latest_latency_ms": 1588.7,
+        "latency_delta_pct": -2.4,
+        "verbosity_delta_pct": -13.4,
+        "drift_detected": true,
+        "signals": [
+          "task_flips:+2/-2"
+        ]
+      }
     },
     {
       "model": "meta/muse-ember-1.1:free",
       "slug": "meta-muse-ember-1.1-free",
       "provider": "openrouter",
-      "timestamp": "2026-12-08T17:12:35.204643+00:00",
-      "score_pct": 83.33,
-      "passed": 20,
+      "timestamp": "2026-12-08T17:19:54.684632+00:00",
+      "score_pct": 87.5,
+      "passed": 21,
       "total": 24,
       "categories": {
         "agentic": {
@@ -58,9 +84,9 @@
           "score_pct": 100.0
         },
         "coding": {
-          "passed": 2,
+          "passed": 5,
           "total": 6,
-          "score_pct": 33.3
+          "score_pct": 83.3
         },
         "constraints": {
           "passed": 6,
@@ -68,12 +94,12 @@
           "score_pct": 100.0
         },
         "visual_svg": {
-          "passed": 6,
+          "passed": 4,
           "total": 6,
-          "score_pct": 100.0
+          "score_pct": 66.7
         }
       },
-      "median_latency_ms": 2155.2,
+      "median_latency_ms": 1855.5,
       "total_cost_usd": 0.0,
       "cost_per_solved_usd": 0.0,
       "run_count": 1
@@ -114,5 +140,32 @@
       "run_count": 1
     }
   ],
-  "drift_alerts": []
+  "drift_alerts": [
+    {
+      "model": "groq:openai/gpt-oss-120b",
+      "provider": "groq",
+      "baseline_timestamp": "2026-12-08T14:09:25.665613+00:00",
+      "latest_timestamp": "2026-12-08T17:20:50.633183+00:00",
+      "shared_tasks": 24,
+      "baseline_score_pct": 87.5,
+      "latest_score_pct": 87.5,
+      "score_delta_pct": 0.0,
+      "regressions": [
+        "cn-05-exact-csv-sort",
+        "sv-04-clock-300"
+      ],
+      "improvements": [
+        "cn-04-temporal-override",
+        "sv-03-grid-3x3"
+      ],
+      "baseline_latency_ms": 1627.8,
+      "latest_latency_ms": 1588.7,
+      "latency_delta_pct": -2.4,
+      "verbosity_delta_pct": -13.4,
+      "drift_detected": true,
+      "signals": [
+        "task_flips:+2/-2"
+      ]
+    }
+  ]
 }
