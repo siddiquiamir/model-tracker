@@ -1585,6 +1585,243 @@
           loadImg(STATSWIRE_LOGO_URI),
         ]);
 
+        if (story.is_billing) {
+          const bp = story.billing_pricing || {};
+          const bRows = Array.isArray(bp.rows) ? bp.rows.slice(0, 3) : [];
+          const W = 1200;
+          const outerPadX = 36, outerPadY = 28, avSz = 58;
+          const ex0 = outerPadX + avSz + 18, ex1 = W - outerPadX;
+          const ey0 = outerPadY + 72;
+          const lx = ex0 + 36, rx = ex1 - 34;
+          const bulletX = lx + 22, bulletMaxW = rx - bulletX;
+          const shareIso = displayTimeIso(story);
+          const totalSkus = Number(bp.total_skus || 0);
+          const svcLbl = String(bp.services_label || "Google Cloud").trim();
+          const catPill = totalSkus ? `${totalSkus} SKUs · ${svcLbl}` : svcLbl;
+          const modelTitle = String(story.title || (models[0] && (models[0].name || models[0].id)) || "Cloud Model").trim();
+
+          const canvas = document.getElementById("share-canvas");
+          const ctx = canvas.getContext("2d");
+          const fontBody = '400 23px Inter, "Segoe UI", sans-serif';
+          const fontBold = '700 23px Inter, "Segoe UI", sans-serif';
+          const fontCode = '700 20px "JetBrains Mono", Consolas, monospace';
+
+          function tokenizeBillingMd(str) {
+            const out = [];
+            const re = /(`[^`\n]+`|\*\*[^*\n]+\*\*)/g;
+            let last = 0, m;
+            while ((m = re.exec(str)) !== null) {
+              if (m.index > last) out.push(["text", str.slice(last, m.index)]);
+              const tok = m[0];
+              if (tok.startsWith("`")) out.push(["code", tok.slice(1, -1)]);
+              else out.push(["bold", tok.slice(2, -2)]);
+              last = re.lastIndex;
+            }
+            if (last < str.length) out.push(["text", str.slice(last)]);
+            const words = [];
+            out.forEach(([k, v]) => {
+              if (k === "code") words.push([k, v]);
+              else (v.match(/\S+\s*|\s+/g) || []).forEach(w => words.push([k, w]));
+            });
+            return words;
+          }
+
+          function wrapBillingTokens(toks) {
+            const lines = [];
+            let cur = [], curW = 0;
+            toks.forEach(([k, rawV]) => {
+              let v = !cur.length && k !== "code" ? rawV.replace(/^ +/, "") : rawV;
+              if (!v) return;
+              ctx.font = k === "code" ? fontCode : (k === "bold" ? fontBold : fontBody);
+              let tw = Math.ceil(ctx.measureText(v).width) + (k === "code" ? 16 : 0);
+              const gap = cur.length && (k === "code" || cur[cur.length - 1][0] === "code") ? 4 : 0;
+              if (cur.length && curW + gap + tw > bulletMaxW) {
+                lines.push(cur);
+                cur = []; curW = 0;
+                if (k !== "code") {
+                  v = v.replace(/^ +/, "");
+                  if (!v) return;
+                  tw = Math.ceil(ctx.measureText(v).width);
+                }
+              }
+              cur.push([k, v, tw]);
+              curW += tw + (cur.length > 1 && (k === "code" || cur[cur.length - 2][0] === "code") ? 4 : 0);
+            });
+            if (cur.length) lines.push(cur);
+            return lines;
+          }
+
+          const lineH = 36, rowGap = 14;
+          const wrappedRows = bRows.map(r => {
+            const lbl = String(r.label || "").trim();
+            const txt = String(r.text || "").trim();
+            return wrapBillingTokens(tokenizeBillingMd(lbl ? `**${lbl}:** ${txt}` : txt));
+          });
+          const rowsH = wrappedRows.reduce((acc, ls) => acc + ls.length * lineH + rowGap, 0);
+          const headerH = 198, noteH = 38, footerH = 66;
+          const H = Math.max(600, ey0 + headerH + rowsH + noteH + 18 + footerH + outerPadY);
+          const ey1 = H - outerPadY;
+          const yFoot = ey1 - footerH;
+
+          canvas.width = W; canvas.height = H;
+          ctx.fillStyle = "#1a1b1e";
+          ctx.fillRect(0, 0, W, H);
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(outerPadX + avSz / 2, outerPadY + avSz / 2, avSz / 2, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(swImg, outerPadX, outerPadY, avSz, avSz);
+          ctx.restore();
+
+          let hx = ex0, hy = outerPadY + 18;
+          ctx.textBaseline = "middle";
+          ctx.font = '700 28px Inter, "Segoe UI", sans-serif';
+          ctx.fillStyle = "#f2f3f5";
+          ctx.fillText("Stats Wire Model Tracker", hx, hy);
+          hx += ctx.measureText("Stats Wire Model Tracker").width + 12;
+          hx += drawPill(ctx, hx, hy - 14, "APP", {
+            font: '700 17px Inter, "Segoe UI", sans-serif',
+            color: "#ffffff", bg: "#5865f2", padX: 9, height: 28, radius: 6,
+          }) + 12;
+          ctx.textBaseline = "middle";
+          ctx.font = '400 21px Inter, "Segoe UI", sans-serif';
+          ctx.fillStyle = "#949ba4";
+          ctx.fillText(fmtTimeOnly(shareIso), hx, hy);
+
+          const subY = outerPadY + 49;
+          const mw = drawPill(ctx, ex0, subY - 13, mention, {
+            font: '700 20px Inter, "Segoe UI", sans-serif',
+            color: accent, bg: hexToRgba(accent, 0.2), padX: 10, height: 28, radius: 6,
+          });
+          ctx.textBaseline = "middle";
+          ctx.font = '400 21px Inter, "Segoe UI", sans-serif';
+          ctx.fillStyle = "#b5bac1";
+          ctx.fillText(`—  ${headline}`, ex0 + mw + 10, subY + 1);
+
+          roundRectPath(ctx, ex0, ey0, ex1 - ex0, ey1 - ey0, 18);
+          ctx.fillStyle = "#232428";
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "#313338";
+          ctx.stroke();
+
+          ctx.save();
+          roundRectPath(ctx, ex0, ey0, ex1 - ex0, ey1 - ey0, 18);
+          ctx.clip();
+          ctx.fillStyle = accent;
+          ctx.fillRect(ex0, ey0, 9, ey1 - ey0);
+          ctx.restore();
+
+          const logoSz = 132;
+          const logoX = rx - logoSz, logoY = ey0 + 28;
+          ctx.drawImage(providerImg, logoX, logoY, logoSz, logoSz);
+
+          const titleMaxW = Math.max(240, logoX - lx - 24);
+          ctx.textBaseline = "top";
+          ctx.font = '700 44px Inter, "Segoe UI", sans-serif';
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(truncateCanvasText(ctx, headline, titleMaxW), lx, ey0 + 26);
+
+          const metaY = ey0 + 102;
+          ctx.textBaseline = "middle";
+          ctx.font = '700 21px Inter, "Segoe UI", sans-serif';
+          ctx.fillStyle = "#ebedf0";
+          ctx.fillText("Discovered:", lx, metaY);
+          let mx = lx + ctx.measureText("Discovered:").width + 12;
+          mx += drawPill(ctx, mx, metaY - 16, fmtUTC(shareIso, true), {
+            font: '400 20px Inter, "Segoe UI", sans-serif',
+            color: "#dadee5", bg: "#18191c", border: "#3e424b", padX: 11, height: 32, radius: 7,
+          }) + 10;
+          ctx.font = '400 20px Inter, "Segoe UI", sans-serif';
+          const catFit = truncateCanvasText(ctx, catPill, Math.max(120, logoX - mx - 40));
+          drawPill(ctx, mx, metaY - 16, catFit, {
+            font: '400 20px Inter, "Segoe UI", sans-serif',
+            color: "#dadee5", bg: "#18191c", border: "#3e424b", padX: 11, height: 32, radius: 7,
+          });
+
+          const modelY = ey0 + 156;
+          ctx.beginPath();
+          ctx.arc(lx + 7, modelY, 5, 0, Math.PI * 2);
+          ctx.fillStyle = "#f2f3f5";
+          ctx.fill();
+          ctx.textBaseline = "middle";
+          ctx.font = '700 34px Inter, "Segoe UI", sans-serif';
+          ctx.fillStyle = "#7aa2f7";
+          ctx.fillText(truncateCanvasText(ctx, modelTitle, titleMaxW), lx + 24, modelY);
+
+          let curY = ey0 + headerH + 6;
+          wrappedRows.forEach(lines => {
+            ctx.beginPath();
+            ctx.arc(lx + 7, curY + lineH / 2, 4, 0, Math.PI * 2);
+            ctx.fillStyle = "#94a3b8";
+            ctx.fill();
+            lines.forEach(line => {
+              let cx = bulletX;
+              const cy = curY + lineH / 2;
+              let prevK = "";
+              line.forEach(([k, val, tw]) => {
+                if (prevK && (k === "code" || prevK === "code")) cx += 4;
+                if (k === "code") {
+                  drawPill(ctx, cx, cy - 14, val, {
+                    font: fontCode, color: "#ecf0f6", bg: "#18191c", border: "#3e424b", padX: 8, height: 28, radius: 6,
+                  });
+                } else {
+                  ctx.textBaseline = "middle";
+                  ctx.font = k === "bold" ? fontBold : fontBody;
+                  ctx.fillStyle = k === "bold" ? "#f5f7fa" : "#d1d5db";
+                  ctx.fillText(val, cx, cy);
+                }
+                cx += tw;
+                prevK = k;
+              });
+              curY += lineH;
+            });
+            curY += rowGap;
+          });
+
+          ctx.textBaseline = "middle";
+          ctx.font = '400 19px Inter, "Segoe UI", sans-serif';
+          ctx.fillStyle = "#848c98";
+          ctx.fillText("Billing listing only; public API access unconfirmed.", lx, yFoot - 26);
+
+          ctx.beginPath();
+          ctx.moveTo(lx, yFoot);
+          ctx.lineTo(rx, yFoot);
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = "#303238";
+          ctx.stroke();
+
+          const fyC = yFoot + footerH / 2;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(lx + 16, fyC, 16, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(swImg, lx, fyC - 16, 32, 32);
+          ctx.restore();
+
+          ctx.textBaseline = "middle";
+          ctx.font = '700 22px Inter, "Segoe UI", sans-serif';
+          let fx = lx + 42;
+          ctx.fillStyle = "#b5bac1";
+          ctx.fillText("Developed by ", fx, fyC);
+          fx += ctx.measureText("Developed by ").width;
+          ctx.fillStyle = "#7aa2f7";
+          ctx.fillText("@StatsWire", fx, fyC);
+          fx += ctx.measureText("@StatsWire").width;
+          ctx.fillStyle = "#b5bac1";
+          ctx.fillText(" on X", fx, fyC);
+          ctx.textBaseline = "alphabetic";
+
+          const dimEl = document.getElementById("share-dim");
+          if (dimEl) dimEl.textContent = `${W} × ${H} px (${(W / H).toFixed(2)}:1) · X & Discord Retina`;
+          canvas.style.maxWidth = "920px";
+          canvas.style.margin = "0 auto";
+          SHARE_STORY = story;
+          document.getElementById("modal").classList.add("open");
+          return;
+        }
+
         if (Array.isArray(story.cli_insights) && story.cli_insights.length) {
           const insList = story.cli_insights.slice(0, 4);
           const W = 1200;

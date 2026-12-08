@@ -583,6 +583,19 @@ class TrackerEngine:
                     ]
                     if not card["models"]:
                         continue
+                    if not fast_only and not card.get("billing_pricing"):
+                        try:
+                            from tracker.scanners import humanize_model_id
+
+                            m_id = str(card["models"][0].get("id") or "").strip().lower()
+                            pretty = humanize_model_id(m_id)
+                            if pretty:
+                                exact_skus = self.high_alpha_scanner._fetch_keyless_public_skus([pretty])
+                                bp = HighAlphaLeakChannelsScanner._summarize_billing_skus(exact_skus, m_id)
+                                if bp.get("rows"):
+                                    card["billing_pricing"] = bp
+                        except Exception:
+                            pass
                 if card.get("scanner") == "ide-build-diff" and card.get("models"):
                     kept_ide: List[Dict[str, Any]] = []
                     removed_ide: List[str] = []
