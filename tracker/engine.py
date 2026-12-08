@@ -123,6 +123,8 @@ RETIRED_CARD_IDS: Set[str] = {
     "ag-acp-1.4.4-1.4.5-diff",
     # Archival GPT-5 / GPT-5.5 system card sitemap re-index false flag
     "pre-release-openai_sitemap_routes-b5f809a6",
+    # Archival Sora 2 system card matched when sitemap regex broadened on 2026-12-08
+    "pre-release-openai_sitemap_routes-73224772",
     # 2026-12-04 vLLM config refactor PR referencing Oct 2025 moonshotai/Kimi-Linear-48B-A3B
     "engine-pr-vllm-project_vllm-71860",
 }

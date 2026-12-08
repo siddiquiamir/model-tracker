@@ -3732,7 +3732,7 @@ class DocsAndGlobalRegistryScanner:
                     except Exception:
                         pass
                     for slug in re.findall(
-                        r"https://openai\.com/index/((?:introducing-(?:gpt-(?:[6789a-z]|image-)|o[56789]|sora-)|previewing-gpt-[6789a-z]|gpt-(?:[6789]|image-|marigold|saffron|aurora|rosalind|daybreak)|o[56789]-|sora-[234]|unlocking-[a-z0-9-]*gpt-[6789])[a-z0-9._-]*)/?</loc>",
+                        r"https://openai\.com/index/((?:introducing-(?:gpt-(?:[6789a-z]|image-)|o[56789]|sora-[34])|previewing-gpt-[6789a-z]|gpt-(?:[6789]|image-|marigold|saffron|aurora|rosalind|daybreak)|o[56789]-|sora-[34]|unlocking-[a-z0-9-]*gpt-[6789])[a-z0-9._-]*)/?</loc>",
                         txt + "\n" + pub_extra,
                     ):
                         if not is_legacy_model_id(slug):
