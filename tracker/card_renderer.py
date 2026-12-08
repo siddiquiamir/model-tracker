@@ -1177,6 +1177,8 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
             extra_notes.append(f"UUID: {first_ck['uuid']}")
         if first_ck.get("minted_at"):
             extra_notes.append(f"Minted: {first_ck['minted_at']}")
+        if first_ck.get("prev_uuid"):
+            extra_notes.append(f"Prev UUID: {first_ck['prev_uuid']}")
     else:
         ctx_len = int(item.get("context_length") or 0)
         in_mods = [str(x).title() for x in (item.get("input_modalities") or []) if str(x).strip()]

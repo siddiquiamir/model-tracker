@@ -3880,12 +3880,19 @@ class LmArenaScanner:
         "https://arena.ai/?mode=direct",
         "https://arena.ai/?mode=side-by-side",
         "https://arena.ai/?mode=battle",
+        "https://arena.ai/c/new",
         "https://arena.ai/code",
         "https://arena.ai/code?mode=direct",
         "https://arena.ai/code?mode=side-by-side",
         "https://arena.ai/code?mode=battle",
         "https://web.arena.ai/",
         "https://lmarena.ai/?mode=direct",
+        "https://arena.ai/image",
+        "https://arena.ai/image?mode=direct",
+        "https://arena.ai/text-to-image",
+        "https://arena.ai/image-edit",
+        "https://arena.ai/video",
+        "https://arena.ai/search",
         "https://arena.ai/?chat-modality=webdev",
         "https://arena.ai/?chat-modality=image",
         "https://arena.ai/?chat-modality=video",
@@ -3895,6 +3902,12 @@ class LmArenaScanner:
         "https://arena.ai/leaderboard/webdev",
         "https://arena.ai/leaderboard/text",
         "https://arena.ai/leaderboard/agent",
+        "https://arena.ai/leaderboard/vision",
+        "https://arena.ai/leaderboard/search",
+        "https://arena.ai/leaderboard/text-to-image",
+        "https://arena.ai/leaderboard/image-edit",
+        "https://arena.ai/leaderboard/text-to-video",
+        "https://arena.ai/leaderboard/image-to-video",
     ]
     HF_ARENA_CONFIGS = [
         ("text", "Text Arena"),
@@ -4153,7 +4166,16 @@ class LmArenaScanner:
         for stream in (rsc_stream, html):
             if not stream:
                 continue
-            for key_marker in ('"initialModels":[', '"availableModels":[', '"battleModels":['):
+            for key_marker in (
+                '"initialModels":[',
+                '"availableModels":[',
+                '"battleModels":[',
+                '"codeModels":[',
+                '"imageModels":[',
+                '"videoModels":[',
+                '"allModels":[',
+                '"models":[',
+            ):
                 search_pos = 0
                 while True:
                     idx = stream.find(key_marker, search_pos)
@@ -4164,7 +4186,14 @@ class LmArenaScanner:
                     try:
                         arr, _ = decoder.raw_decode(stream, arr_start)
                         if isinstance(arr, list):
-                            found.extend(x for x in arr if isinstance(x, dict))
+                            for x in arr:
+                                if not isinstance(x, dict):
+                                    continue
+                                if key_marker in ('"models":[', '"allModels":[') and not (
+                                    x.get("publicName") or x.get("organization") or x.get("provider")
+                                ):
+                                    continue
+                                found.append(x)
                     except Exception:
                         continue
             if found:
@@ -4345,7 +4374,16 @@ class LmArenaScanner:
 
                 fetched_any = True
                 is_code_route = "/code" in url or "web.arena.ai" in url or "modality=webdev" in url
-                route_tag = "code" if is_code_route else "chat"
+                is_image_route = "/image" in url or "/text-to-image" in url or "modality=image" in url
+                is_video_route = "/video" in url or "-to-video" in url or "modality=video" in url
+                if is_code_route:
+                    route_tag = "code"
+                elif is_image_route:
+                    route_tag = "image"
+                elif is_video_route:
+                    route_tag = "video"
+                else:
+                    route_tag = "chat"
 
                 for m in models_arr:
                     pub_name = str(m.get("publicName") or m.get("id") or "").strip()
@@ -4597,7 +4635,16 @@ class LmArenaScanner:
                     host_raw = first_item["host_name"]
                     prov_name, prov_slug, accent_col = self._arena_provider_meta(org_raw, host_raw or fam_key)
                     any_code = any(x["route"] == "code" or x["host_name"].startswith("fe-") for x in grp)
-                    arena_surface = "Arena Code (/code)" if any_code else "arena.ai"
+                    any_image = any(x["route"] == "image" for x in grp)
+                    any_video = any(x["route"] == "video" for x in grp)
+                    if any_code:
+                        arena_surface = "Arena Code (/code)"
+                    elif any_image:
+                        arena_surface = "Image Arena (/image)"
+                    elif any_video:
+                        arena_surface = "Video Arena (/video)"
+                    else:
+                        arena_surface = "arena.ai"
                     has_prev_swap = any(bool(x.get("prev_uuid")) or x.get("discovery_kind") == "swap" for x in grp)
 
                     if host_raw:
@@ -4671,13 +4718,23 @@ class LmArenaScanner:
 
                     if display_host and display_host in merged_map:
                         q_host = urllib.parse.quote(display_host, safe="")
-                        deep_url = (
-                            f"https://arena.ai/code?mode=direct&model={q_host}"
-                            if any_code
-                            else f"https://arena.ai/?mode=direct&model={q_host}"
-                        )
+                        if any_code:
+                            deep_url = f"https://arena.ai/code?mode=direct&model={q_host}"
+                        elif any_image:
+                            deep_url = f"https://arena.ai/image?mode=direct&model={q_host}"
+                        elif any_video:
+                            deep_url = f"https://arena.ai/video?mode=direct&model={q_host}"
+                        else:
+                            deep_url = f"https://arena.ai/?mode=direct&model={q_host}"
                     else:
-                        deep_url = "https://arena.ai/code" if any_code else "https://arena.ai/?mode=direct"
+                        if any_code:
+                            deep_url = "https://arena.ai/code"
+                        elif any_image:
+                            deep_url = "https://arena.ai/image"
+                        elif any_video:
+                            deep_url = "https://arena.ai/video"
+                        else:
+                            deep_url = "https://arena.ai/?mode=direct"
 
                     sig = hashlib.sha256(",".join(x["uuid"] for x in grp).encode("utf-8")).hexdigest()[:10]
                     cards.append(

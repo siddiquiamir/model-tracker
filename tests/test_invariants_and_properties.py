@@ -527,6 +527,55 @@ class TrackerPropertyAndInvariantTests(unittest.TestCase):
         self.assertIn("gemini-4-krypton", joined_q)
         self.assertTrue(HighAlphaLeakChannelsScanner.PR_UNRELEASED_ID_RE.search("add support for gemini-4-neon-r and krypton-xhigh"))
 
+    def test_lmarena_image_routes_and_extended_rsc_models(self) -> None:
+        from tracker.card_renderer import render_alert_card_png
+        from tracker.scanners import LmArenaScanner
+
+        urls = set(LmArenaScanner.ARENA_URLS)
+        for expected in (
+            "https://arena.ai/image",
+            "https://arena.ai/text-to-image",
+            "https://arena.ai/image-edit",
+            "https://arena.ai/video",
+            "https://arena.ai/leaderboard/text-to-image",
+            "https://arena.ai/leaderboard/image-edit",
+        ):
+            self.assertIn(expected, urls)
+
+        # Ensure imageModels / codeModels / models RSC arrays parse cleanly while filtering non-model dicts
+        rsc_payload = (
+            '1:{"imageModels":[{"publicName":"gemini-nano-banana-3","organization":"google",'
+            '"id":"01a25264-cf5f-732d-80f1-19eb017bf0a2"}],"models":[{"foo":"bar"},'
+            '{"publicName":"gemini-4-neon","provider":"googleVertex","id":"01a253a8-c79f-7f9a-b4cc-3d6e6aa197ae"}]}'
+        )
+        parsed = LmArenaScanner._extract_models_from_html("", rsc_stream=rsc_payload)
+        names = [m.get("publicName") for m in parsed]
+        self.assertIn("gemini-nano-banana-3", names)
+        self.assertIn("gemini-4-neon", names)
+        self.assertEqual(len(parsed), 2)
+
+        # Ensure checkpoint-swap PNG card renders cleanly with prev_uuid
+        png = render_alert_card_png(
+            {
+                "provider_slug": "google",
+                "provider_name": "Google",
+                "kind": "leak",
+                "title": "Gemini 4 Neon Checkpoint Swap",
+                "first_source": "Arena Code (/code)",
+                "updated_at": "2026-12-08T03:18:19Z",
+                "models": [
+                    {
+                        "id": "gemini-4-neon",
+                        "uuid": "01a253a8-c79f-7f9a-b4cc-3d6e6aa197ae",
+                        "minted_at": "2026-12-08 03:18:19 UTC",
+                        "prev_uuid": "01a23ff8-8f85-7ff5-9ad0-5e9b1fe9deab",
+                    }
+                ],
+            }
+        )
+        self.assertIsNotNone(png)
+        self.assertGreater(len(png or b""), 5000)
+
 
 if __name__ == "__main__":
     unittest.main()
