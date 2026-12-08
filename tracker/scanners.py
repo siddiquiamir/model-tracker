@@ -2825,70 +2825,9 @@ class KimiCodeAndRouterScanner:
             curr_live_sorted = sorted(by_id.keys())
             curr_live_set = set(curr_live_sorted)
             if not backfill and prev_live_set and len(by_id) >= max(50, int(len(prev_live_set) * 0.85)):
-                for mid in curr_live_set:
-                    missing_counts.pop(mid, None)
-                rem_emitted = 0
-                absent_candidates = (prev_live_set | set(missing_counts.keys())) - curr_live_set
-                for mid in sorted(absent_candidates):
-                    if mid in removed_seen:
-                        missing_counts.pop(mid, None)
-                        continue
-                    cnt = missing_counts.get(mid, 0) + 1
-                    missing_counts[mid] = cnt
-                    if (
-                        cnt >= 2
-                        and not is_legacy_model_id(mid.split("/")[-1])
-                        and rem_emitted < 10
-                    ):
-                        rem_emitted += 1
-                        removed_seen.add(mid)
-                        missing_counts.pop(mid, None)
-                        pm = prev_meta.get(mid, {})
-                        prov_prefix = mid.split("/")[0].upper() if "/" in mid else "OPENROUTER"
-                        prov_meta = infer_provider(mid)
-                        sig = hashlib.sha256(f"rem:{mid}:{now_iso[:10]}".encode("utf-8")).hexdigest()[:8]
-                        rem_lines = [f"id: {mid}", "status: removed (confirmed across 2 scans)"]
-                        if pm.get("context_length"):
-                            rem_lines.append(f"last_context_length: {int(pm['context_length']):,}")
-                        if pm.get("pricing"):
-                            rem_lines.append(f"last_pricing: {pm['pricing']}")
-                        cards.append({
-                            "id": re.sub(r"[^a-zA-Z0-9._-]", "_", f"openrouter-removed-{mid}-{sig}"),
-                            "category": "cli-sdk-diff",
-                            "scanner": "openrouter-removal",
-                            "header": f"OPENROUTER MODEL REMOVED · {prov_prefix}",
-                            "title": f"Removed OpenRouter Model: {mid}",
-                            "subtitle": "Model endpoint removed from live OpenRouter /api/v1/models catalog",
-                            "build_label": "Catalog Removal",
-                            "build_transition": mid,
-                            "models": [{"id": mid, "name": humanize_model_id(mid.split('/')[-1])}],
-                            "evidence": "openrouter.ai/api/v1/models?output_modalities=all",
-                            "source_text": "official public OpenRouter /api/v1/models JSON registry.",
-                            "disclaimer_1": "",
-                            "disclaimer_2": "",
-                            "provider_name": prov_prefix,
-                            "provider_slug": prov_meta["slug"],
-                            "accent_color": prov_meta["color"],
-                            "is_removal": True,
-                            "pulled_from_api": True,
-                            "skip_discord": True,
-                            "removed_models": [mid],
-                            "evidence_diff": _format_evidence_diff(
-                                "openrouter.ai/api/v1/models",
-                                prev_checked_at,
-                                now_iso,
-                                added_lines=[],
-                                removed_lines=rem_lines,
-                            ),
-                            **({"prior_absent_at": prev_checked_at} if prev_checked_at else {}),
-                            "links": [{"label": "OpenRouter Models API", "url": self.OPENROUTER_MODELS_URL}],
-                            "detected_at": now_iso,
-                        })
+                # OpenRouter catalog removals are intentionally suppressed (noisy :batch/:tee/legacy churn).
                 baselines["openrouter_live_prev"] = curr_live_sorted
-                if missing_counts:
-                    baselines["openrouter_missing_counts"] = {k: v for k, v in missing_counts.items() if v < 5}
-                else:
-                    baselines.pop("openrouter_missing_counts", None)
+                baselines.pop("openrouter_missing_counts", None)
                 if removed_seen:
                     baselines["openrouter_removed_seen"] = sorted(removed_seen)[-500:]
             elif not prev_live_set:

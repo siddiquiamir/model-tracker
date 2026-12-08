@@ -159,8 +159,9 @@ def _is_retired_card(card: Dict[str, Any]) -> bool:
     scanner = card.get("scanner", "")
     return (
         cid in RETIRED_CARD_IDS
-        # Subdomain (CT) and AI Studio Angular UI route cards removed completely
-        or scanner in ("cert-transparency", "cert-transparency-snapshot")
+        # Subdomain (CT), AI Studio Angular UI routes, and noisy OpenRouter removal cards removed completely
+        or scanner in ("cert-transparency", "cert-transparency-snapshot", "openrouter-removal")
+        or cid.startswith("openrouter-removed-")
         or card.get("category") == "subdomain-ct"
         or cid.startswith("web-bundle-aistudio-routes-")
         or scanner == "models-dev-kimi"

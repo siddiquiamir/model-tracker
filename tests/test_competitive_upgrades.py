@@ -414,24 +414,21 @@ class Phase2ExpansionAndDiffTests(unittest.TestCase):
         self.assertIn("- context_length: 128,000", c2[0]["evidence_diff"])
         self.assertIn("+ context_length: 256,000", c2[0]["evidence_diff"])
 
-        # 2nd consecutive miss for vendor/model-1 confirms removal
+        # 2nd consecutive miss for vendor/model-1 does NOT emit noisy OpenRouter removal cards
         with patch.object(sc_mod, "_http_get_json", side_effect=[{"data": step2}, {"data": []}]):
             c3 = scanner._scan_openrouter(baselines, "2026-12-06T01:15:00+00:00")
-        self.assertEqual(len(c3), 1)
-        self.assertEqual(c3[0]["scanner"], "openrouter-removal")
-        self.assertTrue(c3[0]["is_removal"])
-        self.assertTrue(c3[0]["skip_discord"])
+        self.assertEqual(c3, [])
 
-        # Survive novelty.apply() even when catalog has old dates
+        # Spec diff card still survives novelty.apply() even when catalog has old dates
         cat = nov_mod.ReleasedCatalog({"vendor-model-0": "2025-01-01", "vendor-model-1": "2025-01-01"})
-        kept = nov_mod.apply([c2[0], c3[0]], cat)
-        self.assertEqual(len(kept), 2)
+        kept = nov_mod.apply([c2[0]], cat)
+        self.assertEqual(len(kept), 1)
 
-        # Build stories -> separate diff- and removed- stories, both marked skip_discord
+        # Build stories -> diff- story marked skip_discord
         stories = build_stories(kept, catalog=cat, pricing_catalog=pr_mod.PricingCatalog({}))
-        self.assertEqual(len(stories), 2)
-        self.assertEqual(sorted(s["group"].split("-")[0] for s in stories), ["diff", "removed"])
-        self.assertTrue(all(s["skip_discord"] for s in stories))
+        self.assertEqual(len(stories), 1)
+        self.assertEqual(stories[0]["group"].split("-")[0], "diff")
+        self.assertTrue(stories[0]["skip_discord"])
 
         # Engine must NOT call send_discord_webhook for skip_discord / is_metadata_diff stories
         with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
@@ -452,7 +449,13 @@ class Phase2ExpansionAndDiffTests(unittest.TestCase):
                 stack.enter_context(patch("tracker.engine." + name, path))
             for attr in ("ag_scanner", "ag_ide_scanner", "ag_cli_scanner", "ag_acp_scanner", "cli_insights_scanner", "npm_scanner", "docs_scanner", "arena_scanner", "hf_scanner", "high_alpha_scanner", "openai_spec_scanner"):
                 stack.enter_context(patch.object(getattr(engine, attr), "scan", return_value=[]))
-            stack.enter_context(patch.object(engine.kimi_router_scanner, "scan", return_value=[c2[0], c3[0]]))
+            stale_removal = {
+                "id": "openrouter-removed-vendor_model-1-deadbeef",
+                "scanner": "openrouter-removal",
+                "is_removal": True,
+                "models": [{"id": "vendor/model-1", "name": "Model 1"}],
+            }
+            stack.enter_context(patch.object(engine.kimi_router_scanner, "scan", return_value=[c2[0], stale_removal]))
             stack.enter_context(patch("tracker.engine._public_names_snapshot", return_value=[]))
             stack.enter_context(patch("tracker.engine.novelty.get_catalog", return_value=cat))
             stack.enter_context(patch("tracker.engine.pricing_mod.get_pricing_catalog", return_value=pr_mod.PricingCatalog({})))
@@ -462,7 +465,7 @@ class Phase2ExpansionAndDiffTests(unittest.TestCase):
 
             feed = engine.run_all_scans()
             send.assert_not_called()
-            self.assertEqual(len(feed["stories"]), 2)
+            self.assertEqual(len(feed["stories"]), 1)
             # Phase 3 check inside engine: syndication feeds were generated under root / "docs"
             self.assertTrue((root / "docs/feed.xml").exists())
             self.assertTrue((root / "docs/feed.json").exists())
