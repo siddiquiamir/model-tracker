@@ -235,7 +235,16 @@ def _http_get_json_browser(url: str, timeout: int = 15, extra_headers: Optional[
         try:
             resp = cffi_requests.get(url, headers=hdrs, impersonate=imp, timeout=timeout)
             if resp.status_code >= 400:
-                raise urllib.error.HTTPError(url, resp.status_code, f"HTTP {resp.status_code}", dict(resp.headers), None)
+                import io
+
+                err_body = resp.content[:1024] if getattr(resp, "content", None) else b""
+                raise urllib.error.HTTPError(
+                    url,
+                    resp.status_code,
+                    f"HTTP {resp.status_code}",
+                    dict(resp.headers),
+                    io.BytesIO(err_body),
+                )
             return resp.json()
         except urllib.error.HTTPError as exc:
             last_exc = exc
@@ -6950,6 +6959,14 @@ class HighAlphaLeakChannelsScanner:
                 hdrs["Authorization"] = f"Bearer {api_key}"
             try:
                 return pkey, _http_get_json(url, timeout=12, extra_headers=hdrs), None
+            except urllib.error.HTTPError as exc:
+                if exc.code == 403:
+                    try:
+                        browser_hdrs = {k: v for k, v in hdrs.items() if k.lower() != "user-agent"}
+                        return pkey, _http_get_json_browser(url, timeout=12, extra_headers=browser_hdrs), None
+                    except Exception as browser_exc:
+                        return pkey, None, browser_exc
+                return pkey, None, exc
             except Exception as exc:
                 return pkey, None, exc
 
@@ -7029,7 +7046,41 @@ class HighAlphaLeakChannelsScanner:
                     cards.append(card_b)
             except Exception as exc:
                 code = getattr(exc, "code", None)
-                reason = f"{type(exc).__name__} (HTTP {code})" if code else type(exc).__name__
+                detail_tag = ""
+                if code in (400, 401, 403):
+                    try:
+                        raw_err = ""
+                        if getattr(exc, "fp", None) is not None and hasattr(exc, "read"):
+                            raw_err = exc.read(512).decode("utf-8", "ignore")
+                        hdr_str = str(getattr(exc, "headers", "") or "").lower()
+                        low_err = raw_err.lower()
+                        if "cf-mitigated" in hdr_str or "cloudflare" in low_err or "just a moment" in low_err or "error code: 1010" in low_err:
+                            detail_tag = ":cloudflare"
+                        elif raw_err.lstrip().startswith("{"):
+                            err_obj = json.loads(raw_err)
+                            err_val = err_obj.get("error")
+                            err_code = str(
+                                err_obj.get("code")
+                                or (err_val.get("code") if isinstance(err_val, dict) else "")
+                                or ""
+                            ).strip()
+                            err_msg = str(
+                                err_val
+                                if isinstance(err_val, str)
+                                else (err_val.get("message") if isinstance(err_val, dict) else "")
+                                or ""
+                            ).strip().lower()
+                            if err_code:
+                                safe_code = re.sub(r"[^a-zA-Z0-9._-]+", "_", err_code)[:40]
+                                if safe_code:
+                                    detail_tag = f":{safe_code}"
+                            elif "credit" in err_msg or "billing" in err_msg or "license" in err_msg:
+                                detail_tag = ":no_credits"
+                            elif "permission" in err_msg or "scope" in err_msg or "acl" in err_msg:
+                                detail_tag = ":permission"
+                    except Exception:
+                        pass
+                reason = f"{type(exc).__name__} (HTTP {code}{detail_tag})" if code else type(exc).__name__
                 self._record_source_health(f"live-api-{pkey}", "failed", reason)
                 print(f"[HighAlphaScanner] Live API poll warning ({pkey}): {reason}")
                 if code == 429:
@@ -8383,7 +8434,7 @@ class HighAlphaLeakChannelsScanner:
         '"gpt-6.3" OR "gpt-6.3-astra" OR "gpt-6.2-betelgeuse" OR "gpt-6-rosalind"',
         '"claude-fable-5.3" OR "claude-opus-5.6" OR "claude-sonnet-5.6" OR "claude-opus-6"',
         '"gemini-4-pro" OR "gemini-4-flash" OR "gemini-4-ultra" OR "grok-4.8" OR "grok-5"',
-        '"gemini-nano-banana-3" OR "gemini-4-cobalt" OR "gemini-4-helix"',
+        '"gemini-nano-banana-3" OR "gemini-4-cobalt" OR "magenta-realtime-3"',
         '"gemini-4-neon-r" OR "gemini-4-krypton" OR "gemini-4-xenon" OR "krypton-xhigh"',
     ]
     GITHUB_EXCLUDED_REPOS = {
@@ -9503,6 +9554,9 @@ class HighAlphaLeakChannelsScanner:
         r"\b("
         r"Gemini\s+\d+(?:\.\d+)?(?:\s+(?!(?:global|regional|online|batch|flex|offpeak|deferred|priority|contributor|text|image|audio|video|input|output|cached|caching|cache|token|tokens|count|prediction|predictions|storage|requests|per|paid|free|one|two|tier|short|long|grounding|maps|search|query|queries|web|enterprise|standard|tuning|tuned|training|adapter|with|for|in|on|to|by|and|or|google|vertex|cloud)\b)[a-z][a-z0-9.-]*){1,4}|"
         r"Gemini\s+Decision\s+\d+(?:\.\d+)?|"
+        r"Gemini\s+Nano\s+Banana\s+\d+(?:\.\d+)?(?:\s+(?:Pro|Ultra|Lite|Flash|Mini|Preview|Fast))?|"
+        r"Gemini\s+Omni\s+\d+(?:\.\d+)?|"
+        r"Magenta\s+Realtime\s+\d+(?:\.\d+)?|"
         r"Claude\s+(?:Opus|Sonnet|Haiku|Fable|Mythos|Donut|Silicon)\s+[456](?:[\s.][0-9]+)?(?:\s+Fast)?|"
         r"GPT-[567](?:\.[0-9]+)?(?:\s+(?:Astra|Luna|Sol|Terra|Mini|Nano|Pro|Cyber))?|"
         r"Llama\s+[456](?:\.[0-9]+)?(?:\s+[A-Za-z0-9.]+)?|"
@@ -9531,7 +9585,8 @@ class HighAlphaLeakChannelsScanner:
             f"?rpcids=jBDUmc&source-path=%2Fskus&bl={urllib.parse.quote(bl)}&hl=en-US&rt=c"
         )
         queries = custom_queries or [
-            "Gemini 4", "Gemini 5", "Gemini Decision", "Claude", "DeepSeek",
+            "Gemini 4", "Gemini 5", "Gemini Decision", "Gemini Nano Banana",
+            "Claude", "DeepSeek",
             "Llama 5", "Mistral", "Veo 4", "Imagen 5", "Lyria 3", "Lyria 4",
         ]
         seen_sku_ids: Set[str] = set()
@@ -9668,6 +9723,11 @@ class HighAlphaLeakChannelsScanner:
                     if exact_cnt > cnt:
                         cnt = exact_cnt
                         sku_counts_by_model[m] = cnt
+                        exact_samples = sku_samples_by_model.setdefault(m, [])
+                        for s in exact_skus:
+                            s_desc = str(s.get("description") or s.get("rawDescription") or "").strip()
+                            if s_desc and len(exact_samples) < 6 and s_desc not in exact_samples:
+                                exact_samples.append(s_desc)
                 except Exception:
                     pass
             sig = hashlib.sha256(f"cloud-billing:{m}:{cnt}".encode("utf-8")).hexdigest()[:8]

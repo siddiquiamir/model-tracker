@@ -124,6 +124,97 @@ class CloudBillingTests(unittest.TestCase):
             self.assertEqual(cards[0]["models"][0]["id"], "gemini-4-carbon")
             self.assertEqual(baselines["cloud_billing_skus"]["sku_counts"], {"gemini-4-argon": 1, "gemini-4-carbon": 1})
 
+    def test_billing_sku_regex_matches_nano_banana_and_emits_only_unseen_version(self):
+        from tracker.scanners import HighAlphaLeakChannelsScanner
+
+        regex = HighAlphaLeakChannelsScanner._BILLING_SKU_MODEL_RE
+        self.assertEqual(
+            [m.lower() for m in regex.findall("Generate content output token count gemini nano banana 3 image")],
+            ["gemini nano banana 3"],
+        )
+        self.assertEqual(
+            [m.lower() for m in regex.findall("Gemini Nano Banana 3 Global Image Output - Priority Predictions")],
+            ["gemini nano banana 3"],
+        )
+        self.assertEqual(
+            [m.lower() for m in regex.findall("Generate content input token count gemini nano banana 2.1 text")],
+            ["gemini nano banana 2.1"],
+        )
+        self.assertEqual(
+            [m.lower() for m in regex.findall("Gemini Nano Banana 3 Pro Global Image Output")],
+            ["gemini nano banana 3 pro"],
+        )
+        self.assertEqual(
+            [m.lower() for m in regex.findall("Magenta Realtime 3 Audio Streaming Output")],
+            ["magenta realtime 3"],
+        )
+
+        scanner = HighAlphaLeakChannelsScanner()
+        baselines = {"cloud_billing_skus": {"seen_model_families": ["gemini-4-argon"], "sku_counts": {"gemini-4-argon": 1}}}
+        sample_skus = [
+            {
+                "skuId": "8C34-A523-8BDD",
+                "rawDescription": "Generate content input token count gemini nano banana 2.1 text",
+                "description": "Generate content input token count gemini nano banana 2.1 text (1.50 USD per 1,000,000 count)",
+            },
+            {
+                "skuId": "80F2-FBEF-CB71",
+                "rawDescription": "Generate content output token count gemini nano banana 3 image",
+                "description": "Generate content output token count gemini nano banana 3 image (30.00 USD per 1,000,000 count)",
+            },
+            {
+                "skuId": "19AB-CB68-5EE4",
+                "rawDescription": "Gemini Nano Banana 3 Global Image Output - Online Predictions",
+                "description": "Gemini Nano Banana 3 Global Image Output - Online Predictions (30.00 USD per 1,000,000 count)",
+            },
+        ]
+        with patch.object(scanner, "_fetch_keyless_public_skus", return_value=sample_skus):
+            cards, changed = scanner._scan_public_cloud_billing_skus(baselines, {"gemininanobanana21"})
+        self.assertTrue(changed)
+        self.assertEqual([m["id"] for c in cards for m in c["models"]], ["gemini-nano-banana-3"])
+        self.assertEqual(baselines["cloud_billing_skus"]["sku_counts"]["gemini-nano-banana-3"], 2)
+        self.assertIn("gemini-nano-banana-2.1", baselines["cloud_billing_skus"]["seen_model_families"])
+
+    def test_live_provider_api_403_falls_back_to_browser_tls_and_tags_persistent_errors(self):
+        import io
+        import urllib.error
+        from tracker.scanners import HighAlphaLeakChannelsScanner
+
+        scanner = HighAlphaLeakChannelsScanner()
+        baselines = {"live_provider_api_models": {"xai": ["grok-4"]}}
+        err_403 = urllib.error.HTTPError("https://api.x.ai/v1/models", 403, "Forbidden", {}, io.BytesIO(b"error code: 1010"))
+        with (
+            patch.dict(os.environ, {"XAI_API_KEY": "xai-test-key"}, clear=True),
+            patch("tracker.scanners._http_get_json", side_effect=err_403),
+            patch(
+                "tracker.scanners._http_get_json_browser",
+                return_value={"data": [{"id": "grok-4"}, {"id": "grok-5-beta"}]},
+            ) as browser_get,
+        ):
+            cards, changed = scanner._scan_live_provider_apis(baselines, fast_only=True)
+        self.assertTrue(changed)
+        self.assertEqual(browser_get.call_count, 1)
+        self.assertEqual(scanner.source_health["live-api-xai"]["status"], "ok")
+        self.assertEqual([m["id"] for c in cards for m in c["models"]], ["grok-5-beta"])
+
+        scanner2 = HighAlphaLeakChannelsScanner()
+        perm_403 = urllib.error.HTTPError(
+            "https://api.x.ai/v1/models",
+            403,
+            "Forbidden",
+            {},
+            io.BytesIO(b'{"code":"permission-denied","error":"Your team has no credits"}'),
+        )
+        with (
+            patch.dict(os.environ, {"XAI_API_KEY": "xai-test-key"}, clear=True),
+            patch("tracker.scanners._http_get_json", side_effect=perm_403),
+            patch("tracker.scanners._http_get_json_browser", side_effect=perm_403),
+        ):
+            cards2, _ = scanner2._scan_live_provider_apis({"live_provider_api_models": {"xai": ["grok-4"]}}, fast_only=True)
+        self.assertEqual(cards2, [])
+        self.assertEqual(scanner2.source_health["live-api-xai"]["status"], "failed")
+        self.assertIn("permission-denied", scanner2.source_health["live-api-xai"]["reason"])
+
 
 class GoogleNpmTests(unittest.TestCase):
     def test_cli_and_core_are_registered(self):
