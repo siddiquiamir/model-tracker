@@ -25858,7 +25858,6 @@
   "copilot_cli_release_models": [],
   "engine_seen_prs": {
     "vllm-project/vllm": [
-      72379,
       72380,
       72381,
       72382,
@@ -26057,10 +26056,10 @@
       72608,
       72609,
       72610,
-      72611
+      72611,
+      72612
     ],
     "sgl-project/sglang": [
-      55912,
       55913,
       55914,
       55915,
@@ -26259,7 +26258,8 @@
       56134,
       56135,
       56137,
-      56138
+      56138,
+      56142
     ],
     "NVIDIA/TensorRT-LLM": [
       23330,
@@ -37375,7 +37375,7 @@
     "qwen3-coder-30b-a3b-instruct",
     "qwen3-coder-480b-a35b-instruct"
   ],
-  "media_bench_last_checked": "2026-12-08T01:48:27.514558+00:00",
+  "media_bench_last_checked": "2026-12-08T02:20:39.967560+00:00",
   "newsroom_last_checked": "2026-12-08T02:14:21.887714+00:00",
   "lab_newsroom_seen_links": {
     "openai": [
@@ -42905,7 +42905,7 @@
     },
     "qwen/qwen3.6-35b-a3b": {
       "context_length": 262144,
-      "pricing": "$0.12 / $0.90 per 1M ($0.11 cached)",
+      "pricing": "$0.12 / $0.88 per 1M ($0.10 cached)",
       "in": [
         "text",
         "image",
@@ -46600,7 +46600,7 @@
     "~z-ai/glm-flash-latest:tee",
     "~z-ai/glm-latest"
   ],
-  "openrouter_last_checked_at": "2026-12-08T02:05:48.770948+00:00",
+  "openrouter_last_checked_at": "2026-12-08T02:19:53.711082+00:00",
   "hf_last_checked_at": "2026-12-08T02:08:01.651033+00:00",
   "cloud_catalog_azure_foundry": [
     "32b",
@@ -47036,7 +47036,7 @@
     "sora-2-pro-high-res"
   ],
   "cloud_catalog_azure_last_checked": "2026-12-08T02:01:07.359602+00:00",
-  "cloud_catalog_bedrock_last_checked": "2026-12-08T01:48:26.496408+00:00",
+  "cloud_catalog_bedrock_last_checked": "2026-12-08T02:20:39.675483+00:00",
   "mdev_recent_canonical": {
     "qwen435ba3b": "2026-12-04",
     "m4": "2026-12-03",
@@ -47394,7 +47394,7 @@
     "zai-org/GLM-5.3"
   ],
   "public_gateways_last_checked_at": "2026-12-07T20:09:32.830732+00:00",
-  "modelscope_last_checked_at": "2026-12-08T02:07:56.011132+00:00",
+  "modelscope_last_checked_at": "2026-12-08T02:20:40.219547+00:00",
   "openrouter_removed_seen": [
     "amazon/nova-premier-v1",
     "baidu/ernie-5.5-flash-preview:free",
@@ -47715,11 +47715,18 @@
   "ag_stable_seen_features": {
     "tokens": [
       "CompleteDeploymentImport",
+      "CreateUserPlugin",
+      "DeleteRemoteControlCache",
+      "DeleteUserPlugin",
+      "GenerateAgentAvatars",
       "GetBuildWithGooglePlugins",
       "GetSwarmOverview",
       "JjSync",
+      "JjSyncBuildState",
       "ListImportableDeployments",
       "ListSwarmMe",
+      "ListUserPlugins",
+      "LookupRemoteControlCaches",
       "ReadMcpAppResource",
       "RegenerateAgentAvatar",
       "SWARM_CHANNEL_FILTER_MODE_ALL",
@@ -47739,13 +47746,17 @@
       "SWARM_WAKE_MODE_ANYTHING",
       "SWARM_WAKE_MODE_MENTIONS",
       "SWARM_WAKE_MODE_WORKING",
+      "SetDefaultRemotePlugin",
+      "SetPluginDefaultAccount",
+      "SetRemoteControlCache",
       "StartPlugin",
+      "SteerTaskThe",
       "UpdateAgentPlugins",
       "VOICE_ZEPHYR"
     ],
-    "latest_version": "2.38.0",
+    "latest_version": "2.39.0",
     "latest_card": {
-      "id": "cli-insights-antigravity-hub-2.37.0-2.38.0",
+      "id": "cli-insights-antigravity-hub-2.38.0-2.39.0",
       "category": "cli-insights",
       "scanner": "antigravity",
       "header": "CLI INSIGHTS \u00b7 ANTIGRAVITY HUB",
@@ -47754,39 +47765,39 @@
       "insights_tool": "Antigravity Hub",
       "insights_tool_slug": "antigravity-hub",
       "insights_icon_slug": "antigravity",
-      "subtitle": "Version 2.37.0 -> 2.38.0",
+      "subtitle": "Version 2.38.0 -> 2.39.0",
       "build_label": "Version",
-      "build_transition": "2.37.0 -> 2.38.0",
-      "old_version": "2.37.0",
-      "new_version": "2.38.0",
+      "build_transition": "2.38.0 -> 2.39.0",
+      "old_version": "2.38.0",
+      "new_version": "2.39.0",
       "cli_insights": [
         {
+          "topic": "Git Plugin Installs",
+          "text": "Compiled-in RPC / flag additions `CreateUserPlugin`, `DeleteUserPlugin`, `ListUserPlugins`, `SetDefaultRemotePlugin` **detected in binary diff ahead of public release**."
+        },
+        {
+          "topic": "Remote & Voice Control",
+          "text": "Compiled-in RPC / flag additions `DeleteRemoteControlCache`, `LookupRemoteControlCaches`, `SetRemoteControlCache` **detected in binary diff ahead of public release**."
+        },
+        {
+          "topic": "Agent Avatars & Personas",
+          "text": "New compiled-in endpoint/flag `GenerateAgentAvatars` **detected in binary diff ahead of public release**."
+        },
+        {
           "topic": "VCS & Workspace Sync",
-          "text": "Compiled-in RPC / flag additions `CompleteDeploymentImport`, `JjSync` **detected in binary diff ahead of public release**."
-        },
-        {
-          "topic": "Hooks, Plugins & MCP",
-          "text": "Compiled-in RPC / flag additions `GetBuildWithGooglePlugins`, `ReadMcpAppResource`, `StartPlugin`, `UpdateAgentPlugins` **detected in binary diff ahead of public release**."
-        },
-        {
-          "topic": "Agent & Swarm Orchestration",
-          "text": "Compiled-in RPC / flag additions `GetSwarmOverview`, `ListSwarmMe`, `SWARM_CHANNEL_FILTER_MODE_ALL`, `SWARM_CHANNEL_FILTER_MODE_DEFAULT_MAIN` (+15 more) **detected in binary diff ahead of public release**."
-        },
-        {
-          "topic": "Upcoming Backend RPCs",
-          "text": "New compiled-in endpoint/flag `ListImportableDeployments` **detected in binary diff ahead of public release**."
+          "text": "New compiled-in endpoint/flag `JjSyncBuildState` **detected in binary diff ahead of public release**."
         }
       ],
       "is_cli_insights": true,
       "models": [
         {
-          "id": "antigravity-hub@2.38.0",
-          "name": "Antigravity Hub 2.37.0 -> 2.38.0"
+          "id": "antigravity-hub@2.39.0",
+          "name": "Antigravity Hub 2.38.0 -> 2.39.0"
         }
       ],
       "evidence": "resources/bin/language_server (.rodata upcoming feature diff)",
       "source_text": "official public Antigravity Linux x64 release archives.",
-      "disclaimer_1": "Verified feature diff between official Antigravity Hub releases (2.37.0 -> 2.38.0).",
+      "disclaimer_1": "Verified feature diff between official Antigravity Hub releases (2.38.0 -> 2.39.0).",
       "disclaimer_2": "Summarized directly from official release notes and compiled CLI artifacts.",
       "provider_name": "Google",
       "provider_slug": "google",
@@ -47798,10 +47809,10 @@
         },
         {
           "label": "Official build",
-          "url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.38.0-4725664708952064/unsigned/language_server-linux-x64"
+          "url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.39.0-6460267027103744/unsigned/language_server-linux-x64"
         }
       ],
-      "detected_at": "2026-12-03T23:17:22+00:00"
+      "detected_at": "2026-12-08T01:48:10+00:00"
     }
   }
 }
