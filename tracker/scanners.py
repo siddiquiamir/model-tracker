@@ -8380,10 +8380,10 @@ class HighAlphaLeakChannelsScanner:
 
     GITHUB_LEAK_QUERIES = [
         '"deepseek-v4.1-pro" OR "deepseek-v4.2" OR "deepseek-v5"',
-        '"gpt-6.2-astra" OR "gpt-6.2-betelgeuse" OR "gpt-6-rosalind"',
-        '"claude-fable-5.2" OR "claude-opus-5.6" OR "claude-sonnet-5.6"',
+        '"gpt-6.3" OR "gpt-6.3-astra" OR "gpt-6.2-betelgeuse" OR "gpt-6-rosalind"',
+        '"claude-fable-5.3" OR "claude-opus-5.6" OR "claude-sonnet-5.6" OR "claude-opus-6"',
         '"gemini-4-pro" OR "gemini-4-flash" OR "gemini-4-ultra" OR "grok-4.8" OR "grok-5"',
-        '"gemini-4-hydrogen" OR "gemini-4-helix" OR "gemini-4-carbon"',
+        '"gemini-nano-banana-3" OR "gemini-4-cobalt" OR "gemini-4-helix"',
         '"gemini-4-neon-r" OR "gemini-4-krypton" OR "gemini-4-xenon" OR "krypton-xhigh"',
     ]
     GITHUB_EXCLUDED_REPOS = {
