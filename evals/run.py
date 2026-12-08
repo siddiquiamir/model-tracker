@@ -17,6 +17,7 @@ import json
 import pathlib
 import statistics
 import sys
+import time
 from typing import Any, Dict, List, Optional
 
 from .card import render_drift_card_png, render_eval_card_png
@@ -30,7 +31,8 @@ def run_eval_for_model(
     provider: Optional[str] = None,
     *,
     categories: Optional[List[str]] = None,
-    workers: int = 4,
+    workers: int = 2,
+    delay: float = 0.0,
     temperature: float = 0.0,
     input_price: Optional[float] = None,
     output_price: Optional[float] = None,
@@ -39,6 +41,8 @@ def run_eval_for_model(
     tasks = [t for t in CANARY_TASKS if not categories or t.category in categories]
 
     def _run_one(task: CanaryTask) -> Dict[str, Any]:
+        if delay > 0:
+            time.sleep(delay)
         res = call_model(
             prov,
             model,
@@ -113,7 +117,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--model", action="append", required=True, help="Model ID to evaluate (repeatable)")
     ap.add_argument("--provider", default=None, help="Explicit provider: google|openai|anthropic|xai|openrouter|mock")
     ap.add_argument("--category", action="append", choices=list(CATEGORIES), help="Filter to specific categories")
-    ap.add_argument("--workers", type=int, default=4, help="Parallel task workers")
+    ap.add_argument("--workers", type=int, default=2, help="Parallel task workers")
+    ap.add_argument("--delay", type=float, default=0.0, help="Optional per-task sleep seconds for free-tier RPM limits")
     ap.add_argument("--input-price", type=float, default=None, help="Override input $/1M tokens")
     ap.add_argument("--output-price", type=float, default=None, help="Override output $/1M tokens")
     ap.add_argument("--card", default="", help="Optional output PNG path for comparison card")
@@ -133,6 +138,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             provider=args.provider,
             categories=args.category,
             workers=args.workers,
+            delay=args.delay,
             input_price=args.input_price,
             output_price=args.output_price,
         )

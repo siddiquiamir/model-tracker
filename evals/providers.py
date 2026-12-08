@@ -75,6 +75,8 @@ def estimate_cost_usd(
 
 def infer_provider(model: str) -> str:
     low = (model or "").lower()
+    if low.startswith("groq:"):
+        return "groq"
     if "/" in low:
         return "openrouter"
     if low.startswith(("gemini", "gemma", "learnlm")):
@@ -197,24 +199,27 @@ def call_model(
             in_tok = int(usage.get("input_tokens") or 0)
             out_tok = int(usage.get("output_tokens") or 0)
 
-        elif prov in ("openai", "xai", "openrouter", "deepseek"):
+        elif prov in ("openai", "xai", "openrouter", "deepseek", "groq"):
             env_map = {
                 "openai": "OPENAI_API_KEY",
                 "xai": "XAI_API_KEY",
                 "openrouter": "OPENROUTER_API_KEY",
                 "deepseek": "DEEPSEEK_API_KEY",
+                "groq": "GROQ_API_KEY",
             }
             url_map = {
                 "openai": "https://api.openai.com/v1/chat/completions",
                 "xai": "https://api.x.ai/v1/chat/completions",
                 "openrouter": "https://openrouter.ai/api/v1/chat/completions",
                 "deepseek": "https://api.deepseek.com/v1/chat/completions",
+                "groq": "https://api.groq.com/openai/v1/chat/completions",
             }
             api_key = (os.environ.get(env_map[prov]) or "").strip()
             if not api_key:
                 raise RuntimeError(f"Missing {env_map[prov]}")
+            api_model = model[5:] if prov == "groq" and model.lower().startswith("groq:") else model
             payload: dict = {
-                "model": model,
+                "model": api_model,
                 "messages": [{"role": "user", "content": prompt}],
             }
             if prov == "openai":
@@ -227,28 +232,33 @@ def call_model(
             if prov == "openrouter":
                 extra["HTTP-Referer"] = "https://statswire.github.io/modelpulse/"
                 extra["X-Title"] = "StatsWire ModelPulse Eval"
-            try:
-                data = _post_json(url_map[prov], payload, extra, timeout=timeout)
-            except urllib.error.HTTPError as e_first:
-                err_body = ""
+            data = None
+            for attempt in range(3):
                 try:
-                    err_body = e_first.read().decode("utf-8", "replace")
-                except Exception:
-                    pass
-                if prov == "openai" and e_first.code == 400 and "temperature" in err_body.lower():
-                    payload.pop("temperature", None)
                     data = _post_json(url_map[prov], payload, extra, timeout=timeout)
-                elif prov == "openrouter" and e_first.code == 402 and "can only afford" in err_body.lower():
-                    import re as _re
-                    m_aff = _re.search(r"can only afford\s+(\d+)", err_body, _re.I)
-                    afford = int(m_aff.group(1)) if m_aff else 0
-                    if afford >= 400:
-                        payload["max_tokens"] = min(max_tokens, max(400, afford - 64))
-                        data = _post_json(url_map[prov], payload, extra, timeout=timeout)
-                    else:
-                        raise RuntimeError(f"HTTP 402: {err_body[:260]}")
-                else:
+                    break
+                except urllib.error.HTTPError as e_first:
+                    err_body = ""
+                    try:
+                        err_body = e_first.read().decode("utf-8", "replace")
+                    except Exception:
+                        pass
+                    if prov == "openai" and e_first.code == 400 and "temperature" in err_body.lower():
+                        payload.pop("temperature", None)
+                        continue
+                    if prov == "openrouter" and e_first.code == 402 and "can only afford" in err_body.lower():
+                        import re as _re
+                        m_aff = _re.search(r"can only afford\s+(\d+)", err_body, _re.I)
+                        afford = int(m_aff.group(1)) if m_aff else 0
+                        if afford >= 400:
+                            payload["max_tokens"] = min(max_tokens, max(400, afford - 64))
+                            continue
+                    if e_first.code == 429 and attempt < 2 and "credit" not in err_body.lower() and "exceeded your current quota" not in err_body.lower():
+                        time.sleep(4.0 * (attempt + 1))
+                        continue
                     raise RuntimeError(f"HTTP {e_first.code}: {err_body[:260]}")
+            if data is None:
+                raise RuntimeError("No response after retries")
             msg = ((data.get("choices") or [{}])[0].get("message") or {})
             text = str(msg.get("content") or "")
             usage = data.get("usage") or {}

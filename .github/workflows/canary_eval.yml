@@ -4,11 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       models:
-        description: "Comma-separated model IDs to evaluate (e.g. gemini-4-neon,gpt-6.2-astra,claude-opus-5-5)"
+        description: "Comma-separated model IDs (e.g. groq:llama-3.3-70b-versatile,groq:openai/gpt-oss-120b,google/gemma-4-31b-it:free)"
         required: true
-        default: "gemini-4-neon"
+        default: "groq:llama-3.3-70b-versatile,groq:openai/gpt-oss-120b,openrouter/free"
       provider:
-        description: "Optional explicit provider override (google|openai|anthropic|xai|openrouter); leave blank to auto-detect"
+        description: "Optional explicit provider override (google|openai|anthropic|xai|openrouter|groq); leave blank to auto-detect"
         required: false
         default: ""
       drift_check:
@@ -46,8 +46,9 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: |
-          MODELS="${{ inputs.models || 'gemini-4-neon' }}"
+          MODELS="${{ inputs.models || 'groq:llama-3.3-70b-versatile,groq:openai/gpt-oss-120b,openrouter/free' }}"
           PROVIDER="${{ inputs.provider || '' }}"
           DRIFT="${{ inputs.drift_check || 'true' }}"
           ARGS=()
@@ -64,7 +65,7 @@ jobs:
           if [ "$DRIFT" = "true" ]; then
             ARGS+=(--drift-check --drift-card canary_drift_card.png)
           fi
-          ARGS+=(--card canary_eval_card.png)
+          ARGS+=(--workers 2 --delay 0.5 --card canary_eval_card.png)
           python -m evals.run "${ARGS[@]}"
 
       - name: Upload Retina Eval Cards
