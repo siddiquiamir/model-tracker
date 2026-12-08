@@ -128,8 +128,8 @@ def call_model(
     *,
     task_id: str = "",
     temperature: float = 0.0,
-    max_tokens: int = 2048,
-    timeout: float = 90.0,
+    max_tokens: int = 8192,
+    timeout: float = 120.0,
     input_price_per_1m: Optional[float] = None,
     output_price_per_1m: Optional[float] = None,
 ) -> CompletionResult:
@@ -193,27 +193,49 @@ def call_model(
             in_tok = int(usage.get("input_tokens") or 0)
             out_tok = int(usage.get("output_tokens") or 0)
 
-        elif prov in ("openai", "xai", "openrouter"):
-            env_map = {"openai": "OPENAI_API_KEY", "xai": "XAI_API_KEY", "openrouter": "OPENROUTER_API_KEY"}
+        elif prov in ("openai", "xai", "openrouter", "deepseek"):
+            env_map = {
+                "openai": "OPENAI_API_KEY",
+                "xai": "XAI_API_KEY",
+                "openrouter": "OPENROUTER_API_KEY",
+                "deepseek": "DEEPSEEK_API_KEY",
+            }
             url_map = {
                 "openai": "https://api.openai.com/v1/chat/completions",
                 "xai": "https://api.x.ai/v1/chat/completions",
                 "openrouter": "https://openrouter.ai/api/v1/chat/completions",
+                "deepseek": "https://api.deepseek.com/v1/chat/completions",
             }
             api_key = (os.environ.get(env_map[prov]) or "").strip()
             if not api_key:
                 raise RuntimeError(f"Missing {env_map[prov]}")
-            payload = {
+            payload: dict = {
                 "model": model,
-                "temperature": temperature,
-                "max_tokens": max_tokens,
                 "messages": [{"role": "user", "content": prompt}],
             }
+            if prov == "openai":
+                payload["max_completion_tokens"] = max_tokens
+                payload["temperature"] = temperature
+            else:
+                payload["max_tokens"] = max_tokens
+                payload["temperature"] = temperature
             extra = {"Authorization": f"Bearer {api_key}", "User-Agent": "StatsWire-CanaryEval/1.0"}
             if prov == "openrouter":
                 extra["HTTP-Referer"] = "https://statswire.github.io/modelpulse/"
                 extra["X-Title"] = "StatsWire ModelPulse Eval"
-            data = _post_json(url_map[prov], payload, extra, timeout=timeout)
+            try:
+                data = _post_json(url_map[prov], payload, extra, timeout=timeout)
+            except urllib.error.HTTPError as e_first:
+                err_body = ""
+                try:
+                    err_body = e_first.read().decode("utf-8", "replace")
+                except Exception:
+                    pass
+                if prov == "openai" and e_first.code == 400 and "temperature" in err_body.lower():
+                    payload.pop("temperature", None)
+                    data = _post_json(url_map[prov], payload, extra, timeout=timeout)
+                else:
+                    raise RuntimeError(f"HTTP {e_first.code}: {err_body[:160]}")
             msg = ((data.get("choices") or [{}])[0].get("message") or {})
             text = str(msg.get("content") or "")
             usage = data.get("usage") or {}
