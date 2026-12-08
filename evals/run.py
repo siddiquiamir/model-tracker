@@ -57,6 +57,7 @@ def run_eval_for_model(
             "category": task.category,
             "title": task.title,
             "passed": passed,
+            "api_error": bool(res.error),
             "detail": detail,
             "latency_ms": res.latency_ms,
             "input_tokens": res.input_tokens,
@@ -69,6 +70,7 @@ def run_eval_for_model(
         results = list(pool.map(_run_one, tasks))
 
     passed_n = sum(1 for r in results if r["passed"])
+    api_err_n = sum(1 for r in results if r.get("api_error"))
     total_n = len(results)
     score_pct = round((passed_n / total_n) * 100.0, 2) if total_n else 0.0
     latencies = [float(r["latency_ms"]) for r in results if r["latency_ms"] > 0]
@@ -95,6 +97,7 @@ def run_eval_for_model(
         "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "temperature": temperature,
         "passed": passed_n,
+        "api_errors": api_err_n,
         "total": total_n,
         "score_pct": score_pct,
         "median_latency_ms": med_lat,
@@ -133,6 +136,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             input_price=args.input_price,
             output_price=args.output_price,
         )
+        if run_rec["total"] > 0 and run_rec.get("api_errors", 0) >= run_rec["total"]:
+            first_err = (run_rec.get("tasks") or [{}])[0].get("detail", "unknown API error")
+            print(f"[eval] SKIPPING {model}: all {run_rec['total']} tasks hit API/billing errors ({first_err[:120]})", file=sys.stderr)
+            continue
         all_runs.append(run_rec)
         if not args.no_save:
             saved = save_run(run_rec)
@@ -146,7 +153,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 file=sys.stderr,
             )
 
-    if not args.no_save:
+    if not args.no_save and all_runs:
         export_dashboard_evals()
 
     if args.card:
