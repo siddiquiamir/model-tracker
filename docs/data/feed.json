@@ -1,18 +1,118 @@
 {
-  "generated_at": "2026-12-09T03:10:54.329563+00:00",
-  "scan_completed_at": "2026-12-09T03:17:10.266124+00:00",
+  "generated_at": "2026-12-09T03:16:06.891483+00:00",
+  "scan_completed_at": "2026-12-09T03:18:21.080778+00:00",
   "github_user": "statswire",
   "stats": {
-    "stories": 446,
+    "stories": 445,
     "leaks": 58,
     "releases": 139,
-    "stories_24h": 76,
-    "sources_ok": 22,
-    "total_cards": 881,
+    "stories_24h": 77,
+    "sources_ok": 17,
+    "total_cards": 880,
     "new_in_this_scan": 0,
     "scan_mode": "fast"
   },
   "stories": [
+    {
+      "id": "story-glm-latest",
+      "group": "glm-latest",
+      "kind": "registry",
+      "open_weights": false,
+      "title": "GLM Latest",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-12-02T00:18:16.613676+00:00",
+      "updated_at": "2026-12-09T03:16:16.032240+00:00",
+      "first_source": "Registry Update",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "glm-latest",
+          "name": "bedrock/glm-latest"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Registry Update",
+          "scanner": "models-dev-git",
+          "detected_at": "2026-12-02T00:18:16.613676+00:00",
+          "title": "glm-latest",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/1c47cfba8a33037c7f74b0aeec1c706e25f3d325",
+          "backfill": false,
+          "build": "1c47cfba8a33037c7f74b0aeec1c706e25f3d325",
+          "evidence_path": "data/intelligence/evidence/models-dev-git/341e8e24fcf11a054342333815b09d1e7ab35763194678fb606047a5018bd429.json.gz"
+        },
+        {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-12-02T18:31:31.890556+00:00",
+          "title": "glm-latest",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/17f7c408483daf510a41b70efa9d674708c6ada5/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "17f7c408483daf510a41b70efa9d674708c6ada5",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/8c5f91cc0af1eaf7e23283dd66adf9e1e6beee834debcc170e8051cd4433679a.json.gz"
+        }
+      ],
+      "source_count": 2,
+      "backfill": false,
+      "header": "REGISTRY UPDATE · UNATTRIBUTED",
+      "card_ids": [
+        "intel-2739c9dbd682646d1092",
+        "intel-1f58c62ec8b14ff8e7af",
+        "intel-21a93a5f90ccd409a53e"
+      ],
+      "event_label": "Registry update",
+      "intelligence_only": true,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "privatemode-ai/glm-latest",
+          "family": "glm-latest",
+          "file_path": "providers/privatemode-ai/models/glm-latest.toml",
+          "file_sha256": "a83fdc8fced78bc36ad02cf216f6b3c4f70426005afaa5bf5d37c07e6a013f8b",
+          "excerpt": "{\"privatemode-ai/glm-latest\": {\"schema\": 2, \"base_model\": \"zhipuai/glm-5.3\", \"name\": \"GLM (latest)\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"low\", \"high\", \"max\"]}, \"structured_output\": true}, \"cost\": {\"text\": {\"input\": {\"price\": 1.791, \"cache\": {\"read\": 0.1733}}, \"output\": {\"price\": 6.6326}}}}}",
+          "canonical_id": "zhipuai/glm-5.3",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/1c47cfba8a33037c7f74b0aeec1c706e25f3d325/providers/privatemode-ai/models/glm-latest.toml",
+          "build": "1c47cfba8a33037c7f74b0aeec1c706e25f3d325",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/1c47cfba8a33037c7f74b0aeec1c706e25f3d325",
+          "first_seen": "2026-12-02T00:16:59+00:00"
+        },
+        {
+          "id": "baseten/glm-latest",
+          "family": "glm-latest",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"baseten/glm-latest\": {\"alias_of\": \"baseten/zai-org/GLM-5.4\"}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "8c5f91cc0af1eaf7e23283dd66adf9e1e6beee834debcc170e8051cd4433679a",
+          "method": "structured registry",
+          "build": "17f7c408483daf510a41b70efa9d674708c6ada5",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/17f7c408483daf510a41b70efa9d674708c6ada5/model_prices_and_context_window.json",
+          "first_seen": "2026-12-02T18:26:42+00:00"
+        },
+        {
+          "id": "bedrock/glm-latest",
+          "family": "glm-latest",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"bedrock/glm-latest\": {\"alias_of\": \"global.zai.glm-5.4\"}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "4d0def7e3cc34da66e35eef94cf38582adbcba1d3a43071e5287c7e232b0df6b",
+          "method": "structured registry",
+          "build": "283dcaec5a6164b48283e5a7e2282effd5e22645",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/283dcaec5a6164b48283e5a7e2282effd5e22645/model_prices_and_context_window.json",
+          "first_seen": "2026-12-09T03:14:31+00:00"
+        }
+      ],
+      "x_post_text": "Registry Update 1c47cfba8a33: glm-latest\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/1c47cfba8a33037c7f74b0aeec1c706e25f3d325"
+    },
     {
       "id": "story-claude-fruitcake-eap",
       "group": "claude-fruitcake-eap",
@@ -19713,7 +19813,7 @@
       "provider_slug": "unknown",
       "provider_name": "Unattributed",
       "accent_color": "#0891b2",
-      "detected_at": "2026-11-25T03:15:42.511094+00:00",
+      "detected_at": "2026-12-03T17:44:49.500001+00:00",
       "updated_at": "2026-12-03T17:44:49.500001+00:00",
       "first_source": "LiteLLM commit-pinned registry",
       "lead": "",
@@ -19730,38 +19830,24 @@
         {
           "label": "LiteLLM commit-pinned registry",
           "scanner": "litellm-intelligence",
-          "detected_at": "2026-11-25T03:15:42.511094+00:00",
+          "detected_at": "2026-12-03T17:44:49.500001+00:00",
           "title": "keyterms",
-          "url": "https://raw.githubusercontent.com/BerriAI/litellm/6704ee9ea355d9f311c7098d31d1aae7073d6ade/model_prices_and_context_window.json",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/87872882fd07e4163053ea844795b7340f254534/model_prices_and_context_window.json",
           "backfill": false,
-          "build": "6704ee9ea355d9f311c7098d31d1aae7073d6ade",
-          "evidence_path": "data/intelligence/evidence/litellm-intelligence/996c36cd33eb92beecd6eab19ef7291d0dcd6f0780fc375283bcd197d88ee62f.json.gz"
+          "build": "87872882fd07e4163053ea844795b7340f254534",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/e9209dcf0d7bdb54159a1b1b0c688b07e1904ca120a51b2d434402b8eda920bb.json.gz"
         }
       ],
       "source_count": 1,
       "backfill": false,
       "header": "REGISTRY UPDATE · UNATTRIBUTED",
       "card_ids": [
-        "intel-d477633ba7bf092a774b",
         "intel-55338ce26177b97b0be3"
       ],
       "event_label": "Registry update",
       "intelligence_only": true,
       "candidate_only": false,
       "registry_evidence": [
-        {
-          "id": "elevenlabs/scribe_v2_realtime/keyterms",
-          "family": "keyterms",
-          "file_path": "model_prices_and_context_window.json",
-          "excerpt": "{\"elevenlabs/scribe_v2_realtime/keyterms\": {\"input_cost_per_second\": 1.3889e-05, \"litellm_provider\": \"elevenlabs\", \"metadata\": {\"calculation\": \"$0.05/hour = $0.000013889 per second\", \"note\": \"Keyterm prompting add-on for Scribe v2 Realtime, billed on top of the base rate\", \"original_pricing_per_hour\": 0.05}, \"mode\": \"audio_transcription\", \"output_cost_per_second\": 0.0, \"source\": \"https://elevenlabs.io/pricing/api\"}}",
-          "provider": "unknown",
-          "provider_evidence": "Integration route is not lab ownership",
-          "file_sha256": "996c36cd33eb92beecd6eab19ef7291d0dcd6f0780fc375283bcd197d88ee62f",
-          "method": "structured registry",
-          "build": "6704ee9ea355d9f311c7098d31d1aae7073d6ade",
-          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/6704ee9ea355d9f311c7098d31d1aae7073d6ade/model_prices_and_context_window.json",
-          "first_seen": "2026-11-25T03:15:34+00:00"
-        },
         {
           "id": "elevenlabs/scribe_v3_live/keyterms",
           "family": "keyterms",
@@ -19776,7 +19862,7 @@
           "first_seen": "2026-12-03T17:44:00+00:00"
         }
       ],
-      "x_post_text": "LiteLLM commit-pinned registry 6704ee9ea355: keyterms\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://raw.githubusercontent.com/BerriAI/litellm/6704ee9ea355d9f311c7098d31d1aae7073d6ade/model_prices_and_context_window.json"
+      "x_post_text": "LiteLLM commit-pinned registry 87872882fd07: keyterms\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://raw.githubusercontent.com/BerriAI/litellm/87872882fd07e4163053ea844795b7340f254534/model_prices_and_context_window.json"
     },
     {
       "id": "story-medgemma-2",
@@ -22558,92 +22644,6 @@
       "registry_evidence": [],
       "discord_alerted_at": "2026-12-02T19:03:29.788764+00:00",
       "x_post_text": "🟢 NEW MODEL: asenavln 4b by NVIDIA\n\nFirst detected 02 Dec 19:03 UTC in Hugging Face\n\nvia @StatsWire"
-    },
-    {
-      "id": "story-glm-latest",
-      "group": "glm-latest",
-      "kind": "registry",
-      "open_weights": false,
-      "title": "GLM Latest",
-      "provider_slug": "unknown",
-      "provider_name": "Unattributed",
-      "accent_color": "#0891b2",
-      "detected_at": "2026-12-02T00:18:16.613676+00:00",
-      "updated_at": "2026-12-02T18:31:31.890556+00:00",
-      "first_source": "Registry Update",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "glm-latest",
-          "name": "baseten/glm-latest"
-        }
-      ],
-      "sources": [
-        {
-          "label": "Registry Update",
-          "scanner": "models-dev-git",
-          "detected_at": "2026-12-02T00:18:16.613676+00:00",
-          "title": "glm-latest",
-          "url": "https://codeload.github.com/anomalyco/models.dev/zip/1c47cfba8a33037c7f74b0aeec1c706e25f3d325",
-          "backfill": false,
-          "build": "1c47cfba8a33037c7f74b0aeec1c706e25f3d325",
-          "evidence_path": "data/intelligence/evidence/models-dev-git/341e8e24fcf11a054342333815b09d1e7ab35763194678fb606047a5018bd429.json.gz"
-        },
-        {
-          "label": "LiteLLM commit-pinned registry",
-          "scanner": "litellm-intelligence",
-          "detected_at": "2026-12-02T18:31:31.890556+00:00",
-          "title": "glm-latest",
-          "url": "https://raw.githubusercontent.com/BerriAI/litellm/17f7c408483daf510a41b70efa9d674708c6ada5/model_prices_and_context_window.json",
-          "backfill": false,
-          "build": "17f7c408483daf510a41b70efa9d674708c6ada5",
-          "evidence_path": "data/intelligence/evidence/litellm-intelligence/8c5f91cc0af1eaf7e23283dd66adf9e1e6beee834debcc170e8051cd4433679a.json.gz"
-        }
-      ],
-      "source_count": 2,
-      "backfill": false,
-      "header": "REGISTRY UPDATE · UNATTRIBUTED",
-      "card_ids": [
-        "intel-2739c9dbd682646d1092",
-        "intel-1f58c62ec8b14ff8e7af"
-      ],
-      "event_label": "Registry update",
-      "intelligence_only": true,
-      "candidate_only": false,
-      "registry_evidence": [
-        {
-          "id": "privatemode-ai/glm-latest",
-          "family": "glm-latest",
-          "file_path": "providers/privatemode-ai/models/glm-latest.toml",
-          "file_sha256": "a83fdc8fced78bc36ad02cf216f6b3c4f70426005afaa5bf5d37c07e6a013f8b",
-          "excerpt": "{\"privatemode-ai/glm-latest\": {\"schema\": 2, \"base_model\": \"zhipuai/glm-5.3\", \"name\": \"GLM (latest)\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"none\", \"low\", \"high\", \"max\"]}, \"structured_output\": true}, \"cost\": {\"text\": {\"input\": {\"price\": 1.791, \"cache\": {\"read\": 0.1733}}, \"output\": {\"price\": 6.6326}}}}}",
-          "canonical_id": "zhipuai/glm-5.3",
-          "provider": "unknown",
-          "provider_evidence": "Hosting route does not establish creator",
-          "method": "structured catalog definition",
-          "definition_url": "https://github.com/anomalyco/models.dev/blob/1c47cfba8a33037c7f74b0aeec1c706e25f3d325/providers/privatemode-ai/models/glm-latest.toml",
-          "build": "1c47cfba8a33037c7f74b0aeec1c706e25f3d325",
-          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/1c47cfba8a33037c7f74b0aeec1c706e25f3d325",
-          "first_seen": "2026-12-02T00:16:59+00:00"
-        },
-        {
-          "id": "baseten/glm-latest",
-          "family": "glm-latest",
-          "file_path": "model_prices_and_context_window.json",
-          "excerpt": "{\"baseten/glm-latest\": {\"alias_of\": \"baseten/zai-org/GLM-5.4\"}}",
-          "provider": "unknown",
-          "provider_evidence": "Integration route is not lab ownership",
-          "file_sha256": "8c5f91cc0af1eaf7e23283dd66adf9e1e6beee834debcc170e8051cd4433679a",
-          "method": "structured registry",
-          "build": "17f7c408483daf510a41b70efa9d674708c6ada5",
-          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/17f7c408483daf510a41b70efa9d674708c6ada5/model_prices_and_context_window.json",
-          "first_seen": "2026-12-02T18:26:42+00:00"
-        }
-      ],
-      "x_post_text": "Registry Update 1c47cfba8a33: glm-latest\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/1c47cfba8a33037c7f74b0aeec1c706e25f3d325"
     },
     {
       "id": "story-inkling",
@@ -35742,66 +35742,6 @@
       "x_post_text": "🟢 NEW MODEL: WePocketModel1.0 by Tencent Hunyuan\n\nFirst detected 25 Nov 06:39 UTC in Hugging Face\nIDs: WePocketModel1.0-2B-MLX, WePocketModel1.0-4B-MLX\n\nvia @StatsWire"
     },
     {
-      "id": "story-scribe-2-realtime",
-      "group": "scribe-2-realtime",
-      "kind": "registry",
-      "open_weights": false,
-      "title": "Scribe 2 Realtime",
-      "provider_slug": "unknown",
-      "provider_name": "Unattributed",
-      "accent_color": "#0891b2",
-      "detected_at": "2026-11-25T03:15:42.511094+00:00",
-      "updated_at": "2026-11-25T03:15:42.511094+00:00",
-      "first_source": "LiteLLM commit-pinned registry",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "scribe_v2_realtime",
-          "name": "elevenlabs/scribe_v2_realtime"
-        }
-      ],
-      "sources": [
-        {
-          "label": "LiteLLM commit-pinned registry",
-          "scanner": "litellm-intelligence",
-          "detected_at": "2026-11-25T03:15:42.511094+00:00",
-          "title": "scribe_v2_realtime",
-          "url": "https://raw.githubusercontent.com/BerriAI/litellm/6704ee9ea355d9f311c7098d31d1aae7073d6ade/model_prices_and_context_window.json",
-          "backfill": false,
-          "build": "6704ee9ea355d9f311c7098d31d1aae7073d6ade",
-          "evidence_path": "data/intelligence/evidence/litellm-intelligence/996c36cd33eb92beecd6eab19ef7291d0dcd6f0780fc375283bcd197d88ee62f.json.gz"
-        }
-      ],
-      "source_count": 1,
-      "backfill": false,
-      "header": "REGISTRY UPDATE · UNATTRIBUTED",
-      "card_ids": [
-        "intel-babf62f254dc6c67be50"
-      ],
-      "event_label": "Registry update",
-      "intelligence_only": true,
-      "candidate_only": false,
-      "registry_evidence": [
-        {
-          "id": "elevenlabs/scribe_v2_realtime",
-          "family": "scribe_v2_realtime",
-          "file_path": "model_prices_and_context_window.json",
-          "excerpt": "{\"elevenlabs/scribe_v2_realtime\": {\"input_cost_per_second\": 6.1111e-05, \"litellm_provider\": \"elevenlabs\", \"metadata\": {\"calculation\": \"$0.22/hour = $0.003667/minute = $0.000061111 per second\", \"original_pricing_per_hour\": 0.22}, \"mode\": \"audio_transcription\", \"output_cost_per_second\": 0.0, \"source\": \"https://elevenlabs.io/pricing/api\", \"supported_endpoints\": [\"/v1/realtime\"], \"supported_modalities\": [\"audio\"], \"supported_output_modalities\": [\"text\"], \"supports_audio_input\": true}}",
-          "provider": "unknown",
-          "provider_evidence": "Integration route is not lab ownership",
-          "file_sha256": "996c36cd33eb92beecd6eab19ef7291d0dcd6f0780fc375283bcd197d88ee62f",
-          "method": "structured registry",
-          "build": "6704ee9ea355d9f311c7098d31d1aae7073d6ade",
-          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/6704ee9ea355d9f311c7098d31d1aae7073d6ade/model_prices_and_context_window.json",
-          "first_seen": "2026-11-25T03:15:34+00:00"
-        }
-      ],
-      "x_post_text": "registry evidence, not a launch: scribe_v2_realtime\nhttps://raw.githubusercontent.com/BerriAI/litellm/6704ee9ea355d9f311c7098d31d1aae7073d6ade/model_prices_and_context_window.json"
-    },
-    {
       "id": "story-gemini-4-hydrogen",
       "group": "gemini-4-hydrogen",
       "kind": "leak",
@@ -35850,6 +35790,103 @@
     }
   ],
   "cards": [
+    {
+      "id": "intel-21a93a5f90ccd409a53e",
+      "scanner": "litellm-intelligence",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "glm-latest",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in LiteLLM model registry; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "glm-latest",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "bedrock/glm-latest",
+          "name": "bedrock/glm-latest",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-12-09T03:16:16.032240+00:00",
+      "first_seen": "2026-12-09T03:14:31+00:00",
+      "observed_at": "2026-12-09T03:16:16.032240+00:00",
+      "backfill": false,
+      "build_label": "LiteLLM model registry",
+      "build_transition": "152e8573db5bd76459f87ac00220d089a551ee6b -> 283dcaec5a6164b48283e5a7e2282effd5e22645",
+      "build": "283dcaec5a6164b48283e5a7e2282effd5e22645",
+      "source_text": "https://raw.githubusercontent.com/BerriAI/litellm/283dcaec5a6164b48283e5a7e2282effd5e22645/model_prices_and_context_window.json",
+      "artifact_sha256": "4d0def7e3cc34da66e35eef94cf38582adbcba1d3a43071e5287c7e232b0df6b",
+      "verification": "Commit-pinned upstream registry; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/litellm-intelligence/4d0def7e3cc34da66e35eef94cf38582adbcba1d3a43071e5287c7e232b0df6b.json.gz",
+      "evidence_path": "data/intelligence/evidence/litellm-intelligence/4d0def7e3cc34da66e35eef94cf38582adbcba1d3a43071e5287c7e232b0df6b.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "bedrock/glm-latest",
+          "family": "glm-latest",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"bedrock/glm-latest\": {\"alias_of\": \"global.zai.glm-5.4\"}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "4d0def7e3cc34da66e35eef94cf38582adbcba1d3a43071e5287c7e232b0df6b",
+          "method": "structured registry",
+          "build": "283dcaec5a6164b48283e5a7e2282effd5e22645",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/283dcaec5a6164b48283e5a7e2282effd5e22645/model_prices_and_context_window.json",
+          "first_seen": "2026-12-09T03:14:31+00:00"
+        }
+      ],
+      "sightings": [
+        {
+          "source": "models-dev-api",
+          "identifier": "privatemode-ai/glm-latest",
+          "first_seen": "2026-11-18T12:44:53.499743+00:00",
+          "evidence_path": "data/intelligence/evidence/models-dev-api/59cdab4aa42a71c843649ecc0ad64cdebd8c84a7dcceae23b12b268dbcd1dac5.json.gz"
+        },
+        {
+          "source": "models-dev-git",
+          "identifier": "fireworks-ai/accounts/fireworks/routers/glm-latest",
+          "first_seen": "2026-11-18T12:32:34+00:00",
+          "evidence_path": "data/intelligence/evidence/models-dev-git/5c9cba1d315c81c8315acba808de03f23cfcbbce09032ffd8eb82a72809017e5.json.gz"
+        }
+      ],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "LiteLLM model registry",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/283dcaec5a6164b48283e5a7e2282effd5e22645/model_prices_and_context_window.json"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/BerriAI/litellm/commit/283dcaec5a6164b48283e5a7e2282effd5e22645"
+        }
+      ],
+      "tracker_observed_at": "2026-12-09T03:16:29.340837+00:00",
+      "pricing": null,
+      "x_post_text": "LiteLLM model registry 283dcaec5a61: bedrock/glm-latest\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://raw.githubusercontent.com/BerriAI/litellm/283dcaec5a6164b48283e5a7e2282effd5e22645/model_prices_and_context_window.json"
+    },
     {
       "id": "cursor-build-3.33.38-3.34.3",
       "category": "desktop-diff",
@@ -105493,174 +105530,6 @@
       "x_post_text": "models.dev source definitions 8852f9620d79: prime/google/gemini-4-neon\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/8852f9620d79d2345e7041df26bafe9ca4ed133d"
     },
     {
-      "id": "intel-babf62f254dc6c67be50",
-      "scanner": "litellm-intelligence",
-      "intelligence": true,
-      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
-      "title": "scribe_v2_realtime",
-      "event_label": "Registry update",
-      "registry_update": true,
-      "subtitle": "1 identifier(s) observed in LiteLLM model registry; not a model release claim.",
-      "confidence": {
-        "existence": {
-          "level": "high",
-          "basis": "Identifier present in retained static evidence; not proof of a serving model"
-        },
-        "attribution": {
-          "level": "unknown",
-          "basis": "Explicit source metadata only; not independently verified lab ownership"
-        },
-        "availability": {
-          "level": "unknown",
-          "basis": "No authenticated inference or official launch verification performed"
-        },
-        "novelty": {
-          "level": "registry update",
-          "basis": "Never-forget source baseline; registry changes are not launches"
-        }
-      },
-      "candidate_only": false,
-      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
-      "family": "scribe_v2_realtime",
-      "provider_slug": "unknown",
-      "provider_name": "Unattributed",
-      "provider_evidence": "No lab attribution established",
-      "models": [
-        {
-          "id": "elevenlabs/scribe_v2_realtime",
-          "name": "elevenlabs/scribe_v2_realtime",
-          "registry_update": true
-        }
-      ],
-      "detected_at": "2026-11-25T03:15:42.511094+00:00",
-      "first_seen": "2026-11-25T03:15:34+00:00",
-      "observed_at": "2026-11-25T03:15:42.511094+00:00",
-      "backfill": false,
-      "build_label": "LiteLLM model registry",
-      "build_transition": "6627d4f61848a467a11931acda439426273bffc4 -> 6704ee9ea355d9f311c7098d31d1aae7073d6ade",
-      "build": "6704ee9ea355d9f311c7098d31d1aae7073d6ade",
-      "source_text": "https://raw.githubusercontent.com/BerriAI/litellm/6704ee9ea355d9f311c7098d31d1aae7073d6ade/model_prices_and_context_window.json",
-      "artifact_sha256": "996c36cd33eb92beecd6eab19ef7291d0dcd6f0780fc375283bcd197d88ee62f",
-      "verification": "Commit-pinned upstream registry; local SHA-256 retained",
-      "evidence": "data/intelligence/evidence/litellm-intelligence/996c36cd33eb92beecd6eab19ef7291d0dcd6f0780fc375283bcd197d88ee62f.json.gz",
-      "evidence_path": "data/intelligence/evidence/litellm-intelligence/996c36cd33eb92beecd6eab19ef7291d0dcd6f0780fc375283bcd197d88ee62f.json.gz",
-      "evidence_retained": true,
-      "registry_evidence": [
-        {
-          "id": "elevenlabs/scribe_v2_realtime",
-          "family": "scribe_v2_realtime",
-          "file_path": "model_prices_and_context_window.json",
-          "excerpt": "{\"elevenlabs/scribe_v2_realtime\": {\"input_cost_per_second\": 6.1111e-05, \"litellm_provider\": \"elevenlabs\", \"metadata\": {\"calculation\": \"$0.22/hour = $0.003667/minute = $0.000061111 per second\", \"original_pricing_per_hour\": 0.22}, \"mode\": \"audio_transcription\", \"output_cost_per_second\": 0.0, \"source\": \"https://elevenlabs.io/pricing/api\", \"supported_endpoints\": [\"/v1/realtime\"], \"supported_modalities\": [\"audio\"], \"supported_output_modalities\": [\"text\"], \"supports_audio_input\": true}}",
-          "provider": "unknown",
-          "provider_evidence": "Integration route is not lab ownership",
-          "file_sha256": "996c36cd33eb92beecd6eab19ef7291d0dcd6f0780fc375283bcd197d88ee62f",
-          "method": "structured registry",
-          "build": "6704ee9ea355d9f311c7098d31d1aae7073d6ade",
-          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/6704ee9ea355d9f311c7098d31d1aae7073d6ade/model_prices_and_context_window.json",
-          "first_seen": "2026-11-25T03:15:34+00:00"
-        }
-      ],
-      "sightings": [],
-      "accent_color": "#0891b2",
-      "links": [
-        {
-          "label": "LiteLLM model registry",
-          "url": "https://raw.githubusercontent.com/BerriAI/litellm/6704ee9ea355d9f311c7098d31d1aae7073d6ade/model_prices_and_context_window.json"
-        },
-        {
-          "label": "Release metadata",
-          "url": "https://github.com/BerriAI/litellm/commit/6704ee9ea355d9f311c7098d31d1aae7073d6ade"
-        }
-      ],
-      "tracker_observed_at": "2026-11-25T03:15:43.998142+00:00",
-      "pricing": null,
-      "x_post_text": "registry evidence, not a launch: elevenlabs/scribe_v2_realtime\nhttps://raw.githubusercontent.com/BerriAI/litellm/6704ee9ea355d9f311c7098d31d1aae7073d6ade/model_prices_and_context_window.json"
-    },
-    {
-      "id": "intel-d477633ba7bf092a774b",
-      "scanner": "litellm-intelligence",
-      "intelligence": true,
-      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
-      "title": "keyterms",
-      "event_label": "Registry update",
-      "registry_update": true,
-      "subtitle": "1 identifier(s) observed in LiteLLM model registry; not a model release claim.",
-      "confidence": {
-        "existence": {
-          "level": "high",
-          "basis": "Identifier present in retained static evidence; not proof of a serving model"
-        },
-        "attribution": {
-          "level": "unknown",
-          "basis": "Explicit source metadata only; not independently verified lab ownership"
-        },
-        "availability": {
-          "level": "unknown",
-          "basis": "No authenticated inference or official launch verification performed"
-        },
-        "novelty": {
-          "level": "registry update",
-          "basis": "Never-forget source baseline; registry changes are not launches"
-        }
-      },
-      "candidate_only": false,
-      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
-      "family": "keyterms",
-      "provider_slug": "unknown",
-      "provider_name": "Unattributed",
-      "provider_evidence": "No lab attribution established",
-      "models": [
-        {
-          "id": "elevenlabs/scribe_v2_realtime/keyterms",
-          "name": "elevenlabs/scribe_v2_realtime/keyterms",
-          "registry_update": true
-        }
-      ],
-      "detected_at": "2026-11-25T03:15:42.511094+00:00",
-      "first_seen": "2026-11-25T03:15:34+00:00",
-      "observed_at": "2026-11-25T03:15:42.511094+00:00",
-      "backfill": false,
-      "build_label": "LiteLLM model registry",
-      "build_transition": "6627d4f61848a467a11931acda439426273bffc4 -> 6704ee9ea355d9f311c7098d31d1aae7073d6ade",
-      "build": "6704ee9ea355d9f311c7098d31d1aae7073d6ade",
-      "source_text": "https://raw.githubusercontent.com/BerriAI/litellm/6704ee9ea355d9f311c7098d31d1aae7073d6ade/model_prices_and_context_window.json",
-      "artifact_sha256": "996c36cd33eb92beecd6eab19ef7291d0dcd6f0780fc375283bcd197d88ee62f",
-      "verification": "Commit-pinned upstream registry; local SHA-256 retained",
-      "evidence": "data/intelligence/evidence/litellm-intelligence/996c36cd33eb92beecd6eab19ef7291d0dcd6f0780fc375283bcd197d88ee62f.json.gz",
-      "evidence_path": "data/intelligence/evidence/litellm-intelligence/996c36cd33eb92beecd6eab19ef7291d0dcd6f0780fc375283bcd197d88ee62f.json.gz",
-      "evidence_retained": true,
-      "registry_evidence": [
-        {
-          "id": "elevenlabs/scribe_v2_realtime/keyterms",
-          "family": "keyterms",
-          "file_path": "model_prices_and_context_window.json",
-          "excerpt": "{\"elevenlabs/scribe_v2_realtime/keyterms\": {\"input_cost_per_second\": 1.3889e-05, \"litellm_provider\": \"elevenlabs\", \"metadata\": {\"calculation\": \"$0.05/hour = $0.000013889 per second\", \"note\": \"Keyterm prompting add-on for Scribe v2 Realtime, billed on top of the base rate\", \"original_pricing_per_hour\": 0.05}, \"mode\": \"audio_transcription\", \"output_cost_per_second\": 0.0, \"source\": \"https://elevenlabs.io/pricing/api\"}}",
-          "provider": "unknown",
-          "provider_evidence": "Integration route is not lab ownership",
-          "file_sha256": "996c36cd33eb92beecd6eab19ef7291d0dcd6f0780fc375283bcd197d88ee62f",
-          "method": "structured registry",
-          "build": "6704ee9ea355d9f311c7098d31d1aae7073d6ade",
-          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/6704ee9ea355d9f311c7098d31d1aae7073d6ade/model_prices_and_context_window.json",
-          "first_seen": "2026-11-25T03:15:34+00:00"
-        }
-      ],
-      "sightings": [],
-      "accent_color": "#0891b2",
-      "links": [
-        {
-          "label": "LiteLLM model registry",
-          "url": "https://raw.githubusercontent.com/BerriAI/litellm/6704ee9ea355d9f311c7098d31d1aae7073d6ade/model_prices_and_context_window.json"
-        },
-        {
-          "label": "Release metadata",
-          "url": "https://github.com/BerriAI/litellm/commit/6704ee9ea355d9f311c7098d31d1aae7073d6ade"
-        }
-      ],
-      "tracker_observed_at": "2026-11-25T03:15:43.998142+00:00",
-      "pricing": null,
-      "x_post_text": "registry evidence, not a launch: elevenlabs/scribe_v2_realtime/keyterms\nhttps://raw.githubusercontent.com/BerriAI/litellm/6704ee9ea355d9f311c7098d31d1aae7073d6ade/model_prices_and_context_window.json"
-    },
-    {
       "id": "ag-acp-1.5.0-1.5.2-diff",
       "category": "desktop-diff",
       "scanner": "antigravity-acp",
@@ -105908,29 +105777,29 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-09T03:10:54.337685+00:00",
+      "last_attempt": "2026-12-09T03:16:06.899920+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T03:10:56.273641+00:00",
+      "last_success": "2026-12-09T03:16:37.311418+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.937,
-      "latest_build": "59cdab4aa42a71c843649ecc0ad64cdebd8c84a7dcceae23b12b268dbcd1dac5",
-      "builds_retained": 479,
+      "duration_seconds": 30.412,
+      "latest_build": "e94de407c9c9077176107564fe811b51a6431db8bb2eb7f9725b0435e88c3358",
+      "builds_retained": 480,
       "identifiers": 11054,
       "error_detail": null
     },
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-09T03:10:54.338037+00:00",
+      "last_attempt": "2026-12-09T03:16:06.900366+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T03:10:55.349627+00:00",
+      "last_success": "2026-12-09T03:16:29.340837+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.109,
-      "latest_build": "152e8573db5bd76459f87ac00220d089a551ee6b",
-      "builds_retained": 192,
-      "identifiers": 7358,
+      "duration_seconds": 22.459,
+      "latest_build": "283dcaec5a6164b48283e5a7e2282effd5e22645",
+      "builds_retained": 193,
+      "identifiers": 7362,
       "error_detail": null
     },
     "models-dev-git": {
@@ -105950,13 +105819,13 @@
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-09T03:11:05.233754+00:00",
+      "last_attempt": "2026-12-09T03:16:25.142590+00:00",
       "status": "ok",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.485,
+      "duration_seconds": 0.675,
       "error_detail": null,
-      "last_success": "2026-12-09T03:11:05.718353+00:00",
+      "last_success": "2026-12-09T03:16:25.817864+00:00",
       "latest_build": "3000.16.16",
       "builds_retained": 2,
       "identifiers": 0,
@@ -105981,185 +105850,185 @@
     "npm": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-09T03:10:54.329886+00:00",
+      "last_attempt": "2026-12-09T03:16:06.891998+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T03:11:07.419754+00:00",
+      "last_success": "2026-12-09T03:16:20.937472+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 13.09,
+      "duration_seconds": 14.045,
       "error_detail": null
     },
     "antigravity-acp": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-09T03:10:54.330195+00:00",
+      "last_attempt": "2026-12-09T03:16:06.892221+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T03:10:59.508149+00:00",
+      "last_success": "2026-12-09T03:16:09.995919+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 5.178,
+      "duration_seconds": 3.104,
       "error_detail": null
     },
     "docs-registries": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-09T03:10:54.336523+00:00",
+      "last_attempt": "2026-12-09T03:16:06.892318+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T03:11:25.756291+00:00",
+      "last_success": "2026-12-09T03:16:49.741858+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 31.435,
+      "duration_seconds": 42.85,
       "error_detail": null
     },
     "high-alpha": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-09T03:10:54.336664+00:00",
+      "last_attempt": "2026-12-09T03:16:06.898660+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T03:11:55.526068+00:00",
+      "last_success": "2026-12-09T03:17:12.939701+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 61.189,
+      "duration_seconds": 66.041,
       "subsources": {
         "cloud-billing": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:11:22.212683+00:00",
+          "checked_at": "2026-12-09T03:16:36.196999+00:00",
           "reason": "fallback via public SKU catalog (HTTP 403)"
         },
         "cloud-billing-public": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:11:22.212664+00:00",
+          "checked_at": "2026-12-09T03:16:36.196980+00:00",
           "reason": ""
         },
         "gemini-v1alpha": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:17:08.903626+00:00",
+          "checked_at": "2026-12-09T03:17:28.366233+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:17:09.058805+00:00",
+          "checked_at": "2026-12-09T03:17:28.545318+00:00",
           "reason": ""
         },
         "live-api-openai": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:17:09.891614+00:00",
+          "checked_at": "2026-12-09T03:17:29.259733+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:17:09.891708+00:00",
+          "checked_at": "2026-12-09T03:17:29.259864+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:17:09.891763+00:00",
+          "checked_at": "2026-12-09T03:17:29.259923+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:17:09.891778+00:00",
+          "checked_at": "2026-12-09T03:17:29.259939+00:00",
           "reason": ""
         },
         "live-api-moonshot": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:17:09.891883+00:00",
+          "checked_at": "2026-12-09T03:17:29.260034+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:17:09.891900+00:00",
+          "checked_at": "2026-12-09T03:17:29.260049+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:17:09.058929+00:00",
+          "checked_at": "2026-12-09T03:17:28.545422+00:00",
           "reason": "cooldown"
         },
         "design-arena": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:17:08.949650+00:00",
+          "checked_at": "2026-12-09T03:17:28.378538+00:00",
           "reason": ""
         },
         "artificial-analysis": {
-          "status": "failed",
-          "checked_at": "2026-12-09T03:11:01.335663+00:00",
-          "reason": "HTTPError (HTTP 403)"
+          "status": "ok",
+          "checked_at": "2026-12-09T03:16:07.302142+00:00",
+          "reason": ""
         },
         "keyless-provider-catalogs": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:17:08.481860+00:00",
+          "checked_at": "2026-12-09T03:17:28.074110+00:00",
           "reason": "cooldown"
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:17:09.090492+00:00",
+          "checked_at": "2026-12-09T03:17:28.701532+00:00",
           "reason": ""
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:17:09.090602+00:00",
+          "checked_at": "2026-12-09T03:17:28.701677+00:00",
           "reason": ""
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:17:09.091791+00:00",
+          "checked_at": "2026-12-09T03:17:28.703048+00:00",
           "reason": ""
         },
         "chutes-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:17:09.092476+00:00",
+          "checked_at": "2026-12-09T03:17:28.703623+00:00",
           "reason": ""
         },
         "docker-hub-tags": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:11:03.361316+00:00",
+          "checked_at": "2026-12-09T03:16:14.247956+00:00",
           "reason": ""
         },
         "cloud-catalog-azure": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:11:03.378563+00:00",
+          "checked_at": "2026-12-09T03:16:16.816831+00:00",
           "reason": ""
         },
         "cloud-catalog-bedrock": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:11:04.249817+00:00",
+          "checked_at": "2026-12-09T03:16:16.816858+00:00",
           "reason": ""
         },
         "media-labs-radar": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:11:08.089180+00:00",
+          "checked_at": "2026-12-09T03:16:15.422321+00:00",
           "reason": ""
         },
         "benchmark-radar": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:11:08.597155+00:00",
+          "checked_at": "2026-12-09T03:16:15.422326+00:00",
           "reason": ""
         },
         "lab-newsrooms-rss": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:11:04.273533+00:00",
+          "checked_at": "2026-12-09T03:16:15.440550+00:00",
           "reason": ""
         },
         "modelscope-hub": {
-          "status": "ok",
-          "checked_at": "2026-12-09T03:11:04.310742+00:00",
-          "reason": "cooldown"
+          "status": "skipped",
+          "checked_at": "2026-12-09T03:16:20.884766+00:00",
+          "reason": "waf_egress (HTTPError)"
         },
         "google-discovery-schemas": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:11:03.350163+00:00",
+          "checked_at": "2026-12-09T03:16:14.213442+00:00",
           "reason": "cooldown"
         },
         "live-api-xai": {
           "status": "failed",
-          "checked_at": "2026-12-09T03:17:09.891864+00:00",
+          "checked_at": "2026-12-09T03:17:29.260016+00:00",
           "reason": "HTTPError (HTTP 403:permission-denied)"
         },
         "eval-leaderboards": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:11:03.436919+00:00",
-          "reason": "3/3 boards"
+          "checked_at": "2026-12-09T03:16:07.365774+00:00",
+          "reason": ""
         }
       },
       "error_detail": null
@@ -106167,29 +106036,29 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-09T03:10:54.337685+00:00",
+      "last_attempt": "2026-12-09T03:16:06.899920+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T03:10:56.273641+00:00",
+      "last_success": "2026-12-09T03:16:37.311418+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.937,
-      "latest_build": "59cdab4aa42a71c843649ecc0ad64cdebd8c84a7dcceae23b12b268dbcd1dac5",
-      "builds_retained": 479,
+      "duration_seconds": 30.412,
+      "latest_build": "e94de407c9c9077176107564fe811b51a6431db8bb2eb7f9725b0435e88c3358",
+      "builds_retained": 480,
       "identifiers": 11054,
       "error_detail": null
     },
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-09T03:10:54.338037+00:00",
+      "last_attempt": "2026-12-09T03:16:06.900366+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T03:10:55.349627+00:00",
+      "last_success": "2026-12-09T03:16:29.340837+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.109,
-      "latest_build": "152e8573db5bd76459f87ac00220d089a551ee6b",
-      "builds_retained": 192,
-      "identifiers": 7358,
+      "duration_seconds": 22.459,
+      "latest_build": "283dcaec5a6164b48283e5a7e2282effd5e22645",
+      "builds_retained": 193,
+      "identifiers": 7362,
       "error_detail": null
     },
     "models-dev-git": {
@@ -106209,13 +106078,13 @@
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-09T03:11:05.233754+00:00",
+      "last_attempt": "2026-12-09T03:16:25.142590+00:00",
       "status": "ok",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.485,
+      "duration_seconds": 0.675,
       "error_detail": null,
-      "last_success": "2026-12-09T03:11:05.718353+00:00",
+      "last_success": "2026-12-09T03:16:25.817864+00:00",
       "latest_build": "3000.16.16",
       "builds_retained": 2,
       "identifiers": 0,
@@ -106238,158 +106107,158 @@
     "antigravity": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-09T03:10:54.338463+00:00",
+      "last_attempt": "2026-12-09T03:16:06.901577+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T03:11:41.346815+00:00",
+      "last_success": "2026-12-09T03:16:58.576250+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 47.008,
+      "duration_seconds": 51.675,
       "error_detail": null
     },
     "kimi-vllm-openrouter": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-09T03:10:56.274793+00:00",
+      "last_attempt": "2026-12-09T03:16:08.939138+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T03:11:04.770794+00:00",
+      "last_success": "2026-12-09T03:16:17.619734+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 8.496,
+      "duration_seconds": 8.681,
       "error_detail": null
     },
     "arena": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-09T03:10:59.508181+00:00",
+      "last_attempt": "2026-12-09T03:16:09.995945+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T03:11:32.597092+00:00",
+      "last_success": "2026-12-09T03:16:50.406088+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 33.089,
+      "duration_seconds": 40.41,
       "error_detail": null
     },
     "huggingface": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-09T03:10:59.607341+00:00",
+      "last_attempt": "2026-12-09T03:16:17.619774+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T03:11:08.616300+00:00",
+      "last_success": "2026-12-09T03:16:28.166943+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 9.009,
+      "duration_seconds": 10.547,
       "error_detail": null
     },
     "openai-spec": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-09T03:11:04.770852+00:00",
+      "last_attempt": "2026-12-09T03:16:20.937514+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T03:11:05.233711+00:00",
+      "last_success": "2026-12-09T03:16:25.142551+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.463,
+      "duration_seconds": 4.205,
       "error_detail": null
     },
     "antigravity-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-09T03:10:55.446920+00:00",
+      "last_attempt": "2026-12-09T03:16:06.903502+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T03:10:59.607313+00:00",
+      "last_success": "2026-12-09T03:16:08.939099+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 4.16,
+      "duration_seconds": 2.036,
       "error_detail": null
     },
     "high-alpha-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-09T03:17:08.107856+00:00",
+      "last_attempt": "2026-12-09T03:17:27.944630+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T03:17:10.263183+00:00",
+      "last_success": "2026-12-09T03:17:29.363340+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.155,
+      "duration_seconds": 1.419,
       "subsources": {
         "keyless-provider-catalogs": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:17:08.481860+00:00",
+          "checked_at": "2026-12-09T03:17:28.074110+00:00",
           "reason": "cooldown"
         },
         "gemini-v1alpha": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:17:08.903626+00:00",
+          "checked_at": "2026-12-09T03:17:28.366233+00:00",
           "reason": ""
         },
         "design-arena": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:17:08.949650+00:00",
+          "checked_at": "2026-12-09T03:17:28.378538+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:17:09.058805+00:00",
+          "checked_at": "2026-12-09T03:17:28.545318+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:17:09.058929+00:00",
+          "checked_at": "2026-12-09T03:17:28.545422+00:00",
           "reason": "cooldown"
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:17:09.090492+00:00",
+          "checked_at": "2026-12-09T03:17:28.701532+00:00",
           "reason": ""
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:17:09.090602+00:00",
+          "checked_at": "2026-12-09T03:17:28.701677+00:00",
           "reason": ""
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:17:09.091791+00:00",
+          "checked_at": "2026-12-09T03:17:28.703048+00:00",
           "reason": ""
         },
         "chutes-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:17:09.092476+00:00",
+          "checked_at": "2026-12-09T03:17:28.703623+00:00",
           "reason": ""
         },
         "live-api-openai": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:17:09.891614+00:00",
+          "checked_at": "2026-12-09T03:17:29.259733+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:17:09.891708+00:00",
+          "checked_at": "2026-12-09T03:17:29.259864+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:17:09.891763+00:00",
+          "checked_at": "2026-12-09T03:17:29.259923+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:17:09.891778+00:00",
+          "checked_at": "2026-12-09T03:17:29.259939+00:00",
           "reason": ""
         },
         "live-api-xai": {
           "status": "failed",
-          "checked_at": "2026-12-09T03:17:09.891864+00:00",
+          "checked_at": "2026-12-09T03:17:29.260016+00:00",
           "reason": "HTTPError (HTTP 403:permission-denied)"
         },
         "live-api-moonshot": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:17:09.891883+00:00",
+          "checked_at": "2026-12-09T03:17:29.260034+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "checked_at": "2026-12-09T03:17:09.891900+00:00",
+          "checked_at": "2026-12-09T03:17:29.260049+00:00",
           "reason": ""
         }
       }
@@ -106397,13 +106266,13 @@
     "openrouter-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-09T03:17:08.150026+00:00",
+      "last_attempt": "2026-12-09T03:17:27.944872+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T03:17:09.894945+00:00",
+      "last_success": "2026-12-09T03:17:29.125837+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.745
+      "duration_seconds": 1.181
     },
     "antigravity-ide": {
       "poll_interval_seconds": 900,
@@ -106429,15 +106298,15 @@
     }
   },
   "identities": {
-    "identifiers": 34620,
+    "identifiers": 34624,
     "declared_aliases": 21412,
     "pending_candidates": 21
   },
   "intelligence_metrics": {
     "window": "Retained non-backfill cards; not an all-time performance claim",
     "detection_lag": {
-      "samples": 433,
-      "seconds_mean": 4057.452522362586,
+      "samples": 432,
+      "seconds_mean": 4067.0485005439814,
       "basis": "Observation minus first inspected build timestamp; upper-bound publication lag, not exact introduction time"
     },
     "missed_discoveries": {
@@ -106451,9 +106320,9 @@
       "rate": null
     },
     "evidence_completeness": {
-      "complete": 525,
-      "events": 566,
-      "rate": 0.9275618374558304
+      "complete": 524,
+      "events": 565,
+      "rate": 0.9274336283185841
     },
     "source_health": {
       "sources": 19,
