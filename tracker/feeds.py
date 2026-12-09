@@ -44,6 +44,8 @@ def _story_headline(story: Dict[str, Any]) -> str:
     title = str(story.get("title") or story.get("group") or story.get("id") or "Model Drop").strip()
     if story.get("is_metadata_diff") or story.get("is_removal") or story.get("leaderboard_top20") or story.get("cli_insights"):
         return title
+    if story.get("is_feature_rpc"):
+        return f"[Feature RPC · {prov}] {title}"
     stage = {
         "leak": "Leak",
         "release": "Open Weights" if story.get("open_weights") else "New Model",

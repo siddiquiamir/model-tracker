@@ -720,6 +720,11 @@ def _make_story(
         story_out["accent_color"] = str(insights_card.get("accent_color") or story_accent)
     is_removal = pulled_from_api or any(bool(c.get("is_removal")) for c in cards)
     is_metadata_diff = bool(cards) and all(bool(c.get("is_metadata_diff")) for c in cards)
+    is_feature_rpc = bool(cards) and all(
+        bool(c.get("is_feature_rpc")) or str(c.get("category") or "") == "feature-rpc-diff"
+        for c in cards
+    )
+    explicit_headline = next((str(c.get("card_headline") or "").strip() for c in reversed(cards) if str(c.get("card_headline") or "").strip()), "")
     is_benchmark = bool(lb_card) or bool(scanners & BENCHMARK_SCANNERS) or any(bool(c.get("is_benchmark")) for c in cards)
     org_listing_flip = any(bool(c.get("org_listing_flip")) for c in cards)
     skip_discord = (bool(cards) and all(bool(c.get("skip_discord")) for c in cards)) or is_metadata_diff
@@ -749,6 +754,18 @@ def _make_story(
         story_out["is_metadata_diff"] = True
         if first.get("title"):
             story_out["title"] = str(first["title"])
+    if is_feature_rpc:
+        story_out["is_feature_rpc"] = True
+        story_out["header"] = "FEATURE RPC · ANTIGRAVITY" if scanners & {"antigravity", "antigravity-cli"} else f"FEATURE RPC · {provider_name.upper()}".strip(" ·")
+        if not explicit_headline:
+            if "antigravity-cli" in scanners:
+                explicit_headline = "New Antigravity CLI RPC"
+            elif "antigravity" in scanners:
+                explicit_headline = "New Antigravity Feature RPC"
+            else:
+                explicit_headline = f"New {provider_name} Feature RPC"
+    if explicit_headline:
+        story_out["card_headline"] = explicit_headline
     if is_benchmark:
         story_out["is_benchmark"] = True
     if is_billing_story:

@@ -132,6 +132,8 @@ RETIRED_CARD_IDS: Set[str] = {
     "cli-insights-codex-alpha-0.176.0-alpha.42-0.176.0-alpha.43",
     # 2026-12-04 vLLM config refactor PR referencing Oct 2025 moonshotai/Kimi-Linear-48B-A3B
     "engine-pr-vllm-project_vllm-71860",
+    # 2026-12-09 Antigravity Insiders mock quota-summary fixture (gemini-google-teamfood-wtu), not a model
+    "ag-2.39.0-1.0.20261209054036__Insiders_-gemini-google-teamfood",
 }
 
 # Scanners that re-emit their complete card set on every successful run (previous cards are replaced, not retained)
@@ -178,6 +180,8 @@ def _is_retired_card(card: Dict[str, Any]) -> bool:
         or (scanner == "openrouter" and card.get("subtitle", "").startswith("Verified newly registered"))
         # Arena top-85-window diffs from before the full-table baseline: re-entries of long-released models
         or (cid.startswith("lmarena-lb-diff-") and (card.get("detected_at") or "") < "2026-10-27T12:00")
+        # Antigravity /usage quota bucket mock fixture (gemini-google-teamfood-wtu)
+        or cid.endswith("-gemini-google-teamfood")
     )
 
 

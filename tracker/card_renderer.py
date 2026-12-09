@@ -7,7 +7,7 @@ import io
 import math
 import pathlib
 import re
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 try:
     from PIL import Image, ImageDraw, ImageFont
@@ -679,15 +679,90 @@ def _headline_for_item(
     kind: str,
     model_count: int,
     is_checkpoint: bool = False,
+    *,
+    is_feature_rpc: bool = False,
+    is_metadata_diff: bool = False,
+    pulled_from_api: bool = False,
+    scanners: Optional[Set[str]] = None,
+    title: str = "",
 ) -> str:
+    if is_feature_rpc:
+        sc = scanners or set()
+        if "antigravity-cli" in sc:
+            return "New Antigravity CLI RPC"
+        if "antigravity" in sc:
+            return "New Antigravity Feature RPC"
+        return f"New {prov_display} Feature RPC"
+    if is_metadata_diff and title:
+        return title
+    if pulled_from_api:
+        return f"Pulled {prov_display} {'Models' if model_count > 1 else 'Model'}"
     if is_checkpoint:
         return f"New {prov_display} Checkpoint"
-    noun = "Models" if model_count > 1 else "Model"
-    if kind == "leak":
-        return f"New {prov_display} {noun}"
+    sc = scanners or set()
+    if sc and sc == {"vertex-ai-quotas"} and kind != "release":
+        return f"New {prov_display} Quota {'IDs' if model_count > 1 else 'ID'}"
+    if kind in ("leak", "registry"):
+        return f"New {prov_display} Model {'IDs' if model_count > 1 else 'ID'}"
     if kind == "unverified":
         return f"New {prov_display} Signal"
+    noun = "Models" if model_count > 1 else "Model"
     return f"New {prov_display} {noun}"
+
+
+def resolve_card_headline(item: Dict[str, Any]) -> str:
+    """Resolve the accurate card / Discord embed headline for any story or raw card."""
+    explicit = str(item.get("card_headline") or "").strip()
+    if explicit:
+        return explicit
+    slug = str(item.get("provider_slug") or "opensource").lower().strip()
+    raw_prov = str(item.get("provider_name") or "").strip()
+    if raw_prov.lower() in ("ai model identifiers", "multi-provider", "unknown"):
+        raw_prov = "AI"
+    default_disp, _ = PROVIDER_DISPLAY.get(slug, (raw_prov or "AI", "@Models"))
+    prov_display = default_disp if slug in PROVIDER_DISPLAY else (raw_prov or default_disp)
+
+    raw_models = item.get("models") or []
+    is_ckpt = any(isinstance(m, dict) and m.get("uuid") for m in raw_models)
+    model_ids: List[str] = []
+    seen_m: Set[str] = set()
+    for m in raw_models:
+        if not isinstance(m, dict):
+            continue
+        mid = str(m.get("id") or m.get("name") or "").strip()
+        if mid and mid.lower() not in seen_m:
+            seen_m.add(mid.lower())
+            model_ids.append(mid)
+    scanners: Set[str] = set()
+    if item.get("scanner"):
+        scanners.add(str(item["scanner"]).lower().strip())
+    for src in (item.get("sources") or []):
+        if isinstance(src, dict) and src.get("scanner"):
+            scanners.add(str(src["scanner"]).lower().strip())
+
+    is_feature_rpc = (
+        bool(item.get("is_feature_rpc"))
+        or str(item.get("category") or "").lower() == "feature-rpc-diff"
+        or "FEATURE RPC" in str(item.get("header") or "").upper()
+        or any(mid.startswith("/google.internal.") for mid in model_ids)
+    )
+    kind = str(item.get("kind") or "").lower().strip()
+    if not kind:
+        if item.get("intelligence"):
+            kind = "registry" if item.get("event_label") == "Registry update" else "unverified"
+        else:
+            kind = "leak"
+    return _headline_for_item(
+        prov_display,
+        kind,
+        max(1, len(model_ids)),
+        is_checkpoint=is_ckpt,
+        is_feature_rpc=is_feature_rpc,
+        is_metadata_diff=bool(item.get("is_metadata_diff")),
+        pulled_from_api=bool(item.get("pulled_from_api")),
+        scanners=scanners,
+        title=str(item.get("title") or "").strip(),
+    )
 
 
 def _render_leaderboard_card_png(item: Dict[str, Any]) -> Optional[bytes]:
@@ -1313,6 +1388,8 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
     slug = str(item.get("provider_slug") or "opensource").lower().strip()
     default_disp, default_mention = PROVIDER_DISPLAY.get(slug, (str(item.get("provider_name") or "AI").strip(), "@Models"))
     raw_prov = str(item.get("provider_name") or "").strip()
+    if raw_prov.lower() in ("ai model identifiers", "multi-provider", "unknown"):
+        raw_prov = "AI"
     prov_display = default_disp if slug in PROVIDER_DISPLAY else (raw_prov or default_disp)
     mention_text = default_mention if slug in PROVIDER_DISPLAY else f"@{re.sub(r'[^A-Za-z0-9._-]', '', prov_display) or 'Models'}"
 
@@ -1397,12 +1474,7 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
                 mod_parts.append(f"Output: {', '.join(out_mods)}")
             extra_notes.append("  ·  ".join(mod_parts))
 
-    default_headline = (
-        f"Pulled {prov_display} {'Models' if len(model_ids) > 1 else 'Model'}"
-        if item.get("pulled_from_api")
-        else _headline_for_item(prov_display, kind, len(model_ids), is_checkpoint=is_ckpt)
-    )
-    headline = str(item.get("card_headline") or "").strip() or default_headline
+    headline = resolve_card_headline(item)
     use_gemini_spark = slug == "google"
 
     # Retina-scaled fonts for 1200x630 (bold & crisp on mobile X feeds & Discord embeds)

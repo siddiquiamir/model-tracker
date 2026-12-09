@@ -736,6 +736,8 @@ class AntigravityDesktopScanner:
                     {
                         "id": card_id,
                         "category": "feature-rpc-diff",
+                        "is_feature_rpc": True,
+                        "card_headline": "New Antigravity Feature RPC",
                         "scanner": "antigravity",
                         "header": "ANTIGRAVITY FEATURE RPC · Google",
                         "title": f"Antigravity {readable}",
@@ -1066,6 +1068,8 @@ class AntigravityCliScanner:
                     {
                         "id": card_id,
                         "category": "feature-rpc-diff",
+                        "is_feature_rpc": True,
+                        "card_headline": "New Antigravity CLI RPC",
                         "scanner": "antigravity-cli",
                         "header": "ANTIGRAVITY CLI FEATURE RPC · Google",
                         "title": f"Antigravity {readable}",

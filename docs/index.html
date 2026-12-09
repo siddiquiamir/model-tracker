@@ -1075,10 +1075,35 @@
       if (s.is_billing) {
         return `${providerDisplay(s.provider_slug, s.provider_name)} Billing Listing`;
       }
+      if (s.card_headline) return String(s.card_headline).trim();
+      const rawIds = (models || []).map(m => String((m && (m.id || m.name)) || ""));
+      const srcs = Array.isArray(s.sources) ? s.sources : [];
+      const scanners = new Set(srcs.map(x => String((x && x.scanner) || "").toLowerCase()).filter(Boolean));
+      if (s.scanner) scanners.add(String(s.scanner).toLowerCase());
+      const isFeatureRpc = Boolean(
+        s.is_feature_rpc
+        || String(s.category || "").toLowerCase() === "feature-rpc-diff"
+        || String(s.header || "").toUpperCase().includes("FEATURE RPC")
+        || rawIds.some(id => id.startsWith("/google.internal."))
+      );
+      let disp = providerDisplay(s.provider_slug, s.provider_name);
+      if (String(disp).toLowerCase() === "ai model identifiers") disp = "AI";
+      if (isFeatureRpc) {
+        if (scanners.has("antigravity-cli")) return "New Antigravity CLI RPC";
+        if (scanners.has("antigravity")) return "New Antigravity Feature RPC";
+        return `New ${disp} Feature RPC`;
+      }
       if (s.is_metadata_diff && s.title) return s.title;
-      const disp = providerDisplay(s.provider_slug, s.provider_name);
       if (s.is_removal || s.pulled_from_api) return `Removed ${disp} ${models.length > 1 ? "Models" : "Model"}`;
       if (isCkpt) return `New ${disp} Checkpoint`;
+      const kind = String(s.kind || "").toLowerCase();
+      if (scanners.size === 1 && scanners.has("vertex-ai-quotas") && kind !== "release") {
+        return `New ${disp} Quota ${models.length > 1 ? "IDs" : "ID"}`;
+      }
+      if (kind === "leak" || kind === "registry") {
+        return `New ${disp} Model ${models.length > 1 ? "IDs" : "ID"}`;
+      }
+      if (kind === "unverified") return `New ${disp} Signal`;
       const noun = models.length > 1 ? "Models" : "Model";
       return `New ${disp} ${noun}`;
     }

@@ -416,14 +416,9 @@ def build_story_embed(story: Dict[str, Any], github_user: str = "statswire") -> 
 
     lines.extend(["", f"Developed by [@StatsWire](https://x.com/StatsWire) on X · [Live Tracker](https://{github_user}.github.io/model-tracker/)"])
 
-    if story.get("pulled_from_api"):
-        noun = "Models" if len(models) > 1 else "Model"
-        embed_title = f"Pulled {prov_name} {noun}"
-    elif ckpt_items:
-        embed_title = f"New {prov_name} Checkpoint"
-    else:
-        noun = "Models" if len(models) > 1 else "Model"
-        embed_title = f"New {prov_name} {noun}"
+    from tracker.card_renderer import resolve_card_headline
+
+    embed_title = resolve_card_headline(story)
 
     color = PROVIDER_DISCORD_COLORS.get(slug, hex_to_discord_color(str(story.get("accent_color") or "#38bdf8")))
     embed: Dict[str, Any] = {

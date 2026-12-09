@@ -62,6 +62,9 @@ EXCLUDED_EXACT: Set[str] = {
     "gemini-enterprise-agent-platform",
     "gemini-robotics",
     "gemini-for",
+    "gemini-google-teamfood",
+    "gemini-5h",
+    "gemini-weekly",
     "gemini-2",
     "gemini-3",
     "gemini-4",
@@ -184,6 +187,9 @@ def clean_go_model_id(raw: str, allow_unknown_tail: bool = False) -> str:
     raw span ended on a real string boundary and the ID already carries a version number.
     """
     raw = raw.strip(".-_ \t\r\n\"'`")
+    raw_l = raw.lower()
+    if raw_l.startswith("gemini-google-") or re.search(r"(?:-wtu(?:[-_]|$)|-5h$|-weekly$)", raw_l):
+        return ""
     parts = raw.split("-")
     if len(parts) < 2:
         return ""
