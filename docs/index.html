@@ -1075,7 +1075,12 @@
       if (s.is_billing) {
         return `${providerDisplay(s.provider_slug, s.provider_name)} Billing Listing`;
       }
-      if (s.card_headline) return String(s.card_headline).trim();
+      if (s.card_headline) {
+        const h = String(s.card_headline).trim();
+        if (h === "New Antigravity Feature RPC") return "New Antigravity RPC";
+        if (h === "New Antigravity CLI RPC") return "New AGY CLI RPC";
+        return h;
+      }
       const rawIds = (models || []).map(m => String((m && (m.id || m.name)) || ""));
       const srcs = Array.isArray(s.sources) ? s.sources : [];
       const scanners = new Set(srcs.map(x => String((x && x.scanner) || "").toLowerCase()).filter(Boolean));
@@ -1089,9 +1094,9 @@
       let disp = providerDisplay(s.provider_slug, s.provider_name);
       if (String(disp).toLowerCase() === "ai model identifiers") disp = "AI";
       if (isFeatureRpc) {
-        if (scanners.has("antigravity-cli")) return "New Antigravity CLI RPC";
-        if (scanners.has("antigravity")) return "New Antigravity Feature RPC";
-        return `New ${disp} Feature RPC`;
+        if (scanners.has("antigravity-cli")) return "New AGY CLI RPC";
+        if (scanners.has("antigravity")) return "New Antigravity RPC";
+        return `New ${disp} RPC`;
       }
       if (s.is_metadata_diff && s.title) return s.title;
       if (s.is_removal || s.pulled_from_api) return `Removed ${disp} ${models.length > 1 ? "Models" : "Model"}`;

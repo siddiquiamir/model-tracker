@@ -437,9 +437,41 @@ _AG_ROUTINE_RPC_IGNORE = {
 }
 
 
+def _has_rpc_proto_anchor(method: str, rodata: bytes) -> bool:
+    """Return True when Go .rodata contains protobuf Request/Response/Handler symbols for exact method."""
+    if not method or not rodata:
+        return False
+    m_bytes = method.encode("ascii", "ignore")
+    return (
+        (m_bytes + b"Request") in rodata
+        or (m_bytes + b"Response") in rodata
+        or (b"_" + m_bytes + b"_Handler") in rodata
+    )
+
+
 def _trim_go_rodata_method(raw_method: str, all_raw: List[str], rodata: bytes) -> str:
-    """Strip Go .rodata glued lowercase suffixes (e.g. ClaimBankedQuotaResetcloud -> ClaimBankedQuotaReset)."""
-    # 1. If another service route shares a long prefix (>= 10 chars) ending before differing lowercase tails,
+    """Strip Go .rodata glued suffixes (both lowercase like ...cloud and capitalized like ...Temporary)."""
+    # 0. Protobuf symbol anchor (gold standard): if the exact method has Request/Response/Handler symbols,
+    #    keep it verbatim; otherwise trim glued lowercase or PascalCase tails back to the longest anchored prefix.
+    if rodata:
+        if _has_rpc_proto_anchor(raw_method, rodata):
+            return raw_method
+        # 0a. Check PascalCase boundaries (e.g. ClaimBankedQuotaResetTemporary -> ClaimBankedQuotaReset, SteerTaskThe -> SteerTask)
+        upper_indices = [idx for idx, ch in enumerate(raw_method) if idx >= 6 and ch.isupper()]
+        for idx in reversed(upper_indices):
+            cand = raw_method[:idx]
+            if sum(1 for c in cand if c.isupper()) >= 2 and _has_rpc_proto_anchor(cand, rodata):
+                return cand
+        # 0b. Check glued lowercase tail on the last PascalCase segment (e.g. ClaimBankedQuotaResetcloud, ReadMcpAppResourcem)
+        last_upper = max((idx for idx, ch in enumerate(raw_method) if ch.isupper()), default=-1)
+        if last_upper > 0:
+            for cut in range(len(raw_method) - 1, last_upper + 1, -1):
+                cand = raw_method[:cut]
+                if _has_rpc_proto_anchor(cand, rodata):
+                    return cand
+
+    # 1. Cross-service LCP fallback (for partial .rodata slices where Request/Response descriptors aren't in slice):
+    #    If another service route shares a long prefix (>= 10 chars) ending right before a glued tail,
     #    their longest common prefix is the exact method name.
     for other in all_raw:
         if other == raw_method:
@@ -454,6 +486,15 @@ def _trim_go_rodata_method(raw_method: str, all_raw: List[str], rodata: bytes) -
             tail_b = other[i:]
             if tail_a and tail_a.islower() and (not tail_b or tail_b.islower()):
                 return lcp
+            if (
+                tail_a
+                and tail_a[0].isupper()
+                and lcp[-1].islower()
+                and (not tail_b or tail_b.islower())
+                and not _has_rpc_proto_anchor(raw_method, rodata)
+            ):
+                return lcp
+
     # 2. Check if a shorter prefix (trimming trailing lowercase word) appears right before an uppercase symbol in .rodata
     #    (e.g. ClaimBankedQuotaResetStreamGenerateContent).
     last_upper = max((idx for idx, ch in enumerate(raw_method) if ch.isupper()), default=-1)
@@ -726,8 +767,15 @@ class AntigravityDesktopScanner:
         if include_feature_rpcs:
             old_rpcs = self.get_feature_rpcs_for_build(old_build)
             new_rpcs = self.get_feature_rpcs_for_build(new_build)
+            new_rodata = self.get_rodata_for_build(new_build)
             added_methods = sorted(set(new_rpcs.keys()) - set(old_rpcs.keys()))
             for method in added_methods:
+                # Guard against Go .rodata string-gluing artifacts on an already-existing RPC
+                if any(
+                    len(old_m) >= 10 and method.startswith(old_m) and method != old_m
+                    for old_m in old_rpcs
+                ) and not _has_rpc_proto_anchor(method, new_rodata):
+                    continue
                 routes = new_rpcs[method]
                 readable = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", method)
                 # Keep card_id stable per RPC method so daily Insiders build bumps never re-alert the same RPC
@@ -737,7 +785,7 @@ class AntigravityDesktopScanner:
                         "id": card_id,
                         "category": "feature-rpc-diff",
                         "is_feature_rpc": True,
-                        "card_headline": "New Antigravity Feature RPC",
+                        "card_headline": "New Antigravity RPC",
                         "scanner": "antigravity",
                         "header": "ANTIGRAVITY FEATURE RPC · Google",
                         "title": f"Antigravity {readable}",
@@ -1069,7 +1117,7 @@ class AntigravityCliScanner:
                         "id": card_id,
                         "category": "feature-rpc-diff",
                         "is_feature_rpc": True,
-                        "card_headline": "New Antigravity CLI RPC",
+                        "card_headline": "New AGY CLI RPC",
                         "scanner": "antigravity-cli",
                         "header": "ANTIGRAVITY CLI FEATURE RPC · Google",
                         "title": f"Antigravity {readable}",

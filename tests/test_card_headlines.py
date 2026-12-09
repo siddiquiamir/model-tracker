@@ -3,35 +3,46 @@ import unittest
 from tracker.card_renderer import resolve_card_headline
 from tracker.engine import _is_retired_card
 from tracker.extractor import clean_go_model_id
+from tracker.pricing import PricingCatalog
+from tracker.scanners import _trim_go_rodata_method, extract_antigravity_feature_rpcs
 from tracker.stories import build_stories
 
 
 class TestCardHeadlinesAndQuotaFilters(unittest.TestCase):
     def test_feature_rpc_headline_not_new_google_models(self):
         card = {
-            "id": "ag-rpc-claimbankedquotaresettemporary",
+            "id": "ag-rpc-claimbankedquotareset",
             "category": "feature-rpc-diff",
             "is_feature_rpc": True,
-            "card_headline": "New Antigravity Feature RPC",
+            "card_headline": "New Antigravity RPC",
             "scanner": "antigravity",
             "header": "ANTIGRAVITY FEATURE RPC · Google",
-            "title": "Antigravity Claim Banked Quota Reset Temporary",
+            "title": "Antigravity Claim Banked Quota Reset",
             "models": [
-                {"id": "ClaimBankedQuotaResetTemporary", "name": "Claim Banked Quota Reset Temporary"},
+                {"id": "ClaimBankedQuotaReset", "name": "Claim Banked Quota Reset"},
                 {
-                    "id": "/google.internal.cloud.code.v1internal.PredictionService/ClaimBankedQuotaResetTemporary",
-                    "name": "/google.internal.cloud.code.v1internal.PredictionService/ClaimBankedQuotaResetTemporary",
+                    "id": "/google.internal.cloud.code.v1internal.PredictionService/ClaimBankedQuotaReset",
+                    "name": "/google.internal.cloud.code.v1internal.PredictionService/ClaimBankedQuotaReset",
                 },
             ],
             "provider_name": "Google",
             "provider_slug": "google",
             "detected_at": "2026-12-09T05:40:36Z",
         }
-        self.assertEqual(resolve_card_headline(card), "New Antigravity Feature RPC")
-        stories = build_stories([card])
+        self.assertEqual(resolve_card_headline(card), "New Antigravity RPC")
+        stories = build_stories([card], pricing_catalog=PricingCatalog({}))
         self.assertEqual(len(stories), 1)
         self.assertTrue(stories[0].get("is_feature_rpc"))
-        self.assertEqual(resolve_card_headline(stories[0]), "New Antigravity Feature RPC")
+        self.assertEqual(resolve_card_headline(stories[0]), "New Antigravity RPC")
+        # Legacy stored headline is normalized so PNG cards never truncate
+        self.assertEqual(
+            resolve_card_headline({"card_headline": "New Antigravity Feature RPC"}),
+            "New Antigravity RPC",
+        )
+        self.assertEqual(
+            resolve_card_headline({"card_headline": "New Antigravity CLI RPC"}),
+            "New AGY CLI RPC",
+        )
 
     def test_legacy_feature_rpc_without_flags_still_gets_rpc_headline(self):
         legacy_story = {
@@ -41,11 +52,11 @@ class TestCardHeadlinesAndQuotaFilters(unittest.TestCase):
             "provider_name": "Google",
             "sources": [{"scanner": "antigravity", "label": "Antigravity desktop build"}],
             "models": [
-                {"id": "ClaimBankedQuotaResetTemporary"},
-                {"id": "/google.internal.cloud.code.v1internal.PredictionService/ClaimBankedQuotaResetTemporary"},
+                {"id": "ClaimBankedQuotaReset"},
+                {"id": "/google.internal.cloud.code.v1internal.PredictionService/ClaimBankedQuotaReset"},
             ],
         }
-        self.assertEqual(resolve_card_headline(legacy_story), "New Antigravity Feature RPC")
+        self.assertEqual(resolve_card_headline(legacy_story), "New Antigravity RPC")
 
     def test_vertex_quota_uses_quota_id_headline(self):
         story = {
@@ -99,6 +110,49 @@ class TestCardHeadlinesAndQuotaFilters(unittest.TestCase):
         self.assertEqual(clean_go_model_id("gemini-4-carbon-teamfood"), "gemini-4-carbon-teamfood")
         self.assertTrue(
             _is_retired_card({"id": "ag-2.39.0-1.0.20261209054036__Insiders_-gemini-google-teamfood"})
+        )
+        self.assertTrue(
+            _is_retired_card({"id": "ag-rpc-claimbankedquotaresettemporary"})
+        )
+
+    def test_go_rodata_glued_rpc_suffixes_trimmed(self):
+        # 1. Protobuf anchor trims both capitalized ("Temporary", "The") and lowercase ("cloud", "m") Go .rodata glue
+        rodata = (
+            b"/google.gca.aicode.v1main.PredictionService/ClaimBankedQuotaResetcloud history..."
+            b"/google.internal.cloud.code.v1internal.PredictionService/ClaimBankedQuotaResetTemporary failure..."
+            b"ClaimBankedQuotaResetRequestClaimBankedQuotaResetResponse"
+            b"SteerTaskRequestReadMcpAppResourceRequest"
+            b"ClaimBankedQuotaResetV2Request"
+        )
+        rpcs = extract_antigravity_feature_rpcs(rodata)
+        self.assertIn("ClaimBankedQuotaReset", rpcs)
+        self.assertNotIn("ClaimBankedQuotaResetTemporary", rpcs)
+        self.assertNotIn("ClaimBankedQuotaResetcloud", rpcs)
+        self.assertEqual(
+            _trim_go_rodata_method("SteerTaskThe", ["SteerTaskThe"], rodata),
+            "SteerTask",
+        )
+        self.assertEqual(
+            _trim_go_rodata_method("ReadMcpAppResourcem", ["ReadMcpAppResourcem"], rodata),
+            "ReadMcpAppResource",
+        )
+        # Genuine extended RPC with its own Request proto must NOT be trimmed
+        self.assertEqual(
+            _trim_go_rodata_method("ClaimBankedQuotaResetV2", ["ClaimBankedQuotaResetV2"], rodata),
+            "ClaimBankedQuotaResetV2",
+        )
+        # 2. Cross-service LCP fallback works even when Request/Response symbols are outside the slice
+        partial_rodata = (
+            b"/google.gca.aicode.v1main.PredictionService/ClaimBankedQuotaResetcloud"
+            b"/google.internal.cloud.code.v1internal.PredictionService/ClaimBankedQuotaResetTemporary"
+        )
+        self.assertEqual(
+            _trim_go_rodata_method(
+                "ClaimBankedQuotaResetTemporary",
+                ["ClaimBankedQuotaResetcloud", "ClaimBankedQuotaResetTemporary"],
+                partial_rodata,
+            ),
+            "ClaimBankedQuotaReset",
         )
 
 

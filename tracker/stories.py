@@ -757,13 +757,17 @@ def _make_story(
     if is_feature_rpc:
         story_out["is_feature_rpc"] = True
         story_out["header"] = "FEATURE RPC · ANTIGRAVITY" if scanners & {"antigravity", "antigravity-cli"} else f"FEATURE RPC · {provider_name.upper()}".strip(" ·")
+        if explicit_headline == "New Antigravity Feature RPC":
+            explicit_headline = "New Antigravity RPC"
+        elif explicit_headline == "New Antigravity CLI RPC":
+            explicit_headline = "New AGY CLI RPC"
         if not explicit_headline:
             if "antigravity-cli" in scanners:
-                explicit_headline = "New Antigravity CLI RPC"
+                explicit_headline = "New AGY CLI RPC"
             elif "antigravity" in scanners:
-                explicit_headline = "New Antigravity Feature RPC"
+                explicit_headline = "New Antigravity RPC"
             else:
-                explicit_headline = f"New {provider_name} Feature RPC"
+                explicit_headline = f"New {provider_name} RPC"
     if explicit_headline:
         story_out["card_headline"] = explicit_headline
     if is_benchmark:

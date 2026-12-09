@@ -689,10 +689,10 @@ def _headline_for_item(
     if is_feature_rpc:
         sc = scanners or set()
         if "antigravity-cli" in sc:
-            return "New Antigravity CLI RPC"
+            return "New AGY CLI RPC"
         if "antigravity" in sc:
-            return "New Antigravity Feature RPC"
-        return f"New {prov_display} Feature RPC"
+            return "New Antigravity RPC"
+        return f"New {prov_display} RPC"
     if is_metadata_diff and title:
         return title
     if pulled_from_api:
@@ -713,6 +713,10 @@ def _headline_for_item(
 def resolve_card_headline(item: Dict[str, Any]) -> str:
     """Resolve the accurate card / Discord embed headline for any story or raw card."""
     explicit = str(item.get("card_headline") or "").strip()
+    if explicit == "New Antigravity Feature RPC":
+        return "New Antigravity RPC"
+    if explicit == "New Antigravity CLI RPC":
+        return "New AGY CLI RPC"
     if explicit:
         return explicit
     slug = str(item.get("provider_slug") or "opensource").lower().strip()

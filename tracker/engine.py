@@ -182,6 +182,8 @@ def _is_retired_card(card: Dict[str, Any]) -> bool:
         or (cid.startswith("lmarena-lb-diff-") and (card.get("detected_at") or "") < "2026-10-27T12:00")
         # Antigravity /usage quota bucket mock fixture (gemini-google-teamfood-wtu)
         or cid.endswith("-gemini-google-teamfood")
+        # Go .rodata string-gluing artifact on existing ClaimBankedQuotaReset RPC ("Temporary..." adjacent literal)
+        or cid == "ag-rpc-claimbankedquotaresettemporary"
     )
 
 
