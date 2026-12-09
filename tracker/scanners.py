@@ -516,6 +516,12 @@ _AG_UPCOMING_RPC_KEYWORDS = re.compile(
 _AG_UPCOMING_FLAG_RE = re.compile(
     rb"\b(?:G1_ULTRA_[A-Z0-9_]{2,32}|WS_AI_ULTRA_[A-Z0-9_]{2,32}|THINKING_LEVEL_[A-Z0-9_]{2,24}|AGY_CLI_[A-Z0-9_]{3,36}|SWARM_[A-Z0-9_]{3,32}|VOICE_[A-Z]{3,16}|PIXEL_BOT[A-Z0-9_]{0,24}|PixelBot[A-Za-z0-9_]{0,24}|REASONING_EFFORT_[A-Z0-9_]{2,24})\b"
 )
+_AG_UPCOMING_KEBAB_FLAG_RE = re.compile(
+    rb"\b(?:enable|disable|allow|use)-agy-[a-z0-9]+(?:-[a-z0-9]+){1,6}\b"
+)
+_AG_UPCOMING_CUA_TOKEN_RE = re.compile(
+    rb"\b(?:ax_menu|resolve_apps|cua_shell|vpixelbot:v\d+|computer_use_[a-z0-9_]{2,28})\b"
+)
 _AG_UPCOMING_RPC_IGNORE = {
     "FetchQuotaStatus",
     "GetUserQuotaSummary",
@@ -564,6 +570,11 @@ def extract_antigravity_upcoming_features(full_rodata: bytes) -> Dict[str, List[
         tok = m.group(0).decode("ascii", "ignore").strip()
         if tok and not tok.endswith("_UNSPECIFIED") and not tok.endswith("_STALLED"):
             flags.add(tok)
+    for pat in (_AG_UPCOMING_KEBAB_FLAG_RE, _AG_UPCOMING_CUA_TOKEN_RE):
+        for m in pat.finditer(full_rodata):
+            tok = m.group(0).decode("ascii", "ignore").strip()
+            if tok:
+                flags.add(tok)
 
     return {"rpcs": sorted(rpcs), "flags": sorted(flags)}
 

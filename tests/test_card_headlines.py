@@ -1,10 +1,15 @@
 import unittest
 
 from tracker.card_renderer import resolve_card_headline
+from tracker.cli_insights import summarize_cli_insights
 from tracker.engine import _is_retired_card
 from tracker.extractor import clean_go_model_id
 from tracker.pricing import PricingCatalog
-from tracker.scanners import _trim_go_rodata_method, extract_antigravity_feature_rpcs
+from tracker.scanners import (
+    _trim_go_rodata_method,
+    extract_antigravity_feature_rpcs,
+    extract_antigravity_upcoming_features,
+)
 from tracker.stories import build_stories
 
 
@@ -154,6 +159,36 @@ class TestCardHeadlinesAndQuotaFilters(unittest.TestCase):
             ),
             "ClaimBankedQuotaReset",
         )
+
+    def test_antigravity_kebab_flags_and_cua_tokens_extracted_and_grouped(self):
+        old_rodata = (
+            b"enable-agy-hub-cua-macos\x00"
+            b"/google.internal.cloud.code.v1internal.PredictionService/RequestAgentQuota\x00"
+            b"GenerateAgentAvatars\x00"
+        )
+        new_rodata = old_rodata + (
+            b"enable-agy-hub-cua-shell\x00"
+            b"resolve_apps\x00"
+            b"vpixelbot:v1\x00"
+        )
+        old_feats = extract_antigravity_upcoming_features(old_rodata)
+        new_feats = extract_antigravity_upcoming_features(new_rodata)
+        added_flags = set(new_feats["flags"]) - set(old_feats["flags"])
+        self.assertEqual(
+            added_flags,
+            {"enable-agy-hub-cua-shell", "resolve_apps", "vpixelbot:v1"},
+        )
+        insights = summarize_cli_insights(
+            tool_name="Antigravity Insiders",
+            old_ver="1.0.20261209010753",
+            new_ver="1.0.20261209054036",
+            raw_bullets=[],
+            binary_deltas={"feature_rpcs": [], "feature_flags": sorted(added_flags)},
+            max_items=4,
+        )
+        topics = {item["topic"] for item in insights}
+        self.assertIn("Computer Use & Desktop Control", topics)
+        self.assertIn("Agent Avatars & Personas", topics)
 
 
 if __name__ == "__main__":
