@@ -1,4 +1,9 @@
+import contextlib
+import json
+import pathlib
+import tempfile
 import unittest
+from unittest.mock import patch
 
 from tracker.card_renderer import resolve_card_headline
 from tracker.cli_insights import summarize_cli_insights
@@ -189,6 +194,90 @@ class TestCardHeadlinesAndQuotaFilters(unittest.TestCase):
         topics = {item["topic"] for item in insights}
         self.assertIn("Computer Use & Desktop Control", topics)
         self.assertIn("Agent Avatars & Personas", topics)
+
+    def test_authoritative_scanner_cli_insights_cards_preserved_across_scans(self):
+        from datetime import datetime, timezone
+        from tracker import engine as eng_mod, novelty as nov_mod, pricing as pr_mod
+
+        now_iso = datetime.now(timezone.utc).isoformat()
+        older_insiders_card = {
+            "id": "cli-insights-antigravity-insiders-2.39.0-1.0.20261209054036__Insiders_",
+            "category": "cli-insights",
+            "scanner": "antigravity",
+            "header": "CLI INSIGHTS · GOOGLE",
+            "title": "New Antigravity Insiders Insights",
+            "provider_slug": "google",
+            "provider_name": "Google",
+            "accent_color": "#4285F4",
+            "models": [],
+            "cli_insights": [
+                {"topic": "Computer Use & Desktop Control", "text": "New `enable-agy-hub-cua-shell` flag."},
+            ],
+            "insights_version": "2.39.0 -> 1.0.20261209054036 (Insiders)",
+            "links": [],
+            "detected_at": now_iso,
+        }
+        newer_insiders_card = {
+            "id": "cli-insights-antigravity-insiders-2.39.0-1.0.20261209110031__Insiders_",
+            "category": "cli-insights",
+            "scanner": "antigravity",
+            "header": "CLI INSIGHTS · GOOGLE",
+            "title": "New Antigravity Insiders Insights",
+            "provider_slug": "google",
+            "provider_name": "Google",
+            "accent_color": "#4285F4",
+            "models": [],
+            "cli_insights": [
+                {"topic": "Computer Use & Desktop Control", "text": "New `ax_menu` token."},
+            ],
+            "insights_version": "2.39.0 -> 1.0.20261209110031 (Insiders)",
+            "links": [],
+            "detected_at": now_iso,
+        }
+
+        eng = eng_mod.TrackerEngine()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            data_dir = root / "data"
+            docs_dir = root / "docs_data"
+            feed_file = data_dir / "feed.json"
+            data_dir.mkdir(parents=True, exist_ok=True)
+            feed_file.write_text(json.dumps({"cards": [older_insiders_card], "stories": []}), encoding="utf-8")
+
+            with contextlib.ExitStack() as stack:
+                for target, kw in [
+                    ((eng.npm_scanner, "scan"), {"return_value": []}),
+                    ((eng.ag_acp_scanner, "scan"), {"return_value": []}),
+                    ((eng.docs_scanner, "scan"), {"return_value": []}),
+                    ((eng.high_alpha_scanner, "scan"), {"return_value": []}),
+                    ((eng.ag_scanner, "scan"), {"return_value": [newer_insiders_card]}),
+                    ((eng.ag_ide_scanner, "scan"), {"return_value": []}),
+                    ((eng.ag_cli_scanner, "scan"), {"return_value": []}),
+                    ((eng.cli_insights_scanner, "scan"), {"return_value": []}),
+                    ((eng.kimi_router_scanner, "scan"), {"return_value": []}),
+                    ((eng.arena_scanner, "scan"), {"return_value": []}),
+                    ((eng.hf_scanner, "scan"), {"return_value": []}),
+                    ((eng.openai_spec_scanner, "scan"), {"return_value": []}),
+                    ((eng, "intelligence_scanners"), {"new": []}),
+                    ((pr_mod, "get_pricing_catalog"), {"return_value": PricingCatalog({})}),
+                    ((nov_mod, "get_catalog"), {"return_value": nov_mod.ReleasedCatalog({})}),
+                    ((eng_mod, "reconcile_identities"), {"return_value": {}}),
+                    ((eng_mod, "DATA_DIR"), {"new": data_dir}),
+                    ((eng_mod, "DOCS_DATA_DIR"), {"new": docs_dir}),
+                    ((eng_mod, "FEED_FILE"), {"new": feed_file}),
+                    ((eng_mod, "DOCS_FEED_FILE"), {"new": docs_dir / "feed.json"}),
+                    ((eng_mod, "SEEN_FILE"), {"new": data_dir / "seen.json"}),
+                    ((eng_mod, "SCANNER_RUNS_FILE"), {"new": root / "runs.json"}),
+                ]:
+                    stack.enter_context(patch.object(target[0], target[1], **kw))
+                feed = eng.run_all_scans(notify_discord=False, fast_only=False)
+
+        card_ids = {c["id"] for c in feed["cards"]}
+        story_ids = {s["id"] for s in feed["stories"]}
+        self.assertIn(older_insiders_card["id"], card_ids)
+        self.assertIn(newer_insiders_card["id"], card_ids)
+        self.assertEqual(len([c for c in feed["cards"] if c.get("cli_insights")]), 2)
+        self.assertEqual(len([s for s in feed["stories"] if s.get("cli_insights")]), 2)
 
 
 if __name__ == "__main__":

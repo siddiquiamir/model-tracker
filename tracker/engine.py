@@ -566,7 +566,7 @@ class TrackerEngine:
             carried: List[Dict[str, Any]] = []
             for pc in prev_cards:
                 tag = pc.get("scanner", "")
-                if tag in AUTHORITATIVE_SCANNERS:
+                if tag in AUTHORITATIVE_SCANNERS and not pc.get("cli_insights"):
                     if tag not in ran_ok_tags or tag not in fresh_tags:
                         carried.append(pc)
                 elif (pc.get("detected_at") or "") >= cutoff_iso:
@@ -635,7 +635,7 @@ class TrackerEngine:
                             if r_id and r_id in card.get("title", ""):
                                 card["title"] = card["title"].replace(r_id, first_ide)
                 models_sig = ",".join(sorted(m.get("id", "") for m in card.get("models", [])))
-                content_key = f"{card.get('scanner')}|{card.get('header')}|{models_sig}"
+                content_key = cid if card.get("cli_insights") else f"{card.get('scanner')}|{card.get('header')}|{models_sig}"
                 if cid in seen_card_keys or content_key in seen_card_keys:
                     continue
                 seen_card_keys.add(cid)
