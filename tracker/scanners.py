@@ -9760,7 +9760,9 @@ class HighAlphaLeakChannelsScanner:
         r"Mistral\s+[A-Za-z0-9.]+\s+[345]|"
         r"Veo\s+[345](?:\.[0-9]+)?|"
         r"Imagen\s+[45](?:\.[0-9]+)?|"
-        r"Lyria\s+[345](?:\.[0-9]+)?"
+        r"Lyria\s+[345](?:\.[0-9]+)?|"
+        r"Sonic[\s-](?:Blast|Buzz|Boom|Bolt)|"
+        r"Muse\s+(?:Ember|Spark|Wonder|Glimmer)(?:\s+\d+(?:\.\d+)?)?"
         r")\b",
         re.IGNORECASE,
     )
@@ -9782,6 +9784,7 @@ class HighAlphaLeakChannelsScanner:
         )
         queries = custom_queries or [
             "Gemini 4", "Gemini 5", "Gemini Decision", "Gemini Nano Banana",
+            "Sonic", "Muse",
             "Claude", "DeepSeek",
             "Llama 5", "Mistral", "Veo 4", "Imagen 5", "Lyria 3", "Lyria 4",
         ]

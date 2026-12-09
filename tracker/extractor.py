@@ -530,6 +530,7 @@ def infer_provider(model_id: str) -> Dict[str, str]:
         "gem-pix", "gem_pix", "gempix", "hydrogen-", "helix-", "helium-", "neon-", "cobalt", "snowball",
         "carbon-", "barium-", "argon-", "xenon-", "radon-", "gluon",
         "hyperion-", "hyperion", "alphafold", "alphagenome", "medlm",
+        "sonic-blast", "sonic-buzz", "sonic-boom", "sonic-bolt",
     )):
         return {"name": "GOOGLE", "slug": "google", "color": "#38bdf8"}
     if mid.startswith(("claude", "anthropic/", "anthropic-", "sonnet-", "opus-", "haiku-", "fable-", "mythos-", "silicon-", "silicon")):
