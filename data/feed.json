@@ -1,16 +1,16 @@
 {
-  "generated_at": "2026-12-09T14:23:16.858627+00:00",
-  "scan_completed_at": "2026-12-09T14:27:31.021866+00:00",
+  "generated_at": "2026-12-09T14:26:15.906691+00:00",
+  "scan_completed_at": "2026-12-09T14:27:43.450519+00:00",
   "github_user": "statswire",
   "stats": {
-    "stories": 458,
+    "stories": 461,
     "leaks": 59,
     "releases": 141,
     "stories_24h": 84,
-    "sources_ok": 19,
-    "total_cards": 900,
+    "sources_ok": 22,
+    "total_cards": 912,
     "new_in_this_scan": 0,
-    "scan_mode": "fast"
+    "scan_mode": "full"
   },
   "stories": [
     {
@@ -35474,7 +35474,7 @@
       "provider_slug": "openai",
       "provider_name": "OpenAI",
       "accent_color": "#0891b2",
-      "detected_at": "2026-11-25T18:31:00.693669+00:00",
+      "detected_at": "2026-11-25T14:18:28.733210+00:00",
       "updated_at": "2026-11-25T18:50:07.877990+00:00",
       "first_source": "Registry Update",
       "lead": "",
@@ -35492,18 +35492,20 @@
         {
           "label": "Registry Update",
           "scanner": "models-dev-api",
-          "detected_at": "2026-11-25T18:31:00.693669+00:00",
+          "detected_at": "2026-11-25T14:18:28.733210+00:00",
           "title": "gpt-6-astra-healthcare",
           "url": "https://models.dev/api.json?type=all",
           "backfill": false,
-          "build": "7d21bb40aff2e6a6b38e7bea187c4bd93710f70076ef5cc9fc838f9d310e2cb4",
-          "evidence_path": "data/intelligence/evidence/models-dev-api/7d21bb40aff2e6a6b38e7bea187c4bd93710f70076ef5cc9fc838f9d310e2cb4.json.gz"
+          "build": "9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+          "evidence_path": "data/intelligence/evidence/models-dev-api/9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af.json.gz"
         }
       ],
       "source_count": 1,
       "backfill": false,
       "header": "REGISTRY UPDATE · OPENAI",
       "card_ids": [
+        "intel-36fa2012913ae9ac4f89",
+        "intel-48712d69a3433a693942",
         "intel-312a445dce9a4a6c1e5f",
         "intel-8857627e28500f7b4689",
         "intel-b739d40eef2b69601733",
@@ -35513,6 +35515,35 @@
       "intelligence_only": true,
       "candidate_only": false,
       "registry_evidence": [
+        {
+          "id": "openai/gpt-6-astra-healthcare",
+          "family": "gpt-6-astra-healthcare",
+          "file_path": "api.json?type=all",
+          "file_sha256": "9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+          "excerpt": "{\"openai/gpt-6-astra-healthcare\": {\"id\": \"gpt-6-astra-healthcare\", \"name\": \"GPT-6 Astra Healthcare\", \"description\": \"GPT-6 Astra paired with a harness tailored to clinical questions; its web search uses a dedicated index of medical sources.\", \"family\": \"gpt-astra\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": false, \"knowledge\": \"2026-04-30\", \"release_date\": \"2026-11-24\", \"last_updated\": \"2026-11-24\", \"modalities\": {\"input\": [\"text\", \"image\", \"pdf\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1050000, \"input\": 922000, \"output\": 128000}, \"experimental\": {\"modes\": {\"fast\": {\"cost\": {\"input\": 20, \"output\": 100, \"cache_read\": 2}, \"provider\": {\"body\": {\"service_tier\": \"priority\"}}}}}, \"cost\": {\"input\": 10, \"output\": 50, \"cache_read\": 1, \"tiers\": [{\"input\": 20, \"output\": 75, \"cache_read\": 2, \"tier\": {\"type\": \"context\", \"size\": 272000}}], \"context_over_200k\": {\"input\": 20, \"output\": 75, \"cache_read\": 2}}, \"canonical_model_id\": \"openai/gpt-6-astra-healthcare\"}}",
+          "canonical_id": "openai/gpt-6-astra-healthcare",
+          "provider": "openai",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "build": "9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-11-25T14:18:28.455976+00:00"
+        },
+        {
+          "id": "openai/gpt-6-astra-healthcare",
+          "family": "gpt-6-astra-healthcare",
+          "file_path": "providers/openai/models/gpt-6-astra-healthcare.toml",
+          "file_sha256": "10ca0575b92b6d910ff92ea5606f1e4f83ab5a073cba7e32d1fc92d7c6f34713",
+          "excerpt": "{\"openai/gpt-6-astra-healthcare\": {\"schema\": 2, \"base_model\": \"openai/gpt-6-astra-healthcare\", \"capabilities\": {\"tools\": {\"supported\": true, \"strict\": true, \"choice\": [\"auto\", \"none\", \"required\", \"tool\"], \"search\": true, \"freeform\": [\"text\", \"lark\", \"regex\"], \"updates\": [\"add\", \"remove\", \"replace\"]}, \"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}, \"structured_output\": true, \"system_updates\": true, \"effort_updates\": true, \"store\": true, \"cache\": {\"implicit\": {\"min_tokens\": 1024}, \"explicit\": {\"ttl\": [\"30m\", \"12h\"], \"max_breakpoints\": 4, \"min_tokens\": 1024}}, \"prompt_cache_key\": true, \"service_tier\": [\"priority\"]}, \"cost\": {\"text\": {\"input\": {\"price\": 10, \"cache\": {\"read\": 1}, \"overrides\": [{\"when\": {\"context\": {\"gt\": 272000}}, \"price\": 20, \"cache\": {\"read\": 2}}]}, \"output\": {\"price\": 50, \"overrides\": [{\"when\": {\"context\": {\"gt\": 272000}}, \"price\": 75}]}}, \"web_search\": {\"price\": 10}, \"multipliers\": [{\"when\": {\"service_tier\": {\"equals\": \"priority\"}}, \"factor\": {\"text\": 2}}, {\"when\": {\"not\": {\"region\": {\"equals\": \"global\"}}}, \"factor\": {\"text\": 1.1}}]}, \"experimental\": {\"modes\": {\"fast\": {\"service_tier\": \"priority\", \"body\": {\"service_tier\": \"prio",
+          "canonical_id": "openai/gpt-6-astra-healthcare",
+          "provider": "openai",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/5192a691eea9a5e890caa31ec47983a2da31f7e6/providers/openai/models/gpt-6-astra-healthcare.toml",
+          "build": "5192a691eea9a5e890caa31ec47983a2da31f7e6",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/5192a691eea9a5e890caa31ec47983a2da31f7e6",
+          "first_seen": "2026-11-25T14:16:34+00:00"
+        },
         {
           "id": "edenai/openai/gpt-6-astra-healthcare",
           "family": "gpt-6-astra-healthcare",
@@ -35573,7 +35604,7 @@
         }
       ],
       "discord_alerted_at": "2026-11-24T17:32:21.810914+00:00",
-      "x_post_text": "Registry Update 7d21bb40aff2: gpt-6-astra-healthcare\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
+      "x_post_text": "Registry Update 9a42b7f84fac: gpt-6-astra-healthcare\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
     },
     {
       "id": "story-gpt-6-1-sol-healthcare",
@@ -35584,7 +35615,7 @@
       "provider_slug": "openai",
       "provider_name": "OpenAI",
       "accent_color": "#0891b2",
-      "detected_at": "2026-11-25T18:31:00.693669+00:00",
+      "detected_at": "2026-11-25T14:18:28.733210+00:00",
       "updated_at": "2026-11-25T18:50:07.877990+00:00",
       "first_source": "Registry Update",
       "lead": "",
@@ -35602,18 +35633,20 @@
         {
           "label": "Registry Update",
           "scanner": "models-dev-api",
-          "detected_at": "2026-11-25T18:31:00.693669+00:00",
+          "detected_at": "2026-11-25T14:18:28.733210+00:00",
           "title": "gpt-6.1-sol-healthcare",
           "url": "https://models.dev/api.json?type=all",
           "backfill": false,
-          "build": "7d21bb40aff2e6a6b38e7bea187c4bd93710f70076ef5cc9fc838f9d310e2cb4",
-          "evidence_path": "data/intelligence/evidence/models-dev-api/7d21bb40aff2e6a6b38e7bea187c4bd93710f70076ef5cc9fc838f9d310e2cb4.json.gz"
+          "build": "9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+          "evidence_path": "data/intelligence/evidence/models-dev-api/9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af.json.gz"
         }
       ],
       "source_count": 1,
       "backfill": false,
       "header": "REGISTRY UPDATE · OPENAI",
       "card_ids": [
+        "intel-af2d9a6d4d86a9d19bb6",
+        "intel-5b77096008dcfa2ff8b2",
         "intel-3b60b8279d24dbec8dec",
         "intel-7a56bfc253eefe0ae277",
         "intel-fe5ab951252c16457b97",
@@ -35623,6 +35656,35 @@
       "intelligence_only": true,
       "candidate_only": false,
       "registry_evidence": [
+        {
+          "id": "openai/gpt-6.1-sol-healthcare",
+          "family": "gpt-6.1-sol-healthcare",
+          "file_path": "api.json?type=all",
+          "file_sha256": "9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+          "excerpt": "{\"openai/gpt-6.1-sol-healthcare\": {\"id\": \"gpt-6.1-sol-healthcare\", \"name\": \"GPT-6.1 Sol Healthcare\", \"description\": \"GPT-6.1 Sol paired with a harness tailored to clinical questions; its web search uses a dedicated index of medical sources.\", \"family\": \"gpt-sol\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": false, \"knowledge\": \"2026-04-30\", \"release_date\": \"2026-11-24\", \"last_updated\": \"2026-11-24\", \"modalities\": {\"input\": [\"text\", \"image\", \"pdf\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1050000, \"input\": 922000, \"output\": 128000}, \"experimental\": {\"modes\": {\"fast\": {\"cost\": {\"input\": 4, \"output\": 20, \"cache_read\": 0.2}, \"provider\": {\"body\": {\"service_tier\": \"priority\"}}}}}, \"cost\": {\"input\": 2, \"output\": 10, \"cache_read\": 0.1, \"tiers\": [{\"input\": 4, \"output\": 15, \"cache_read\": 0.2, \"tier\": {\"type\": \"context\", \"size\": 272000}}], \"context_over_200k\": {\"input\": 4, \"output\": 15, \"cache_read\": 0.2}}, \"canonical_model_id\": \"openai/gpt-6.1-sol-healthcare\"}}",
+          "canonical_id": "openai/gpt-6.1-sol-healthcare",
+          "provider": "openai",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "build": "9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-11-25T14:18:28.455976+00:00"
+        },
+        {
+          "id": "openai/gpt-6.1-sol-healthcare",
+          "family": "gpt-6.1-sol-healthcare",
+          "file_path": "providers/openai/models/gpt-6.1-sol-healthcare.toml",
+          "file_sha256": "4d6c47ffb18944b3f032fd8428eea4372c74278006f7da9d4088b7ded92bbdc0",
+          "excerpt": "{\"openai/gpt-6.1-sol-healthcare\": {\"schema\": 2, \"base_model\": \"openai/gpt-6.1-sol-healthcare\", \"capabilities\": {\"tools\": {\"supported\": true, \"strict\": true, \"choice\": [\"auto\", \"none\", \"required\", \"tool\"], \"search\": true, \"freeform\": [\"text\", \"lark\", \"regex\"], \"updates\": [\"add\", \"remove\", \"replace\"]}, \"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}, \"structured_output\": true, \"system_updates\": true, \"effort_updates\": true, \"store\": true, \"cache\": {\"implicit\": {\"min_tokens\": 1024}, \"explicit\": {\"ttl\": [\"30m\", \"12h\"], \"max_breakpoints\": 4, \"min_tokens\": 1024}}, \"prompt_cache_key\": true, \"service_tier\": [\"priority\"]}, \"cost\": {\"text\": {\"input\": {\"price\": 2, \"cache\": {\"read\": 0.1}, \"overrides\": [{\"when\": {\"context\": {\"gt\": 272000}}, \"price\": 4, \"cache\": {\"read\": 0.2}}]}, \"output\": {\"price\": 10, \"overrides\": [{\"when\": {\"context\": {\"gt\": 272000}}, \"price\": 15}]}}, \"web_search\": {\"price\": 10}, \"multipliers\": [{\"when\": {\"service_tier\": {\"equals\": \"priority\"}}, \"factor\": {\"text\": 2}}, {\"when\": {\"not\": {\"region\": {\"equals\": \"global\"}}}, \"factor\": {\"text\": 1.1}}]}, \"experimental\": {\"modes\": {\"fast\": {\"service_tier\": \"priority\", \"body\": {\"service_tier\": \"pr",
+          "canonical_id": "openai/gpt-6.1-sol-healthcare",
+          "provider": "openai",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/5192a691eea9a5e890caa31ec47983a2da31f7e6/providers/openai/models/gpt-6.1-sol-healthcare.toml",
+          "build": "5192a691eea9a5e890caa31ec47983a2da31f7e6",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/5192a691eea9a5e890caa31ec47983a2da31f7e6",
+          "first_seen": "2026-11-25T14:16:34+00:00"
+        },
         {
           "id": "edenai/openai/gpt-6.1-sol-healthcare",
           "family": "gpt-6.1-sol-healthcare",
@@ -35683,7 +35745,7 @@
         }
       ],
       "discord_alerted_at": "2026-11-24T17:51:04.036854+00:00",
-      "x_post_text": "Registry Update 7d21bb40aff2: gpt-6.1-sol-healthcare\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
+      "x_post_text": "Registry Update 9a42b7f84fac: gpt-6.1-sol-healthcare\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
     },
     {
       "id": "story-gpt-6-2-astra-healthcare",
@@ -35694,7 +35756,7 @@
       "provider_slug": "openai",
       "provider_name": "OpenAI",
       "accent_color": "#0891b2",
-      "detected_at": "2026-11-25T18:31:00.693669+00:00",
+      "detected_at": "2026-11-25T14:18:28.733210+00:00",
       "updated_at": "2026-11-25T18:50:07.877990+00:00",
       "first_source": "Registry Update",
       "lead": "",
@@ -35712,18 +35774,20 @@
         {
           "label": "Registry Update",
           "scanner": "models-dev-api",
-          "detected_at": "2026-11-25T18:31:00.693669+00:00",
+          "detected_at": "2026-11-25T14:18:28.733210+00:00",
           "title": "gpt-6.2-astra-healthcare",
           "url": "https://models.dev/api.json?type=all",
           "backfill": false,
-          "build": "7d21bb40aff2e6a6b38e7bea187c4bd93710f70076ef5cc9fc838f9d310e2cb4",
-          "evidence_path": "data/intelligence/evidence/models-dev-api/7d21bb40aff2e6a6b38e7bea187c4bd93710f70076ef5cc9fc838f9d310e2cb4.json.gz"
+          "build": "9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+          "evidence_path": "data/intelligence/evidence/models-dev-api/9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af.json.gz"
         }
       ],
       "source_count": 1,
       "backfill": false,
       "header": "REGISTRY UPDATE · OPENAI",
       "card_ids": [
+        "intel-f9bc2676a8f56f7e3fa4",
+        "intel-c04e2b34fc9de5643860",
         "intel-4e8ce71797ee2a09c7f6",
         "intel-8e1f34ebc61d28c8319c",
         "intel-8a076ed900f1eba98b74",
@@ -35733,6 +35797,35 @@
       "intelligence_only": true,
       "candidate_only": false,
       "registry_evidence": [
+        {
+          "id": "openai/gpt-6.2-astra-healthcare",
+          "family": "gpt-6.2-astra-healthcare",
+          "file_path": "api.json?type=all",
+          "file_sha256": "9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+          "excerpt": "{\"openai/gpt-6.2-astra-healthcare\": {\"id\": \"gpt-6.2-astra-healthcare\", \"name\": \"GPT-6.2 Astra Healthcare\", \"description\": \"GPT-6.2 Astra paired with a harness tailored to clinical questions; its web search uses a dedicated index of medical sources.\", \"family\": \"gpt-astra\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": false, \"knowledge\": \"2026-05-18\", \"release_date\": \"2026-11-24\", \"last_updated\": \"2026-11-24\", \"modalities\": {\"input\": [\"text\", \"image\", \"pdf\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1050000, \"input\": 922000, \"output\": 128000}, \"experimental\": {\"modes\": {\"fast\": {\"cost\": {\"input\": 16, \"output\": 80, \"cache_read\": 0.8, \"cache_write\": 20}, \"provider\": {\"body\": {\"service_tier\": \"priority\"}}}}}, \"cost\": {\"input\": 8, \"output\": 40, \"cache_read\": 0.4, \"cache_write\": 10, \"tiers\": [{\"input\": 16, \"output\": 60, \"cache_read\": 0.8, \"cache_write\": 20, \"tier\": {\"type\": \"context\", \"size\": 272000}}], \"context_over_200k\": {\"input\": 16, \"output\": 60, \"cache_read\": 0.8, \"cache_write\": 20}}, \"canonical_model_id\": \"op",
+          "canonical_id": "openai/gpt-6.2-astra-healthcare",
+          "provider": "openai",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "build": "9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-11-25T14:18:28.455976+00:00"
+        },
+        {
+          "id": "openai/gpt-6.2-astra-healthcare",
+          "family": "gpt-6.2-astra-healthcare",
+          "file_path": "providers/openai/models/gpt-6.2-astra-healthcare.toml",
+          "file_sha256": "bb6e1774d627d2f928371bac0fabafa8572649f65676aa6718b6905c4a2c6f10",
+          "excerpt": "{\"openai/gpt-6.2-astra-healthcare\": {\"schema\": 2, \"base_model\": \"openai/gpt-6.2-astra-healthcare\", \"capabilities\": {\"tools\": {\"supported\": true, \"strict\": true, \"choice\": [\"auto\", \"none\", \"required\", \"tool\"], \"search\": true, \"freeform\": [\"text\", \"lark\", \"regex\"], \"updates\": [\"add\", \"remove\", \"replace\"]}, \"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}, \"structured_output\": true, \"system_updates\": true, \"effort_updates\": true, \"store\": true, \"cache\": {\"implicit\": {\"min_tokens\": 1024}, \"explicit\": {\"ttl\": [\"30m\", \"12h\"], \"max_breakpoints\": 4, \"min_tokens\": 1024}}, \"prompt_cache_key\": true, \"service_tier\": [\"priority\"]}, \"cost\": {\"text\": {\"input\": {\"price\": 8, \"cache\": {\"read\": 0.4, \"write\": {\"30m\": 10, \"12h\": 20}}, \"overrides\": [{\"when\": {\"context\": {\"gt\": 272000}}, \"price\": 16, \"cache\": {\"read\": 0.8, \"write\": {\"30m\": 20, \"12h\": 40}}}]}, \"output\": {\"price\": 40, \"overrides\": [{\"when\": {\"context\": {\"gt\": 272000}}, \"price\": 60}]}}, \"web_search\": {\"price\": 10}, \"multipliers\": [{\"when\": {\"service_tier\": {\"equals\": \"priority\"}}, \"factor\": {\"text\": 2}}, {\"when\": {\"not\": {\"region\": {\"equals\": \"global\"}}}, \"factor\": {\"text\": 1.1}}]}, \"experimental\": {\"mod",
+          "canonical_id": "openai/gpt-6.2-astra-healthcare",
+          "provider": "openai",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/5192a691eea9a5e890caa31ec47983a2da31f7e6/providers/openai/models/gpt-6.2-astra-healthcare.toml",
+          "build": "5192a691eea9a5e890caa31ec47983a2da31f7e6",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/5192a691eea9a5e890caa31ec47983a2da31f7e6",
+          "first_seen": "2026-11-25T14:16:34+00:00"
+        },
         {
           "id": "edenai/openai/gpt-6.2-astra-healthcare",
           "family": "gpt-6.2-astra-healthcare",
@@ -35793,7 +35886,7 @@
         }
       ],
       "discord_alerted_at": "2026-11-24T17:32:21.810914+00:00",
-      "x_post_text": "Registry Update 7d21bb40aff2: gpt-6.2-astra-healthcare\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
+      "x_post_text": "Registry Update 9a42b7f84fac: gpt-6.2-astra-healthcare\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
     },
     {
       "id": "story-gpt-6-2-sol-healthcare",
@@ -35804,7 +35897,7 @@
       "provider_slug": "openai",
       "provider_name": "OpenAI",
       "accent_color": "#0891b2",
-      "detected_at": "2026-11-25T18:31:00.693669+00:00",
+      "detected_at": "2026-11-25T14:18:28.733210+00:00",
       "updated_at": "2026-11-25T18:50:07.877990+00:00",
       "first_source": "Registry Update",
       "lead": "",
@@ -35822,18 +35915,20 @@
         {
           "label": "Registry Update",
           "scanner": "models-dev-api",
-          "detected_at": "2026-11-25T18:31:00.693669+00:00",
+          "detected_at": "2026-11-25T14:18:28.733210+00:00",
           "title": "gpt-6.2-sol-healthcare",
           "url": "https://models.dev/api.json?type=all",
           "backfill": false,
-          "build": "7d21bb40aff2e6a6b38e7bea187c4bd93710f70076ef5cc9fc838f9d310e2cb4",
-          "evidence_path": "data/intelligence/evidence/models-dev-api/7d21bb40aff2e6a6b38e7bea187c4bd93710f70076ef5cc9fc838f9d310e2cb4.json.gz"
+          "build": "9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+          "evidence_path": "data/intelligence/evidence/models-dev-api/9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af.json.gz"
         }
       ],
       "source_count": 1,
       "backfill": false,
       "header": "REGISTRY UPDATE · OPENAI",
       "card_ids": [
+        "intel-8d2d26b10f8e9aa2b04a",
+        "intel-113fcca19419fb1c79bc",
         "intel-45bc5ec5600b72866b42",
         "intel-16fde2f619aeeb21d995",
         "intel-be7f4e36f756b9eef48d",
@@ -35843,6 +35938,35 @@
       "intelligence_only": true,
       "candidate_only": false,
       "registry_evidence": [
+        {
+          "id": "openai/gpt-6.2-sol-healthcare",
+          "family": "gpt-6.2-sol-healthcare",
+          "file_path": "api.json?type=all",
+          "file_sha256": "9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+          "excerpt": "{\"openai/gpt-6.2-sol-healthcare\": {\"id\": \"gpt-6.2-sol-healthcare\", \"name\": \"GPT-6.2 Sol Healthcare\", \"description\": \"GPT-6.2 Sol paired with a harness tailored to clinical questions; its web search uses a dedicated index of medical sources.\", \"family\": \"gpt-sol\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": false, \"knowledge\": \"2026-06-01\", \"release_date\": \"2026-11-24\", \"last_updated\": \"2026-11-24\", \"modalities\": {\"input\": [\"text\", \"image\", \"pdf\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1050000, \"input\": 922000, \"output\": 128000}, \"experimental\": {\"modes\": {\"fast\": {\"cost\": {\"input\": 4, \"output\": 20, \"cache_read\": 0.2, \"cache_write\": 5}, \"provider\": {\"body\": {\"service_tier\": \"priority\"}}}}}, \"cost\": {\"input\": 2, \"output\": 10, \"cache_read\": 0.1, \"cache_write\": 2.5, \"tiers\": [{\"input\": 4, \"output\": 15, \"cache_read\": 0.2, \"cache_write\": 5, \"tier\": {\"type\": \"context\", \"size\": 272000}}], \"context_over_200k\": {\"input\": 4, \"output\": 15, \"cache_read\": 0.2, \"cache_write\": 5}}, \"canonical_model_id\": \"openai/gpt-6.2-so",
+          "canonical_id": "openai/gpt-6.2-sol-healthcare",
+          "provider": "openai",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "build": "9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-11-25T14:18:28.455976+00:00"
+        },
+        {
+          "id": "openai/gpt-6.2-sol-healthcare",
+          "family": "gpt-6.2-sol-healthcare",
+          "file_path": "providers/openai/models/gpt-6.2-sol-healthcare.toml",
+          "file_sha256": "fd554871b877d3254a0f20c464f339d39dce72432b0cce870222f5a15d98f61e",
+          "excerpt": "{\"openai/gpt-6.2-sol-healthcare\": {\"schema\": 2, \"base_model\": \"openai/gpt-6.2-sol-healthcare\", \"capabilities\": {\"tools\": {\"supported\": true, \"strict\": true, \"choice\": [\"auto\", \"none\", \"required\", \"tool\"], \"search\": true, \"freeform\": [\"text\", \"lark\", \"regex\"], \"updates\": [\"add\", \"remove\", \"replace\"]}, \"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}, \"structured_output\": true, \"system_updates\": true, \"effort_updates\": true, \"store\": true, \"cache\": {\"implicit\": {\"min_tokens\": 1024}, \"explicit\": {\"ttl\": [\"30m\", \"12h\"], \"max_breakpoints\": 4, \"min_tokens\": 1024}}, \"prompt_cache_key\": true, \"service_tier\": [\"priority\"]}, \"cost\": {\"text\": {\"input\": {\"price\": 2, \"cache\": {\"read\": 0.1, \"write\": {\"30m\": 2.5, \"12h\": 5}}, \"overrides\": [{\"when\": {\"context\": {\"gt\": 272000}}, \"price\": 4, \"cache\": {\"read\": 0.2, \"write\": {\"30m\": 5, \"12h\": 10}}}]}, \"output\": {\"price\": 10, \"overrides\": [{\"when\": {\"context\": {\"gt\": 272000}}, \"price\": 15}]}}, \"web_search\": {\"price\": 10}, \"multipliers\": [{\"when\": {\"service_tier\": {\"equals\": \"priority\"}}, \"factor\": {\"text\": 2}}, {\"when\": {\"not\": {\"region\": {\"equals\": \"global\"}}}, \"factor\": {\"text\": 1.1}}]}, \"experimental\": {\"modes\": {",
+          "canonical_id": "openai/gpt-6.2-sol-healthcare",
+          "provider": "openai",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/5192a691eea9a5e890caa31ec47983a2da31f7e6/providers/openai/models/gpt-6.2-sol-healthcare.toml",
+          "build": "5192a691eea9a5e890caa31ec47983a2da31f7e6",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/5192a691eea9a5e890caa31ec47983a2da31f7e6",
+          "first_seen": "2026-11-25T14:16:34+00:00"
+        },
         {
           "id": "edenai/openai/gpt-6.2-sol-healthcare",
           "family": "gpt-6.2-sol-healthcare",
@@ -35903,7 +36027,7 @@
         }
       ],
       "discord_alerted_at": "2026-11-24T17:51:04.036854+00:00",
-      "x_post_text": "Registry Update 7d21bb40aff2: gpt-6.2-sol-healthcare\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
+      "x_post_text": "Registry Update 9a42b7f84fac: gpt-6.2-sol-healthcare\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
     },
     {
       "id": "story-muse-image",
@@ -36664,6 +36788,199 @@
       "registry_evidence": [],
       "discord_alerted_at": "2026-11-25T16:10:39.755500+00:00",
       "x_post_text": "🟢 NEW MODEL: NV Reason PathWSI by NVIDIA\n\nFirst detected 25 Nov 16:10 UTC in Hugging Face\n\nvia @StatsWire"
+    },
+    {
+      "id": "story-prisma-2-5",
+      "group": "prisma-2-5",
+      "kind": "registry",
+      "open_weights": false,
+      "title": "Prisma 2.5",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-11-25T10:53:33.877306+00:00",
+      "updated_at": "2026-11-25T10:53:33.877306+00:00",
+      "first_source": "LiteLLM commit-pinned registry",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "prisma-v2.5",
+          "name": "gnani/prisma-v2.5"
+        }
+      ],
+      "sources": [
+        {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-11-25T10:53:33.877306+00:00",
+          "title": "prisma-v2.5",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/b4589fc7d1ca66e8f87e46c6ee9876b438934bb9/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "b4589fc7d1ca66e8f87e46c6ee9876b438934bb9",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/4126c04c038c5829004eb0c8fb22d2cd46d74bcba06b88bc130d1d93c1a51e75.json.gz"
+        }
+      ],
+      "source_count": 1,
+      "backfill": false,
+      "header": "REGISTRY UPDATE · UNATTRIBUTED",
+      "card_ids": [
+        "intel-c432f0b57aba0f939f06"
+      ],
+      "event_label": "Registry update",
+      "intelligence_only": true,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "gnani/prisma-v2.5",
+          "family": "prisma-v2.5",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"gnani/prisma-v2.5\": {\"litellm_provider\": \"gnani\", \"mode\": \"audio_transcription\", \"provider_specific_entry\": {\"gnani_v25_request_fields\": 1}, \"source\": \"https://docs.gnani.ai/api/STT/models/prisma-v2-5\", \"supported_endpoints\": [\"/v1/audio/transcriptions\", \"/v1/realtime\"]}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "4126c04c038c5829004eb0c8fb22d2cd46d74bcba06b88bc130d1d93c1a51e75",
+          "method": "structured registry",
+          "build": "b4589fc7d1ca66e8f87e46c6ee9876b438934bb9",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/b4589fc7d1ca66e8f87e46c6ee9876b438934bb9/model_prices_and_context_window.json",
+          "first_seen": "2026-11-25T10:51:59+00:00"
+        }
+      ],
+      "x_post_text": "LiteLLM commit-pinned registry b4589fc7d1ca: prisma-v2.5\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://raw.githubusercontent.com/BerriAI/litellm/b4589fc7d1ca66e8f87e46c6ee9876b438934bb9/model_prices_and_context_window.json"
+    },
+    {
+      "id": "story-prisma-3",
+      "group": "prisma-3",
+      "kind": "registry",
+      "open_weights": false,
+      "title": "Prisma 3",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-11-25T10:53:33.877306+00:00",
+      "updated_at": "2026-11-25T10:53:33.877306+00:00",
+      "first_source": "LiteLLM commit-pinned registry",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "prisma-v3.0",
+          "name": "gnani/prisma-v3.0"
+        }
+      ],
+      "sources": [
+        {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-11-25T10:53:33.877306+00:00",
+          "title": "prisma-v3.0",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/b4589fc7d1ca66e8f87e46c6ee9876b438934bb9/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "b4589fc7d1ca66e8f87e46c6ee9876b438934bb9",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/4126c04c038c5829004eb0c8fb22d2cd46d74bcba06b88bc130d1d93c1a51e75.json.gz"
+        }
+      ],
+      "source_count": 1,
+      "backfill": false,
+      "header": "REGISTRY UPDATE · UNATTRIBUTED",
+      "card_ids": [
+        "intel-6d4048c9fb9252e78ef1"
+      ],
+      "event_label": "Registry update",
+      "intelligence_only": true,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "gnani/prisma-v3.0",
+          "family": "prisma-v3.0",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"gnani/prisma-v3.0\": {\"litellm_provider\": \"gnani\", \"mode\": \"audio_transcription\", \"source\": \"https://docs.gnani.ai/api/STT/models/prisma-v3\", \"supported_endpoints\": [\"/v1/audio/transcriptions\", \"/v1/realtime\"]}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "4126c04c038c5829004eb0c8fb22d2cd46d74bcba06b88bc130d1d93c1a51e75",
+          "method": "structured registry",
+          "build": "b4589fc7d1ca66e8f87e46c6ee9876b438934bb9",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/b4589fc7d1ca66e8f87e46c6ee9876b438934bb9/model_prices_and_context_window.json",
+          "first_seen": "2026-11-25T10:51:59+00:00"
+        }
+      ],
+      "x_post_text": "LiteLLM commit-pinned registry b4589fc7d1ca: prisma-v3.0\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://raw.githubusercontent.com/BerriAI/litellm/b4589fc7d1ca66e8f87e46c6ee9876b438934bb9/model_prices_and_context_window.json"
+    },
+    {
+      "id": "story-lora",
+      "group": "lora",
+      "kind": "registry",
+      "open_weights": false,
+      "title": "Lora",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-11-25T08:35:27.882171+00:00",
+      "updated_at": "2026-11-25T08:35:27.882171+00:00",
+      "first_source": "LiteLLM commit-pinned registry",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "lora",
+          "name": "fal_ai/krea/v3/edit/lora"
+        }
+      ],
+      "sources": [
+        {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-11-25T08:35:27.882171+00:00",
+          "title": "lora",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/7b3ffe339d4ef13442c7d2886125956d2ffe669c/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "7b3ffe339d4ef13442c7d2886125956d2ffe669c",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/4c2878519658d9bac8664e8e716b5f6c06e44eec025aec22191bbb246964ffae.json.gz"
+        }
+      ],
+      "source_count": 1,
+      "backfill": false,
+      "header": "REGISTRY UPDATE · UNATTRIBUTED",
+      "card_ids": [
+        "intel-0f976e25cc71fab287b8"
+      ],
+      "event_label": "Registry update",
+      "intelligence_only": true,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "fal_ai/krea/v3/edit/lora",
+          "family": "lora",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"fal_ai/krea/v3/edit/lora\": {\"litellm_provider\": \"fal_ai\", \"metadata\": {\"comment\": \"fal prices krea/v3/edit/lora at $0.05 per megapixel, counting the output and reference images, and reports the charge for each request in the x-fal-billable-units response header, priced at output_cost_per_billable_unit dollars per unit. One image with one 1376x768 reference image is 4.0 units ($0.20) up to 1024x1024 and 5.2 units ($0.26) at 2048x2048 and the default image_size auto, and a second reference image adds 2.8 units ($0.14), measured 2026-11-25. The per-image price is used when the header is absent\"}, \"mode\": \"image_generation\", \"output_cost_per_billable_unit\": 0.05, \"output_cost_per_image\": 0.26, \"source\": \"https://fal.ai/models/krea/v3/edit/lora\", \"supported_endpoints\": [\"/v1/images/edits\", \"/v1/images/generations\"], \"supports_vision\": true}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "4c2878519658d9bac8664e8e716b5f6c06e44eec025aec22191bbb246964ffae",
+          "method": "structured registry",
+          "build": "7b3ffe339d4ef13442c7d2886125956d2ffe669c",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/7b3ffe339d4ef13442c7d2886125956d2ffe669c/model_prices_and_context_window.json",
+          "first_seen": "2026-11-25T08:30:35+00:00"
+        },
+        {
+          "id": "fal_ai/krea/v3/text-to-image/lora",
+          "family": "lora",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"fal_ai/krea/v3/text-to-image/lora\": {\"litellm_provider\": \"fal_ai\", \"metadata\": {\"comment\": \"fal prices krea/v3/text-to-image/lora at $0.05 per megapixel, counting the output and reference images, and reports the charge for each request in the x-fal-billable-units response header, priced at output_cost_per_billable_unit dollars per unit. One image is 1.2 units ($0.06) up to 1024x1024 and 2.4 units ($0.12) at 1536x1536, 2048x2048 and the default image_size auto, measured 2026-11-25. The per-image price is used when the header is absent\"}, \"mode\": \"image_generation\", \"output_cost_per_billable_unit\": 0.05, \"output_cost_per_image\": 0.12, \"source\": \"https://fal.ai/models/krea/v3/text-to-image/lora\", \"supported_endpoints\": [\"/v1/images/generations\"]}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "4c2878519658d9bac8664e8e716b5f6c06e44eec025aec22191bbb246964ffae",
+          "method": "structured registry",
+          "build": "7b3ffe339d4ef13442c7d2886125956d2ffe669c",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/7b3ffe339d4ef13442c7d2886125956d2ffe669c/model_prices_and_context_window.json",
+          "first_seen": "2026-11-25T08:30:35+00:00"
+        }
+      ],
+      "x_post_text": "LiteLLM commit-pinned registry 7b3ffe339d4e: lora\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://raw.githubusercontent.com/BerriAI/litellm/7b3ffe339d4ef13442c7d2886125956d2ffe669c/model_prices_and_context_window.json"
     },
     {
       "id": "story-gemini-4-hydrogen",
@@ -108107,6 +108424,1024 @@
       "discord_alerted_at": "2026-11-25T16:10:39.755500+00:00"
     },
     {
+      "id": "intel-48712d69a3433a693942",
+      "scanner": "models-dev-git",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "gpt-6-astra-healthcare",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "medium",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "gpt-6-astra-healthcare",
+      "provider_slug": "openai",
+      "provider_name": "OpenAI",
+      "provider_evidence": "Registry metadata",
+      "models": [
+        {
+          "id": "openai/gpt-6-astra-healthcare",
+          "name": "openai/gpt-6-astra-healthcare",
+          "registry_update": true,
+          "released_on": "2026-11-24"
+        }
+      ],
+      "detected_at": "2026-11-25T14:22:48.526576+00:00",
+      "first_seen": "2026-11-25T14:16:34+00:00",
+      "observed_at": "2026-11-25T14:22:48.526576+00:00",
+      "backfill": false,
+      "build_label": "models.dev source definitions",
+      "build_transition": "4112140b73e88fbc4d94e632c9f6a3c4a9c082f3 -> 5192a691eea9a5e890caa31ec47983a2da31f7e6",
+      "build": "5192a691eea9a5e890caa31ec47983a2da31f7e6",
+      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/5192a691eea9a5e890caa31ec47983a2da31f7e6",
+      "artifact_sha256": "ccee2daf1c13e98b177387a613bb820a1be861ec00c0d542ef8afd09aaa77cb7",
+      "verification": "Commit-pinned source definitions; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-git/ccee2daf1c13e98b177387a613bb820a1be861ec00c0d542ef8afd09aaa77cb7.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-git/ccee2daf1c13e98b177387a613bb820a1be861ec00c0d542ef8afd09aaa77cb7.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "openai/gpt-6-astra-healthcare",
+          "family": "gpt-6-astra-healthcare",
+          "file_path": "providers/openai/models/gpt-6-astra-healthcare.toml",
+          "file_sha256": "10ca0575b92b6d910ff92ea5606f1e4f83ab5a073cba7e32d1fc92d7c6f34713",
+          "excerpt": "{\"openai/gpt-6-astra-healthcare\": {\"schema\": 2, \"base_model\": \"openai/gpt-6-astra-healthcare\", \"capabilities\": {\"tools\": {\"supported\": true, \"strict\": true, \"choice\": [\"auto\", \"none\", \"required\", \"tool\"], \"search\": true, \"freeform\": [\"text\", \"lark\", \"regex\"], \"updates\": [\"add\", \"remove\", \"replace\"]}, \"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}, \"structured_output\": true, \"system_updates\": true, \"effort_updates\": true, \"store\": true, \"cache\": {\"implicit\": {\"min_tokens\": 1024}, \"explicit\": {\"ttl\": [\"30m\", \"12h\"], \"max_breakpoints\": 4, \"min_tokens\": 1024}}, \"prompt_cache_key\": true, \"service_tier\": [\"priority\"]}, \"cost\": {\"text\": {\"input\": {\"price\": 10, \"cache\": {\"read\": 1}, \"overrides\": [{\"when\": {\"context\": {\"gt\": 272000}}, \"price\": 20, \"cache\": {\"read\": 2}}]}, \"output\": {\"price\": 50, \"overrides\": [{\"when\": {\"context\": {\"gt\": 272000}}, \"price\": 75}]}}, \"web_search\": {\"price\": 10}, \"multipliers\": [{\"when\": {\"service_tier\": {\"equals\": \"priority\"}}, \"factor\": {\"text\": 2}}, {\"when\": {\"not\": {\"region\": {\"equals\": \"global\"}}}, \"factor\": {\"text\": 1.1}}]}, \"experimental\": {\"modes\": {\"fast\": {\"service_tier\": \"priority\", \"body\": {\"service_tier\": \"prio",
+          "canonical_id": "openai/gpt-6-astra-healthcare",
+          "provider": "openai",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/5192a691eea9a5e890caa31ec47983a2da31f7e6/providers/openai/models/gpt-6-astra-healthcare.toml",
+          "build": "5192a691eea9a5e890caa31ec47983a2da31f7e6",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/5192a691eea9a5e890caa31ec47983a2da31f7e6",
+          "first_seen": "2026-11-25T14:16:34+00:00"
+        }
+      ],
+      "sightings": [
+        {
+          "source": "litellm-intelligence",
+          "identifier": "gpt-6-astra-healthcare",
+          "first_seen": "2026-11-24T17:47:58+00:00",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/4126c04c038c5829004eb0c8fb22d2cd46d74bcba06b88bc130d1d93c1a51e75.json.gz"
+        }
+      ],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev source definitions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/5192a691eea9a5e890caa31ec47983a2da31f7e6"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/anomalyco/models.dev/commit/5192a691eea9a5e890caa31ec47983a2da31f7e6"
+        }
+      ],
+      "tracker_observed_at": "2026-12-09T14:26:17.446962+00:00",
+      "pricing": null,
+      "x_post_text": "models.dev source definitions 5192a691eea9: openai/gpt-6-astra-healthcare\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/5192a691eea9a5e890caa31ec47983a2da31f7e6"
+    },
+    {
+      "id": "intel-5b77096008dcfa2ff8b2",
+      "scanner": "models-dev-git",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "gpt-6.1-sol-healthcare",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "medium",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "gpt-6.1-sol-healthcare",
+      "provider_slug": "openai",
+      "provider_name": "OpenAI",
+      "provider_evidence": "Registry metadata",
+      "models": [
+        {
+          "id": "openai/gpt-6.1-sol-healthcare",
+          "name": "openai/gpt-6.1-sol-healthcare",
+          "registry_update": true,
+          "released_on": "2026-11-24"
+        }
+      ],
+      "detected_at": "2026-11-25T14:22:48.526576+00:00",
+      "first_seen": "2026-11-25T14:16:34+00:00",
+      "observed_at": "2026-11-25T14:22:48.526576+00:00",
+      "backfill": false,
+      "build_label": "models.dev source definitions",
+      "build_transition": "4112140b73e88fbc4d94e632c9f6a3c4a9c082f3 -> 5192a691eea9a5e890caa31ec47983a2da31f7e6",
+      "build": "5192a691eea9a5e890caa31ec47983a2da31f7e6",
+      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/5192a691eea9a5e890caa31ec47983a2da31f7e6",
+      "artifact_sha256": "ccee2daf1c13e98b177387a613bb820a1be861ec00c0d542ef8afd09aaa77cb7",
+      "verification": "Commit-pinned source definitions; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-git/ccee2daf1c13e98b177387a613bb820a1be861ec00c0d542ef8afd09aaa77cb7.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-git/ccee2daf1c13e98b177387a613bb820a1be861ec00c0d542ef8afd09aaa77cb7.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "openai/gpt-6.1-sol-healthcare",
+          "family": "gpt-6.1-sol-healthcare",
+          "file_path": "providers/openai/models/gpt-6.1-sol-healthcare.toml",
+          "file_sha256": "4d6c47ffb18944b3f032fd8428eea4372c74278006f7da9d4088b7ded92bbdc0",
+          "excerpt": "{\"openai/gpt-6.1-sol-healthcare\": {\"schema\": 2, \"base_model\": \"openai/gpt-6.1-sol-healthcare\", \"capabilities\": {\"tools\": {\"supported\": true, \"strict\": true, \"choice\": [\"auto\", \"none\", \"required\", \"tool\"], \"search\": true, \"freeform\": [\"text\", \"lark\", \"regex\"], \"updates\": [\"add\", \"remove\", \"replace\"]}, \"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}, \"structured_output\": true, \"system_updates\": true, \"effort_updates\": true, \"store\": true, \"cache\": {\"implicit\": {\"min_tokens\": 1024}, \"explicit\": {\"ttl\": [\"30m\", \"12h\"], \"max_breakpoints\": 4, \"min_tokens\": 1024}}, \"prompt_cache_key\": true, \"service_tier\": [\"priority\"]}, \"cost\": {\"text\": {\"input\": {\"price\": 2, \"cache\": {\"read\": 0.1}, \"overrides\": [{\"when\": {\"context\": {\"gt\": 272000}}, \"price\": 4, \"cache\": {\"read\": 0.2}}]}, \"output\": {\"price\": 10, \"overrides\": [{\"when\": {\"context\": {\"gt\": 272000}}, \"price\": 15}]}}, \"web_search\": {\"price\": 10}, \"multipliers\": [{\"when\": {\"service_tier\": {\"equals\": \"priority\"}}, \"factor\": {\"text\": 2}}, {\"when\": {\"not\": {\"region\": {\"equals\": \"global\"}}}, \"factor\": {\"text\": 1.1}}]}, \"experimental\": {\"modes\": {\"fast\": {\"service_tier\": \"priority\", \"body\": {\"service_tier\": \"pr",
+          "canonical_id": "openai/gpt-6.1-sol-healthcare",
+          "provider": "openai",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/5192a691eea9a5e890caa31ec47983a2da31f7e6/providers/openai/models/gpt-6.1-sol-healthcare.toml",
+          "build": "5192a691eea9a5e890caa31ec47983a2da31f7e6",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/5192a691eea9a5e890caa31ec47983a2da31f7e6",
+          "first_seen": "2026-11-25T14:16:34+00:00"
+        }
+      ],
+      "sightings": [
+        {
+          "source": "litellm-intelligence",
+          "identifier": "gpt-6.1-sol-healthcare",
+          "first_seen": "2026-11-24T17:47:58+00:00",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/4126c04c038c5829004eb0c8fb22d2cd46d74bcba06b88bc130d1d93c1a51e75.json.gz"
+        }
+      ],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev source definitions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/5192a691eea9a5e890caa31ec47983a2da31f7e6"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/anomalyco/models.dev/commit/5192a691eea9a5e890caa31ec47983a2da31f7e6"
+        }
+      ],
+      "tracker_observed_at": "2026-12-09T14:26:17.446962+00:00",
+      "pricing": null,
+      "x_post_text": "models.dev source definitions 5192a691eea9: openai/gpt-6.1-sol-healthcare\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/5192a691eea9a5e890caa31ec47983a2da31f7e6"
+    },
+    {
+      "id": "intel-c04e2b34fc9de5643860",
+      "scanner": "models-dev-git",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "gpt-6.2-astra-healthcare",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "medium",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "gpt-6.2-astra-healthcare",
+      "provider_slug": "openai",
+      "provider_name": "OpenAI",
+      "provider_evidence": "Registry metadata",
+      "models": [
+        {
+          "id": "openai/gpt-6.2-astra-healthcare",
+          "name": "openai/gpt-6.2-astra-healthcare",
+          "registry_update": true,
+          "released_on": "2026-11-24"
+        }
+      ],
+      "detected_at": "2026-11-25T14:22:48.526576+00:00",
+      "first_seen": "2026-11-25T14:16:34+00:00",
+      "observed_at": "2026-11-25T14:22:48.526576+00:00",
+      "backfill": false,
+      "build_label": "models.dev source definitions",
+      "build_transition": "4112140b73e88fbc4d94e632c9f6a3c4a9c082f3 -> 5192a691eea9a5e890caa31ec47983a2da31f7e6",
+      "build": "5192a691eea9a5e890caa31ec47983a2da31f7e6",
+      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/5192a691eea9a5e890caa31ec47983a2da31f7e6",
+      "artifact_sha256": "ccee2daf1c13e98b177387a613bb820a1be861ec00c0d542ef8afd09aaa77cb7",
+      "verification": "Commit-pinned source definitions; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-git/ccee2daf1c13e98b177387a613bb820a1be861ec00c0d542ef8afd09aaa77cb7.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-git/ccee2daf1c13e98b177387a613bb820a1be861ec00c0d542ef8afd09aaa77cb7.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "openai/gpt-6.2-astra-healthcare",
+          "family": "gpt-6.2-astra-healthcare",
+          "file_path": "providers/openai/models/gpt-6.2-astra-healthcare.toml",
+          "file_sha256": "bb6e1774d627d2f928371bac0fabafa8572649f65676aa6718b6905c4a2c6f10",
+          "excerpt": "{\"openai/gpt-6.2-astra-healthcare\": {\"schema\": 2, \"base_model\": \"openai/gpt-6.2-astra-healthcare\", \"capabilities\": {\"tools\": {\"supported\": true, \"strict\": true, \"choice\": [\"auto\", \"none\", \"required\", \"tool\"], \"search\": true, \"freeform\": [\"text\", \"lark\", \"regex\"], \"updates\": [\"add\", \"remove\", \"replace\"]}, \"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}, \"structured_output\": true, \"system_updates\": true, \"effort_updates\": true, \"store\": true, \"cache\": {\"implicit\": {\"min_tokens\": 1024}, \"explicit\": {\"ttl\": [\"30m\", \"12h\"], \"max_breakpoints\": 4, \"min_tokens\": 1024}}, \"prompt_cache_key\": true, \"service_tier\": [\"priority\"]}, \"cost\": {\"text\": {\"input\": {\"price\": 8, \"cache\": {\"read\": 0.4, \"write\": {\"30m\": 10, \"12h\": 20}}, \"overrides\": [{\"when\": {\"context\": {\"gt\": 272000}}, \"price\": 16, \"cache\": {\"read\": 0.8, \"write\": {\"30m\": 20, \"12h\": 40}}}]}, \"output\": {\"price\": 40, \"overrides\": [{\"when\": {\"context\": {\"gt\": 272000}}, \"price\": 60}]}}, \"web_search\": {\"price\": 10}, \"multipliers\": [{\"when\": {\"service_tier\": {\"equals\": \"priority\"}}, \"factor\": {\"text\": 2}}, {\"when\": {\"not\": {\"region\": {\"equals\": \"global\"}}}, \"factor\": {\"text\": 1.1}}]}, \"experimental\": {\"mod",
+          "canonical_id": "openai/gpt-6.2-astra-healthcare",
+          "provider": "openai",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/5192a691eea9a5e890caa31ec47983a2da31f7e6/providers/openai/models/gpt-6.2-astra-healthcare.toml",
+          "build": "5192a691eea9a5e890caa31ec47983a2da31f7e6",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/5192a691eea9a5e890caa31ec47983a2da31f7e6",
+          "first_seen": "2026-11-25T14:16:34+00:00"
+        }
+      ],
+      "sightings": [
+        {
+          "source": "litellm-intelligence",
+          "identifier": "gpt-6.2-astra-healthcare",
+          "first_seen": "2026-11-24T17:47:58+00:00",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/4126c04c038c5829004eb0c8fb22d2cd46d74bcba06b88bc130d1d93c1a51e75.json.gz"
+        }
+      ],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev source definitions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/5192a691eea9a5e890caa31ec47983a2da31f7e6"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/anomalyco/models.dev/commit/5192a691eea9a5e890caa31ec47983a2da31f7e6"
+        }
+      ],
+      "tracker_observed_at": "2026-12-09T14:26:17.446962+00:00",
+      "pricing": null,
+      "x_post_text": "models.dev source definitions 5192a691eea9: openai/gpt-6.2-astra-healthcare\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/5192a691eea9a5e890caa31ec47983a2da31f7e6"
+    },
+    {
+      "id": "intel-113fcca19419fb1c79bc",
+      "scanner": "models-dev-git",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "gpt-6.2-sol-healthcare",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "medium",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "gpt-6.2-sol-healthcare",
+      "provider_slug": "openai",
+      "provider_name": "OpenAI",
+      "provider_evidence": "Registry metadata",
+      "models": [
+        {
+          "id": "openai/gpt-6.2-sol-healthcare",
+          "name": "openai/gpt-6.2-sol-healthcare",
+          "registry_update": true,
+          "released_on": "2026-11-24"
+        }
+      ],
+      "detected_at": "2026-11-25T14:22:48.526576+00:00",
+      "first_seen": "2026-11-25T14:16:34+00:00",
+      "observed_at": "2026-11-25T14:22:48.526576+00:00",
+      "backfill": false,
+      "build_label": "models.dev source definitions",
+      "build_transition": "4112140b73e88fbc4d94e632c9f6a3c4a9c082f3 -> 5192a691eea9a5e890caa31ec47983a2da31f7e6",
+      "build": "5192a691eea9a5e890caa31ec47983a2da31f7e6",
+      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/5192a691eea9a5e890caa31ec47983a2da31f7e6",
+      "artifact_sha256": "ccee2daf1c13e98b177387a613bb820a1be861ec00c0d542ef8afd09aaa77cb7",
+      "verification": "Commit-pinned source definitions; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-git/ccee2daf1c13e98b177387a613bb820a1be861ec00c0d542ef8afd09aaa77cb7.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-git/ccee2daf1c13e98b177387a613bb820a1be861ec00c0d542ef8afd09aaa77cb7.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "openai/gpt-6.2-sol-healthcare",
+          "family": "gpt-6.2-sol-healthcare",
+          "file_path": "providers/openai/models/gpt-6.2-sol-healthcare.toml",
+          "file_sha256": "fd554871b877d3254a0f20c464f339d39dce72432b0cce870222f5a15d98f61e",
+          "excerpt": "{\"openai/gpt-6.2-sol-healthcare\": {\"schema\": 2, \"base_model\": \"openai/gpt-6.2-sol-healthcare\", \"capabilities\": {\"tools\": {\"supported\": true, \"strict\": true, \"choice\": [\"auto\", \"none\", \"required\", \"tool\"], \"search\": true, \"freeform\": [\"text\", \"lark\", \"regex\"], \"updates\": [\"add\", \"remove\", \"replace\"]}, \"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}, \"structured_output\": true, \"system_updates\": true, \"effort_updates\": true, \"store\": true, \"cache\": {\"implicit\": {\"min_tokens\": 1024}, \"explicit\": {\"ttl\": [\"30m\", \"12h\"], \"max_breakpoints\": 4, \"min_tokens\": 1024}}, \"prompt_cache_key\": true, \"service_tier\": [\"priority\"]}, \"cost\": {\"text\": {\"input\": {\"price\": 2, \"cache\": {\"read\": 0.1, \"write\": {\"30m\": 2.5, \"12h\": 5}}, \"overrides\": [{\"when\": {\"context\": {\"gt\": 272000}}, \"price\": 4, \"cache\": {\"read\": 0.2, \"write\": {\"30m\": 5, \"12h\": 10}}}]}, \"output\": {\"price\": 10, \"overrides\": [{\"when\": {\"context\": {\"gt\": 272000}}, \"price\": 15}]}}, \"web_search\": {\"price\": 10}, \"multipliers\": [{\"when\": {\"service_tier\": {\"equals\": \"priority\"}}, \"factor\": {\"text\": 2}}, {\"when\": {\"not\": {\"region\": {\"equals\": \"global\"}}}, \"factor\": {\"text\": 1.1}}]}, \"experimental\": {\"modes\": {",
+          "canonical_id": "openai/gpt-6.2-sol-healthcare",
+          "provider": "openai",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/5192a691eea9a5e890caa31ec47983a2da31f7e6/providers/openai/models/gpt-6.2-sol-healthcare.toml",
+          "build": "5192a691eea9a5e890caa31ec47983a2da31f7e6",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/5192a691eea9a5e890caa31ec47983a2da31f7e6",
+          "first_seen": "2026-11-25T14:16:34+00:00"
+        }
+      ],
+      "sightings": [
+        {
+          "source": "litellm-intelligence",
+          "identifier": "gpt-6.2-sol-healthcare",
+          "first_seen": "2026-11-24T17:47:58+00:00",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/4126c04c038c5829004eb0c8fb22d2cd46d74bcba06b88bc130d1d93c1a51e75.json.gz"
+        }
+      ],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev source definitions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/5192a691eea9a5e890caa31ec47983a2da31f7e6"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/anomalyco/models.dev/commit/5192a691eea9a5e890caa31ec47983a2da31f7e6"
+        }
+      ],
+      "tracker_observed_at": "2026-12-09T14:26:17.446962+00:00",
+      "pricing": null,
+      "x_post_text": "models.dev source definitions 5192a691eea9: openai/gpt-6.2-sol-healthcare\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/5192a691eea9a5e890caa31ec47983a2da31f7e6"
+    },
+    {
+      "id": "intel-36fa2012913ae9ac4f89",
+      "scanner": "models-dev-api",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "gpt-6-astra-healthcare",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev full catalog; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "medium",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Tracker observation; catalog publication time unavailable",
+      "family": "gpt-6-astra-healthcare",
+      "provider_slug": "openai",
+      "provider_name": "OpenAI",
+      "provider_evidence": "Registry metadata",
+      "models": [
+        {
+          "id": "openai/gpt-6-astra-healthcare",
+          "name": "openai/gpt-6-astra-healthcare",
+          "registry_update": true,
+          "released_on": "2026-11-24"
+        }
+      ],
+      "detected_at": "2026-11-25T14:18:28.733210+00:00",
+      "first_seen": "2026-11-25T14:18:28.455976+00:00",
+      "observed_at": "2026-11-25T14:18:28.733210+00:00",
+      "backfill": false,
+      "build_label": "models.dev full catalog",
+      "build_transition": "03cdafc38af05e2cfcdd3a49f48f90258dd28a8d5b471d8e820f4e668c148388 -> 9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+      "build": "9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+      "source_text": "https://models.dev/api.json?type=all",
+      "artifact_sha256": "9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+      "verification": "Published full catalog; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-api/9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-api/9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "openai/gpt-6-astra-healthcare",
+          "family": "gpt-6-astra-healthcare",
+          "file_path": "api.json?type=all",
+          "file_sha256": "9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+          "excerpt": "{\"openai/gpt-6-astra-healthcare\": {\"id\": \"gpt-6-astra-healthcare\", \"name\": \"GPT-6 Astra Healthcare\", \"description\": \"GPT-6 Astra paired with a harness tailored to clinical questions; its web search uses a dedicated index of medical sources.\", \"family\": \"gpt-astra\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": false, \"knowledge\": \"2026-04-30\", \"release_date\": \"2026-11-24\", \"last_updated\": \"2026-11-24\", \"modalities\": {\"input\": [\"text\", \"image\", \"pdf\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1050000, \"input\": 922000, \"output\": 128000}, \"experimental\": {\"modes\": {\"fast\": {\"cost\": {\"input\": 20, \"output\": 100, \"cache_read\": 2}, \"provider\": {\"body\": {\"service_tier\": \"priority\"}}}}}, \"cost\": {\"input\": 10, \"output\": 50, \"cache_read\": 1, \"tiers\": [{\"input\": 20, \"output\": 75, \"cache_read\": 2, \"tier\": {\"type\": \"context\", \"size\": 272000}}], \"context_over_200k\": {\"input\": 20, \"output\": 75, \"cache_read\": 2}}, \"canonical_model_id\": \"openai/gpt-6-astra-healthcare\"}}",
+          "canonical_id": "openai/gpt-6-astra-healthcare",
+          "provider": "openai",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "build": "9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-11-25T14:18:28.455976+00:00"
+        }
+      ],
+      "sightings": [
+        {
+          "source": "litellm-intelligence",
+          "identifier": "gpt-6-astra-healthcare",
+          "first_seen": "2026-11-24T17:47:58+00:00",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/4126c04c038c5829004eb0c8fb22d2cd46d74bcba06b88bc130d1d93c1a51e75.json.gz"
+        }
+      ],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev full catalog",
+          "url": "https://models.dev/api.json?type=all"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://models.dev/api.json?type=all"
+        }
+      ],
+      "tracker_observed_at": "2026-12-09T14:26:16.879608+00:00",
+      "pricing": null,
+      "x_post_text": "models.dev full catalog 9a42b7f84fac: openai/gpt-6-astra-healthcare\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
+    },
+    {
+      "id": "intel-af2d9a6d4d86a9d19bb6",
+      "scanner": "models-dev-api",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "gpt-6.1-sol-healthcare",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev full catalog; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "medium",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Tracker observation; catalog publication time unavailable",
+      "family": "gpt-6.1-sol-healthcare",
+      "provider_slug": "openai",
+      "provider_name": "OpenAI",
+      "provider_evidence": "Registry metadata",
+      "models": [
+        {
+          "id": "openai/gpt-6.1-sol-healthcare",
+          "name": "openai/gpt-6.1-sol-healthcare",
+          "registry_update": true,
+          "released_on": "2026-11-24"
+        }
+      ],
+      "detected_at": "2026-11-25T14:18:28.733210+00:00",
+      "first_seen": "2026-11-25T14:18:28.455976+00:00",
+      "observed_at": "2026-11-25T14:18:28.733210+00:00",
+      "backfill": false,
+      "build_label": "models.dev full catalog",
+      "build_transition": "03cdafc38af05e2cfcdd3a49f48f90258dd28a8d5b471d8e820f4e668c148388 -> 9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+      "build": "9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+      "source_text": "https://models.dev/api.json?type=all",
+      "artifact_sha256": "9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+      "verification": "Published full catalog; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-api/9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-api/9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "openai/gpt-6.1-sol-healthcare",
+          "family": "gpt-6.1-sol-healthcare",
+          "file_path": "api.json?type=all",
+          "file_sha256": "9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+          "excerpt": "{\"openai/gpt-6.1-sol-healthcare\": {\"id\": \"gpt-6.1-sol-healthcare\", \"name\": \"GPT-6.1 Sol Healthcare\", \"description\": \"GPT-6.1 Sol paired with a harness tailored to clinical questions; its web search uses a dedicated index of medical sources.\", \"family\": \"gpt-sol\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": false, \"knowledge\": \"2026-04-30\", \"release_date\": \"2026-11-24\", \"last_updated\": \"2026-11-24\", \"modalities\": {\"input\": [\"text\", \"image\", \"pdf\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1050000, \"input\": 922000, \"output\": 128000}, \"experimental\": {\"modes\": {\"fast\": {\"cost\": {\"input\": 4, \"output\": 20, \"cache_read\": 0.2}, \"provider\": {\"body\": {\"service_tier\": \"priority\"}}}}}, \"cost\": {\"input\": 2, \"output\": 10, \"cache_read\": 0.1, \"tiers\": [{\"input\": 4, \"output\": 15, \"cache_read\": 0.2, \"tier\": {\"type\": \"context\", \"size\": 272000}}], \"context_over_200k\": {\"input\": 4, \"output\": 15, \"cache_read\": 0.2}}, \"canonical_model_id\": \"openai/gpt-6.1-sol-healthcare\"}}",
+          "canonical_id": "openai/gpt-6.1-sol-healthcare",
+          "provider": "openai",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "build": "9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-11-25T14:18:28.455976+00:00"
+        }
+      ],
+      "sightings": [
+        {
+          "source": "litellm-intelligence",
+          "identifier": "gpt-6.1-sol-healthcare",
+          "first_seen": "2026-11-24T17:47:58+00:00",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/4126c04c038c5829004eb0c8fb22d2cd46d74bcba06b88bc130d1d93c1a51e75.json.gz"
+        }
+      ],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev full catalog",
+          "url": "https://models.dev/api.json?type=all"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://models.dev/api.json?type=all"
+        }
+      ],
+      "tracker_observed_at": "2026-12-09T14:26:16.879608+00:00",
+      "pricing": null,
+      "x_post_text": "models.dev full catalog 9a42b7f84fac: openai/gpt-6.1-sol-healthcare\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
+    },
+    {
+      "id": "intel-f9bc2676a8f56f7e3fa4",
+      "scanner": "models-dev-api",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "gpt-6.2-astra-healthcare",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev full catalog; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "medium",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Tracker observation; catalog publication time unavailable",
+      "family": "gpt-6.2-astra-healthcare",
+      "provider_slug": "openai",
+      "provider_name": "OpenAI",
+      "provider_evidence": "Registry metadata",
+      "models": [
+        {
+          "id": "openai/gpt-6.2-astra-healthcare",
+          "name": "openai/gpt-6.2-astra-healthcare",
+          "registry_update": true,
+          "released_on": "2026-11-24"
+        }
+      ],
+      "detected_at": "2026-11-25T14:18:28.733210+00:00",
+      "first_seen": "2026-11-25T14:18:28.455976+00:00",
+      "observed_at": "2026-11-25T14:18:28.733210+00:00",
+      "backfill": false,
+      "build_label": "models.dev full catalog",
+      "build_transition": "03cdafc38af05e2cfcdd3a49f48f90258dd28a8d5b471d8e820f4e668c148388 -> 9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+      "build": "9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+      "source_text": "https://models.dev/api.json?type=all",
+      "artifact_sha256": "9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+      "verification": "Published full catalog; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-api/9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-api/9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "openai/gpt-6.2-astra-healthcare",
+          "family": "gpt-6.2-astra-healthcare",
+          "file_path": "api.json?type=all",
+          "file_sha256": "9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+          "excerpt": "{\"openai/gpt-6.2-astra-healthcare\": {\"id\": \"gpt-6.2-astra-healthcare\", \"name\": \"GPT-6.2 Astra Healthcare\", \"description\": \"GPT-6.2 Astra paired with a harness tailored to clinical questions; its web search uses a dedicated index of medical sources.\", \"family\": \"gpt-astra\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": false, \"knowledge\": \"2026-05-18\", \"release_date\": \"2026-11-24\", \"last_updated\": \"2026-11-24\", \"modalities\": {\"input\": [\"text\", \"image\", \"pdf\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1050000, \"input\": 922000, \"output\": 128000}, \"experimental\": {\"modes\": {\"fast\": {\"cost\": {\"input\": 16, \"output\": 80, \"cache_read\": 0.8, \"cache_write\": 20}, \"provider\": {\"body\": {\"service_tier\": \"priority\"}}}}}, \"cost\": {\"input\": 8, \"output\": 40, \"cache_read\": 0.4, \"cache_write\": 10, \"tiers\": [{\"input\": 16, \"output\": 60, \"cache_read\": 0.8, \"cache_write\": 20, \"tier\": {\"type\": \"context\", \"size\": 272000}}], \"context_over_200k\": {\"input\": 16, \"output\": 60, \"cache_read\": 0.8, \"cache_write\": 20}}, \"canonical_model_id\": \"op",
+          "canonical_id": "openai/gpt-6.2-astra-healthcare",
+          "provider": "openai",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "build": "9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-11-25T14:18:28.455976+00:00"
+        }
+      ],
+      "sightings": [
+        {
+          "source": "litellm-intelligence",
+          "identifier": "gpt-6.2-astra-healthcare",
+          "first_seen": "2026-11-24T17:47:58+00:00",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/4126c04c038c5829004eb0c8fb22d2cd46d74bcba06b88bc130d1d93c1a51e75.json.gz"
+        }
+      ],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev full catalog",
+          "url": "https://models.dev/api.json?type=all"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://models.dev/api.json?type=all"
+        }
+      ],
+      "tracker_observed_at": "2026-12-09T14:26:16.879608+00:00",
+      "pricing": null,
+      "x_post_text": "models.dev full catalog 9a42b7f84fac: openai/gpt-6.2-astra-healthcare\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
+    },
+    {
+      "id": "intel-8d2d26b10f8e9aa2b04a",
+      "scanner": "models-dev-api",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "gpt-6.2-sol-healthcare",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev full catalog; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "medium",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Tracker observation; catalog publication time unavailable",
+      "family": "gpt-6.2-sol-healthcare",
+      "provider_slug": "openai",
+      "provider_name": "OpenAI",
+      "provider_evidence": "Registry metadata",
+      "models": [
+        {
+          "id": "openai/gpt-6.2-sol-healthcare",
+          "name": "openai/gpt-6.2-sol-healthcare",
+          "registry_update": true,
+          "released_on": "2026-11-24"
+        }
+      ],
+      "detected_at": "2026-11-25T14:18:28.733210+00:00",
+      "first_seen": "2026-11-25T14:18:28.455976+00:00",
+      "observed_at": "2026-11-25T14:18:28.733210+00:00",
+      "backfill": false,
+      "build_label": "models.dev full catalog",
+      "build_transition": "03cdafc38af05e2cfcdd3a49f48f90258dd28a8d5b471d8e820f4e668c148388 -> 9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+      "build": "9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+      "source_text": "https://models.dev/api.json?type=all",
+      "artifact_sha256": "9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+      "verification": "Published full catalog; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-api/9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-api/9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "openai/gpt-6.2-sol-healthcare",
+          "family": "gpt-6.2-sol-healthcare",
+          "file_path": "api.json?type=all",
+          "file_sha256": "9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+          "excerpt": "{\"openai/gpt-6.2-sol-healthcare\": {\"id\": \"gpt-6.2-sol-healthcare\", \"name\": \"GPT-6.2 Sol Healthcare\", \"description\": \"GPT-6.2 Sol paired with a harness tailored to clinical questions; its web search uses a dedicated index of medical sources.\", \"family\": \"gpt-sol\", \"attachment\": true, \"reasoning\": true, \"reasoning_options\": [{\"type\": \"effort\", \"values\": [\"low\", \"medium\", \"high\", \"xhigh\", \"max\"]}], \"tool_call\": true, \"structured_output\": true, \"temperature\": false, \"knowledge\": \"2026-06-01\", \"release_date\": \"2026-11-24\", \"last_updated\": \"2026-11-24\", \"modalities\": {\"input\": [\"text\", \"image\", \"pdf\"], \"output\": [\"text\"]}, \"open_weights\": false, \"limit\": {\"context\": 1050000, \"input\": 922000, \"output\": 128000}, \"experimental\": {\"modes\": {\"fast\": {\"cost\": {\"input\": 4, \"output\": 20, \"cache_read\": 0.2, \"cache_write\": 5}, \"provider\": {\"body\": {\"service_tier\": \"priority\"}}}}}, \"cost\": {\"input\": 2, \"output\": 10, \"cache_read\": 0.1, \"cache_write\": 2.5, \"tiers\": [{\"input\": 4, \"output\": 15, \"cache_read\": 0.2, \"cache_write\": 5, \"tier\": {\"type\": \"context\", \"size\": 272000}}], \"context_over_200k\": {\"input\": 4, \"output\": 15, \"cache_read\": 0.2, \"cache_write\": 5}}, \"canonical_model_id\": \"openai/gpt-6.2-so",
+          "canonical_id": "openai/gpt-6.2-sol-healthcare",
+          "provider": "openai",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "build": "9a42b7f84facd82d1c01bed8c6485fa52ca4ef2453785e2722c40c95598733af",
+          "source_url": "https://models.dev/api.json?type=all",
+          "first_seen": "2026-11-25T14:18:28.455976+00:00"
+        }
+      ],
+      "sightings": [
+        {
+          "source": "litellm-intelligence",
+          "identifier": "gpt-6.2-sol-healthcare",
+          "first_seen": "2026-11-24T17:47:58+00:00",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/4126c04c038c5829004eb0c8fb22d2cd46d74bcba06b88bc130d1d93c1a51e75.json.gz"
+        }
+      ],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev full catalog",
+          "url": "https://models.dev/api.json?type=all"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://models.dev/api.json?type=all"
+        }
+      ],
+      "tracker_observed_at": "2026-12-09T14:26:16.879608+00:00",
+      "pricing": null,
+      "x_post_text": "models.dev full catalog 9a42b7f84fac: openai/gpt-6.2-sol-healthcare\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
+    },
+    {
+      "id": "intel-c432f0b57aba0f939f06",
+      "scanner": "litellm-intelligence",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "prisma-v2.5",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in LiteLLM model registry; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "prisma-v2.5",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "gnani/prisma-v2.5",
+          "name": "gnani/prisma-v2.5",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-11-25T10:53:33.877306+00:00",
+      "first_seen": "2026-11-25T10:51:59+00:00",
+      "observed_at": "2026-11-25T10:53:33.877306+00:00",
+      "backfill": false,
+      "build_label": "LiteLLM model registry",
+      "build_transition": "7b3ffe339d4ef13442c7d2886125956d2ffe669c -> b4589fc7d1ca66e8f87e46c6ee9876b438934bb9",
+      "build": "b4589fc7d1ca66e8f87e46c6ee9876b438934bb9",
+      "source_text": "https://raw.githubusercontent.com/BerriAI/litellm/b4589fc7d1ca66e8f87e46c6ee9876b438934bb9/model_prices_and_context_window.json",
+      "artifact_sha256": "4126c04c038c5829004eb0c8fb22d2cd46d74bcba06b88bc130d1d93c1a51e75",
+      "verification": "Commit-pinned upstream registry; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/litellm-intelligence/4126c04c038c5829004eb0c8fb22d2cd46d74bcba06b88bc130d1d93c1a51e75.json.gz",
+      "evidence_path": "data/intelligence/evidence/litellm-intelligence/4126c04c038c5829004eb0c8fb22d2cd46d74bcba06b88bc130d1d93c1a51e75.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "gnani/prisma-v2.5",
+          "family": "prisma-v2.5",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"gnani/prisma-v2.5\": {\"litellm_provider\": \"gnani\", \"mode\": \"audio_transcription\", \"provider_specific_entry\": {\"gnani_v25_request_fields\": 1}, \"source\": \"https://docs.gnani.ai/api/STT/models/prisma-v2-5\", \"supported_endpoints\": [\"/v1/audio/transcriptions\", \"/v1/realtime\"]}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "4126c04c038c5829004eb0c8fb22d2cd46d74bcba06b88bc130d1d93c1a51e75",
+          "method": "structured registry",
+          "build": "b4589fc7d1ca66e8f87e46c6ee9876b438934bb9",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/b4589fc7d1ca66e8f87e46c6ee9876b438934bb9/model_prices_and_context_window.json",
+          "first_seen": "2026-11-25T10:51:59+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "LiteLLM model registry",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/b4589fc7d1ca66e8f87e46c6ee9876b438934bb9/model_prices_and_context_window.json"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/BerriAI/litellm/commit/b4589fc7d1ca66e8f87e46c6ee9876b438934bb9"
+        }
+      ],
+      "tracker_observed_at": "2026-12-09T14:26:17.014525+00:00",
+      "pricing": null,
+      "x_post_text": "LiteLLM model registry b4589fc7d1ca: gnani/prisma-v2.5\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://raw.githubusercontent.com/BerriAI/litellm/b4589fc7d1ca66e8f87e46c6ee9876b438934bb9/model_prices_and_context_window.json"
+    },
+    {
+      "id": "intel-6d4048c9fb9252e78ef1",
+      "scanner": "litellm-intelligence",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "prisma-v3.0",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in LiteLLM model registry; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "prisma-v3.0",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "gnani/prisma-v3.0",
+          "name": "gnani/prisma-v3.0",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-11-25T10:53:33.877306+00:00",
+      "first_seen": "2026-11-25T10:51:59+00:00",
+      "observed_at": "2026-11-25T10:53:33.877306+00:00",
+      "backfill": false,
+      "build_label": "LiteLLM model registry",
+      "build_transition": "7b3ffe339d4ef13442c7d2886125956d2ffe669c -> b4589fc7d1ca66e8f87e46c6ee9876b438934bb9",
+      "build": "b4589fc7d1ca66e8f87e46c6ee9876b438934bb9",
+      "source_text": "https://raw.githubusercontent.com/BerriAI/litellm/b4589fc7d1ca66e8f87e46c6ee9876b438934bb9/model_prices_and_context_window.json",
+      "artifact_sha256": "4126c04c038c5829004eb0c8fb22d2cd46d74bcba06b88bc130d1d93c1a51e75",
+      "verification": "Commit-pinned upstream registry; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/litellm-intelligence/4126c04c038c5829004eb0c8fb22d2cd46d74bcba06b88bc130d1d93c1a51e75.json.gz",
+      "evidence_path": "data/intelligence/evidence/litellm-intelligence/4126c04c038c5829004eb0c8fb22d2cd46d74bcba06b88bc130d1d93c1a51e75.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "gnani/prisma-v3.0",
+          "family": "prisma-v3.0",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"gnani/prisma-v3.0\": {\"litellm_provider\": \"gnani\", \"mode\": \"audio_transcription\", \"source\": \"https://docs.gnani.ai/api/STT/models/prisma-v3\", \"supported_endpoints\": [\"/v1/audio/transcriptions\", \"/v1/realtime\"]}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "4126c04c038c5829004eb0c8fb22d2cd46d74bcba06b88bc130d1d93c1a51e75",
+          "method": "structured registry",
+          "build": "b4589fc7d1ca66e8f87e46c6ee9876b438934bb9",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/b4589fc7d1ca66e8f87e46c6ee9876b438934bb9/model_prices_and_context_window.json",
+          "first_seen": "2026-11-25T10:51:59+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "LiteLLM model registry",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/b4589fc7d1ca66e8f87e46c6ee9876b438934bb9/model_prices_and_context_window.json"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/BerriAI/litellm/commit/b4589fc7d1ca66e8f87e46c6ee9876b438934bb9"
+        }
+      ],
+      "tracker_observed_at": "2026-12-09T14:26:17.014525+00:00",
+      "pricing": null,
+      "x_post_text": "LiteLLM model registry b4589fc7d1ca: gnani/prisma-v3.0\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://raw.githubusercontent.com/BerriAI/litellm/b4589fc7d1ca66e8f87e46c6ee9876b438934bb9/model_prices_and_context_window.json"
+    },
+    {
+      "id": "intel-0f976e25cc71fab287b8",
+      "scanner": "litellm-intelligence",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "lora",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "2 identifier(s) observed in LiteLLM model registry; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "lora",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "fal_ai/krea/v3/edit/lora",
+          "name": "fal_ai/krea/v3/edit/lora",
+          "registry_update": true
+        },
+        {
+          "id": "fal_ai/krea/v3/text-to-image/lora",
+          "name": "fal_ai/krea/v3/text-to-image/lora",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-11-25T08:35:27.882171+00:00",
+      "first_seen": "2026-11-25T08:30:35+00:00",
+      "observed_at": "2026-11-25T08:35:27.882171+00:00",
+      "backfill": false,
+      "build_label": "LiteLLM model registry",
+      "build_transition": "ffb82d75cdac566808c0a99ec47a0b9a3b14edf6 -> 7b3ffe339d4ef13442c7d2886125956d2ffe669c",
+      "build": "7b3ffe339d4ef13442c7d2886125956d2ffe669c",
+      "source_text": "https://raw.githubusercontent.com/BerriAI/litellm/7b3ffe339d4ef13442c7d2886125956d2ffe669c/model_prices_and_context_window.json",
+      "artifact_sha256": "4c2878519658d9bac8664e8e716b5f6c06e44eec025aec22191bbb246964ffae",
+      "verification": "Commit-pinned upstream registry; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/litellm-intelligence/4c2878519658d9bac8664e8e716b5f6c06e44eec025aec22191bbb246964ffae.json.gz",
+      "evidence_path": "data/intelligence/evidence/litellm-intelligence/4c2878519658d9bac8664e8e716b5f6c06e44eec025aec22191bbb246964ffae.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "fal_ai/krea/v3/edit/lora",
+          "family": "lora",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"fal_ai/krea/v3/edit/lora\": {\"litellm_provider\": \"fal_ai\", \"metadata\": {\"comment\": \"fal prices krea/v3/edit/lora at $0.05 per megapixel, counting the output and reference images, and reports the charge for each request in the x-fal-billable-units response header, priced at output_cost_per_billable_unit dollars per unit. One image with one 1376x768 reference image is 4.0 units ($0.20) up to 1024x1024 and 5.2 units ($0.26) at 2048x2048 and the default image_size auto, and a second reference image adds 2.8 units ($0.14), measured 2026-11-25. The per-image price is used when the header is absent\"}, \"mode\": \"image_generation\", \"output_cost_per_billable_unit\": 0.05, \"output_cost_per_image\": 0.26, \"source\": \"https://fal.ai/models/krea/v3/edit/lora\", \"supported_endpoints\": [\"/v1/images/edits\", \"/v1/images/generations\"], \"supports_vision\": true}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "4c2878519658d9bac8664e8e716b5f6c06e44eec025aec22191bbb246964ffae",
+          "method": "structured registry",
+          "build": "7b3ffe339d4ef13442c7d2886125956d2ffe669c",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/7b3ffe339d4ef13442c7d2886125956d2ffe669c/model_prices_and_context_window.json",
+          "first_seen": "2026-11-25T08:30:35+00:00"
+        },
+        {
+          "id": "fal_ai/krea/v3/text-to-image/lora",
+          "family": "lora",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"fal_ai/krea/v3/text-to-image/lora\": {\"litellm_provider\": \"fal_ai\", \"metadata\": {\"comment\": \"fal prices krea/v3/text-to-image/lora at $0.05 per megapixel, counting the output and reference images, and reports the charge for each request in the x-fal-billable-units response header, priced at output_cost_per_billable_unit dollars per unit. One image is 1.2 units ($0.06) up to 1024x1024 and 2.4 units ($0.12) at 1536x1536, 2048x2048 and the default image_size auto, measured 2026-11-25. The per-image price is used when the header is absent\"}, \"mode\": \"image_generation\", \"output_cost_per_billable_unit\": 0.05, \"output_cost_per_image\": 0.12, \"source\": \"https://fal.ai/models/krea/v3/text-to-image/lora\", \"supported_endpoints\": [\"/v1/images/generations\"]}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "4c2878519658d9bac8664e8e716b5f6c06e44eec025aec22191bbb246964ffae",
+          "method": "structured registry",
+          "build": "7b3ffe339d4ef13442c7d2886125956d2ffe669c",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/7b3ffe339d4ef13442c7d2886125956d2ffe669c/model_prices_and_context_window.json",
+          "first_seen": "2026-11-25T08:30:35+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "LiteLLM model registry",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/7b3ffe339d4ef13442c7d2886125956d2ffe669c/model_prices_and_context_window.json"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/BerriAI/litellm/commit/7b3ffe339d4ef13442c7d2886125956d2ffe669c"
+        }
+      ],
+      "tracker_observed_at": "2026-12-09T14:26:17.014525+00:00",
+      "pricing": null,
+      "x_post_text": "registry evidence, not a launch: fal_ai/krea/v3/edit/lora\nhttps://raw.githubusercontent.com/BerriAI/litellm/7b3ffe339d4ef13442c7d2886125956d2ffe669c/model_prices_and_context_window.json"
+    },
+    {
       "id": "ag-acp-1.5.0-1.5.2-diff",
       "category": "desktop-diff",
       "scanner": "antigravity-acp",
@@ -108334,18 +109669,64 @@
       "filtered_released": 1,
       "pricing": null,
       "x_post_text": "🚨 ANTIGRAVITY ACP (UNMANIFESTED DROP) · GOOGLE\nSonnet 5.5 High BoN LE (ACP v1.4.2 Discovery Doc) spotted in Discovery Doc Diff v1.4.1 -> v1.4.2 · 1,478,577 -> 1,489,047 bytes (+10,470)!\n\n• Sonnet 5.5 High BoN LE (sonnet-5.5-high-bon-le)\n• Gemini 4 Argon Disabled (gemini-4-argon-disabled)\n• Barium B Concise Final Response DI TF (barium-b-concise-final-response-di-tf)\n• Barium B Final Visibles v7 TF (barium-b-final-visibles-v7-tf)\n• Gemini 4 Argon Cyber Permissive (gemini-4-argon-cyber-permissive)\n\nEvidence: agy_acp_server.par -> google3/google/internal/cloud/code/cloudcode-pa_prod_google_rest_v1internal.json\nSource: official Google Antigravity ACP Server release archives on dl.google.com.\n\nTracked by @StatsWire"
+    },
+    {
+      "id": "gh-python-genai-gemini-4-flash-scrubbed",
+      "category": "cli-sdk-diff",
+      "scanner": "git-forensics",
+      "header": "GOOGLE PYTHON-GENAI SDK GIT FORENSICS · GOOGLE",
+      "title": "Gemini 4 Flash Preview (Added Jun 10 -> Removed Aug 10)",
+      "subtitle": "Historical SDK tokenizer commit scrubbed 2.5 months ago — NOT in current main",
+      "build_label": "Git Commit History",
+      "build_transition": "ca97c580 (2026-06-10 Added) -> 6a4c0b0a (2026-08-10 Removed)",
+      "models": [
+        {
+          "id": "gemini-4-flash-preview",
+          "name": "Added Jun 10, 2026 (Gemma 4 Tokenizer · Commit ca97c580)"
+        },
+        {
+          "id": "-gemini-4-flash-preview",
+          "name": "Removed Aug 10, 2026 (Scrubbed from main · Commit 6a4c0b0a)"
+        },
+        {
+          "id": "gemini-3.8-flash",
+          "name": "Current Active Latest Flash in Google SDK / CLI Today",
+          "released_on": "2026-09-02"
+        }
+      ],
+      "evidence": "googleapis/python-genai -> google/genai/_local_tokenizer_loader.py",
+      "source_text": "official googleapis/python-genai git history (added Jun 10, 2026 in ca97c580; deleted Aug 10, 2026 in 6a4c0b0a — not present in main today).",
+      "disclaimer_1": "Fact-check note: circulating screenshots of gemini-4-flash-preview come from a June 10, 2026 commit removed by Google on August 10, 2026.",
+      "disclaimer_2": "Not a live API rollout; live monitoring is active if Google re-adds gemini-4-flash.",
+      "provider_name": "GOOGLE",
+      "provider_slug": "google",
+      "accent_color": "#38bdf8",
+      "links": [
+        {
+          "label": "Added Commit (Jun 10)",
+          "url": "https://github.com/googleapis/python-genai/commit/ca97c5805666f6386d0148848132c07ce81e2c72"
+        },
+        {
+          "label": "Removed Commit (Aug 10)",
+          "url": "https://github.com/googleapis/python-genai/commit/6a4c0b0a1748bf42ecd78bae9d401592be32eaca"
+        }
+      ],
+      "detected_at": "2026-08-10T16:50:03+00:00",
+      "x_post_text": "🚨 GOOGLE PYTHON-GENAI SDK GIT FORENSICS · GOOGLE\nGemini 4 Flash Preview (Added Jun 10 -> Removed Aug 10) spotted in Git Commit History ca97c580 (2026-06-10 Added) -> 6a4c0b0a (2026-08-10 Removed)!\n\n• Added Jun 10, 2026 (Gemma 4 Tokenizer · Commit ca97c580) (gemini-4-flash-preview)\n• Removed Aug 10, 2026 (Scrubbed from main · Commit 6a4c0b0a) (-gemini-4-flash-preview)\n• Current Active Latest Flash in Google SDK / CLI Today (gemini-3.8-flash)\n\nEvidence: googleapis/python-genai -> google/genai/_local_tokenizer_loader.py\nSource: official googleapis/python-genai git history (added Jun 10, 2026 in ca97c580; deleted Aug 10, 2026 in 6a4c0b0a — not present in main today).\n\nTracked by @StatsWire",
+      "tracker_observed_at": "2026-12-09T14:26:48.289652+00:00",
+      "pricing": null
     }
   ],
   "intelligence_status": {
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-09T14:18:32.154433+00:00",
+      "last_attempt": "2026-12-09T14:26:15.917992+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T14:18:32.783798+00:00",
+      "last_success": "2026-12-09T14:26:16.879608+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.635,
+      "duration_seconds": 0.962,
       "latest_build": "ce574035f1fa43d59f16f7e5c04fec4f3c93562602cc497e18b15377587ae70a",
       "builds_retained": 490,
       "identifiers": 11064,
@@ -108354,12 +109735,12 @@
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-09T14:18:32.154629+00:00",
+      "last_attempt": "2026-12-09T14:26:15.918346+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T14:18:33.207461+00:00",
+      "last_success": "2026-12-09T14:26:17.014525+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.067,
+      "duration_seconds": 1.096,
       "latest_build": "283dcaec5a6164b48283e5a7e2282effd5e22645",
       "builds_retained": 193,
       "identifiers": 7362,
@@ -108368,12 +109749,12 @@
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-09T14:12:19.323415+00:00",
+      "last_attempt": "2026-12-09T14:26:15.919934+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T14:12:20.871949+00:00",
+      "last_success": "2026-12-09T14:26:17.446962+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.557,
+      "duration_seconds": 1.527,
       "latest_build": "529494573fbccece5b8c605a4a374eebdb450306",
       "builds_retained": 531,
       "identifiers": 12716,
@@ -108382,13 +109763,13 @@
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-09T14:18:39.588138+00:00",
+      "last_attempt": "2026-12-09T14:26:27.923833+00:00",
       "status": "ok",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.944,
+      "duration_seconds": 0.677,
       "error_detail": null,
-      "last_success": "2026-12-09T14:18:40.532571+00:00",
+      "last_success": "2026-12-09T14:26:28.600559+00:00",
       "latest_build": "3000.16.16",
       "builds_retained": 2,
       "identifiers": 0,
@@ -108413,184 +109794,184 @@
     "npm": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-09T14:18:32.153769+00:00",
+      "last_attempt": "2026-12-09T14:26:15.907062+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T14:18:46.364435+00:00",
+      "last_success": "2026-12-09T14:26:32.752618+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 14.211,
+      "duration_seconds": 16.846,
       "error_detail": null
     },
     "antigravity-acp": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-09T14:18:32.153894+00:00",
+      "last_attempt": "2026-12-09T14:26:15.907265+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T14:18:37.982089+00:00",
+      "last_success": "2026-12-09T14:26:22.210715+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 5.828,
+      "duration_seconds": 6.303,
       "error_detail": null
     },
     "docs-registries": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-09T14:18:32.154048+00:00",
+      "last_attempt": "2026-12-09T14:26:15.907469+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T14:19:06.313790+00:00",
+      "last_success": "2026-12-09T14:26:48.289652+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 34.168,
+      "duration_seconds": 32.392,
       "error_detail": null
     },
     "high-alpha": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-09T14:18:32.154198+00:00",
+      "last_attempt": "2026-12-09T14:26:15.907632+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T14:20:26.739882+00:00",
+      "last_success": "2026-12-09T14:27:41.922980+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 114.586,
+      "duration_seconds": 86.015,
       "subsources": {
         "cloud-billing": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:19:01.900725+00:00",
+          "checked_at": "2026-12-09T14:26:49.028898+00:00",
           "reason": "fallback via public SKU catalog (HTTP 403)"
         },
         "cloud-billing-public": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:19:01.900702+00:00",
+          "checked_at": "2026-12-09T14:26:49.028876+00:00",
           "reason": ""
         },
         "gemini-v1alpha": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:27:28.890395+00:00",
+          "checked_at": "2026-12-09T14:26:18.900150+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:27:29.133714+00:00",
+          "checked_at": "2026-12-09T14:26:21.179591+00:00",
           "reason": ""
         },
         "live-api-openai": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:27:30.394088+00:00",
+          "checked_at": "2026-12-09T14:26:24.564129+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:27:30.394250+00:00",
+          "checked_at": "2026-12-09T14:26:24.564278+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:27:30.394345+00:00",
+          "checked_at": "2026-12-09T14:26:24.564373+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:27:30.394368+00:00",
+          "checked_at": "2026-12-09T14:26:24.564394+00:00",
           "reason": ""
         },
         "live-api-moonshot": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:27:30.394465+00:00",
+          "checked_at": "2026-12-09T14:26:24.564505+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:27:30.394489+00:00",
+          "checked_at": "2026-12-09T14:26:24.564524+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:27:29.133829+00:00",
-          "reason": "cooldown"
+          "checked_at": "2026-12-09T14:26:21.179715+00:00",
+          "reason": "rate_limit_cooldown"
         },
         "design-arena": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:27:29.041977+00:00",
+          "checked_at": "2026-12-09T14:26:18.287898+00:00",
           "reason": ""
         },
         "artificial-analysis": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:18:32.986712+00:00",
+          "checked_at": "2026-12-09T14:26:16.913767+00:00",
           "reason": ""
         },
         "keyless-provider-catalogs": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:27:28.709390+00:00",
+          "checked_at": "2026-12-09T14:26:17.022995+00:00",
           "reason": "cooldown"
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:27:29.198248+00:00",
+          "checked_at": "2026-12-09T14:26:23.080690+00:00",
           "reason": ""
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:27:29.198556+00:00",
+          "checked_at": "2026-12-09T14:26:23.080850+00:00",
           "reason": ""
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:27:29.200973+00:00",
+          "checked_at": "2026-12-09T14:26:23.082827+00:00",
           "reason": ""
         },
         "chutes-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:27:29.201891+00:00",
+          "checked_at": "2026-12-09T14:26:23.083755+00:00",
           "reason": ""
         },
         "docker-hub-tags": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:18:41.839395+00:00",
+          "checked_at": "2026-12-09T14:26:27.040594+00:00",
           "reason": ""
         },
         "cloud-catalog-azure": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:18:41.881328+00:00",
+          "checked_at": "2026-12-09T14:26:27.094572+00:00",
           "reason": ""
         },
         "cloud-catalog-bedrock": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:18:41.881336+00:00",
+          "checked_at": "2026-12-09T14:26:27.094584+00:00",
           "reason": ""
         },
         "media-labs-radar": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:18:41.898646+00:00",
+          "checked_at": "2026-12-09T14:26:27.188494+00:00",
           "reason": ""
         },
         "benchmark-radar": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:18:41.898652+00:00",
+          "checked_at": "2026-12-09T14:26:27.188500+00:00",
           "reason": ""
         },
         "lab-newsrooms-rss": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:18:41.924305+00:00",
+          "checked_at": "2026-12-09T14:26:30.953850+00:00",
           "reason": ""
         },
         "modelscope-hub": {
-          "status": "skipped",
-          "checked_at": "2026-12-09T14:18:47.784353+00:00",
-          "reason": "waf_egress (HTTPError)"
+          "status": "ok",
+          "checked_at": "2026-12-09T14:26:29.299545+00:00",
+          "reason": "cooldown"
         },
         "google-discovery-schemas": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:18:41.805066+00:00",
-          "reason": "cooldown"
+          "checked_at": "2026-12-09T14:26:31.326150+00:00",
+          "reason": ""
         },
         "live-api-xai": {
           "status": "failed",
-          "checked_at": "2026-12-09T14:27:30.394438+00:00",
+          "checked_at": "2026-12-09T14:26:24.564476+00:00",
           "reason": "HTTPError (HTTP 403:permission-denied)"
         },
         "eval-leaderboards": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:18:32.840467+00:00",
+          "checked_at": "2026-12-09T14:26:16.985117+00:00",
           "reason": ""
         }
       },
@@ -108599,12 +109980,12 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-09T14:18:32.154433+00:00",
+      "last_attempt": "2026-12-09T14:26:15.917992+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T14:18:32.783798+00:00",
+      "last_success": "2026-12-09T14:26:16.879608+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.635,
+      "duration_seconds": 0.962,
       "latest_build": "ce574035f1fa43d59f16f7e5c04fec4f3c93562602cc497e18b15377587ae70a",
       "builds_retained": 490,
       "identifiers": 11064,
@@ -108613,12 +109994,12 @@
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-09T14:18:32.154629+00:00",
+      "last_attempt": "2026-12-09T14:26:15.918346+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T14:18:33.207461+00:00",
+      "last_success": "2026-12-09T14:26:17.014525+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.067,
+      "duration_seconds": 1.096,
       "latest_build": "283dcaec5a6164b48283e5a7e2282effd5e22645",
       "builds_retained": 193,
       "identifiers": 7362,
@@ -108627,12 +110008,12 @@
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-09T14:12:19.323415+00:00",
+      "last_attempt": "2026-12-09T14:26:15.919934+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T14:12:20.871949+00:00",
+      "last_success": "2026-12-09T14:26:17.446962+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.557,
+      "duration_seconds": 1.527,
       "latest_build": "529494573fbccece5b8c605a4a374eebdb450306",
       "builds_retained": 531,
       "identifiers": 12716,
@@ -108641,13 +110022,13 @@
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-09T14:18:39.588138+00:00",
+      "last_attempt": "2026-12-09T14:26:27.923833+00:00",
       "status": "ok",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.944,
+      "duration_seconds": 0.677,
       "error_detail": null,
-      "last_success": "2026-12-09T14:18:40.532571+00:00",
+      "last_success": "2026-12-09T14:26:28.600559+00:00",
       "latest_build": "3000.16.16",
       "builds_retained": 2,
       "identifiers": 0,
@@ -108670,158 +110051,158 @@
     "antigravity": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-09T14:18:32.154885+00:00",
+      "last_attempt": "2026-12-09T14:26:15.920129+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T14:19:42.678245+00:00",
+      "last_success": "2026-12-09T14:27:21.554248+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 70.523,
+      "duration_seconds": 65.634,
       "error_detail": null
     },
     "kimi-vllm-openrouter": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-09T14:18:32.788981+00:00",
+      "last_attempt": "2026-12-09T14:26:17.447162+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T14:18:43.320267+00:00",
+      "last_success": "2026-12-09T14:26:27.403982+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 10.531,
+      "duration_seconds": 9.957,
       "error_detail": null
     },
     "arena": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-09T14:18:33.191851+00:00",
+      "last_attempt": "2026-12-09T14:26:19.556876+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T14:19:22.623027+00:00",
+      "last_success": "2026-12-09T14:27:05.641882+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 49.431,
+      "duration_seconds": 46.094,
       "error_detail": null
     },
     "huggingface": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-09T14:18:33.221536+00:00",
+      "last_attempt": "2026-12-09T14:26:22.210741+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T14:18:46.820965+00:00",
+      "last_success": "2026-12-09T14:26:32.296333+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 13.605,
+      "duration_seconds": 10.086,
       "error_detail": null
     },
     "openai-spec": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-09T14:18:37.982117+00:00",
+      "last_attempt": "2026-12-09T14:26:27.404029+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T14:18:39.588103+00:00",
+      "last_success": "2026-12-09T14:26:27.923784+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.606,
+      "duration_seconds": 0.52,
       "error_detail": null
     },
     "antigravity-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-09T14:18:32.163993+00:00",
+      "last_attempt": "2026-12-09T14:26:16.879691+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T14:18:33.191815+00:00",
+      "last_success": "2026-12-09T14:26:19.556839+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.028,
+      "duration_seconds": 2.677,
       "error_detail": null
     },
     "high-alpha-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-09T14:27:27.632434+00:00",
+      "last_attempt": "2026-12-09T14:26:07.563356+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T14:27:31.018351+00:00",
+      "last_success": "2026-12-09T14:26:08.702825+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 3.386,
+      "duration_seconds": 1.139,
       "subsources": {
         "gemini-v1alpha": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:27:28.890395+00:00",
+          "checked_at": "2026-12-09T14:26:07.913552+00:00",
           "reason": ""
         },
         "design-arena": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:27:29.041977+00:00",
+          "checked_at": "2026-12-09T14:26:07.964048+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:27:29.133714+00:00",
+          "checked_at": "2026-12-09T14:26:07.999574+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:27:29.133829+00:00",
+          "checked_at": "2026-12-09T14:26:07.999702+00:00",
           "reason": "cooldown"
         },
         "keyless-provider-catalogs": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:27:28.709390+00:00",
+          "checked_at": "2026-12-09T14:26:07.813216+00:00",
           "reason": "cooldown"
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:27:29.198248+00:00",
+          "checked_at": "2026-12-09T14:26:08.332957+00:00",
           "reason": ""
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:27:29.198556+00:00",
+          "checked_at": "2026-12-09T14:26:08.333109+00:00",
           "reason": ""
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:27:29.200973+00:00",
+          "checked_at": "2026-12-09T14:26:08.335240+00:00",
           "reason": ""
         },
         "chutes-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:27:29.201891+00:00",
+          "checked_at": "2026-12-09T14:26:08.336307+00:00",
           "reason": ""
         },
         "live-api-openai": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:27:30.394088+00:00",
+          "checked_at": "2026-12-09T14:26:08.627806+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:27:30.394250+00:00",
+          "checked_at": "2026-12-09T14:26:08.627931+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:27:30.394345+00:00",
+          "checked_at": "2026-12-09T14:26:08.628014+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:27:30.394368+00:00",
+          "checked_at": "2026-12-09T14:26:08.628037+00:00",
           "reason": ""
         },
         "live-api-xai": {
           "status": "failed",
-          "checked_at": "2026-12-09T14:27:30.394438+00:00",
+          "checked_at": "2026-12-09T14:26:08.628111+00:00",
           "reason": "HTTPError (HTTP 403:permission-denied)"
         },
         "live-api-moonshot": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:27:30.394465+00:00",
+          "checked_at": "2026-12-09T14:26:08.628137+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "checked_at": "2026-12-09T14:27:30.394489+00:00",
+          "checked_at": "2026-12-09T14:26:08.628160+00:00",
           "reason": ""
         }
       }
@@ -108829,13 +110210,13 @@
     "openrouter-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-09T14:27:27.632708+00:00",
+      "last_attempt": "2026-12-09T14:26:07.563529+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T14:27:29.221211+00:00",
+      "last_success": "2026-12-09T14:26:08.331932+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.589
+      "duration_seconds": 0.768
     },
     "antigravity-ide": {
       "poll_interval_seconds": 900,
@@ -108851,13 +110232,13 @@
     "cli-insights": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-09T14:12:20.880727+00:00",
+      "last_attempt": "2026-12-09T14:26:17.014620+00:00",
       "status": "ok",
-      "last_success": "2026-12-09T14:13:15.887123+00:00",
+      "last_success": "2026-12-09T14:27:13.752414+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 55.014
+      "duration_seconds": 56.738
     }
   },
   "identities": {
@@ -108868,8 +110249,8 @@
   "intelligence_metrics": {
     "window": "Retained non-backfill cards; not an all-time performance claim",
     "detection_lag": {
-      "samples": 448,
-      "seconds_mean": 3935.650779678571,
+      "samples": 455,
+      "seconds_mean": 3879.455587654945,
       "basis": "Observation minus first inspected build timestamp; upper-bound publication lag, not exact introduction time"
     },
     "missed_discoveries": {
@@ -108883,9 +110264,9 @@
       "rate": null
     },
     "evidence_completeness": {
-      "complete": 538,
-      "events": 579,
-      "rate": 0.9291882556131261
+      "complete": 549,
+      "events": 590,
+      "rate": 0.9305084745762712
     },
     "source_health": {
       "sources": 19,
