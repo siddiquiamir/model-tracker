@@ -1329,7 +1329,7 @@ class AntigravityAcpScanner:
 
         registry_map = self._fetch_registry_versions()
         candidates = self._candidate_versions(list(acp_releases.keys()), registry_vers=registry_map.keys())
-        with ThreadPoolExecutor(max_workers=6) as pool:
+        with ThreadPoolExecutor(max_workers=4) as pool:
             heads = dict(
                 zip(
                     candidates,
@@ -1370,6 +1370,27 @@ class AntigravityAcpScanner:
         if changed:
             _save_baselines(baselines)
 
+        from tracker.acp_lifecycle import classify_identifier, signal_priority_for_class
+
+        def _classify_acp_models(
+            mids: List[str],
+            emap: Dict[str, str],
+        ) -> Tuple[List[Dict[str, Any]], str]:
+            kept: List[Dict[str, Any]] = []
+            priorities: Set[str] = set()
+            for mid in mids:
+                ek = emap.get(mid, "")
+                vclass = classify_identifier(mid, ek)
+                prio = signal_priority_for_class(vclass)
+                if prio == "exclude":
+                    continue
+                priorities.add(prio)
+                short_ek = ek.replace("MODEL_PLACEHOLDER_", "") if ek else ""
+                label = f"{humanize_model_id(mid)} ({short_ek})" if short_ek else humanize_model_id(mid)
+                kept.append({"id": mid, "name": label, "variant_class": vclass, "alert_priority": prio})
+            tier = "high" if "high" in priorities else ("medium" if "medium" in priorities else "low")
+            return kept, tier
+
         cards: List[Dict[str, Any]] = []
         sorted_vers = sorted(acp_releases.keys(), key=self._ver_key)
 
@@ -1385,37 +1406,38 @@ class AntigravityAcpScanner:
             if not new_models:
                 continue
             revision_covered_models.update(new_models)
+            enum_map = snap.get("enum_map", {})
+            classified_models, signal_tier = _classify_acp_models(new_models, enum_map)
+            if not classified_models:
+                continue
             old_doc = init_snap.get("doc_size", 0)
             new_doc = snap.get("doc_size", 0)
             old_act = init_snap.get("active_count", 0)
             new_act = snap.get("active_count", 0)
             doc_diff = new_doc - old_doc
             act_diff = new_act - old_act
-            enum_map = snap.get("enum_map", {})
-
-            def _fmt_acp_model(mid: str) -> Dict[str, str]:
-                ek = enum_map.get(mid, "")
-                short_ek = ek.replace("MODEL_PLACEHOLDER_", "") if ek else ""
-                label = f"{humanize_model_id(mid)} ({short_ek})" if short_ek else humanize_model_id(mid)
-                return {"id": mid, "name": label}
+            is_python_par = snap.get("catalog_mode") == "python-par"
+            ev_path = "agy_acp_server.par -> Python model catalog" if is_python_par else f"agy_acp_server.par -> {self.DISCOVERY_DOC_PATH}"
 
             cards.append(
                 {
                     "id": f"ag-acp-{ver}-revision-diff",
                     "category": "desktop-diff",
                     "scanner": "antigravity-acp",
+                    "signal_tier": signal_tier,
+                    "skip_discord": signal_tier == "low",
                     "header": f"ANTIGRAVITY ACP (IN-PLACE REVISION) · v{ver}",
-                    "title": f"{infer_family_title(new_models)} (ACP v{ver} Revision)",
-                    "subtitle": f"Google Release CDN Ninja Revision Drop · Active Models: {old_act} -> {new_act} ({act_diff:+d}) · {len(new_models)} added / 0 removed",
-                    "build_label": "Discovery Doc Diff",
+                    "title": f"{infer_family_title([m['id'] for m in classified_models])} (ACP v{ver} Revision)",
+                    "subtitle": f"Google Release CDN Ninja Revision Drop · Active Models: {old_act} -> {new_act} ({act_diff:+d}) · {len(classified_models)} added / 0 removed",
+                    "build_label": "Python Catalog Diff" if is_python_par else "Discovery Doc Diff",
                     "build_transition": f"v{ver} (Initial) -> v{ver} (Revision) · {old_doc:,} -> {new_doc:,} bytes ({doc_diff:+,})",
                     "old_version": f"{ver} (Initial)",
                     "new_version": f"{ver} (Revision)",
-                    "models": [_fmt_acp_model(mid) for mid in new_models],
-                    "evidence": f"agy_acp_server.par -> {self.DISCOVERY_DOC_PATH}",
+                    "models": classified_models,
+                    "evidence": ev_path,
                     "source_text": "official Google Antigravity ACP Server release archive on dl.google.com.",
-                    "disclaimer_1": f"Detected in-place CDN revision of agy-acp-server-{ver}: embedded Discovery Doc grew by {doc_diff:+,} bytes ({old_act} -> {new_act} active models).",
-                    "disclaimer_2": "Internal & teamfood model identifiers (MODEL_PLACEHOLDER_*) in cloudcode-pa_prod_google_rest_v1internal.json.",
+                    "disclaimer_1": f"Detected in-place CDN revision of agy-acp-server-{ver}: embedded catalog changed by {doc_diff:+,} bytes ({old_act} -> {new_act} active models).",
+                    "disclaimer_2": "Evidence-classified model identifiers (named production/teamfood variants prioritized over internal -tf slots).",
                     "provider_name": "GOOGLE",
                     "provider_slug": "google",
                     "accent_color": "#38bdf8",
@@ -1440,36 +1462,38 @@ class AntigravityAcpScanner:
             ]
             if not added_across:
                 continue
+            classified_models, signal_tier = _classify_acp_models(added_across, enum_map)
+            if not classified_models:
+                continue
             old_doc = oldest_snap.get("doc_size", 0)
             new_doc = init_or_latest.get("doc_size", latest_snap.get("doc_size", 0))
             old_act = oldest_snap.get("active_count", 0)
             new_act = init_or_latest.get("active_count", latest_snap.get("active_count", 0))
             doc_diff = new_doc - old_doc
             act_diff = new_act - old_act
-
-            def _fmt_across_model(mid: str, enum_map: Dict[str, str] = enum_map) -> Dict[str, str]:
-                ek = enum_map.get(mid, "")
-                short_ek = ek.replace("MODEL_PLACEHOLDER_", "") if ek else ""
-                label = f"{humanize_model_id(mid)} ({short_ek})" if short_ek else humanize_model_id(mid)
-                return {"id": mid, "name": label}
+            is_python_par = latest_snap.get("catalog_mode") == "python-par"
+            ev_path = "agy_acp_server.par -> Python model catalog" if is_python_par else f"agy_acp_server.par -> {self.DISCOVERY_DOC_PATH}"
+            doc_lbl = "Python Catalog" if is_python_par else "Discovery Doc"
 
             cards.append(
                 {
                     "id": f"ag-acp-{old_v}-{new_v}-diff",
                     "category": "desktop-diff",
                     "scanner": "antigravity-acp",
+                    "signal_tier": signal_tier,
+                    "skip_discord": signal_tier == "low",
                     "header": "ANTIGRAVITY ACP (UNMANIFESTED DROP) · GOOGLE",
-                    "title": f"{infer_family_title(added_across)} (ACP v{new_v} Discovery Doc)",
-                    "subtitle": f"Google Release CDN (Pre-Manifest) · Active Models: {old_act} -> {new_act} ({act_diff:+d}) · {len(added_across)} added",
-                    "build_label": "Discovery Doc Diff",
+                    "title": f"{infer_family_title([m['id'] for m in classified_models])} (ACP v{new_v} {doc_lbl})",
+                    "subtitle": f"Google Release CDN (Pre-Manifest) · Active Models: {old_act} -> {new_act} ({act_diff:+d}) · {len(classified_models)} added",
+                    "build_label": f"{doc_lbl} Diff",
                     "build_transition": f"v{old_v} -> v{new_v} · {old_doc:,} -> {new_doc:,} bytes ({doc_diff:+,})",
                     "old_version": old_v,
                     "new_version": new_v,
-                    "models": [_fmt_across_model(mid) for mid in added_across],
-                    "evidence": f"agy_acp_server.par -> {self.DISCOVERY_DOC_PATH}",
+                    "models": classified_models,
+                    "evidence": ev_path,
                     "source_text": "official Google Antigravity ACP Server release archives on dl.google.com.",
-                    "disclaimer_1": f"Extracted from the embedded Google internal Cloud Code Discovery Document ({old_doc:,} -> {new_doc:,} bytes, {doc_diff:+,}).",
-                    "disclaimer_2": "Internal teamfood (-tf), router, and evaluation checkpoints (MODEL_PLACEHOLDER_*).",
+                    "disclaimer_1": f"Extracted from the embedded Google internal Cloud Code {doc_lbl} ({old_doc:,} -> {new_doc:,} bytes, {doc_diff:+,}).",
+                    "disclaimer_2": "Evidence-classified model identifiers (named production/teamfood variants prioritized over internal -tf slots).",
                     "provider_name": "GOOGLE",
                     "provider_slug": "google",
                     "accent_color": "#38bdf8",
