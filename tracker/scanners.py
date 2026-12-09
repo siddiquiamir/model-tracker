@@ -4622,6 +4622,10 @@ class LmArenaScanner:
         observed_by_pub: Dict[str, List[Tuple[str, str]]] = {}
         hidden_rsc_hits: Dict[str, Dict[str, Any]] = {}
         fetched_any = False
+        diag_urls_ok = 0
+        diag_models_total = 0
+        diag_ckpts_total = 0
+        diag_empty_samples: List[str] = []
 
         for url in self.ARENA_URLS:
             try:
@@ -4632,9 +4636,34 @@ class LmArenaScanner:
                     html, now_ms=now_ms, max_age_days=14, rsc_stream=rsc_stream
                 )
                 if not models_arr and not rsc_ckpts:
+                    if len(diag_empty_samples) < 3 and url in (
+                        "https://arena.ai/",
+                        "https://arena.ai/code",
+                        "https://arena.ai/leaderboard/code",
+                    ):
+                        t_m = re.search(r"<title[^>]*>([^<]{1,80})</title>", html or "", re.I)
+                        page_title = re.sub(r"\s+", " ", t_m.group(1)).strip() if t_m else "none"
+                        flags = [
+                            k
+                            for k, needle in (
+                                ("next_f", "__next_f"),
+                                ("initialModels", "initialModels"),
+                                ("publicName", "publicName"),
+                                ("cf_challenge", "Just a moment"),
+                                ("turnstile", "cf-turnstile"),
+                                ("carbon", "gemini-4-carbon"),
+                            )
+                            if needle in (html or "") or needle in (rsc_stream or "")
+                        ]
+                        diag_empty_samples.append(
+                            f"{url} len={len(html or '')} rsc={len(rsc_stream or '')} title={page_title!r} flags={','.join(flags) or 'none'}"
+                        )
                     continue
 
                 fetched_any = True
+                diag_urls_ok += 1
+                diag_models_total += len(models_arr)
+                diag_ckpts_total += len(rsc_ckpts)
                 is_code_route = "/code" in url or "web.arena.ai" in url or "modality=webdev" in url
                 is_image_route = "/image" in url or "/text-to-image" in url or "modality=image" in url
                 is_video_route = "/video" in url or "-to-video" in url or "modality=video" in url
@@ -4695,6 +4724,24 @@ class LmArenaScanner:
                         prev_hc["route"] = "code"
             except Exception as exc:
                 print(f"[LmArenaScanner] Note (arena.ai live RSC stream {url}): {exc}")
+
+        print(
+            f"[LmArenaScanner] Live SSR summary: urls_with_models={diag_urls_ok}/{len(self.ARENA_URLS)} "
+            f"models={diag_models_total} rsc_ckpts={diag_ckpts_total}"
+        )
+        for sample in diag_empty_samples:
+            print(f"[LmArenaScanner] Empty SSR diagnostic: {sample}")
+        new_diag = {
+            "urls_with_models": diag_urls_ok,
+            "urls_total": len(self.ARENA_URLS),
+            "models": diag_models_total,
+            "rsc_ckpts": diag_ckpts_total,
+            "empty_samples": diag_empty_samples,
+        }
+        prev_diag = baselines.get("arena_live_ssr_diag")
+        if prev_diag != new_diag:
+            baselines["arena_live_ssr_diag"] = new_diag
+            changed = True
 
         if fetched_any:
             already_known_canon = {
