@@ -190,7 +190,17 @@ def clean_go_model_id(raw: str, allow_unknown_tail: bool = False) -> str:
     raw = raw.strip(".-_ \t\r\n\"'`")
     raw_l = raw.lower()
     if (
-        raw_l.startswith(("gemini-google-", "ws-gemini-", "gemini-teams"))
+        raw_l.startswith(
+            (
+                "gemini-google-",
+                "ws-gemini-",
+                "gemini-teams",
+                "gemini-plugin",
+                "gemini-cli",
+                "gemini-extension",
+                "gemini-api",
+            )
+        )
         or re.search(
             r"(?:-wtu(?:[-_]|$)|-5h$|-weekly$|-(?:standard|premium|business|enterprise)-tier(?:$|[-_]))",
             raw_l,

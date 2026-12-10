@@ -357,11 +357,15 @@ class TestGeminiTeamsAndRemotePluginFixes(unittest.TestCase):
         fp_only = extract_models_from_bytes(b"ws-gemini-teams-standard-tier\x00ws-gemini-teams-premium-tier\x00")
         self.assertEqual(fp_only, set())
 
+        glued_fp = extract_models_from_bytes(b"gemini-pluginits\x00gemini-cliabc\x00")
+        self.assertEqual(glued_fp, set())
+
         real_only = extract_models_from_bytes(b"gemini-4-carbon\x00")
         self.assertEqual(real_only, {"gemini-4-carbon"})
 
     def test_gemini_teams_cards_retired(self) -> None:
         self.assertTrue(_is_retired_card({"id": "ag-2.39.0-1.0.20261210010714__Insiders_-gemini-teams"}))
+        self.assertTrue(_is_retired_card({"id": "ag-cli-1.5.27-1.5.28-gemini-pluginits"}))
         self.assertTrue(_is_retired_card({"id": "ag-custom-build-gemini-teams"}))
         self.assertFalse(_is_retired_card({"id": "ag-2.39.0-gemini-4-carbon"}))
 

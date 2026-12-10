@@ -136,6 +136,8 @@ RETIRED_CARD_IDS: Set[str] = {
     "ag-2.39.0-1.0.20261209054036__Insiders_-gemini-google-teamfood",
     # 2026-12-10 Antigravity Insiders Workspace entitlement tier (ws-gemini-teams-*-tier), not a model
     "ag-2.39.0-1.0.20261210010714__Insiders_-gemini-teams",
+    # 2026-12-10 Antigravity CLI 1.5.28 Go .rodata string-gluing artifact (gemini-plugin + its...), not a model
+    "ag-cli-1.5.27-1.5.28-gemini-pluginits",
 }
 
 # Scanners that re-emit their complete card set on every successful run (previous cards are replaced, not retained)
@@ -185,6 +187,7 @@ def _is_retired_card(card: Dict[str, Any]) -> bool:
         # Antigravity /usage quota bucket mock fixture (gemini-google-teamfood-wtu) & Workspace entitlement tier (gemini-teams)
         or cid.endswith("-gemini-google-teamfood")
         or cid.endswith("-gemini-teams")
+        or cid.endswith("-gemini-pluginits")
         # Go .rodata string-gluing artifact on existing ClaimBankedQuotaReset RPC ("Temporary..." adjacent literal)
         or cid == "ag-rpc-claimbankedquotaresettemporary"
     )
