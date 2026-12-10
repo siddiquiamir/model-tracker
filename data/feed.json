@@ -1,18 +1,92 @@
 {
-  "generated_at": "2026-12-10T15:59:18.799816+00:00",
-  "scan_completed_at": "2026-12-10T15:59:20.096638+00:00",
+  "generated_at": "2026-12-10T16:00:56.493666+00:00",
+  "scan_completed_at": "2026-12-10T16:01:08.446676+00:00",
   "github_user": "statswire",
   "stats": {
     "stories": 470,
     "leaks": 76,
     "releases": 142,
-    "stories_24h": 78,
+    "stories_24h": 77,
     "sources_ok": 19,
-    "total_cards": 939,
-    "new_in_this_scan": 0,
+    "total_cards": 940,
+    "new_in_this_scan": 1,
     "scan_mode": "fast"
   },
   "stories": [
+    {
+      "id": "story-gemini-transcribe-1",
+      "group": "gemini-transcribe-1",
+      "kind": "leak",
+      "open_weights": false,
+      "title": "Gemini Transcribe 1",
+      "provider_slug": "google",
+      "provider_name": "Google",
+      "accent_color": "#38bdf8",
+      "detected_at": "2026-12-10T02:14:54.963420+00:00",
+      "updated_at": "2026-12-10T16:00:56.615084+00:00",
+      "first_source": "Vertex AI Quotas registry",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "gemini-transcribe-1",
+          "name": "Gemini Transcribe 1"
+        },
+        {
+          "id": "gemini-transcribe-live-1",
+          "name": "Gemini Transcribe Live 1"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Vertex AI Quotas registry",
+          "scanner": "vertex-ai-quotas",
+          "detected_at": "2026-12-10T02:14:54.963420+00:00",
+          "title": "New GOOGLE Model(s) on Google Gemini API: gemini-transcribe-1",
+          "url": "https://console.cloud.google.com/iam-admin/quotas",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        },
+        {
+          "label": "Live Provider API",
+          "scanner": "live-api-diff",
+          "detected_at": "2026-12-10T16:00:56.615084+00:00",
+          "title": "New Gemini API Model: gemini-transcribe-1",
+          "url": "https://ai.google.dev/gemini-api/docs/models",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        }
+      ],
+      "source_count": 2,
+      "backfill": false,
+      "header": "LEAK · GOOGLE",
+      "card_ids": [
+        "vertex-quota-google-01fe6671",
+        "live-api-gemini-dcdcbcf4"
+      ],
+      "event_label": "",
+      "intelligence_only": false,
+      "candidate_only": false,
+      "registry_evidence": [],
+      "context_length": 1048576,
+      "account_visible": true,
+      "prior_absent_at": "2026-12-08T16:00:03.345637+00:00",
+      "evidence_diffs": [
+        {
+          "source": "Live Provider API",
+          "scanner": "live-api-diff",
+          "detected_at": "2026-12-10T16:00:56.615084+00:00",
+          "prior_absent_at": "2026-12-08T16:00:03.345637+00:00",
+          "diff": "--- generativelanguage.googleapis.com/v1alpha/models (2026-12-08T16:00:03.345637+00:00)\n+++ generativelanguage.googleapis.com/v1alpha/models (2026-12-10T16:00:56.615084+00:00)\n+ id: gemini-transcribe-1\n+ id: gemini-transcribe-live-1"
+        }
+      ],
+      "discord_alerted_at": "2026-12-10T16:01:08.343784+00:00",
+      "x_post_text": "🟠 LEAK: Gemini Transcribe 1 by Google\n\nFirst detected 10 Dec 02:14 UTC in Vertex AI Quotas registry\nConfirmed by Live Provider API\nIDs: gemini-transcribe-1, gemini-transcribe-live-1\n\nvia @StatsWire"
+    },
     {
       "id": "story-diff-qwen-3-5",
       "group": "diff-qwen-3-5",
@@ -3295,53 +3369,6 @@
       "new_version": "0.177.0-alpha.4",
       "discord_alerted_at": "2026-12-10T02:53:36.826277+00:00",
       "x_post_text": "🔎 New OpenAI Codex Alpha Insights (0.177.0-alpha.3 -> 0.177.0-alpha.4)\n\n• MCP Hook Metadata: Discover Search MCP tools for the active model.\n• Hooks, Plugins & Skills: Revalidate plugin recommendations after initial inventory sync.\n\nvia @StatsWire"
-    },
-    {
-      "id": "story-gemini-transcribe-1",
-      "group": "gemini-transcribe-1",
-      "kind": "leak",
-      "open_weights": false,
-      "title": "Gemini Transcribe 1",
-      "provider_slug": "google",
-      "provider_name": "Google",
-      "accent_color": "#38bdf8",
-      "detected_at": "2026-12-10T02:14:54.963420+00:00",
-      "updated_at": "2026-12-10T02:14:54.963420+00:00",
-      "first_source": "Vertex AI Quotas registry",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "gemini-transcribe-1",
-          "name": "base_model:gemini-transcribe-1"
-        }
-      ],
-      "sources": [
-        {
-          "label": "Vertex AI Quotas registry",
-          "scanner": "vertex-ai-quotas",
-          "detected_at": "2026-12-10T02:14:54.963420+00:00",
-          "title": "New GOOGLE Model(s) on Google Gemini API: gemini-transcribe-1",
-          "url": "https://console.cloud.google.com/iam-admin/quotas",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        }
-      ],
-      "source_count": 1,
-      "backfill": false,
-      "header": "LEAK · GOOGLE",
-      "card_ids": [
-        "vertex-quota-google-01fe6671"
-      ],
-      "event_label": "",
-      "intelligence_only": false,
-      "candidate_only": false,
-      "registry_evidence": [],
-      "discord_alerted_at": "2026-12-10T02:16:16.289823+00:00",
-      "x_post_text": "🟠 LEAK: Gemini Transcribe 1 by Google\n\nFirst detected 10 Dec 02:14 UTC in Vertex AI Quotas registry\n\nvia @StatsWire"
     },
     {
       "id": "story-deepseek-v-4p-1-flash-flex-spot",
@@ -37548,6 +37575,54 @@
     }
   ],
   "cards": [
+    {
+      "id": "live-api-gemini-dcdcbcf4",
+      "category": "cli-sdk-diff",
+      "scanner": "live-api-diff",
+      "header": "GEMINI LIVE API CATALOG DIFF · GOOGLE (v1alpha / v1beta)",
+      "title": "New Gemini API Model: gemini-transcribe-1",
+      "subtitle": "Account-visible listing on generativelanguage.googleapis.com/{v1alpha,v1beta}/models",
+      "build_label": "Gemini Live API",
+      "build_transition": "+2 new model(s)",
+      "models": [
+        {
+          "id": "gemini-transcribe-1",
+          "name": "Gemini Transcribe 1 (v1beta)",
+          "context_length": 1048576
+        },
+        {
+          "id": "gemini-transcribe-live-1",
+          "name": "Gemini Transcribe Live 1 (v1beta)",
+          "context_length": 32768
+        }
+      ],
+      "evidence": "generativelanguage.googleapis.com/v1alpha/models",
+      "source_text": "official Google Gemini API live models endpoint.",
+      "disclaimer_1": "",
+      "disclaimer_2": "",
+      "provider_name": "GOOGLE",
+      "provider_slug": "google",
+      "accent_color": "#eab308",
+      "account_visible": true,
+      "card_notes": [
+        "Account-visible listing.",
+        "Context: 1,048,576"
+      ],
+      "links": [
+        {
+          "label": "Gemini Models Docs",
+          "url": "https://ai.google.dev/gemini-api/docs/models"
+        }
+      ],
+      "detected_at": "2026-12-10T16:00:56.615084+00:00",
+      "evidence_diff": "--- generativelanguage.googleapis.com/v1alpha/models (2026-12-08T16:00:03.345637+00:00)\n+++ generativelanguage.googleapis.com/v1alpha/models (2026-12-10T16:00:56.615084+00:00)\n+ id: gemini-transcribe-1\n+ id: gemini-transcribe-live-1",
+      "prior_absent_at": "2026-12-08T16:00:03.345637+00:00",
+      "context_length": 1048576,
+      "tracker_observed_at": "2026-12-10T16:00:57.450574+00:00",
+      "pricing": null,
+      "x_post_text": "🚨 GEMINI LIVE API CATALOG DIFF · GOOGLE (v1alpha / v1beta)\nNew Gemini API Model: gemini-transcribe-1 spotted in Gemini Live API +2 new model(s)!\n\n• Gemini Transcribe 1 (v1beta) (gemini-transcribe-1)\n• Gemini Transcribe Live 1 (v1beta) (gemini-transcribe-live-1)\n\nEvidence: generativelanguage.googleapis.com/v1alpha/models\nSource: official Google Gemini API live models endpoint.\n\nTracked by @StatsWire",
+      "discord_alerted_at": "2026-12-10T16:01:08.343784+00:00"
+    },
     {
       "id": "openrouter-diff-qwen_qwen3.6-35b-a3b-7ce5000e",
       "category": "cli-sdk-diff",
@@ -110410,52 +110485,52 @@
         },
         "gemini-v1alpha": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:59:19.035182+00:00",
+          "checked_at": "2026-12-10T16:00:56.719125+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:59:19.209230+00:00",
+          "checked_at": "2026-12-10T16:00:56.818690+00:00",
           "reason": ""
         },
         "live-api-openai": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:59:19.737087+00:00",
+          "checked_at": "2026-12-10T16:00:57.379278+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:59:19.737209+00:00",
+          "checked_at": "2026-12-10T16:00:57.379398+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:59:19.737264+00:00",
+          "checked_at": "2026-12-10T16:00:57.379446+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:59:19.737280+00:00",
+          "checked_at": "2026-12-10T16:00:57.379461+00:00",
           "reason": ""
         },
         "live-api-moonshot": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:59:19.737369+00:00",
+          "checked_at": "2026-12-10T16:00:57.379542+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:59:19.737387+00:00",
+          "checked_at": "2026-12-10T16:00:57.379558+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:59:19.209353+00:00",
+          "checked_at": "2026-12-10T16:00:56.818878+00:00",
           "reason": "cooldown"
         },
         "design-arena": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:59:19.007267+00:00",
+          "checked_at": "2026-12-10T16:00:56.738386+00:00",
           "reason": ""
         },
         "artificial-analysis": {
@@ -110465,27 +110540,27 @@
         },
         "keyless-provider-catalogs": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:59:18.905323+00:00",
+          "checked_at": "2026-12-10T16:00:56.644160+00:00",
           "reason": "cooldown"
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:59:19.294999+00:00",
+          "checked_at": "2026-12-10T16:00:56.981082+00:00",
           "reason": ""
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:59:19.295149+00:00",
+          "checked_at": "2026-12-10T16:00:56.981178+00:00",
           "reason": ""
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:59:19.296527+00:00",
+          "checked_at": "2026-12-10T16:00:56.982548+00:00",
           "reason": ""
         },
         "chutes-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:59:19.297080+00:00",
+          "checked_at": "2026-12-10T16:00:56.983116+00:00",
           "reason": ""
         },
         "docker-hub-tags": {
@@ -110530,7 +110605,7 @@
         },
         "live-api-xai": {
           "status": "failed",
-          "checked_at": "2026-12-10T15:59:19.737351+00:00",
+          "checked_at": "2026-12-10T16:00:57.379525+00:00",
           "reason": "HTTPError (HTTP 403:permission-denied)"
         },
         "eval-leaderboards": {
@@ -110540,7 +110615,7 @@
         },
         "chatgpt-workspace": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:57:59.408384+00:00",
+          "checked_at": "2026-12-10T16:00:57.053211+00:00",
           "reason": "29 models / 111 keys (v142)"
         },
         "github-pr-scrub": {
@@ -110691,97 +110766,97 @@
     "high-alpha-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-10T15:59:18.800158+00:00",
+      "last_attempt": "2026-12-10T16:00:56.493945+00:00",
       "status": "ok",
-      "last_success": "2026-12-10T15:59:19.834927+00:00",
+      "last_success": "2026-12-10T16:00:57.450574+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.035,
+      "duration_seconds": 0.957,
       "subsources": {
         "keyless-provider-catalogs": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:59:18.905323+00:00",
+          "checked_at": "2026-12-10T16:00:56.644160+00:00",
           "reason": "cooldown"
         },
         "gemini-v1alpha": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:59:19.035182+00:00",
+          "checked_at": "2026-12-10T16:00:56.719125+00:00",
           "reason": ""
         },
         "design-arena": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:59:19.007267+00:00",
+          "checked_at": "2026-12-10T16:00:56.738386+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:59:19.209230+00:00",
+          "checked_at": "2026-12-10T16:00:56.818690+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:59:19.209353+00:00",
+          "checked_at": "2026-12-10T16:00:56.818878+00:00",
           "reason": "cooldown"
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:59:19.294999+00:00",
+          "checked_at": "2026-12-10T16:00:56.981082+00:00",
           "reason": ""
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:59:19.295149+00:00",
+          "checked_at": "2026-12-10T16:00:56.981178+00:00",
           "reason": ""
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:59:19.296527+00:00",
+          "checked_at": "2026-12-10T16:00:56.982548+00:00",
           "reason": ""
         },
         "chutes-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:59:19.297080+00:00",
+          "checked_at": "2026-12-10T16:00:56.983116+00:00",
           "reason": ""
         },
         "chatgpt-workspace": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:57:59.408384+00:00",
+          "checked_at": "2026-12-10T16:00:57.053211+00:00",
           "reason": "29 models / 111 keys (v142)"
         },
         "live-api-openai": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:59:19.737087+00:00",
+          "checked_at": "2026-12-10T16:00:57.379278+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:59:19.737209+00:00",
+          "checked_at": "2026-12-10T16:00:57.379398+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:59:19.737264+00:00",
+          "checked_at": "2026-12-10T16:00:57.379446+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:59:19.737280+00:00",
+          "checked_at": "2026-12-10T16:00:57.379461+00:00",
           "reason": ""
         },
         "live-api-xai": {
           "status": "failed",
-          "checked_at": "2026-12-10T15:59:19.737351+00:00",
+          "checked_at": "2026-12-10T16:00:57.379525+00:00",
           "reason": "HTTPError (HTTP 403:permission-denied)"
         },
         "live-api-moonshot": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:59:19.737369+00:00",
+          "checked_at": "2026-12-10T16:00:57.379542+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:59:19.737387+00:00",
+          "checked_at": "2026-12-10T16:00:57.379558+00:00",
           "reason": ""
         }
       }
@@ -110789,13 +110864,13 @@
     "openrouter-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-10T15:59:18.800249+00:00",
+      "last_attempt": "2026-12-10T16:00:56.494041+00:00",
       "status": "ok",
-      "last_success": "2026-12-10T15:59:19.786243+00:00",
+      "last_success": "2026-12-10T16:00:57.581369+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.986
+      "duration_seconds": 1.087
     },
     "antigravity-ide": {
       "poll_interval_seconds": 900,
