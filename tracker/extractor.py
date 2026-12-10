@@ -63,6 +63,7 @@ EXCLUDED_EXACT: Set[str] = {
     "gemini-robotics",
     "gemini-for",
     "gemini-google-teamfood",
+    "gemini-teams",
     "gemini-5h",
     "gemini-weekly",
     "gemini-2",
@@ -188,7 +189,13 @@ def clean_go_model_id(raw: str, allow_unknown_tail: bool = False) -> str:
     """
     raw = raw.strip(".-_ \t\r\n\"'`")
     raw_l = raw.lower()
-    if raw_l.startswith("gemini-google-") or re.search(r"(?:-wtu(?:[-_]|$)|-5h$|-weekly$)", raw_l):
+    if (
+        raw_l.startswith(("gemini-google-", "ws-gemini-", "gemini-teams"))
+        or re.search(
+            r"(?:-wtu(?:[-_]|$)|-5h$|-weekly$|-(?:standard|premium|business|enterprise)-tier(?:$|[-_]))",
+            raw_l,
+        )
+    ):
         return ""
     parts = raw.split("-")
     if len(parts) < 2:

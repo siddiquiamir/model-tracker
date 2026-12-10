@@ -134,6 +134,8 @@ RETIRED_CARD_IDS: Set[str] = {
     "engine-pr-vllm-project_vllm-71860",
     # 2026-12-09 Antigravity Insiders mock quota-summary fixture (gemini-google-teamfood-wtu), not a model
     "ag-2.39.0-1.0.20261209054036__Insiders_-gemini-google-teamfood",
+    # 2026-12-10 Antigravity Insiders Workspace entitlement tier (ws-gemini-teams-*-tier), not a model
+    "ag-2.39.0-1.0.20261210010714__Insiders_-gemini-teams",
 }
 
 # Scanners that re-emit their complete card set on every successful run (previous cards are replaced, not retained)
@@ -180,8 +182,9 @@ def _is_retired_card(card: Dict[str, Any]) -> bool:
         or (scanner == "openrouter" and card.get("subtitle", "").startswith("Verified newly registered"))
         # Arena top-85-window diffs from before the full-table baseline: re-entries of long-released models
         or (cid.startswith("lmarena-lb-diff-") and (card.get("detected_at") or "") < "2026-10-27T12:00")
-        # Antigravity /usage quota bucket mock fixture (gemini-google-teamfood-wtu)
+        # Antigravity /usage quota bucket mock fixture (gemini-google-teamfood-wtu) & Workspace entitlement tier (gemini-teams)
         or cid.endswith("-gemini-google-teamfood")
+        or cid.endswith("-gemini-teams")
         # Go .rodata string-gluing artifact on existing ClaimBankedQuotaReset RPC ("Temporary..." adjacent literal)
         or cid == "ag-rpc-claimbankedquotaresettemporary"
     )

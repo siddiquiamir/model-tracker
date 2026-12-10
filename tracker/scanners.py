@@ -9,6 +9,7 @@ import gzip
 import hashlib
 import io
 import json
+import math
 import os
 import pathlib
 import re
@@ -73,6 +74,26 @@ def _base_model_slug(raw_key: str) -> str:
     """Canonical model slug with embedded YYYY-MM-DD / YYYYMMDD version date stamps stripped."""
     stripped = re.sub(r"[-_.]?202\d[-_.]?(?:0[1-9]|1[0-2])[-_.]?(?:0[1-9]|[12]\d|3[01])\b", "", raw_key.strip().lower())
     return _canonical_model_slug(stripped)
+
+
+def verify_positive_control(
+    observed: Set[str],
+    anchors: Set[str],
+    min_ratio: float = 0.5,
+) -> Tuple[bool, str]:
+    """
+    Verify an expected sentinel ratio before trusting an absence or scrub result.
+    Returns (True, "bootstrap") when anchors is empty.
+    """
+    anc_low = {str(a).strip().lower() for a in anchors if str(a).strip()}
+    if not anc_low:
+        return True, "bootstrap"
+    obs_low = {str(o).strip().lower() for o in observed if str(o).strip()}
+    matched = len(obs_low & anc_low)
+    required = max(1, math.ceil(len(anc_low) * min_ratio))
+    if matched < required:
+        return False, f"positive_control_failed:{matched}/{len(anc_low)}"
+    return True, f"ok:{matched}/{len(anc_low)}"
 
 
 def _decompress_brotli(comp_bytes: bytes) -> bytes:
@@ -5417,6 +5438,42 @@ class HighAlphaLeakChannelsScanner:
         ("Physical-Intelligence/openpi", "Physical Intelligence PR"),
     ]
 
+    GITHUB_SCRUB_WATCH_REPOS: Tuple[Tuple[str, str], ...] = (
+        ("openai", "codex"),
+        ("anthropics", "claude-code"),
+        ("google-gemini", "gemini-cli"),
+        ("BerriAI", "litellm"),
+        ("vllm-project", "vllm"),
+        ("sgl-project", "sglang"),
+    )
+    GITHUB_SCRUB_POLL_SECONDS = 900
+    _GITHUB_SCRUB_CODE_SUFFIX_RE = re.compile(
+        r"(?:renderer|parser|tokenizer|processor|config|handler|kernel|wrapper|client|adapter|loader|builder|factory|manager|service)$",
+        re.IGNORECASE,
+    )
+    _GITHUB_SCRUB_OWNER_PROVIDER: Dict[str, Tuple[str, str, str, str]] = {
+        "openai": ("OPENAI", "openai", "#10b981", "OpenAI"),
+        "anthropics": ("ANTHROPIC", "anthropic", "#f97316", "Anthropic"),
+        "google-gemini": ("GOOGLE", "google", "#eab308", "Google"),
+    }
+    _GITHUB_SCRUB_SLUG_DISPLAY: Dict[str, str] = {
+        "openai": "OpenAI",
+        "anthropic": "Anthropic",
+        "google": "Google",
+        "xai": "xAI",
+        "deepseek": "DeepSeek",
+        "qwen": "Qwen",
+        "kimi": "Moonshot",
+        "zai": "Z.ai",
+        "minimax": "MiniMax",
+        "meta": "Meta",
+        "mistral": "Mistral",
+        "nvidia": "NVIDIA",
+        "microsoft": "Microsoft",
+        "amazon": "Amazon",
+        "cohere": "Cohere",
+    }
+
     SLOW_POLL_LIVE_API_PROVIDERS: Dict[str, int] = {
         "cohere": 900,  # 15-min cooldown: prevents 25s fast-lane polls from tripping HTTP 429
     }
@@ -7513,7 +7570,6 @@ class HighAlphaLeakChannelsScanner:
                 self._record_source_health("design-arena", "failed", "unexpected_payload")
                 return cards, False
             providers_map = doc.get("providers") if isinstance(doc.get("providers"), dict) else {}
-            self._record_source_health("design-arena", "ok")
         except Exception as exc:
             code = getattr(exc, "code", None)
             reason = f"{type(exc).__name__} (HTTP {code})" if code else type(exc).__name__
@@ -7527,13 +7583,39 @@ class HighAlphaLeakChannelsScanner:
         } if isinstance(prev_raw, dict) else {}
         is_bootstrap = len(prev_models) == 0
 
+        curr_model_ids_lower: Set[str] = {
+            str(e.get("id") or k).strip().lower()
+            for k, e in models_map.items()
+            if isinstance(e, dict) and str(e.get("id") or k).strip()
+        }
+        if not is_bootstrap:
+            active_anchors = set(
+                sorted(str(k).lower() for k, v in prev_models.items() if v.get("active", True))[:20]
+            )
+            ok_ctrl, ctrl_reason = verify_positive_control(
+                curr_model_ids_lower,
+                active_anchors,
+                min_ratio=0.5,
+            )
+            if not ok_ctrl:
+                self._record_source_health("design-arena", "blind", ctrl_reason)
+                return cards, False
+
+        self._record_source_health("design-arena", "ok")
+
         def _norm_key(s: str) -> str:
             return re.sub(r"[^a-z0-9]+", "", (s or "").lower())
 
-        def _resolve_provider(raw_prov: str, display_name: str, mid: str) -> Tuple[str, str, str]:
+        def _resolve_provider(raw_prov: str, display_name: str, mid: str, logo_name: str = "") -> Tuple[str, str, str]:
             pk = (raw_prov or "").strip().lower()
             if pk in self.DESIGN_ARENA_PROVIDER_MAP:
                 return self.DESIGN_ARENA_PROVIDER_MAP[pk]
+            disp_low = (display_name or "").strip().lower()
+            if disp_low in self.DESIGN_ARENA_PROVIDER_MAP:
+                return self.DESIGN_ARENA_PROVIDER_MAP[disp_low]
+            logo_stem = pathlib.Path(logo_name).stem.strip().lower() if logo_name else ""
+            if logo_stem in self.DESIGN_ARENA_PROVIDER_MAP:
+                return self.DESIGN_ARENA_PROVIDER_MAP[logo_stem]
             for probe in (display_name, mid):
                 if not probe:
                     continue
@@ -7548,6 +7630,7 @@ class HighAlphaLeakChannelsScanner:
 
         anon_tokens = {"", "anonymous", "unknown", "stealth", "hidden", "tbd"}
         next_models: Dict[str, Dict[str, Any]] = dict(prev_models)
+        newly_added_model_cards: List[Dict[str, Any]] = []
 
         for mid_raw, entry in models_map.items():
             if not isinstance(entry, dict):
@@ -7637,6 +7720,7 @@ class HighAlphaLeakChannelsScanner:
                 if is_codename_alias:
                     card_d["codenames"] = [mid.lower()]
                 cards.append(card_d)
+                newly_added_model_cards.append(card_d)
             else:
                 # Detect stealth codename -> revealed model name (e.g., arbela -> MiniMax-M4)
                 prev_disp = str(prev_rec.get("display_name") or "").strip()
@@ -7684,6 +7768,150 @@ class HighAlphaLeakChannelsScanner:
 
         if changed:
             baselines["design_arena_models"] = next_models
+
+        providers_by_lower: Dict[str, Tuple[str, Dict[str, Any]]] = {}
+        for pk_raw, pval in providers_map.items():
+            if not isinstance(pval, dict):
+                continue
+            pk_clean = str(pk_raw).strip()
+            if pk_clean:
+                providers_by_lower[pk_clean.lower()] = (pk_clean, pval)
+
+        curr_private_slots: Dict[str, Dict[str, Any]] = {}
+        for pk_low, (pk_clean, pval) in providers_by_lower.items():
+            logo = str(pval.get("logoName") or "").strip()
+            if "private" in logo.lower():
+                curr_private_slots[pk_low] = {
+                    "id": pk_clean,
+                    "display_name": str(pval.get("displayName") or pk_clean).strip(),
+                    "logo": logo,
+                    "website": str(pval.get("website") or "").strip(),
+                }
+
+        model_provider_keys: Set[str] = {
+            str(e.get("provider") or "").strip().lower()
+            for e in models_map.values()
+            if isinstance(e, dict) and str(e.get("provider") or "").strip()
+        }
+        prev_slots_raw = baselines.get("design_arena_private_slots")
+        prev_slots: Dict[str, Dict[str, Any]] = {
+            str(k).strip().lower(): dict(v)
+            for k, v in prev_slots_raw.items()
+            if isinstance(v, dict)
+        } if isinstance(prev_slots_raw, dict) else {}
+        is_slots_bootstrap = len(prev_slots) == 0
+
+        if is_slots_bootstrap:
+            if curr_private_slots:
+                baselines["design_arena_private_slots"] = curr_private_slots
+                changed = True
+        elif curr_private_slots or providers_by_lower:
+            added_slugs = sorted(
+                s for s in curr_private_slots
+                if s not in prev_slots
+                and s not in curr_model_ids_lower
+                and s not in model_provider_keys
+                and not is_legacy_model_id(s)
+            )
+            if added_slugs:
+                added_recs = [curr_private_slots[s] for s in added_slugs]
+                date_hints: List[str] = []
+                for rec in added_recs:
+                    m_date = re.search(r"-(\d{2})(\d{2})$", str(rec["id"]))
+                    if m_date:
+                        mm, dd = int(m_date.group(1)), int(m_date.group(2))
+                        if 1 <= mm <= 12 and 1 <= dd <= 31:
+                            date_hints.append(f"Date hint ({rec['id']}): {mm:02d}-{dd:02d}")
+                slot_sig = hashlib.sha256(",".join(added_slugs).encode("utf-8")).hexdigest()[:8]
+                slot_notes = ["Arena: Design Arena · private.png slot"] + date_hints[:4]
+                cards.append(
+                    {
+                        "id": f"design-arena-slot-{slot_sig}",
+                        "category": "leak",
+                        "scanner": "design-arena",
+                        "card_headline": (
+                            "New Design Arena Stealth Slot"
+                            if len(added_recs) == 1
+                            else "New Design Arena Stealth Slots"
+                        ),
+                        "header": "DESIGN ARENA STEALTH SLOT · ANONYMOUS",
+                        "title": f"Design Arena Stealth Slot: {', '.join(r['display_name'] for r in added_recs[:4])}",
+                        "subtitle": "New private.png provider slot staged in Design Arena /api/registry ahead of model listing.",
+                        "models": [{"id": r["id"], "name": r["display_name"]} for r in added_recs[:8]],
+                        "codenames": added_slugs[:8],
+                        "card_notes": slot_notes,
+                        "evidence": "designarena.ai/api/registry",
+                        "source_text": "official Design Arena live /api/registry JSON.",
+                        "disclaimer_1": "Stealth provider slots with private.png frequently precede model listings on Design Arena.",
+                        "disclaimer_2": "",
+                        "provider_name": "DESIGN ARENA",
+                        "provider_slug": "opensource",
+                        "accent_color": "#34d399",
+                        "links": [
+                            {"label": "Design Arena Leaderboard", "url": "https://www.designarena.ai/leaderboard"},
+                            {"label": "Design Arena Registry", "url": self.DESIGN_ARENA_REGISTRY_URL},
+                        ],
+                        "detected_at": now_iso,
+                    }
+                )
+
+            removed_slugs = sorted(s for s in prev_slots if s not in curr_private_slots)
+            deleted_slots: List[str] = []
+            for slug in removed_slugs:
+                prev_rec_slot = prev_slots[slug]
+                prev_id = str(prev_rec_slot.get("id") or slug)
+                if slug in providers_by_lower:
+                    _, new_prov = providers_by_lower[slug]
+                    new_logo = str(new_prov.get("logoName") or "").strip()
+                    if "private" not in new_logo.lower():
+                        new_disp = str(new_prov.get("displayName") or prev_id).strip()
+                        prov_upper, prov_slug, prov_color = _resolve_provider(slug, new_disp, prev_id, new_logo)
+                        rsig = hashlib.sha256(f"slot-reveal:{slug}:{new_disp}".encode("utf-8")).hexdigest()[:8]
+                        cards.append(
+                            {
+                                "id": f"design-arena-slot-reveal-{rsig}",
+                                "category": "leak",
+                                "scanner": "design-arena",
+                                "header": f"DESIGN ARENA SLOT REVEAL · {prov_upper}",
+                                "title": f"{prev_id} ({new_disp})",
+                                "subtitle": f"Design Arena private.png slot `{prev_id}` switched to `{new_disp}` ({new_logo or 'logo revealed'}).",
+                                "build_label": "Design Arena",
+                                "build_transition": f"{prev_id} -> {new_disp}",
+                                "models": [{"id": f"{prev_id} ({new_disp})", "name": new_disp}],
+                                "codenames": [slug],
+                                "card_notes": [
+                                    f"Arena: Design Arena · Slot revealed from {prev_id} (logo: {new_logo or 'updated'})"
+                                ],
+                                "evidence": "designarena.ai/api/registry",
+                                "source_text": "official Design Arena live /api/registry JSON.",
+                                "disclaimer_1": "Design Arena updated a previously private.png stealth provider slot to an identified lab logo.",
+                                "disclaimer_2": "",
+                                "provider_name": prov_upper,
+                                "provider_slug": prov_slug,
+                                "accent_color": prov_color,
+                                "links": [
+                                    {"label": "Design Arena Leaderboard", "url": "https://www.designarena.ai/leaderboard"},
+                                    {"label": "Design Arena Registry", "url": self.DESIGN_ARENA_REGISTRY_URL},
+                                ],
+                                "detected_at": now_iso,
+                            }
+                        )
+                else:
+                    deleted_slots.append(slug)
+
+            if deleted_slots and newly_added_model_cards:
+                corr_note = f"Correlated removed stealth slot(s): {', '.join(deleted_slots[:4])}"
+                for mc in newly_added_model_cards:
+                    notes = list(mc.get("card_notes") or [])
+                    if corr_note not in notes:
+                        notes.append(corr_note)
+                    mc["card_notes"] = notes
+                    mc["codenames"] = sorted(set(mc.get("codenames") or []) | set(deleted_slots[:4]))
+
+            if curr_private_slots != prev_slots:
+                baselines["design_arena_private_slots"] = curr_private_slots
+                changed = True
+
         return cards, changed
 
     ARTIFICIAL_ANALYSIS_URLS = (
@@ -11089,6 +11317,20 @@ class HighAlphaLeakChannelsScanner:
         raw_recent = dict(state.get("recent_additions") or {})
         had_seed = bool(prev_seen_models)
 
+        if had_seed:
+            anchor_pool = sorted(str(k).lower() for k in (state.get("models") or {}).keys())
+            if not anchor_pool:
+                anchor_pool = sorted(prev_seen_models)
+            anchors = set(anchor_pool[:15])
+            ok_ctrl, ctrl_reason = verify_positive_control(
+                {m.lower() for m in curr_models},
+                anchors,
+                min_ratio=0.5,
+            )
+            if not ok_ctrl:
+                self._record_source_health("chatgpt-workspace", "blind", ctrl_reason)
+                return [], False
+
         cutoff = now_dt - timedelta(days=7)
         recent_additions: Dict[str, Dict[str, Any]] = {}
         for k, rec in raw_recent.items():
@@ -11255,6 +11497,262 @@ class HighAlphaLeakChannelsScanner:
         )
         return cards, True
 
+    @classmethod
+    def _extract_scrubbed_model_ids(
+        cls,
+        revisions: List[str],
+        current_body: str,
+        title: str,
+        known_canon: Set[str],
+    ) -> List[str]:
+        """Return non-legacy, non-public frontier model IDs removed from older PR/issue revisions."""
+        curr_text = f"{title or ''}\n{current_body or ''}"
+        curr_ids = {m.lower() for m in extract_models_from_bytes(curr_text.encode("utf-8", "ignore"))}
+        curr_canons = {_canonical_model_slug(m) for m in curr_ids}
+        scrubbed: Dict[str, str] = {}
+        for rev in revisions:
+            if not rev:
+                continue
+            for mid in extract_models_from_bytes(str(rev).encode("utf-8", "ignore")):
+                low = mid.lower()
+                if low in curr_ids:
+                    continue
+                canon = _canonical_model_slug(mid)
+                if not canon or canon in curr_canons or canon in known_canon:
+                    continue
+                if is_legacy_model_id(mid) or cls._GITHUB_SCRUB_CODE_SUFFIX_RE.search(mid):
+                    continue
+                scrubbed.setdefault(low, mid)
+        return sorted(scrubbed.values(), key=str.lower)
+
+    @staticmethod
+    def _github_graphql_query(
+        query: str,
+        variables: Dict[str, Any],
+        token: str,
+        timeout: int = 12,
+    ) -> Dict[str, Any]:
+        """Execute an authenticated query against GitHub's official GraphQL API."""
+        payload = json.dumps({"query": query, "variables": variables}).encode("utf-8")
+        req = urllib.request.Request(
+            "https://api.github.com/graphql",
+            data=payload,
+            method="POST",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Content-Type": "application/json",
+                "Accept": "application/vnd.github+json",
+                "User-Agent": "ModelPulse-Tracker/2.0",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(_decode_http_body(resp).decode("utf-8", "replace"))
+
+    def _scan_github_pr_scrubs(
+        self,
+        baselines: Dict[str, Any],
+        known_canon: Set[str],
+    ) -> Tuple[List[Dict[str, Any]], bool]:
+        """Monitor edited PRs/issues in high-alpha GitHub repos via GraphQL userContentEdits."""
+        token = (os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or "").strip()
+        if not token:
+            self._record_source_health("github-pr-scrub", "skipped", "missing_github_token")
+            return [], False
+
+        state = dict(baselines.get("github_scrub_watch") or {})
+        now_dt = datetime.now(timezone.utc)
+        now_iso = now_dt.isoformat()
+        last_checked = str(state.get("last_checked") or "").strip()
+        is_bootstrap = not bool(last_checked)
+
+        if last_checked:
+            try:
+                prev_dt = datetime.fromisoformat(last_checked.replace("Z", "+00:00"))
+                if prev_dt.tzinfo is None:
+                    prev_dt = prev_dt.replace(tzinfo=timezone.utc)
+                if (now_dt - prev_dt).total_seconds() < self.GITHUB_SCRUB_POLL_SECONDS:
+                    return [], False
+            except Exception:
+                pass
+
+        graphql_query = """
+        query($owner: String!, $name: String!) {
+          repository(owner: $owner, name: $name) {
+            pullRequests(first: 12, orderBy: {field: UPDATED_AT, direction: DESC}) {
+              nodes {
+                number
+                title
+                url
+                updatedAt
+                body
+                userContentEdits(first: 6) {
+                  totalCount
+                  nodes {
+                    editedAt
+                    diff
+                  }
+                }
+              }
+            }
+            issues(first: 8, orderBy: {field: UPDATED_AT, direction: DESC}) {
+              nodes {
+                number
+                title
+                url
+                updatedAt
+                body
+                userContentEdits(first: 6) {
+                  totalCount
+                  nodes {
+                    editedAt
+                    diff
+                  }
+                }
+              }
+            }
+          }
+        }
+        """
+
+        def _fetch_repo(spec: Tuple[str, str]) -> Tuple[str, str, Optional[Dict[str, Any]], Optional[str]]:
+            owner, name = spec
+            try:
+                doc = self._github_graphql_query(
+                    graphql_query,
+                    {"owner": owner, "name": name},
+                    token=token,
+                    timeout=12,
+                )
+                if not isinstance(doc, dict):
+                    return owner, name, None, "invalid_graphql_response"
+                if doc.get("errors"):
+                    first_err = doc["errors"][0]
+                    msg = str(first_err.get("message") if isinstance(first_err, dict) else first_err)
+                    return owner, name, None, msg[:80]
+                return owner, name, doc, None
+            except Exception as exc:
+                code = getattr(exc, "code", None)
+                reason = f"{type(exc).__name__} (HTTP {code})" if code else type(exc).__name__
+                return owner, name, None, reason
+
+        repo_results: List[Tuple[str, str, Optional[Dict[str, Any]], Optional[str]]] = []
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            for res in pool.map(_fetch_repo, self.GITHUB_SCRUB_WATCH_REPOS):
+                repo_results.append(res)
+
+        seen_events: Set[str] = {str(e) for e in (state.get("seen_events") or []) if str(e).strip()}
+        cards: List[Dict[str, Any]] = []
+        succeeded = 0
+        last_err = ""
+
+        for owner, name, doc, err in repo_results:
+            if err or doc is None:
+                last_err = err or "graphql_error"
+                continue
+            repo_obj = ((doc.get("data") or {}).get("repository")) if isinstance(doc.get("data"), dict) else None
+            if not isinstance(repo_obj, dict):
+                last_err = "missing_repository_data"
+                continue
+            succeeded += 1
+
+            combined_items: List[Dict[str, Any]] = []
+            for conn_key in ("pullRequests", "issues"):
+                conn = repo_obj.get(conn_key)
+                if isinstance(conn, dict) and isinstance(conn.get("nodes"), list):
+                    for node in conn["nodes"]:
+                        if isinstance(node, dict):
+                            combined_items.append(node)
+
+            for item in combined_items:
+                number = item.get("number")
+                if not number:
+                    continue
+                edits_obj = item.get("userContentEdits") if isinstance(item.get("userContentEdits"), dict) else {}
+                nodes = [n for n in (edits_obj.get("nodes") or []) if isinstance(n, dict)]
+                total_count = int(edits_obj.get("totalCount") or len(nodes))
+                if total_count < 2 or len(nodes) < 2:
+                    continue
+
+                older_revs = [str(n.get("diff") or "") for n in nodes[1:] if n and n.get("diff")]
+                if not older_revs:
+                    continue
+
+                title = str(item.get("title") or "").strip()
+                body = str(item.get("body") or "")
+                scrubbed = self._extract_scrubbed_model_ids(older_revs, body, title, known_canon)
+                if not scrubbed:
+                    continue
+
+                fresh_scrubbed: List[str] = []
+                for mid in scrubbed:
+                    ev_key = f"{owner}/{name}#{number}:{mid.lower()}"
+                    if ev_key not in seen_events:
+                        seen_events.add(ev_key)
+                        fresh_scrubbed.append(mid)
+
+                if is_bootstrap or not fresh_scrubbed:
+                    continue
+
+                inf = infer_provider(fresh_scrubbed[0])
+                slug = str(inf.get("slug") or "")
+                if slug in ("", "unknown", "openrouter", "opensource"):
+                    prov_upper, prov_slug, prov_color, prov_title = self._GITHUB_SCRUB_OWNER_PROVIDER.get(
+                        owner.lower(),
+                        ("OPEN SOURCE", "opensource", "#34d399", "AI"),
+                    )
+                else:
+                    prov_upper = str(inf.get("name") or slug.upper())
+                    prov_slug = slug
+                    prov_color = str(inf.get("color") or "#10b981")
+                    prov_title = self._GITHUB_SCRUB_SLUG_DISPLAY.get(slug, prov_upper.title())
+
+                latest_edit_at = str(nodes[0].get("editedAt") or item.get("updatedAt") or now_iso)
+                edit_stamp = latest_edit_at[:16].replace("T", " ") if len(latest_edit_at) >= 16 else latest_edit_at
+                item_url = str(item.get("url") or f"https://github.com/{owner}/{name}/issues/{number}")
+                sig_src = f"{owner}/{name}#{number}:{','.join(m.lower() for m in fresh_scrubbed)}"
+                sig = hashlib.sha256(sig_src.encode("utf-8")).hexdigest()[:10]
+
+                cards.append(
+                    {
+                        "id": f"gh-scrub-{sig}",
+                        "category": "leak",
+                        "scanner": "github-pr-scrub",
+                        "card_headline": f"Scrubbed {prov_title} Model ID",
+                        "header": f"GITHUB PR EDIT SCRUB · {prov_upper}",
+                        "title": f"Model ID Scrubbed from {owner}/{name} #{number}: {', '.join(fresh_scrubbed[:3])}",
+                        "subtitle": f"Appeared in an earlier revision of {owner}/{name} #{number} and was edited out of the current body.",
+                        "models": [{"id": m, "name": humanize_model_id(m)} for m in fresh_scrubbed[:6]],
+                        "card_notes": [
+                            f"Repo: {owner}/{name} #{number}",
+                            f"Edited: {edit_stamp} UTC",
+                        ],
+                        "evidence": f"github.com/{owner}/{name}#{number} (GraphQL userContentEdits)",
+                        "source_text": "public GitHub issue/PR edit history via GitHub GraphQL API.",
+                        "disclaimer_1": "",
+                        "disclaimer_2": "",
+                        "provider_name": prov_upper,
+                        "provider_slug": prov_slug,
+                        "accent_color": prov_color,
+                        "links": [{"label": f"{owner}/{name} #{number}", "url": item_url}],
+                        "detected_at": now_iso,
+                    }
+                )
+
+        if succeeded == 0:
+            self._record_source_health("github-pr-scrub", "degraded", last_err or "all_repos_failed")
+            return [], False
+
+        baselines["github_scrub_watch"] = {
+            "seen_events": sorted(seen_events)[-500:],
+            "last_checked": now_iso,
+        }
+        self._record_source_health(
+            "github-pr-scrub",
+            "ok",
+            f"{succeeded}/{len(self.GITHUB_SCRUB_WATCH_REPOS)} repos",
+        )
+        return cards, True
+
     def scan_fast(self) -> List[Dict[str, Any]]:
         """Fast-lane poll (~0.5-1.5s): concurrent live JSON /models APIs, Design Arena, and public gateways."""
         baselines = _load_baselines()
@@ -11296,6 +11794,7 @@ class HighAlphaLeakChannelsScanner:
             ("ide-builds", lambda b: self._scan_ide_desktop_builds(b, known_canon)),
             ("copilot-cli", lambda b: self._scan_copilot_cli_releases(b, known_canon)),
             ("engine-prs", lambda b: self._scan_inference_engine_prs(b, known_canon)),
+            ("github-pr-scrub", lambda b: self._scan_github_pr_scrubs(b, known_canon)),
             ("github-code-leaks", lambda b: self._scan_github_global_code_leaks(b, known_canon)),
             ("provider-openapi", lambda b: self._scan_provider_openapi_specs(b, known_canon)),
             ("google-schema-radar", lambda b: self._scan_google_discovery_schemas(b, known_canon)),

@@ -88,6 +88,7 @@ SCANNER_LABELS: Dict[str, str] = {
     "chatgpt-workspace": "ChatGPT workspace registry",
     "pricing-radar": "Official pricing page",
     "github-code-leak": "GitHub benchmark & config",
+    "github-pr-scrub": "GitHub PR edit history",
     "provider-openapi": "Official OpenAPI spec",
     "vertex-ai-quotas": "Vertex AI Quotas registry",
     "cloud-billing": "Google Cloud Billing catalog",
