@@ -1,18 +1,620 @@
 {
-  "generated_at": "2026-12-10T15:05:44.957130+00:00",
-  "scan_completed_at": "2026-12-10T15:09:38.919419+00:00",
+  "generated_at": "2026-12-10T15:08:43.997375+00:00",
+  "scan_completed_at": "2026-12-10T15:11:25.898817+00:00",
   "github_user": "statswire",
   "stats": {
     "stories": 471,
     "leaks": 76,
     "releases": 143,
     "stories_24h": 84,
-    "sources_ok": 19,
-    "total_cards": 935,
+    "sources_ok": 22,
+    "total_cards": 946,
     "new_in_this_scan": 0,
     "scan_mode": "fast"
   },
   "stories": [
+    {
+      "id": "story-glm-5p-3-flash-flex-spot",
+      "group": "glm-5p-3-flash-flex-spot",
+      "kind": "registry",
+      "open_weights": false,
+      "title": "GLM 5P 3 Flash Flex Spot",
+      "provider_slug": "zai",
+      "provider_name": "Z.ai",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-12-10T02:00:49.457799+00:00",
+      "updated_at": "2026-12-10T15:09:35.770679+00:00",
+      "first_source": "LiteLLM commit-pinned registry",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "glm-5p3-flash-flex-spot",
+          "name": "fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-flex-spot"
+        }
+      ],
+      "sources": [
+        {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-12-10T02:00:49.457799+00:00",
+          "title": "glm-5p3-flash-flex-spot",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "08c7004d8f2857dbb03e4770417c4384c9528d21",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/c5af8c6444ce632a59efa7851eda6e87c0320272082bc46d793fb58cf5d5a866.json.gz"
+        },
+        {
+          "label": "Registry Update",
+          "scanner": "models-dev-git",
+          "detected_at": "2026-12-10T15:09:35.770679+00:00",
+          "title": "glm-5p3-flash-flex-spot",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "backfill": false,
+          "build": "500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "evidence_path": "data/intelligence/evidence/models-dev-git/3ed4855614e94177bd9251af9a5d1acd3bfba831dac789db9677085461b80c70.json.gz"
+        }
+      ],
+      "source_count": 2,
+      "backfill": false,
+      "header": "REGISTRY UPDATE · Z.AI",
+      "card_ids": [
+        "intel-bcd9dbc6db7ca9728743",
+        "intel-d833c16a23a32ef2dd12"
+      ],
+      "event_label": "Registry update",
+      "intelligence_only": true,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "fireworks_ai/accounts/fireworks/routers/glm-5p3-flash-flex-spot",
+          "family": "glm-5p3-flash-flex-spot",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"fireworks_ai/accounts/fireworks/routers/glm-5p3-flash-flex-spot\": {\"cache_read_input_token_cost\": 7.5e-09, \"input_cost_per_token\": 3.75e-08, \"litellm_provider\": \"fireworks_ai\", \"max_input_tokens\": 1048576, \"max_output_tokens\": 1048576, \"mode\": \"chat\", \"output_cost_per_token\": 1.25e-07, \"source\": \"https://api.fireworks.ai/v1/serverless/models?format=nested\", \"supports_function_calling\": true, \"supports_mid_conversation_system\": true, \"supports_prompt_caching\": true, \"supports_response_schema\": true, \"supports_tool_choice\": true, \"supports_vision\": true}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "c5af8c6444ce632a59efa7851eda6e87c0320272082bc46d793fb58cf5d5a866",
+          "method": "structured registry",
+          "build": "08c7004d8f2857dbb03e4770417c4384c9528d21",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json",
+          "first_seen": "2026-12-10T01:56:21+00:00"
+        },
+        {
+          "id": "fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-flex-spot",
+          "family": "glm-5p3-flash-flex-spot",
+          "file_path": "providers/fireworks-ai/models/accounts/fireworks/routers/glm-5p3-flash-flex-spot.toml",
+          "file_sha256": "ee352d4aeeddaa64dcd1881ad1c809a4acbdfde6171ed7e45bf241328d41643e",
+          "excerpt": "{\"fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-flex-spot\": {\"schema\": 2, \"base_model\": \"zhipuai/glm-5.3-flash\", \"name\": \"GLM 5.3 Flash Flex Spot\", \"modalities\": {\"input\": [\"text\", \"image/jpeg\", \"image/png\"], \"output\": [\"text\"]}, \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"high\", \"max\"]}, \"structured_output\": true, \"system_updates\": true, \"cache\": {\"implicit\": true}}, \"limit\": {\"context\": 1048573}, \"api\": {\"chat-completions\": {\"compatibility\": {\"reasoning_field\": \"reasoning_content\"}}, \"responses\": {\"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}, \"messages\": {\"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.0375, \"cache\": {\"read\": 0.0075}}, \"output\": {\"price\": 0.125}}}}}",
+          "canonical_id": "zhipuai/glm-5.3-flash",
+          "provider": "zai",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/500cf2f9741ab5f493aeeeb16d3bf4c09254814f/providers/fireworks-ai/models/accounts/fireworks/routers/glm-5p3-flash-flex-spot.toml",
+          "build": "500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "first_seen": "2026-12-10T15:06:38+00:00"
+        }
+      ],
+      "x_post_text": "registry evidence, not a launch: glm-5p3-flash-flex-spot\nhttps://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json"
+    },
+    {
+      "id": "story-glm-5p-3-flash-spot",
+      "group": "glm-5p-3-flash-spot",
+      "kind": "registry",
+      "open_weights": false,
+      "title": "GLM 5P 3 Flash Spot",
+      "provider_slug": "zai",
+      "provider_name": "Z.ai",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-12-10T02:00:49.457799+00:00",
+      "updated_at": "2026-12-10T15:09:35.770679+00:00",
+      "first_source": "LiteLLM commit-pinned registry",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "glm-5p3-flash-spot",
+          "name": "fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-spot"
+        }
+      ],
+      "sources": [
+        {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-12-10T02:00:49.457799+00:00",
+          "title": "glm-5p3-flash-spot",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "08c7004d8f2857dbb03e4770417c4384c9528d21",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/c5af8c6444ce632a59efa7851eda6e87c0320272082bc46d793fb58cf5d5a866.json.gz"
+        },
+        {
+          "label": "Registry Update",
+          "scanner": "models-dev-git",
+          "detected_at": "2026-12-10T15:09:35.770679+00:00",
+          "title": "glm-5p3-flash-spot",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "backfill": false,
+          "build": "500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "evidence_path": "data/intelligence/evidence/models-dev-git/3ed4855614e94177bd9251af9a5d1acd3bfba831dac789db9677085461b80c70.json.gz"
+        }
+      ],
+      "source_count": 2,
+      "backfill": false,
+      "header": "REGISTRY UPDATE · Z.AI",
+      "card_ids": [
+        "intel-64b8b4b855f189905ca7",
+        "intel-09890cdd1054a2aa0a89"
+      ],
+      "event_label": "Registry update",
+      "intelligence_only": true,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "fireworks_ai/accounts/fireworks/routers/glm-5p3-flash-spot",
+          "family": "glm-5p3-flash-spot",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"fireworks_ai/accounts/fireworks/routers/glm-5p3-flash-spot\": {\"cache_read_input_token_cost\": 1.5e-08, \"input_cost_per_token\": 7.5e-08, \"litellm_provider\": \"fireworks_ai\", \"max_input_tokens\": 1048576, \"max_output_tokens\": 1048576, \"mode\": \"chat\", \"output_cost_per_token\": 2.5e-07, \"source\": \"https://api.fireworks.ai/v1/serverless/models?format=nested\", \"supports_function_calling\": true, \"supports_mid_conversation_system\": true, \"supports_prompt_caching\": true, \"supports_response_schema\": true, \"supports_tool_choice\": true, \"supports_vision\": true}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "c5af8c6444ce632a59efa7851eda6e87c0320272082bc46d793fb58cf5d5a866",
+          "method": "structured registry",
+          "build": "08c7004d8f2857dbb03e4770417c4384c9528d21",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json",
+          "first_seen": "2026-12-10T01:56:21+00:00"
+        },
+        {
+          "id": "fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-spot",
+          "family": "glm-5p3-flash-spot",
+          "file_path": "providers/fireworks-ai/models/accounts/fireworks/routers/glm-5p3-flash-spot.toml",
+          "file_sha256": "ab26760c397334e94ae19328266ae3b6bb6ad369d36a4a320a867fbf31fc02e4",
+          "excerpt": "{\"fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-spot\": {\"schema\": 2, \"base_model\": \"zhipuai/glm-5.3-flash\", \"name\": \"GLM 5.3 Flash Spot\", \"modalities\": {\"input\": [\"text\", \"image/jpeg\", \"image/png\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": true}, \"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"high\", \"max\"]}, \"structured_output\": true, \"system_updates\": true, \"cache\": {\"implicit\": true}}, \"limit\": {\"context\": 1048573}, \"api\": {\"chat-completions\": {\"compatibility\": {\"reasoning_field\": \"reasoning_content\"}}, \"responses\": {\"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}, \"messages\": {\"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.075, \"cache\": {\"read\": 0.015}}, \"output\": {\"price\": 0.25}}}}}",
+          "canonical_id": "zhipuai/glm-5.3-flash",
+          "provider": "zai",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/500cf2f9741ab5f493aeeeb16d3bf4c09254814f/providers/fireworks-ai/models/accounts/fireworks/routers/glm-5p3-flash-spot.toml",
+          "build": "500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "first_seen": "2026-12-10T15:06:38+00:00"
+        }
+      ],
+      "x_post_text": "registry evidence, not a launch: glm-5p3-flash-spot\nhttps://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json"
+    },
+    {
+      "id": "story-glm-5p-3-flash-us-spot",
+      "group": "glm-5p-3-flash-us-spot",
+      "kind": "registry",
+      "open_weights": false,
+      "title": "GLM 5P 3 Flash Us Spot",
+      "provider_slug": "zai",
+      "provider_name": "Z.ai",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-12-10T02:00:49.457799+00:00",
+      "updated_at": "2026-12-10T15:09:35.770679+00:00",
+      "first_source": "LiteLLM commit-pinned registry",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "glm-5p3-flash-us-spot",
+          "name": "fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-us-spot"
+        }
+      ],
+      "sources": [
+        {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-12-10T02:00:49.457799+00:00",
+          "title": "glm-5p3-flash-us-spot",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "08c7004d8f2857dbb03e4770417c4384c9528d21",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/c5af8c6444ce632a59efa7851eda6e87c0320272082bc46d793fb58cf5d5a866.json.gz"
+        },
+        {
+          "label": "Registry Update",
+          "scanner": "models-dev-git",
+          "detected_at": "2026-12-10T15:09:35.770679+00:00",
+          "title": "glm-5p3-flash-us-spot",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "backfill": false,
+          "build": "500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "evidence_path": "data/intelligence/evidence/models-dev-git/3ed4855614e94177bd9251af9a5d1acd3bfba831dac789db9677085461b80c70.json.gz"
+        }
+      ],
+      "source_count": 2,
+      "backfill": false,
+      "header": "REGISTRY UPDATE · Z.AI",
+      "card_ids": [
+        "intel-cfe446303bef25694cc5",
+        "intel-4451242f72d1d14926ed"
+      ],
+      "event_label": "Registry update",
+      "intelligence_only": true,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "fireworks_ai/accounts/fireworks/routers/glm-5p3-flash-us-spot",
+          "family": "glm-5p3-flash-us-spot",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"fireworks_ai/accounts/fireworks/routers/glm-5p3-flash-us-spot\": {\"cache_read_input_token_cost\": 2.25e-08, \"input_cost_per_token\": 1.125e-07, \"litellm_provider\": \"fireworks_ai\", \"max_input_tokens\": 1048576, \"max_output_tokens\": 1048576, \"mode\": \"chat\", \"output_cost_per_token\": 3.75e-07, \"source\": \"https://api.fireworks.ai/v1/serverless/models?format=nested\", \"supports_function_calling\": true, \"supports_mid_conversation_system\": true, \"supports_response_schema\": true, \"supports_tool_choice\": true, \"supports_vision\": true}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "c5af8c6444ce632a59efa7851eda6e87c0320272082bc46d793fb58cf5d5a866",
+          "method": "structured registry",
+          "build": "08c7004d8f2857dbb03e4770417c4384c9528d21",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json",
+          "first_seen": "2026-12-10T01:56:21+00:00"
+        },
+        {
+          "id": "fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-us-spot",
+          "family": "glm-5p3-flash-us-spot",
+          "file_path": "providers/fireworks-ai/models/accounts/fireworks/routers/glm-5p3-flash-us-spot.toml",
+          "file_sha256": "87e24b2dc089510f533eddbc9ac938382a814d0172dc750eea2b7ed33e119047",
+          "excerpt": "{\"fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-us-spot\": {\"schema\": 2, \"base_model\": \"zhipuai/glm-5.3-flash\", \"name\": \"GLM 5.3 Flash Spot (US)\", \"modalities\": {\"input\": [\"text\", \"image/jpeg\", \"image/png\"], \"output\": [\"text\"]}, \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"high\", \"max\"]}, \"structured_output\": true, \"system_updates\": true, \"cache\": {\"implicit\": true}}, \"limit\": {\"context\": 1048573}, \"api\": {\"chat-completions\": {\"base_url\": \"https://us.api.fireworks.ai/inference/v1\", \"compatibility\": {\"reasoning_field\": \"reasoning_content\"}}, \"responses\": {\"base_url\": \"https://us.api.fireworks.ai/inference/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}, \"messages\": {\"base_url\": \"https://us.api.fireworks.ai/inference/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.1125, \"cache\": {\"read\": 0.0225}}, \"output\": {\"price\": 0.375}}}}}",
+          "canonical_id": "zhipuai/glm-5.3-flash",
+          "provider": "zai",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/500cf2f9741ab5f493aeeeb16d3bf4c09254814f/providers/fireworks-ai/models/accounts/fireworks/routers/glm-5p3-flash-us-spot.toml",
+          "build": "500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "first_seen": "2026-12-10T15:06:38+00:00"
+        }
+      ],
+      "x_post_text": "registry evidence, not a launch: glm-5p3-flash-us-spot\nhttps://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json"
+    },
+    {
+      "id": "story-glm-5p-3-us-spot",
+      "group": "glm-5p-3-us-spot",
+      "kind": "registry",
+      "open_weights": false,
+      "title": "GLM 5P 3 Us Spot",
+      "provider_slug": "zai",
+      "provider_name": "Z.ai",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-12-10T02:00:49.457799+00:00",
+      "updated_at": "2026-12-10T15:09:35.770679+00:00",
+      "first_source": "LiteLLM commit-pinned registry",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "glm-5p3-us-spot",
+          "name": "fireworks-ai/accounts/fireworks/routers/glm-5p3-us-spot"
+        }
+      ],
+      "sources": [
+        {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-12-10T02:00:49.457799+00:00",
+          "title": "glm-5p3-us-spot",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "08c7004d8f2857dbb03e4770417c4384c9528d21",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/c5af8c6444ce632a59efa7851eda6e87c0320272082bc46d793fb58cf5d5a866.json.gz"
+        },
+        {
+          "label": "Registry Update",
+          "scanner": "models-dev-git",
+          "detected_at": "2026-12-10T15:09:35.770679+00:00",
+          "title": "glm-5p3-us-spot",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "backfill": false,
+          "build": "500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "evidence_path": "data/intelligence/evidence/models-dev-git/3ed4855614e94177bd9251af9a5d1acd3bfba831dac789db9677085461b80c70.json.gz"
+        }
+      ],
+      "source_count": 2,
+      "backfill": false,
+      "header": "REGISTRY UPDATE · Z.AI",
+      "card_ids": [
+        "intel-d03d31cb9abc764ea596",
+        "intel-cf171a13be1402eab0cb"
+      ],
+      "event_label": "Registry update",
+      "intelligence_only": true,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "fireworks_ai/accounts/fireworks/routers/glm-5p3-us-spot",
+          "family": "glm-5p3-us-spot",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"fireworks_ai/accounts/fireworks/routers/glm-5p3-us-spot\": {\"cache_read_input_token_cost\": 1.95e-07, \"input_cost_per_token\": 1.05e-06, \"litellm_provider\": \"fireworks_ai\", \"max_input_tokens\": 1048576, \"max_output_tokens\": 128000, \"mode\": \"chat\", \"output_cost_per_token\": 3.3e-06, \"source\": \"https://api.fireworks.ai/v1/serverless/models?format=nested\", \"supports_function_calling\": true, \"supports_mid_conversation_system\": true, \"supports_reasoning\": true, \"supports_response_schema\": true, \"supports_tool_choice\": true, \"supports_vision\": false}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "c5af8c6444ce632a59efa7851eda6e87c0320272082bc46d793fb58cf5d5a866",
+          "method": "structured registry",
+          "build": "08c7004d8f2857dbb03e4770417c4384c9528d21",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json",
+          "first_seen": "2026-12-10T01:56:21+00:00"
+        },
+        {
+          "id": "fireworks-ai/accounts/fireworks/routers/glm-5p3-us-spot",
+          "family": "glm-5p3-us-spot",
+          "file_path": "providers/fireworks-ai/models/accounts/fireworks/routers/glm-5p3-us-spot.toml",
+          "file_sha256": "fbe409e27b0ccb822b4af22ba4d54aec95704676307a1446f31e7e55ccbe60fd",
+          "excerpt": "{\"fireworks-ai/accounts/fireworks/routers/glm-5p3-us-spot\": {\"schema\": 2, \"base_model\": \"zhipuai/glm-5.3\", \"name\": \"GLM 5.3 Spot (US)\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"high\", \"max\"]}, \"structured_output\": true, \"system_updates\": true, \"cache\": {\"implicit\": true}}, \"limit\": {\"context\": 1048573, \"output\": 262144}, \"api\": {\"chat-completions\": {\"base_url\": \"https://us.api.fireworks.ai/inference/v1\", \"compatibility\": {\"reasoning_field\": \"reasoning_content\"}}, \"responses\": {\"base_url\": \"https://us.api.fireworks.ai/inference/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}, \"messages\": {\"base_url\": \"https://us.api.fireworks.ai/inference/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 1.05, \"cache\": {\"read\": 0.195}}, \"output\": {\"price\": 3.3}}}}}",
+          "canonical_id": "zhipuai/glm-5.3",
+          "provider": "zai",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/500cf2f9741ab5f493aeeeb16d3bf4c09254814f/providers/fireworks-ai/models/accounts/fireworks/routers/glm-5p3-us-spot.toml",
+          "build": "500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "first_seen": "2026-12-10T15:06:38+00:00"
+        }
+      ],
+      "x_post_text": "registry evidence, not a launch: glm-5p3-us-spot\nhttps://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json"
+    },
+    {
+      "id": "story-kimi-k-3-us-spot",
+      "group": "kimi-k-3-us-spot",
+      "kind": "registry",
+      "open_weights": false,
+      "title": "Kimi K 3 Us Spot",
+      "provider_slug": "kimi",
+      "provider_name": "Moonshot",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-12-10T02:00:49.457799+00:00",
+      "updated_at": "2026-12-10T15:09:35.770679+00:00",
+      "first_source": "LiteLLM commit-pinned registry",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "kimi-k3-us-spot",
+          "name": "fireworks-ai/accounts/fireworks/routers/kimi-k3-us-spot"
+        }
+      ],
+      "sources": [
+        {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-12-10T02:00:49.457799+00:00",
+          "title": "kimi-k3-us-spot",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "08c7004d8f2857dbb03e4770417c4384c9528d21",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/c5af8c6444ce632a59efa7851eda6e87c0320272082bc46d793fb58cf5d5a866.json.gz"
+        },
+        {
+          "label": "Registry Update",
+          "scanner": "models-dev-git",
+          "detected_at": "2026-12-10T15:09:35.770679+00:00",
+          "title": "kimi-k3-us-spot",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "backfill": false,
+          "build": "500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "evidence_path": "data/intelligence/evidence/models-dev-git/3ed4855614e94177bd9251af9a5d1acd3bfba831dac789db9677085461b80c70.json.gz"
+        }
+      ],
+      "source_count": 2,
+      "backfill": false,
+      "header": "REGISTRY UPDATE · MOONSHOT",
+      "card_ids": [
+        "intel-cb745731a7143aee879a",
+        "intel-2223ae95478fda51a24a"
+      ],
+      "event_label": "Registry update",
+      "intelligence_only": true,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "fireworks_ai/accounts/fireworks/routers/kimi-k3-us-spot",
+          "family": "kimi-k3-us-spot",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"fireworks_ai/accounts/fireworks/routers/kimi-k3-us-spot\": {\"cache_read_input_token_cost\": 2.25e-07, \"input_cost_per_token\": 2.25e-06, \"litellm_provider\": \"fireworks_ai\", \"max_input_tokens\": 1048576, \"max_output_tokens\": 131072, \"mode\": \"chat\", \"output_cost_per_token\": 1.125e-05, \"reasoning_effort_levels\": [\"low\", \"high\", \"max\"], \"source\": \"https://api.fireworks.ai/v1/serverless/models?format=nested\", \"supports_function_calling\": true, \"supports_mid_conversation_system\": true, \"supports_reasoning\": true, \"supports_response_schema\": true, \"supports_tool_choice\": true, \"supports_vision\": true}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "c5af8c6444ce632a59efa7851eda6e87c0320272082bc46d793fb58cf5d5a866",
+          "method": "structured registry",
+          "build": "08c7004d8f2857dbb03e4770417c4384c9528d21",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json",
+          "first_seen": "2026-12-10T01:56:21+00:00"
+        },
+        {
+          "id": "fireworks-ai/accounts/fireworks/routers/kimi-k3-us-spot",
+          "family": "kimi-k3-us-spot",
+          "file_path": "providers/fireworks-ai/models/accounts/fireworks/routers/kimi-k3-us-spot.toml",
+          "file_sha256": "99417732222549eb98f1c9ace415e391070db5e099cec153bacbeb1daf9df752",
+          "excerpt": "{\"fireworks-ai/accounts/fireworks/routers/kimi-k3-us-spot\": {\"schema\": 2, \"base_model\": \"moonshotai/kimi-k3\", \"name\": \"Kimi K3 Spot (US)\", \"modalities\": {\"input\": [\"text\", \"image/jpeg\", \"image/png\", \"image/gif\", \"image/webp\", \"image/bmp\"], \"output\": [\"text\"]}, \"capabilities\": {\"reasoning\": {\"supported\": true, \"toggle\": true, \"effort\": [\"low\", \"medium\", \"high\", \"max\"]}, \"structured_output\": true, \"cache\": {\"implicit\": true}}, \"api\": {\"chat-completions\": {\"base_url\": \"https://us.api.fireworks.ai/inference/v1\", \"compatibility\": {\"reasoning_field\": \"reasoning_content\"}, \"capabilities\": {\"system_updates\": true}}, \"responses\": {\"base_url\": \"https://us.api.fireworks.ai/inference/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}, \"messages\": {\"base_url\": \"https://us.api.fireworks.ai/inference/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 2.25, \"cache\": {\"read\": 0.225}}, \"output\": {\"price\": 11.25}}}}}",
+          "canonical_id": "moonshotai/kimi-k3",
+          "provider": "kimi",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/500cf2f9741ab5f493aeeeb16d3bf4c09254814f/providers/fireworks-ai/models/accounts/fireworks/routers/kimi-k3-us-spot.toml",
+          "build": "500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "first_seen": "2026-12-10T15:06:38+00:00"
+        }
+      ],
+      "x_post_text": "registry evidence, not a launch: kimi-k3-us-spot\nhttps://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json"
+    },
+    {
+      "id": "story-kimi-k-3p-1-pro-spot",
+      "group": "kimi-k-3p-1-pro-spot",
+      "kind": "registry",
+      "open_weights": false,
+      "title": "Kimi K 3P 1 Pro Spot",
+      "provider_slug": "kimi",
+      "provider_name": "Moonshot",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-12-10T02:00:49.457799+00:00",
+      "updated_at": "2026-12-10T15:09:35.770679+00:00",
+      "first_source": "LiteLLM commit-pinned registry",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "kimi-k3p1-pro-spot",
+          "name": "fireworks-ai/accounts/fireworks/routers/kimi-k3p1-pro-spot"
+        }
+      ],
+      "sources": [
+        {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-12-10T02:00:49.457799+00:00",
+          "title": "kimi-k3p1-pro-spot",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "08c7004d8f2857dbb03e4770417c4384c9528d21",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/c5af8c6444ce632a59efa7851eda6e87c0320272082bc46d793fb58cf5d5a866.json.gz"
+        },
+        {
+          "label": "Registry Update",
+          "scanner": "models-dev-git",
+          "detected_at": "2026-12-10T15:09:35.770679+00:00",
+          "title": "kimi-k3p1-pro-spot",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "backfill": false,
+          "build": "500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "evidence_path": "data/intelligence/evidence/models-dev-git/3ed4855614e94177bd9251af9a5d1acd3bfba831dac789db9677085461b80c70.json.gz"
+        }
+      ],
+      "source_count": 2,
+      "backfill": false,
+      "header": "REGISTRY UPDATE · MOONSHOT",
+      "card_ids": [
+        "intel-74325ab05bdac4ad0bfc",
+        "intel-0159e4388d3bc88674de"
+      ],
+      "event_label": "Registry update",
+      "intelligence_only": true,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "fireworks_ai/accounts/fireworks/routers/kimi-k3p1-pro-spot",
+          "family": "kimi-k3p1-pro-spot",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"fireworks_ai/accounts/fireworks/routers/kimi-k3p1-pro-spot\": {\"cache_read_input_token_cost\": 1e-07, \"input_cost_per_token\": 1e-06, \"litellm_provider\": \"fireworks_ai\", \"max_input_tokens\": 1048576, \"max_output_tokens\": 131072, \"mode\": \"chat\", \"output_cost_per_token\": 5e-06, \"reasoning_effort_levels\": [\"low\", \"high\", \"max\"], \"source\": \"https://api.fireworks.ai/v1/serverless/models?format=nested\", \"supports_function_calling\": true, \"supports_mid_conversation_system\": true, \"supports_prompt_caching\": true, \"supports_reasoning\": true, \"supports_response_schema\": true, \"supports_tool_choice\": true, \"supports_vision\": true}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "c5af8c6444ce632a59efa7851eda6e87c0320272082bc46d793fb58cf5d5a866",
+          "method": "structured registry",
+          "build": "08c7004d8f2857dbb03e4770417c4384c9528d21",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json",
+          "first_seen": "2026-12-10T01:56:21+00:00"
+        },
+        {
+          "id": "fireworks-ai/accounts/fireworks/routers/kimi-k3p1-pro-spot",
+          "family": "kimi-k3p1-pro-spot",
+          "file_path": "providers/fireworks-ai/models/accounts/fireworks/routers/kimi-k3p1-pro-spot.toml",
+          "file_sha256": "6084f2b5c5002f8274146209c70092e69cb72e254b2842cc3c35a41634965396",
+          "excerpt": "{\"fireworks-ai/accounts/fireworks/routers/kimi-k3p1-pro-spot\": {\"schema\": 2, \"base_model\": \"moonshotai/kimi-k3.1-pro\", \"name\": \"Kimi K3.1 Pro Spot\", \"modalities\": {\"input\": [\"text\", \"image/jpeg\", \"image/png\", \"image/gif\", \"image/webp\", \"image/bmp\"], \"output\": [\"text\"]}, \"capabilities\": {\"reasoning\": {\"supported\": true, \"toggle\": true, \"effort\": [\"low\", \"medium\", \"high\", \"max\"]}, \"structured_output\": true, \"cache\": {\"implicit\": true}}, \"api\": {\"chat-completions\": {\"compatibility\": {\"reasoning_field\": \"reasoning_content\"}, \"capabilities\": {\"system_updates\": true}}, \"responses\": {\"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}, \"messages\": {\"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 1, \"cache\": {\"read\": 0.1}}, \"output\": {\"price\": 5}}}}}",
+          "canonical_id": "moonshotai/kimi-k3.1-pro",
+          "provider": "kimi",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/500cf2f9741ab5f493aeeeb16d3bf4c09254814f/providers/fireworks-ai/models/accounts/fireworks/routers/kimi-k3p1-pro-spot.toml",
+          "build": "500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "first_seen": "2026-12-10T15:06:38+00:00"
+        }
+      ],
+      "x_post_text": "registry evidence, not a launch: kimi-k3p1-pro-spot\nhttps://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json"
+    },
+    {
+      "id": "story-kimi-k-3p-1-pro-us-spot",
+      "group": "kimi-k-3p-1-pro-us-spot",
+      "kind": "registry",
+      "open_weights": false,
+      "title": "Kimi K 3P 1 Pro Us Spot",
+      "provider_slug": "kimi",
+      "provider_name": "Moonshot",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-12-09T23:31:55.812091+00:00",
+      "updated_at": "2026-12-10T15:09:35.770679+00:00",
+      "first_source": "LiteLLM commit-pinned registry",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "kimi-k3p1-pro-us-spot",
+          "name": "fireworks-ai/accounts/fireworks/routers/kimi-k3p1-pro-us-spot"
+        }
+      ],
+      "sources": [
+        {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-12-09T23:31:55.812091+00:00",
+          "title": "kimi-k3p1-pro-us-spot",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/9dfcc5d0602b39be9a81e2ee0ffbf96e35d4d747/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "9dfcc5d0602b39be9a81e2ee0ffbf96e35d4d747",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/ae1a7c9aa1b0120d30be16a121f3730fcc05516a5181542f62efdf7e8a92c71c.json.gz"
+        },
+        {
+          "label": "Registry Update",
+          "scanner": "models-dev-git",
+          "detected_at": "2026-12-10T15:09:35.770679+00:00",
+          "title": "kimi-k3p1-pro-us-spot",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "backfill": false,
+          "build": "500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "evidence_path": "data/intelligence/evidence/models-dev-git/3ed4855614e94177bd9251af9a5d1acd3bfba831dac789db9677085461b80c70.json.gz"
+        }
+      ],
+      "source_count": 2,
+      "backfill": false,
+      "header": "REGISTRY UPDATE · MOONSHOT",
+      "card_ids": [
+        "intel-70587ebb8b85017dd2b5",
+        "intel-f65cdeb592aef047166e"
+      ],
+      "event_label": "Registry update",
+      "intelligence_only": true,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "fireworks_ai/accounts/fireworks/routers/kimi-k3p1-pro-us-spot",
+          "family": "kimi-k3p1-pro-us-spot",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"fireworks_ai/accounts/fireworks/routers/kimi-k3p1-pro-us-spot\": {\"cache_read_input_token_cost\": 1.25e-07, \"input_cost_per_token\": 1.25e-06, \"litellm_provider\": \"fireworks_ai\", \"max_input_tokens\": 1048576, \"max_output_tokens\": 131072, \"mode\": \"chat\", \"output_cost_per_token\": 6.25e-06, \"reasoning_effort_levels\": [\"low\", \"high\", \"max\"], \"source\": \"https://api.fireworks.ai/v1/serverless/models?format=nested\", \"supports_function_calling\": true, \"supports_mid_conversation_system\": true, \"supports_prompt_caching\": true, \"supports_reasoning\": true, \"supports_response_schema\": true, \"supports_tool_choice\": true, \"supports_vision\": true}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "ae1a7c9aa1b0120d30be16a121f3730fcc05516a5181542f62efdf7e8a92c71c",
+          "method": "structured registry",
+          "build": "9dfcc5d0602b39be9a81e2ee0ffbf96e35d4d747",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/9dfcc5d0602b39be9a81e2ee0ffbf96e35d4d747/model_prices_and_context_window.json",
+          "first_seen": "2026-12-09T23:28:36+00:00"
+        },
+        {
+          "id": "fireworks-ai/accounts/fireworks/routers/kimi-k3p1-pro-us-spot",
+          "family": "kimi-k3p1-pro-us-spot",
+          "file_path": "providers/fireworks-ai/models/accounts/fireworks/routers/kimi-k3p1-pro-us-spot.toml",
+          "file_sha256": "87fa57232c9ebba6966b596997425c146aaf4a18ae91cb4827ba1d8dc80ddbb0",
+          "excerpt": "{\"fireworks-ai/accounts/fireworks/routers/kimi-k3p1-pro-us-spot\": {\"schema\": 2, \"base_model\": \"moonshotai/kimi-k3.1-pro\", \"name\": \"Kimi K3.1 Pro Spot (US)\", \"modalities\": {\"input\": [\"text\", \"image/jpeg\", \"image/png\", \"image/gif\", \"image/webp\", \"image/bmp\"], \"output\": [\"text\"]}, \"capabilities\": {\"reasoning\": {\"supported\": true, \"toggle\": true, \"effort\": [\"low\", \"medium\", \"high\", \"max\"]}, \"structured_output\": true, \"cache\": {\"implicit\": true}}, \"api\": {\"chat-completions\": {\"base_url\": \"https://us.api.fireworks.ai/inference/v1\", \"compatibility\": {\"reasoning_field\": \"reasoning_content\"}, \"capabilities\": {\"system_updates\": true, \"tools\": {\"updates\": [\"add\"]}}}, \"responses\": {\"base_url\": \"https://us.api.fireworks.ai/inference/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}, \"messages\": {\"base_url\": \"https://us.api.fireworks.ai/inference/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 1.25, \"cache\": {\"read\": 0.125}}, \"output\": {\"price\": 6.25}}}}}",
+          "canonical_id": "moonshotai/kimi-k3.1-pro",
+          "provider": "kimi",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/500cf2f9741ab5f493aeeeb16d3bf4c09254814f/providers/fireworks-ai/models/accounts/fireworks/routers/kimi-k3p1-pro-us-spot.toml",
+          "build": "500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "first_seen": "2026-12-10T15:06:38+00:00"
+        }
+      ],
+      "x_post_text": "registry evidence, not a launch: kimi-k3p1-pro-us-spot\nhttps://raw.githubusercontent.com/BerriAI/litellm/9dfcc5d0602b39be9a81e2ee0ffbf96e35d4d747/model_prices_and_context_window.json"
+    },
     {
       "id": "story-diff-deepseek-4",
       "group": "diff-deepseek-4",
@@ -2876,246 +3478,6 @@
       "x_post_text": "registry evidence, not a launch: deepseek-v4p1-flash-us-spot\nhttps://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json"
     },
     {
-      "id": "story-glm-5p-3-flash-flex-spot",
-      "group": "glm-5p-3-flash-flex-spot",
-      "kind": "registry",
-      "open_weights": false,
-      "title": "GLM 5P 3 Flash Flex Spot",
-      "provider_slug": "unknown",
-      "provider_name": "Unattributed",
-      "accent_color": "#0891b2",
-      "detected_at": "2026-12-10T02:00:49.457799+00:00",
-      "updated_at": "2026-12-10T02:00:49.457799+00:00",
-      "first_source": "LiteLLM commit-pinned registry",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "glm-5p3-flash-flex-spot",
-          "name": "fireworks_ai/accounts/fireworks/routers/glm-5p3-flash-flex-spot"
-        }
-      ],
-      "sources": [
-        {
-          "label": "LiteLLM commit-pinned registry",
-          "scanner": "litellm-intelligence",
-          "detected_at": "2026-12-10T02:00:49.457799+00:00",
-          "title": "glm-5p3-flash-flex-spot",
-          "url": "https://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json",
-          "backfill": false,
-          "build": "08c7004d8f2857dbb03e4770417c4384c9528d21",
-          "evidence_path": "data/intelligence/evidence/litellm-intelligence/c5af8c6444ce632a59efa7851eda6e87c0320272082bc46d793fb58cf5d5a866.json.gz"
-        }
-      ],
-      "source_count": 1,
-      "backfill": false,
-      "header": "REGISTRY UPDATE · UNATTRIBUTED",
-      "card_ids": [
-        "intel-bcd9dbc6db7ca9728743"
-      ],
-      "event_label": "Registry update",
-      "intelligence_only": true,
-      "candidate_only": false,
-      "registry_evidence": [
-        {
-          "id": "fireworks_ai/accounts/fireworks/routers/glm-5p3-flash-flex-spot",
-          "family": "glm-5p3-flash-flex-spot",
-          "file_path": "model_prices_and_context_window.json",
-          "excerpt": "{\"fireworks_ai/accounts/fireworks/routers/glm-5p3-flash-flex-spot\": {\"cache_read_input_token_cost\": 7.5e-09, \"input_cost_per_token\": 3.75e-08, \"litellm_provider\": \"fireworks_ai\", \"max_input_tokens\": 1048576, \"max_output_tokens\": 1048576, \"mode\": \"chat\", \"output_cost_per_token\": 1.25e-07, \"source\": \"https://api.fireworks.ai/v1/serverless/models?format=nested\", \"supports_function_calling\": true, \"supports_mid_conversation_system\": true, \"supports_prompt_caching\": true, \"supports_response_schema\": true, \"supports_tool_choice\": true, \"supports_vision\": true}}",
-          "provider": "unknown",
-          "provider_evidence": "Integration route is not lab ownership",
-          "file_sha256": "c5af8c6444ce632a59efa7851eda6e87c0320272082bc46d793fb58cf5d5a866",
-          "method": "structured registry",
-          "build": "08c7004d8f2857dbb03e4770417c4384c9528d21",
-          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json",
-          "first_seen": "2026-12-10T01:56:21+00:00"
-        }
-      ],
-      "x_post_text": "registry evidence, not a launch: glm-5p3-flash-flex-spot\nhttps://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json"
-    },
-    {
-      "id": "story-glm-5p-3-flash-spot",
-      "group": "glm-5p-3-flash-spot",
-      "kind": "registry",
-      "open_weights": false,
-      "title": "GLM 5P 3 Flash Spot",
-      "provider_slug": "unknown",
-      "provider_name": "Unattributed",
-      "accent_color": "#0891b2",
-      "detected_at": "2026-12-10T02:00:49.457799+00:00",
-      "updated_at": "2026-12-10T02:00:49.457799+00:00",
-      "first_source": "LiteLLM commit-pinned registry",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "glm-5p3-flash-spot",
-          "name": "fireworks_ai/accounts/fireworks/routers/glm-5p3-flash-spot"
-        }
-      ],
-      "sources": [
-        {
-          "label": "LiteLLM commit-pinned registry",
-          "scanner": "litellm-intelligence",
-          "detected_at": "2026-12-10T02:00:49.457799+00:00",
-          "title": "glm-5p3-flash-spot",
-          "url": "https://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json",
-          "backfill": false,
-          "build": "08c7004d8f2857dbb03e4770417c4384c9528d21",
-          "evidence_path": "data/intelligence/evidence/litellm-intelligence/c5af8c6444ce632a59efa7851eda6e87c0320272082bc46d793fb58cf5d5a866.json.gz"
-        }
-      ],
-      "source_count": 1,
-      "backfill": false,
-      "header": "REGISTRY UPDATE · UNATTRIBUTED",
-      "card_ids": [
-        "intel-64b8b4b855f189905ca7"
-      ],
-      "event_label": "Registry update",
-      "intelligence_only": true,
-      "candidate_only": false,
-      "registry_evidence": [
-        {
-          "id": "fireworks_ai/accounts/fireworks/routers/glm-5p3-flash-spot",
-          "family": "glm-5p3-flash-spot",
-          "file_path": "model_prices_and_context_window.json",
-          "excerpt": "{\"fireworks_ai/accounts/fireworks/routers/glm-5p3-flash-spot\": {\"cache_read_input_token_cost\": 1.5e-08, \"input_cost_per_token\": 7.5e-08, \"litellm_provider\": \"fireworks_ai\", \"max_input_tokens\": 1048576, \"max_output_tokens\": 1048576, \"mode\": \"chat\", \"output_cost_per_token\": 2.5e-07, \"source\": \"https://api.fireworks.ai/v1/serverless/models?format=nested\", \"supports_function_calling\": true, \"supports_mid_conversation_system\": true, \"supports_prompt_caching\": true, \"supports_response_schema\": true, \"supports_tool_choice\": true, \"supports_vision\": true}}",
-          "provider": "unknown",
-          "provider_evidence": "Integration route is not lab ownership",
-          "file_sha256": "c5af8c6444ce632a59efa7851eda6e87c0320272082bc46d793fb58cf5d5a866",
-          "method": "structured registry",
-          "build": "08c7004d8f2857dbb03e4770417c4384c9528d21",
-          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json",
-          "first_seen": "2026-12-10T01:56:21+00:00"
-        }
-      ],
-      "x_post_text": "registry evidence, not a launch: glm-5p3-flash-spot\nhttps://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json"
-    },
-    {
-      "id": "story-glm-5p-3-flash-us-spot",
-      "group": "glm-5p-3-flash-us-spot",
-      "kind": "registry",
-      "open_weights": false,
-      "title": "GLM 5P 3 Flash Us Spot",
-      "provider_slug": "unknown",
-      "provider_name": "Unattributed",
-      "accent_color": "#0891b2",
-      "detected_at": "2026-12-10T02:00:49.457799+00:00",
-      "updated_at": "2026-12-10T02:00:49.457799+00:00",
-      "first_source": "LiteLLM commit-pinned registry",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "glm-5p3-flash-us-spot",
-          "name": "fireworks_ai/accounts/fireworks/routers/glm-5p3-flash-us-spot"
-        }
-      ],
-      "sources": [
-        {
-          "label": "LiteLLM commit-pinned registry",
-          "scanner": "litellm-intelligence",
-          "detected_at": "2026-12-10T02:00:49.457799+00:00",
-          "title": "glm-5p3-flash-us-spot",
-          "url": "https://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json",
-          "backfill": false,
-          "build": "08c7004d8f2857dbb03e4770417c4384c9528d21",
-          "evidence_path": "data/intelligence/evidence/litellm-intelligence/c5af8c6444ce632a59efa7851eda6e87c0320272082bc46d793fb58cf5d5a866.json.gz"
-        }
-      ],
-      "source_count": 1,
-      "backfill": false,
-      "header": "REGISTRY UPDATE · UNATTRIBUTED",
-      "card_ids": [
-        "intel-cfe446303bef25694cc5"
-      ],
-      "event_label": "Registry update",
-      "intelligence_only": true,
-      "candidate_only": false,
-      "registry_evidence": [
-        {
-          "id": "fireworks_ai/accounts/fireworks/routers/glm-5p3-flash-us-spot",
-          "family": "glm-5p3-flash-us-spot",
-          "file_path": "model_prices_and_context_window.json",
-          "excerpt": "{\"fireworks_ai/accounts/fireworks/routers/glm-5p3-flash-us-spot\": {\"cache_read_input_token_cost\": 2.25e-08, \"input_cost_per_token\": 1.125e-07, \"litellm_provider\": \"fireworks_ai\", \"max_input_tokens\": 1048576, \"max_output_tokens\": 1048576, \"mode\": \"chat\", \"output_cost_per_token\": 3.75e-07, \"source\": \"https://api.fireworks.ai/v1/serverless/models?format=nested\", \"supports_function_calling\": true, \"supports_mid_conversation_system\": true, \"supports_response_schema\": true, \"supports_tool_choice\": true, \"supports_vision\": true}}",
-          "provider": "unknown",
-          "provider_evidence": "Integration route is not lab ownership",
-          "file_sha256": "c5af8c6444ce632a59efa7851eda6e87c0320272082bc46d793fb58cf5d5a866",
-          "method": "structured registry",
-          "build": "08c7004d8f2857dbb03e4770417c4384c9528d21",
-          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json",
-          "first_seen": "2026-12-10T01:56:21+00:00"
-        }
-      ],
-      "x_post_text": "registry evidence, not a launch: glm-5p3-flash-us-spot\nhttps://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json"
-    },
-    {
-      "id": "story-glm-5p-3-us-spot",
-      "group": "glm-5p-3-us-spot",
-      "kind": "registry",
-      "open_weights": false,
-      "title": "GLM 5P 3 Us Spot",
-      "provider_slug": "unknown",
-      "provider_name": "Unattributed",
-      "accent_color": "#0891b2",
-      "detected_at": "2026-12-10T02:00:49.457799+00:00",
-      "updated_at": "2026-12-10T02:00:49.457799+00:00",
-      "first_source": "LiteLLM commit-pinned registry",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "glm-5p3-us-spot",
-          "name": "fireworks_ai/accounts/fireworks/routers/glm-5p3-us-spot"
-        }
-      ],
-      "sources": [
-        {
-          "label": "LiteLLM commit-pinned registry",
-          "scanner": "litellm-intelligence",
-          "detected_at": "2026-12-10T02:00:49.457799+00:00",
-          "title": "glm-5p3-us-spot",
-          "url": "https://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json",
-          "backfill": false,
-          "build": "08c7004d8f2857dbb03e4770417c4384c9528d21",
-          "evidence_path": "data/intelligence/evidence/litellm-intelligence/c5af8c6444ce632a59efa7851eda6e87c0320272082bc46d793fb58cf5d5a866.json.gz"
-        }
-      ],
-      "source_count": 1,
-      "backfill": false,
-      "header": "REGISTRY UPDATE · UNATTRIBUTED",
-      "card_ids": [
-        "intel-d03d31cb9abc764ea596"
-      ],
-      "event_label": "Registry update",
-      "intelligence_only": true,
-      "candidate_only": false,
-      "registry_evidence": [
-        {
-          "id": "fireworks_ai/accounts/fireworks/routers/glm-5p3-us-spot",
-          "family": "glm-5p3-us-spot",
-          "file_path": "model_prices_and_context_window.json",
-          "excerpt": "{\"fireworks_ai/accounts/fireworks/routers/glm-5p3-us-spot\": {\"cache_read_input_token_cost\": 1.95e-07, \"input_cost_per_token\": 1.05e-06, \"litellm_provider\": \"fireworks_ai\", \"max_input_tokens\": 1048576, \"max_output_tokens\": 128000, \"mode\": \"chat\", \"output_cost_per_token\": 3.3e-06, \"source\": \"https://api.fireworks.ai/v1/serverless/models?format=nested\", \"supports_function_calling\": true, \"supports_mid_conversation_system\": true, \"supports_reasoning\": true, \"supports_response_schema\": true, \"supports_tool_choice\": true, \"supports_vision\": false}}",
-          "provider": "unknown",
-          "provider_evidence": "Integration route is not lab ownership",
-          "file_sha256": "c5af8c6444ce632a59efa7851eda6e87c0320272082bc46d793fb58cf5d5a866",
-          "method": "structured registry",
-          "build": "08c7004d8f2857dbb03e4770417c4384c9528d21",
-          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json",
-          "first_seen": "2026-12-10T01:56:21+00:00"
-        }
-      ],
-      "x_post_text": "registry evidence, not a launch: glm-5p3-us-spot\nhttps://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json"
-    },
-    {
       "id": "story-hy-4-flash-spot",
       "group": "hy-4-flash-spot",
       "kind": "registry",
@@ -3234,126 +3596,6 @@
         }
       ],
       "x_post_text": "registry evidence, not a launch: inkling-2-mini-spot\nhttps://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json"
-    },
-    {
-      "id": "story-kimi-k-3-us-spot",
-      "group": "kimi-k-3-us-spot",
-      "kind": "registry",
-      "open_weights": false,
-      "title": "Kimi K 3 Us Spot",
-      "provider_slug": "unknown",
-      "provider_name": "Unattributed",
-      "accent_color": "#0891b2",
-      "detected_at": "2026-12-10T02:00:49.457799+00:00",
-      "updated_at": "2026-12-10T02:00:49.457799+00:00",
-      "first_source": "LiteLLM commit-pinned registry",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "kimi-k3-us-spot",
-          "name": "fireworks_ai/accounts/fireworks/routers/kimi-k3-us-spot"
-        }
-      ],
-      "sources": [
-        {
-          "label": "LiteLLM commit-pinned registry",
-          "scanner": "litellm-intelligence",
-          "detected_at": "2026-12-10T02:00:49.457799+00:00",
-          "title": "kimi-k3-us-spot",
-          "url": "https://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json",
-          "backfill": false,
-          "build": "08c7004d8f2857dbb03e4770417c4384c9528d21",
-          "evidence_path": "data/intelligence/evidence/litellm-intelligence/c5af8c6444ce632a59efa7851eda6e87c0320272082bc46d793fb58cf5d5a866.json.gz"
-        }
-      ],
-      "source_count": 1,
-      "backfill": false,
-      "header": "REGISTRY UPDATE · UNATTRIBUTED",
-      "card_ids": [
-        "intel-cb745731a7143aee879a"
-      ],
-      "event_label": "Registry update",
-      "intelligence_only": true,
-      "candidate_only": false,
-      "registry_evidence": [
-        {
-          "id": "fireworks_ai/accounts/fireworks/routers/kimi-k3-us-spot",
-          "family": "kimi-k3-us-spot",
-          "file_path": "model_prices_and_context_window.json",
-          "excerpt": "{\"fireworks_ai/accounts/fireworks/routers/kimi-k3-us-spot\": {\"cache_read_input_token_cost\": 2.25e-07, \"input_cost_per_token\": 2.25e-06, \"litellm_provider\": \"fireworks_ai\", \"max_input_tokens\": 1048576, \"max_output_tokens\": 131072, \"mode\": \"chat\", \"output_cost_per_token\": 1.125e-05, \"reasoning_effort_levels\": [\"low\", \"high\", \"max\"], \"source\": \"https://api.fireworks.ai/v1/serverless/models?format=nested\", \"supports_function_calling\": true, \"supports_mid_conversation_system\": true, \"supports_reasoning\": true, \"supports_response_schema\": true, \"supports_tool_choice\": true, \"supports_vision\": true}}",
-          "provider": "unknown",
-          "provider_evidence": "Integration route is not lab ownership",
-          "file_sha256": "c5af8c6444ce632a59efa7851eda6e87c0320272082bc46d793fb58cf5d5a866",
-          "method": "structured registry",
-          "build": "08c7004d8f2857dbb03e4770417c4384c9528d21",
-          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json",
-          "first_seen": "2026-12-10T01:56:21+00:00"
-        }
-      ],
-      "x_post_text": "registry evidence, not a launch: kimi-k3-us-spot\nhttps://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json"
-    },
-    {
-      "id": "story-kimi-k-3p-1-pro-spot",
-      "group": "kimi-k-3p-1-pro-spot",
-      "kind": "registry",
-      "open_weights": false,
-      "title": "Kimi K 3P 1 Pro Spot",
-      "provider_slug": "unknown",
-      "provider_name": "Unattributed",
-      "accent_color": "#0891b2",
-      "detected_at": "2026-12-10T02:00:49.457799+00:00",
-      "updated_at": "2026-12-10T02:00:49.457799+00:00",
-      "first_source": "LiteLLM commit-pinned registry",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "kimi-k3p1-pro-spot",
-          "name": "fireworks_ai/accounts/fireworks/routers/kimi-k3p1-pro-spot"
-        }
-      ],
-      "sources": [
-        {
-          "label": "LiteLLM commit-pinned registry",
-          "scanner": "litellm-intelligence",
-          "detected_at": "2026-12-10T02:00:49.457799+00:00",
-          "title": "kimi-k3p1-pro-spot",
-          "url": "https://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json",
-          "backfill": false,
-          "build": "08c7004d8f2857dbb03e4770417c4384c9528d21",
-          "evidence_path": "data/intelligence/evidence/litellm-intelligence/c5af8c6444ce632a59efa7851eda6e87c0320272082bc46d793fb58cf5d5a866.json.gz"
-        }
-      ],
-      "source_count": 1,
-      "backfill": false,
-      "header": "REGISTRY UPDATE · UNATTRIBUTED",
-      "card_ids": [
-        "intel-74325ab05bdac4ad0bfc"
-      ],
-      "event_label": "Registry update",
-      "intelligence_only": true,
-      "candidate_only": false,
-      "registry_evidence": [
-        {
-          "id": "fireworks_ai/accounts/fireworks/routers/kimi-k3p1-pro-spot",
-          "family": "kimi-k3p1-pro-spot",
-          "file_path": "model_prices_and_context_window.json",
-          "excerpt": "{\"fireworks_ai/accounts/fireworks/routers/kimi-k3p1-pro-spot\": {\"cache_read_input_token_cost\": 1e-07, \"input_cost_per_token\": 1e-06, \"litellm_provider\": \"fireworks_ai\", \"max_input_tokens\": 1048576, \"max_output_tokens\": 131072, \"mode\": \"chat\", \"output_cost_per_token\": 5e-06, \"reasoning_effort_levels\": [\"low\", \"high\", \"max\"], \"source\": \"https://api.fireworks.ai/v1/serverless/models?format=nested\", \"supports_function_calling\": true, \"supports_mid_conversation_system\": true, \"supports_prompt_caching\": true, \"supports_reasoning\": true, \"supports_response_schema\": true, \"supports_tool_choice\": true, \"supports_vision\": true}}",
-          "provider": "unknown",
-          "provider_evidence": "Integration route is not lab ownership",
-          "file_sha256": "c5af8c6444ce632a59efa7851eda6e87c0320272082bc46d793fb58cf5d5a866",
-          "method": "structured registry",
-          "build": "08c7004d8f2857dbb03e4770417c4384c9528d21",
-          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json",
-          "first_seen": "2026-12-10T01:56:21+00:00"
-        }
-      ],
-      "x_post_text": "registry evidence, not a launch: kimi-k3p1-pro-spot\nhttps://raw.githubusercontent.com/BerriAI/litellm/08c7004d8f2857dbb03e4770417c4384c9528d21/model_prices_and_context_window.json"
     },
     {
       "id": "story-muse-spark-open-spot",
@@ -4556,66 +4798,6 @@
       "x_post_text": "registry evidence, not a launch: ember-1-spot\nhttps://raw.githubusercontent.com/BerriAI/litellm/9dfcc5d0602b39be9a81e2ee0ffbf96e35d4d747/model_prices_and_context_window.json"
     },
     {
-      "id": "story-kimi-k-3p-1-pro-us-spot",
-      "group": "kimi-k-3p-1-pro-us-spot",
-      "kind": "registry",
-      "open_weights": false,
-      "title": "Kimi K 3P 1 Pro Us Spot",
-      "provider_slug": "unknown",
-      "provider_name": "Unattributed",
-      "accent_color": "#0891b2",
-      "detected_at": "2026-12-09T23:31:55.812091+00:00",
-      "updated_at": "2026-12-09T23:31:55.812091+00:00",
-      "first_source": "LiteLLM commit-pinned registry",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "kimi-k3p1-pro-us-spot",
-          "name": "fireworks_ai/accounts/fireworks/routers/kimi-k3p1-pro-us-spot"
-        }
-      ],
-      "sources": [
-        {
-          "label": "LiteLLM commit-pinned registry",
-          "scanner": "litellm-intelligence",
-          "detected_at": "2026-12-09T23:31:55.812091+00:00",
-          "title": "kimi-k3p1-pro-us-spot",
-          "url": "https://raw.githubusercontent.com/BerriAI/litellm/9dfcc5d0602b39be9a81e2ee0ffbf96e35d4d747/model_prices_and_context_window.json",
-          "backfill": false,
-          "build": "9dfcc5d0602b39be9a81e2ee0ffbf96e35d4d747",
-          "evidence_path": "data/intelligence/evidence/litellm-intelligence/ae1a7c9aa1b0120d30be16a121f3730fcc05516a5181542f62efdf7e8a92c71c.json.gz"
-        }
-      ],
-      "source_count": 1,
-      "backfill": false,
-      "header": "REGISTRY UPDATE · UNATTRIBUTED",
-      "card_ids": [
-        "intel-70587ebb8b85017dd2b5"
-      ],
-      "event_label": "Registry update",
-      "intelligence_only": true,
-      "candidate_only": false,
-      "registry_evidence": [
-        {
-          "id": "fireworks_ai/accounts/fireworks/routers/kimi-k3p1-pro-us-spot",
-          "family": "kimi-k3p1-pro-us-spot",
-          "file_path": "model_prices_and_context_window.json",
-          "excerpt": "{\"fireworks_ai/accounts/fireworks/routers/kimi-k3p1-pro-us-spot\": {\"cache_read_input_token_cost\": 1.25e-07, \"input_cost_per_token\": 1.25e-06, \"litellm_provider\": \"fireworks_ai\", \"max_input_tokens\": 1048576, \"max_output_tokens\": 131072, \"mode\": \"chat\", \"output_cost_per_token\": 6.25e-06, \"reasoning_effort_levels\": [\"low\", \"high\", \"max\"], \"source\": \"https://api.fireworks.ai/v1/serverless/models?format=nested\", \"supports_function_calling\": true, \"supports_mid_conversation_system\": true, \"supports_prompt_caching\": true, \"supports_reasoning\": true, \"supports_response_schema\": true, \"supports_tool_choice\": true, \"supports_vision\": true}}",
-          "provider": "unknown",
-          "provider_evidence": "Integration route is not lab ownership",
-          "file_sha256": "ae1a7c9aa1b0120d30be16a121f3730fcc05516a5181542f62efdf7e8a92c71c",
-          "method": "structured registry",
-          "build": "9dfcc5d0602b39be9a81e2ee0ffbf96e35d4d747",
-          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/9dfcc5d0602b39be9a81e2ee0ffbf96e35d4d747/model_prices_and_context_window.json",
-          "first_seen": "2026-12-09T23:28:36+00:00"
-        }
-      ],
-      "x_post_text": "registry evidence, not a launch: kimi-k3p1-pro-us-spot\nhttps://raw.githubusercontent.com/BerriAI/litellm/9dfcc5d0602b39be9a81e2ee0ffbf96e35d4d747/model_prices_and_context_window.json"
-    },
-    {
       "id": "story-gemma-4embedding",
       "group": "gemma-4embedding",
       "kind": "leak",
@@ -4803,7 +4985,7 @@
       "models": [
         {
           "id": "flux-3.1-video",
-          "name": "vercel/bfl/flux-3.1-video",
+          "name": "black-forest-labs/flux-3.1-video",
           "released_on": "2026-12-09"
         }
       ],
@@ -4845,7 +5027,9 @@
       "card_ids": [
         "openrouter-model-black-forest-labs_flux-3-1-video",
         "vercel-gateway-diff-5dd4ffde",
-        "intel-67b651373f4f28b36733"
+        "intel-67b651373f4f28b36733",
+        "intel-7471b9cfecba3da28116",
+        "intel-d165d058772b43b333f3"
       ],
       "event_label": "Released",
       "intelligence_only": false,
@@ -4865,6 +5049,36 @@
           "build": "55e6d630fd9476edc8c98e3071b572420c119a72",
           "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/55e6d630fd9476edc8c98e3071b572420c119a72",
           "first_seen": "2026-12-10T01:01:46+00:00"
+        },
+        {
+          "id": "black-forest-labs/flux-3.1-video",
+          "family": "flux-3.1-video",
+          "file_path": "models/black-forest-labs/flux-3.1-video.toml",
+          "file_sha256": "cd91053721d315103e2f01b14dfa47e3524a0eb1fb9c6c3a58db3f4f8994fc3c",
+          "excerpt": "{\"black-forest-labs/flux-3.1-video\": {\"schema\": 2, \"v2_only\": true, \"type\": \"video\", \"name\": \"FLUX 3.1 Video\", \"description\": \"Video model with synchronized audio for text, start-frame, multi-reference and editing workflows, up to 4K\", \"family\": \"flux-video\", \"open_weights\": false, \"release_date\": \"2026-12-09\", \"modalities\": {\"input\": [\"text\", \"image\", \"video\", \"audio\"], \"output\": [\"video/mp4\"]}, \"capabilities\": {\"tools\": {\"supported\": false}, \"reasoning\": {\"supported\": false}, \"temperature\": false, \"top_p\": false, \"top_k\": false}, \"limit\": {\"context\": 0, \"output\": 0}, \"links\": [{\"url\": \"https://docs.bfl.ml/flux_3_1/flux31_video_overview\", \"type\": \"docs\"}]}}",
+          "canonical_id": "black-forest-labs/flux-3.1-video",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/438a1fd3a0d05c8e9eaa263d2039bbe2219e71e6/models/black-forest-labs/flux-3.1-video.toml",
+          "build": "438a1fd3a0d05c8e9eaa263d2039bbe2219e71e6",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/438a1fd3a0d05c8e9eaa263d2039bbe2219e71e6",
+          "first_seen": "2026-12-10T15:06:44+00:00"
+        },
+        {
+          "id": "openrouter/black-forest-labs/flux-3-1-video",
+          "family": "flux-3-1-video",
+          "file_path": "providers/openrouter/models/black-forest-labs/flux-3-1-video.toml",
+          "file_sha256": "66a2b6082fc3aaf5cd24e7583da11bfd599add2d4330b05467dfc189228f1806",
+          "excerpt": "{\"openrouter/black-forest-labs/flux-3-1-video\": {\"schema\": 2, \"v2_only\": true, \"base_model\": \"black-forest-labs/flux-3.1-video\", \"api\": {\"videos\": {\"base_url\": \"https://openrouter.ai/api/v1\", \"sdk\": {\"aisdk\": \"@openrouter/ai-sdk-provider\", \"opencodeai\": \"@opencode/ai/providers/openrouter/videos\"}}}, \"cost\": {\"video\": {\"output\": {\"unit\": \"second\", \"price\": 0.26, \"overrides\": [{\"when\": {\"quality\": {\"equals\": \"low\"}, \"resolution\": {\"equals\": \"4K\"}}, \"price\": 0.39}, {\"when\": {\"quality\": {\"equals\": \"high\"}, \"resolution\": {\"equals\": \"2K\"}}, \"price\": 0.28}, {\"when\": {\"quality\": {\"equals\": \"high\"}, \"resolution\": {\"equals\": \"4K\"}}, \"price\": 0.41}, {\"when\": {\"quality\": {\"equals\": \"low\"}, \"resolution\": {\"equals\": \"720p\"}}, \"price\": 0.1}, {\"when\": {\"quality\": {\"equals\": \"high\"}, \"resolution\": {\"equals\": \"720p\"}}, \"price\": 0.12}, {\"when\": {\"quality\": {\"equals\": \"low\"}, \"resolution\": {\"equals\": \"1080p\"}}, \"price\": 0.2}, {\"when\": {\"quality\": {\"equals\": \"high\"}, \"resolution\": {\"equals\": \"1080p\"}}, \"price\": 0.22}, {\"when\": {\"quality\": {\"equals\": \"low\"}, \"resolution\": {\"equals\": \"2K\"}, \"mode\": {\"equals\": \"reference-to-video\"}}, \"price\": 0.28}, {\"when\": {\"quality\": {\"equals\": \"low\"}, \"resolution\": {\"",
+          "canonical_id": "black-forest-labs/flux-3.1-video",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/438a1fd3a0d05c8e9eaa263d2039bbe2219e71e6/providers/openrouter/models/black-forest-labs/flux-3-1-video.toml",
+          "build": "438a1fd3a0d05c8e9eaa263d2039bbe2219e71e6",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/438a1fd3a0d05c8e9eaa263d2039bbe2219e71e6",
+          "first_seen": "2026-12-10T15:06:44+00:00"
         }
       ],
       "input_modalities": [
@@ -29124,66 +29338,6 @@
       "x_post_text": "🟢 NEW MODEL: asenavln 4b by NVIDIA\n\nFirst detected 02 Dec 19:03 UTC in Hugging Face\n\nvia @StatsWire"
     },
     {
-      "id": "story-inkling",
-      "group": "inkling",
-      "kind": "registry",
-      "open_weights": false,
-      "title": "Inkling",
-      "provider_slug": "unknown",
-      "provider_name": "Unattributed",
-      "accent_color": "#0891b2",
-      "detected_at": "2026-12-02T18:31:31.890556+00:00",
-      "updated_at": "2026-12-02T18:31:31.890556+00:00",
-      "first_source": "LiteLLM commit-pinned registry",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "inkling",
-          "name": "fireworks_ai/accounts/fireworks/models/inkling"
-        }
-      ],
-      "sources": [
-        {
-          "label": "LiteLLM commit-pinned registry",
-          "scanner": "litellm-intelligence",
-          "detected_at": "2026-12-02T18:31:31.890556+00:00",
-          "title": "inkling",
-          "url": "https://raw.githubusercontent.com/BerriAI/litellm/17f7c408483daf510a41b70efa9d674708c6ada5/model_prices_and_context_window.json",
-          "backfill": false,
-          "build": "17f7c408483daf510a41b70efa9d674708c6ada5",
-          "evidence_path": "data/intelligence/evidence/litellm-intelligence/8c5f91cc0af1eaf7e23283dd66adf9e1e6beee834debcc170e8051cd4433679a.json.gz"
-        }
-      ],
-      "source_count": 1,
-      "backfill": false,
-      "header": "REGISTRY UPDATE · UNATTRIBUTED",
-      "card_ids": [
-        "intel-a5c35d2c891924e2303b"
-      ],
-      "event_label": "Registry update",
-      "intelligence_only": true,
-      "candidate_only": false,
-      "registry_evidence": [
-        {
-          "id": "fireworks_ai/accounts/fireworks/models/inkling",
-          "family": "inkling",
-          "file_path": "model_prices_and_context_window.json",
-          "excerpt": "{\"fireworks_ai/accounts/fireworks/models/inkling\": {\"cache_read_input_token_cost\": 1.7e-07, \"cache_read_input_token_cost_priority\": 1.7e-07, \"deprecation_date\": \"2026-11-07\", \"deprecation_source\": \"https://docs.fireworks.ai/changelog\", \"input_cost_per_token\": 1e-06, \"input_cost_per_token_priority\": 1e-06, \"litellm_provider\": \"fireworks_ai\", \"max_input_tokens\": 1048576, \"max_output_tokens\": 1048576, \"mode\": \"chat\", \"output_cost_per_token\": 4.05e-06, \"output_cost_per_token_priority\": 4.05e-06, \"source\": \"https://api.fireworks.ai/v1/serverless/models?format=nested\", \"successor_model\": \"fireworks_ai/accounts/fireworks/models/muse-spark-open\", \"supports_function_calling\": true, \"supports_mid_conversation_system\": true, \"supports_response_schema\": true, \"supports_tool_choice\": true, \"supports_vision\": true}}",
-          "provider": "unknown",
-          "provider_evidence": "Integration route is not lab ownership",
-          "file_sha256": "8c5f91cc0af1eaf7e23283dd66adf9e1e6beee834debcc170e8051cd4433679a",
-          "method": "structured registry",
-          "build": "17f7c408483daf510a41b70efa9d674708c6ada5",
-          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/17f7c408483daf510a41b70efa9d674708c6ada5/model_prices_and_context_window.json",
-          "first_seen": "2026-12-02T18:26:42+00:00"
-        }
-      ],
-      "x_post_text": "LiteLLM commit-pinned registry 17f7c408483d: inkling\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://raw.githubusercontent.com/BerriAI/litellm/17f7c408483daf510a41b70efa9d674708c6ada5/model_prices_and_context_window.json"
-    },
-    {
       "id": "story-codestral",
       "group": "codestral",
       "kind": "registry",
@@ -29345,6 +29499,80 @@
       ],
       "discord_alerted_at": "2026-11-25T20:35:09.666337+00:00",
       "x_post_text": "Registry Update a5443e4e3857: codestral, codestral-latest\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/a5443e4e38579b5f94c103cf5cd710d43f1a1571"
+    },
+    {
+      "id": "story-inkling",
+      "group": "inkling",
+      "kind": "registry",
+      "open_weights": false,
+      "title": "Inkling",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "accent_color": "#0891b2",
+      "detected_at": "2026-11-26T13:42:36.285192+00:00",
+      "updated_at": "2026-12-02T18:31:31.890556+00:00",
+      "first_source": "LiteLLM commit-pinned registry",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "inkling",
+          "name": "fireworks_ai/accounts/fireworks/models/inkling"
+        }
+      ],
+      "sources": [
+        {
+          "label": "LiteLLM commit-pinned registry",
+          "scanner": "litellm-intelligence",
+          "detected_at": "2026-11-26T13:42:36.285192+00:00",
+          "title": "inkling",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/82af66e3403be291b71b8a58fa790f1754443992/model_prices_and_context_window.json",
+          "backfill": false,
+          "build": "82af66e3403be291b71b8a58fa790f1754443992",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/83d9e0a8887766256ead5a65761cc09974ec21aae87ea2b9ce649bc957b7faac.json.gz"
+        }
+      ],
+      "source_count": 1,
+      "backfill": false,
+      "header": "REGISTRY UPDATE · UNATTRIBUTED",
+      "card_ids": [
+        "intel-b3cbb8e4839973122a4e",
+        "intel-a5c35d2c891924e2303b"
+      ],
+      "event_label": "Registry update",
+      "intelligence_only": true,
+      "candidate_only": false,
+      "registry_evidence": [
+        {
+          "id": "together_ai/thinkingmachines/inkling",
+          "family": "inkling",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"together_ai/thinkingmachines/inkling\": {\"cache_read_input_token_cost\": 1.7e-07, \"deprecation_date\": \"2026-12-09\", \"deprecation_source\": \"https://docs.together.ai/docs/deprecations\", \"input_cost_per_token\": 1e-06, \"litellm_provider\": \"together_ai\", \"max_input_tokens\": 524288, \"max_output_tokens\": 524288, \"mode\": \"chat\", \"output_cost_per_token\": 4.05e-06, \"source\": \"https://api.together.ai/v1/models\", \"successor_model\": \"together_ai/thinkingmachines/Inkling-2-Small\", \"supports_function_calling\": true, \"supports_parallel_function_calling\": true, \"supports_prompt_caching\": true, \"supports_response_schema\": true, \"supports_tool_choice\": true, \"supports_audio_input\": true, \"supports_reasoning\": true, \"supports_vision\": true, \"metadata\": {\"notes\": \"Audio input, vision and variable reasoning effort documented at https://www.together.ai/models/inkling, read 2026-11-17.\"}}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "83d9e0a8887766256ead5a65761cc09974ec21aae87ea2b9ce649bc957b7faac",
+          "method": "structured registry",
+          "build": "82af66e3403be291b71b8a58fa790f1754443992",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/82af66e3403be291b71b8a58fa790f1754443992/model_prices_and_context_window.json",
+          "first_seen": "2026-11-26T13:39:18+00:00"
+        },
+        {
+          "id": "fireworks_ai/accounts/fireworks/models/inkling",
+          "family": "inkling",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"fireworks_ai/accounts/fireworks/models/inkling\": {\"cache_read_input_token_cost\": 1.7e-07, \"cache_read_input_token_cost_priority\": 1.7e-07, \"deprecation_date\": \"2026-11-07\", \"deprecation_source\": \"https://docs.fireworks.ai/changelog\", \"input_cost_per_token\": 1e-06, \"input_cost_per_token_priority\": 1e-06, \"litellm_provider\": \"fireworks_ai\", \"max_input_tokens\": 1048576, \"max_output_tokens\": 1048576, \"mode\": \"chat\", \"output_cost_per_token\": 4.05e-06, \"output_cost_per_token_priority\": 4.05e-06, \"source\": \"https://api.fireworks.ai/v1/serverless/models?format=nested\", \"successor_model\": \"fireworks_ai/accounts/fireworks/models/muse-spark-open\", \"supports_function_calling\": true, \"supports_mid_conversation_system\": true, \"supports_response_schema\": true, \"supports_tool_choice\": true, \"supports_vision\": true}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "8c5f91cc0af1eaf7e23283dd66adf9e1e6beee834debcc170e8051cd4433679a",
+          "method": "structured registry",
+          "build": "17f7c408483daf510a41b70efa9d674708c6ada5",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/17f7c408483daf510a41b70efa9d674708c6ada5/model_prices_and_context_window.json",
+          "first_seen": "2026-12-02T18:26:42+00:00"
+        }
+      ],
+      "x_post_text": "LiteLLM commit-pinned registry 82af66e3403b: inkling\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://raw.githubusercontent.com/BerriAI/litellm/82af66e3403be291b71b8a58fa790f1754443992/model_prices_and_context_window.json"
     },
     {
       "id": "story-s-3",
@@ -37454,6 +37682,831 @@
     }
   ],
   "cards": [
+    {
+      "id": "intel-7471b9cfecba3da28116",
+      "scanner": "models-dev-git",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "flux-3.1-video",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "flux-3.1-video",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "black-forest-labs/flux-3.1-video",
+          "name": "black-forest-labs/flux-3.1-video",
+          "registry_update": true,
+          "released_on": "2026-12-09"
+        }
+      ],
+      "detected_at": "2026-12-10T15:09:46.625678+00:00",
+      "first_seen": "2026-12-10T15:06:44+00:00",
+      "observed_at": "2026-12-10T15:09:46.625678+00:00",
+      "backfill": false,
+      "build_label": "models.dev source definitions",
+      "build_transition": "500cf2f9741ab5f493aeeeb16d3bf4c09254814f -> 438a1fd3a0d05c8e9eaa263d2039bbe2219e71e6",
+      "build": "438a1fd3a0d05c8e9eaa263d2039bbe2219e71e6",
+      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/438a1fd3a0d05c8e9eaa263d2039bbe2219e71e6",
+      "artifact_sha256": "21c42606d3d35caf8bd3b54f65a11d38198c5c0dd188a1a8d1d6a6018a5c4f80",
+      "verification": "Commit-pinned source definitions; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-git/21c42606d3d35caf8bd3b54f65a11d38198c5c0dd188a1a8d1d6a6018a5c4f80.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-git/21c42606d3d35caf8bd3b54f65a11d38198c5c0dd188a1a8d1d6a6018a5c4f80.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "black-forest-labs/flux-3.1-video",
+          "family": "flux-3.1-video",
+          "file_path": "models/black-forest-labs/flux-3.1-video.toml",
+          "file_sha256": "cd91053721d315103e2f01b14dfa47e3524a0eb1fb9c6c3a58db3f4f8994fc3c",
+          "excerpt": "{\"black-forest-labs/flux-3.1-video\": {\"schema\": 2, \"v2_only\": true, \"type\": \"video\", \"name\": \"FLUX 3.1 Video\", \"description\": \"Video model with synchronized audio for text, start-frame, multi-reference and editing workflows, up to 4K\", \"family\": \"flux-video\", \"open_weights\": false, \"release_date\": \"2026-12-09\", \"modalities\": {\"input\": [\"text\", \"image\", \"video\", \"audio\"], \"output\": [\"video/mp4\"]}, \"capabilities\": {\"tools\": {\"supported\": false}, \"reasoning\": {\"supported\": false}, \"temperature\": false, \"top_p\": false, \"top_k\": false}, \"limit\": {\"context\": 0, \"output\": 0}, \"links\": [{\"url\": \"https://docs.bfl.ml/flux_3_1/flux31_video_overview\", \"type\": \"docs\"}]}}",
+          "canonical_id": "black-forest-labs/flux-3.1-video",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/438a1fd3a0d05c8e9eaa263d2039bbe2219e71e6/models/black-forest-labs/flux-3.1-video.toml",
+          "build": "438a1fd3a0d05c8e9eaa263d2039bbe2219e71e6",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/438a1fd3a0d05c8e9eaa263d2039bbe2219e71e6",
+          "first_seen": "2026-12-10T15:06:44+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev source definitions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/438a1fd3a0d05c8e9eaa263d2039bbe2219e71e6"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/anomalyco/models.dev/commit/438a1fd3a0d05c8e9eaa263d2039bbe2219e71e6"
+        }
+      ],
+      "tracker_observed_at": "2026-12-10T15:09:54.107290+00:00",
+      "pricing": null,
+      "x_post_text": "models.dev source definitions 438a1fd3a0d0: black-forest-labs/flux-3.1-video\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/438a1fd3a0d05c8e9eaa263d2039bbe2219e71e6"
+    },
+    {
+      "id": "intel-d165d058772b43b333f3",
+      "scanner": "models-dev-git",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "flux-3-1-video",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "flux-3-1-video",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "openrouter/black-forest-labs/flux-3-1-video",
+          "name": "openrouter/black-forest-labs/flux-3-1-video",
+          "registry_update": true,
+          "released_on": "2026-12-09"
+        }
+      ],
+      "detected_at": "2026-12-10T15:09:46.625678+00:00",
+      "first_seen": "2026-12-10T15:06:44+00:00",
+      "observed_at": "2026-12-10T15:09:46.625678+00:00",
+      "backfill": false,
+      "build_label": "models.dev source definitions",
+      "build_transition": "500cf2f9741ab5f493aeeeb16d3bf4c09254814f -> 438a1fd3a0d05c8e9eaa263d2039bbe2219e71e6",
+      "build": "438a1fd3a0d05c8e9eaa263d2039bbe2219e71e6",
+      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/438a1fd3a0d05c8e9eaa263d2039bbe2219e71e6",
+      "artifact_sha256": "21c42606d3d35caf8bd3b54f65a11d38198c5c0dd188a1a8d1d6a6018a5c4f80",
+      "verification": "Commit-pinned source definitions; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-git/21c42606d3d35caf8bd3b54f65a11d38198c5c0dd188a1a8d1d6a6018a5c4f80.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-git/21c42606d3d35caf8bd3b54f65a11d38198c5c0dd188a1a8d1d6a6018a5c4f80.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "openrouter/black-forest-labs/flux-3-1-video",
+          "family": "flux-3-1-video",
+          "file_path": "providers/openrouter/models/black-forest-labs/flux-3-1-video.toml",
+          "file_sha256": "66a2b6082fc3aaf5cd24e7583da11bfd599add2d4330b05467dfc189228f1806",
+          "excerpt": "{\"openrouter/black-forest-labs/flux-3-1-video\": {\"schema\": 2, \"v2_only\": true, \"base_model\": \"black-forest-labs/flux-3.1-video\", \"api\": {\"videos\": {\"base_url\": \"https://openrouter.ai/api/v1\", \"sdk\": {\"aisdk\": \"@openrouter/ai-sdk-provider\", \"opencodeai\": \"@opencode/ai/providers/openrouter/videos\"}}}, \"cost\": {\"video\": {\"output\": {\"unit\": \"second\", \"price\": 0.26, \"overrides\": [{\"when\": {\"quality\": {\"equals\": \"low\"}, \"resolution\": {\"equals\": \"4K\"}}, \"price\": 0.39}, {\"when\": {\"quality\": {\"equals\": \"high\"}, \"resolution\": {\"equals\": \"2K\"}}, \"price\": 0.28}, {\"when\": {\"quality\": {\"equals\": \"high\"}, \"resolution\": {\"equals\": \"4K\"}}, \"price\": 0.41}, {\"when\": {\"quality\": {\"equals\": \"low\"}, \"resolution\": {\"equals\": \"720p\"}}, \"price\": 0.1}, {\"when\": {\"quality\": {\"equals\": \"high\"}, \"resolution\": {\"equals\": \"720p\"}}, \"price\": 0.12}, {\"when\": {\"quality\": {\"equals\": \"low\"}, \"resolution\": {\"equals\": \"1080p\"}}, \"price\": 0.2}, {\"when\": {\"quality\": {\"equals\": \"high\"}, \"resolution\": {\"equals\": \"1080p\"}}, \"price\": 0.22}, {\"when\": {\"quality\": {\"equals\": \"low\"}, \"resolution\": {\"equals\": \"2K\"}, \"mode\": {\"equals\": \"reference-to-video\"}}, \"price\": 0.28}, {\"when\": {\"quality\": {\"equals\": \"low\"}, \"resolution\": {\"",
+          "canonical_id": "black-forest-labs/flux-3.1-video",
+          "provider": "unknown",
+          "provider_evidence": "Hosting route does not establish creator",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/438a1fd3a0d05c8e9eaa263d2039bbe2219e71e6/providers/openrouter/models/black-forest-labs/flux-3-1-video.toml",
+          "build": "438a1fd3a0d05c8e9eaa263d2039bbe2219e71e6",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/438a1fd3a0d05c8e9eaa263d2039bbe2219e71e6",
+          "first_seen": "2026-12-10T15:06:44+00:00"
+        }
+      ],
+      "sightings": [],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev source definitions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/438a1fd3a0d05c8e9eaa263d2039bbe2219e71e6"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/anomalyco/models.dev/commit/438a1fd3a0d05c8e9eaa263d2039bbe2219e71e6"
+        }
+      ],
+      "tracker_observed_at": "2026-12-10T15:09:54.107290+00:00",
+      "pricing": null,
+      "x_post_text": "models.dev source definitions 438a1fd3a0d0: openrouter/black-forest-labs/flux-3-1-video\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://codeload.github.com/anomalyco/models.dev/zip/438a1fd3a0d05c8e9eaa263d2039bbe2219e71e6"
+    },
+    {
+      "id": "intel-d833c16a23a32ef2dd12",
+      "scanner": "models-dev-git",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "glm-5p3-flash-flex-spot",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "medium",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "glm-5p3-flash-flex-spot",
+      "provider_slug": "zai",
+      "provider_name": "Z.ai",
+      "provider_evidence": "Registry metadata",
+      "models": [
+        {
+          "id": "fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-flex-spot",
+          "name": "fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-flex-spot",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-12-10T15:09:35.770679+00:00",
+      "first_seen": "2026-12-10T15:06:38+00:00",
+      "observed_at": "2026-12-10T15:09:35.770679+00:00",
+      "backfill": false,
+      "build_label": "models.dev source definitions",
+      "build_transition": "3bc6cf419c40b88362364977578127e945a29553 -> 500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+      "build": "500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+      "artifact_sha256": "3ed4855614e94177bd9251af9a5d1acd3bfba831dac789db9677085461b80c70",
+      "verification": "Commit-pinned source definitions; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-git/3ed4855614e94177bd9251af9a5d1acd3bfba831dac789db9677085461b80c70.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-git/3ed4855614e94177bd9251af9a5d1acd3bfba831dac789db9677085461b80c70.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-flex-spot",
+          "family": "glm-5p3-flash-flex-spot",
+          "file_path": "providers/fireworks-ai/models/accounts/fireworks/routers/glm-5p3-flash-flex-spot.toml",
+          "file_sha256": "ee352d4aeeddaa64dcd1881ad1c809a4acbdfde6171ed7e45bf241328d41643e",
+          "excerpt": "{\"fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-flex-spot\": {\"schema\": 2, \"base_model\": \"zhipuai/glm-5.3-flash\", \"name\": \"GLM 5.3 Flash Flex Spot\", \"modalities\": {\"input\": [\"text\", \"image/jpeg\", \"image/png\"], \"output\": [\"text\"]}, \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"high\", \"max\"]}, \"structured_output\": true, \"system_updates\": true, \"cache\": {\"implicit\": true}}, \"limit\": {\"context\": 1048573}, \"api\": {\"chat-completions\": {\"compatibility\": {\"reasoning_field\": \"reasoning_content\"}}, \"responses\": {\"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}, \"messages\": {\"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.0375, \"cache\": {\"read\": 0.0075}}, \"output\": {\"price\": 0.125}}}}}",
+          "canonical_id": "zhipuai/glm-5.3-flash",
+          "provider": "zai",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/500cf2f9741ab5f493aeeeb16d3bf4c09254814f/providers/fireworks-ai/models/accounts/fireworks/routers/glm-5p3-flash-flex-spot.toml",
+          "build": "500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "first_seen": "2026-12-10T15:06:38+00:00"
+        }
+      ],
+      "sightings": [
+        {
+          "source": "litellm-intelligence",
+          "identifier": "fireworks_ai/accounts/fireworks/routers/glm-5p3-flash-flex-spot",
+          "first_seen": "2026-12-10T01:56:21+00:00",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/8f881f406a95d57de49e78c185ba3720c2e55fa36526dcb01140b577441a7a4e.json.gz"
+        }
+      ],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev source definitions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/anomalyco/models.dev/commit/500cf2f9741ab5f493aeeeb16d3bf4c09254814f"
+        }
+      ],
+      "tracker_observed_at": "2026-12-10T15:09:54.107290+00:00",
+      "pricing": null,
+      "x_post_text": "registry evidence, not a launch: fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-flex-spot\nhttps://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f"
+    },
+    {
+      "id": "intel-09890cdd1054a2aa0a89",
+      "scanner": "models-dev-git",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "glm-5p3-flash-spot",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "medium",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "glm-5p3-flash-spot",
+      "provider_slug": "zai",
+      "provider_name": "Z.ai",
+      "provider_evidence": "Registry metadata",
+      "models": [
+        {
+          "id": "fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-spot",
+          "name": "fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-spot",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-12-10T15:09:35.770679+00:00",
+      "first_seen": "2026-12-10T15:06:38+00:00",
+      "observed_at": "2026-12-10T15:09:35.770679+00:00",
+      "backfill": false,
+      "build_label": "models.dev source definitions",
+      "build_transition": "3bc6cf419c40b88362364977578127e945a29553 -> 500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+      "build": "500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+      "artifact_sha256": "3ed4855614e94177bd9251af9a5d1acd3bfba831dac789db9677085461b80c70",
+      "verification": "Commit-pinned source definitions; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-git/3ed4855614e94177bd9251af9a5d1acd3bfba831dac789db9677085461b80c70.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-git/3ed4855614e94177bd9251af9a5d1acd3bfba831dac789db9677085461b80c70.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-spot",
+          "family": "glm-5p3-flash-spot",
+          "file_path": "providers/fireworks-ai/models/accounts/fireworks/routers/glm-5p3-flash-spot.toml",
+          "file_sha256": "ab26760c397334e94ae19328266ae3b6bb6ad369d36a4a320a867fbf31fc02e4",
+          "excerpt": "{\"fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-spot\": {\"schema\": 2, \"base_model\": \"zhipuai/glm-5.3-flash\", \"name\": \"GLM 5.3 Flash Spot\", \"modalities\": {\"input\": [\"text\", \"image/jpeg\", \"image/png\"], \"output\": [\"text\"]}, \"capabilities\": {\"tools\": {\"supported\": true}, \"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"high\", \"max\"]}, \"structured_output\": true, \"system_updates\": true, \"cache\": {\"implicit\": true}}, \"limit\": {\"context\": 1048573}, \"api\": {\"chat-completions\": {\"compatibility\": {\"reasoning_field\": \"reasoning_content\"}}, \"responses\": {\"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}, \"messages\": {\"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.075, \"cache\": {\"read\": 0.015}}, \"output\": {\"price\": 0.25}}}}}",
+          "canonical_id": "zhipuai/glm-5.3-flash",
+          "provider": "zai",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/500cf2f9741ab5f493aeeeb16d3bf4c09254814f/providers/fireworks-ai/models/accounts/fireworks/routers/glm-5p3-flash-spot.toml",
+          "build": "500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "first_seen": "2026-12-10T15:06:38+00:00"
+        }
+      ],
+      "sightings": [
+        {
+          "source": "litellm-intelligence",
+          "identifier": "fireworks_ai/accounts/fireworks/routers/glm-5p3-flash-spot",
+          "first_seen": "2026-12-10T01:56:21+00:00",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/8f881f406a95d57de49e78c185ba3720c2e55fa36526dcb01140b577441a7a4e.json.gz"
+        }
+      ],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev source definitions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/anomalyco/models.dev/commit/500cf2f9741ab5f493aeeeb16d3bf4c09254814f"
+        }
+      ],
+      "tracker_observed_at": "2026-12-10T15:09:54.107290+00:00",
+      "pricing": null,
+      "x_post_text": "registry evidence, not a launch: fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-spot\nhttps://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f"
+    },
+    {
+      "id": "intel-4451242f72d1d14926ed",
+      "scanner": "models-dev-git",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "glm-5p3-flash-us-spot",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "medium",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "glm-5p3-flash-us-spot",
+      "provider_slug": "zai",
+      "provider_name": "Z.ai",
+      "provider_evidence": "Registry metadata",
+      "models": [
+        {
+          "id": "fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-us-spot",
+          "name": "fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-us-spot",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-12-10T15:09:35.770679+00:00",
+      "first_seen": "2026-12-10T15:06:38+00:00",
+      "observed_at": "2026-12-10T15:09:35.770679+00:00",
+      "backfill": false,
+      "build_label": "models.dev source definitions",
+      "build_transition": "3bc6cf419c40b88362364977578127e945a29553 -> 500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+      "build": "500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+      "artifact_sha256": "3ed4855614e94177bd9251af9a5d1acd3bfba831dac789db9677085461b80c70",
+      "verification": "Commit-pinned source definitions; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-git/3ed4855614e94177bd9251af9a5d1acd3bfba831dac789db9677085461b80c70.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-git/3ed4855614e94177bd9251af9a5d1acd3bfba831dac789db9677085461b80c70.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-us-spot",
+          "family": "glm-5p3-flash-us-spot",
+          "file_path": "providers/fireworks-ai/models/accounts/fireworks/routers/glm-5p3-flash-us-spot.toml",
+          "file_sha256": "87e24b2dc089510f533eddbc9ac938382a814d0172dc750eea2b7ed33e119047",
+          "excerpt": "{\"fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-us-spot\": {\"schema\": 2, \"base_model\": \"zhipuai/glm-5.3-flash\", \"name\": \"GLM 5.3 Flash Spot (US)\", \"modalities\": {\"input\": [\"text\", \"image/jpeg\", \"image/png\"], \"output\": [\"text\"]}, \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"high\", \"max\"]}, \"structured_output\": true, \"system_updates\": true, \"cache\": {\"implicit\": true}}, \"limit\": {\"context\": 1048573}, \"api\": {\"chat-completions\": {\"base_url\": \"https://us.api.fireworks.ai/inference/v1\", \"compatibility\": {\"reasoning_field\": \"reasoning_content\"}}, \"responses\": {\"base_url\": \"https://us.api.fireworks.ai/inference/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}, \"messages\": {\"base_url\": \"https://us.api.fireworks.ai/inference/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 0.1125, \"cache\": {\"read\": 0.0225}}, \"output\": {\"price\": 0.375}}}}}",
+          "canonical_id": "zhipuai/glm-5.3-flash",
+          "provider": "zai",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/500cf2f9741ab5f493aeeeb16d3bf4c09254814f/providers/fireworks-ai/models/accounts/fireworks/routers/glm-5p3-flash-us-spot.toml",
+          "build": "500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "first_seen": "2026-12-10T15:06:38+00:00"
+        }
+      ],
+      "sightings": [
+        {
+          "source": "litellm-intelligence",
+          "identifier": "fireworks_ai/accounts/fireworks/routers/glm-5p3-flash-us-spot",
+          "first_seen": "2026-12-10T01:56:21+00:00",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/8f881f406a95d57de49e78c185ba3720c2e55fa36526dcb01140b577441a7a4e.json.gz"
+        }
+      ],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev source definitions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/anomalyco/models.dev/commit/500cf2f9741ab5f493aeeeb16d3bf4c09254814f"
+        }
+      ],
+      "tracker_observed_at": "2026-12-10T15:09:54.107290+00:00",
+      "pricing": null,
+      "x_post_text": "registry evidence, not a launch: fireworks-ai/accounts/fireworks/routers/glm-5p3-flash-us-spot\nhttps://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f"
+    },
+    {
+      "id": "intel-cf171a13be1402eab0cb",
+      "scanner": "models-dev-git",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "glm-5p3-us-spot",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "medium",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "glm-5p3-us-spot",
+      "provider_slug": "zai",
+      "provider_name": "Z.ai",
+      "provider_evidence": "Registry metadata",
+      "models": [
+        {
+          "id": "fireworks-ai/accounts/fireworks/routers/glm-5p3-us-spot",
+          "name": "fireworks-ai/accounts/fireworks/routers/glm-5p3-us-spot",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-12-10T15:09:35.770679+00:00",
+      "first_seen": "2026-12-10T15:06:38+00:00",
+      "observed_at": "2026-12-10T15:09:35.770679+00:00",
+      "backfill": false,
+      "build_label": "models.dev source definitions",
+      "build_transition": "3bc6cf419c40b88362364977578127e945a29553 -> 500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+      "build": "500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+      "artifact_sha256": "3ed4855614e94177bd9251af9a5d1acd3bfba831dac789db9677085461b80c70",
+      "verification": "Commit-pinned source definitions; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-git/3ed4855614e94177bd9251af9a5d1acd3bfba831dac789db9677085461b80c70.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-git/3ed4855614e94177bd9251af9a5d1acd3bfba831dac789db9677085461b80c70.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "fireworks-ai/accounts/fireworks/routers/glm-5p3-us-spot",
+          "family": "glm-5p3-us-spot",
+          "file_path": "providers/fireworks-ai/models/accounts/fireworks/routers/glm-5p3-us-spot.toml",
+          "file_sha256": "fbe409e27b0ccb822b4af22ba4d54aec95704676307a1446f31e7e55ccbe60fd",
+          "excerpt": "{\"fireworks-ai/accounts/fireworks/routers/glm-5p3-us-spot\": {\"schema\": 2, \"base_model\": \"zhipuai/glm-5.3\", \"name\": \"GLM 5.3 Spot (US)\", \"capabilities\": {\"reasoning\": {\"supported\": true, \"effort\": [\"low\", \"high\", \"max\"]}, \"structured_output\": true, \"system_updates\": true, \"cache\": {\"implicit\": true}}, \"limit\": {\"context\": 1048573, \"output\": 262144}, \"api\": {\"chat-completions\": {\"base_url\": \"https://us.api.fireworks.ai/inference/v1\", \"compatibility\": {\"reasoning_field\": \"reasoning_content\"}}, \"responses\": {\"base_url\": \"https://us.api.fireworks.ai/inference/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}, \"messages\": {\"base_url\": \"https://us.api.fireworks.ai/inference/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 1.05, \"cache\": {\"read\": 0.195}}, \"output\": {\"price\": 3.3}}}}}",
+          "canonical_id": "zhipuai/glm-5.3",
+          "provider": "zai",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/500cf2f9741ab5f493aeeeb16d3bf4c09254814f/providers/fireworks-ai/models/accounts/fireworks/routers/glm-5p3-us-spot.toml",
+          "build": "500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "first_seen": "2026-12-10T15:06:38+00:00"
+        }
+      ],
+      "sightings": [
+        {
+          "source": "litellm-intelligence",
+          "identifier": "fireworks_ai/accounts/fireworks/routers/glm-5p3-us-spot",
+          "first_seen": "2026-12-10T01:56:21+00:00",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/8f881f406a95d57de49e78c185ba3720c2e55fa36526dcb01140b577441a7a4e.json.gz"
+        }
+      ],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev source definitions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/anomalyco/models.dev/commit/500cf2f9741ab5f493aeeeb16d3bf4c09254814f"
+        }
+      ],
+      "tracker_observed_at": "2026-12-10T15:09:54.107290+00:00",
+      "pricing": null,
+      "x_post_text": "registry evidence, not a launch: fireworks-ai/accounts/fireworks/routers/glm-5p3-us-spot\nhttps://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f"
+    },
+    {
+      "id": "intel-2223ae95478fda51a24a",
+      "scanner": "models-dev-git",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "kimi-k3-us-spot",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "medium",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "kimi-k3-us-spot",
+      "provider_slug": "kimi",
+      "provider_name": "Moonshot",
+      "provider_evidence": "Registry metadata",
+      "models": [
+        {
+          "id": "fireworks-ai/accounts/fireworks/routers/kimi-k3-us-spot",
+          "name": "fireworks-ai/accounts/fireworks/routers/kimi-k3-us-spot",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-12-10T15:09:35.770679+00:00",
+      "first_seen": "2026-12-10T15:06:38+00:00",
+      "observed_at": "2026-12-10T15:09:35.770679+00:00",
+      "backfill": false,
+      "build_label": "models.dev source definitions",
+      "build_transition": "3bc6cf419c40b88362364977578127e945a29553 -> 500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+      "build": "500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+      "artifact_sha256": "3ed4855614e94177bd9251af9a5d1acd3bfba831dac789db9677085461b80c70",
+      "verification": "Commit-pinned source definitions; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-git/3ed4855614e94177bd9251af9a5d1acd3bfba831dac789db9677085461b80c70.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-git/3ed4855614e94177bd9251af9a5d1acd3bfba831dac789db9677085461b80c70.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "fireworks-ai/accounts/fireworks/routers/kimi-k3-us-spot",
+          "family": "kimi-k3-us-spot",
+          "file_path": "providers/fireworks-ai/models/accounts/fireworks/routers/kimi-k3-us-spot.toml",
+          "file_sha256": "99417732222549eb98f1c9ace415e391070db5e099cec153bacbeb1daf9df752",
+          "excerpt": "{\"fireworks-ai/accounts/fireworks/routers/kimi-k3-us-spot\": {\"schema\": 2, \"base_model\": \"moonshotai/kimi-k3\", \"name\": \"Kimi K3 Spot (US)\", \"modalities\": {\"input\": [\"text\", \"image/jpeg\", \"image/png\", \"image/gif\", \"image/webp\", \"image/bmp\"], \"output\": [\"text\"]}, \"capabilities\": {\"reasoning\": {\"supported\": true, \"toggle\": true, \"effort\": [\"low\", \"medium\", \"high\", \"max\"]}, \"structured_output\": true, \"cache\": {\"implicit\": true}}, \"api\": {\"chat-completions\": {\"base_url\": \"https://us.api.fireworks.ai/inference/v1\", \"compatibility\": {\"reasoning_field\": \"reasoning_content\"}, \"capabilities\": {\"system_updates\": true}}, \"responses\": {\"base_url\": \"https://us.api.fireworks.ai/inference/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}, \"messages\": {\"base_url\": \"https://us.api.fireworks.ai/inference/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 2.25, \"cache\": {\"read\": 0.225}}, \"output\": {\"price\": 11.25}}}}}",
+          "canonical_id": "moonshotai/kimi-k3",
+          "provider": "kimi",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/500cf2f9741ab5f493aeeeb16d3bf4c09254814f/providers/fireworks-ai/models/accounts/fireworks/routers/kimi-k3-us-spot.toml",
+          "build": "500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "first_seen": "2026-12-10T15:06:38+00:00"
+        }
+      ],
+      "sightings": [
+        {
+          "source": "litellm-intelligence",
+          "identifier": "fireworks_ai/accounts/fireworks/routers/kimi-k3-us-spot",
+          "first_seen": "2026-12-10T01:56:21+00:00",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/8f881f406a95d57de49e78c185ba3720c2e55fa36526dcb01140b577441a7a4e.json.gz"
+        }
+      ],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev source definitions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/anomalyco/models.dev/commit/500cf2f9741ab5f493aeeeb16d3bf4c09254814f"
+        }
+      ],
+      "tracker_observed_at": "2026-12-10T15:09:54.107290+00:00",
+      "pricing": null,
+      "x_post_text": "registry evidence, not a launch: fireworks-ai/accounts/fireworks/routers/kimi-k3-us-spot\nhttps://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f"
+    },
+    {
+      "id": "intel-0159e4388d3bc88674de",
+      "scanner": "models-dev-git",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "kimi-k3p1-pro-spot",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "medium",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "kimi-k3p1-pro-spot",
+      "provider_slug": "kimi",
+      "provider_name": "Moonshot",
+      "provider_evidence": "Registry metadata",
+      "models": [
+        {
+          "id": "fireworks-ai/accounts/fireworks/routers/kimi-k3p1-pro-spot",
+          "name": "fireworks-ai/accounts/fireworks/routers/kimi-k3p1-pro-spot",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-12-10T15:09:35.770679+00:00",
+      "first_seen": "2026-12-10T15:06:38+00:00",
+      "observed_at": "2026-12-10T15:09:35.770679+00:00",
+      "backfill": false,
+      "build_label": "models.dev source definitions",
+      "build_transition": "3bc6cf419c40b88362364977578127e945a29553 -> 500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+      "build": "500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+      "artifact_sha256": "3ed4855614e94177bd9251af9a5d1acd3bfba831dac789db9677085461b80c70",
+      "verification": "Commit-pinned source definitions; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-git/3ed4855614e94177bd9251af9a5d1acd3bfba831dac789db9677085461b80c70.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-git/3ed4855614e94177bd9251af9a5d1acd3bfba831dac789db9677085461b80c70.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "fireworks-ai/accounts/fireworks/routers/kimi-k3p1-pro-spot",
+          "family": "kimi-k3p1-pro-spot",
+          "file_path": "providers/fireworks-ai/models/accounts/fireworks/routers/kimi-k3p1-pro-spot.toml",
+          "file_sha256": "6084f2b5c5002f8274146209c70092e69cb72e254b2842cc3c35a41634965396",
+          "excerpt": "{\"fireworks-ai/accounts/fireworks/routers/kimi-k3p1-pro-spot\": {\"schema\": 2, \"base_model\": \"moonshotai/kimi-k3.1-pro\", \"name\": \"Kimi K3.1 Pro Spot\", \"modalities\": {\"input\": [\"text\", \"image/jpeg\", \"image/png\", \"image/gif\", \"image/webp\", \"image/bmp\"], \"output\": [\"text\"]}, \"capabilities\": {\"reasoning\": {\"supported\": true, \"toggle\": true, \"effort\": [\"low\", \"medium\", \"high\", \"max\"]}, \"structured_output\": true, \"cache\": {\"implicit\": true}}, \"api\": {\"chat-completions\": {\"compatibility\": {\"reasoning_field\": \"reasoning_content\"}, \"capabilities\": {\"system_updates\": true}}, \"responses\": {\"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}, \"messages\": {\"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 1, \"cache\": {\"read\": 0.1}}, \"output\": {\"price\": 5}}}}}",
+          "canonical_id": "moonshotai/kimi-k3.1-pro",
+          "provider": "kimi",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/500cf2f9741ab5f493aeeeb16d3bf4c09254814f/providers/fireworks-ai/models/accounts/fireworks/routers/kimi-k3p1-pro-spot.toml",
+          "build": "500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "first_seen": "2026-12-10T15:06:38+00:00"
+        }
+      ],
+      "sightings": [
+        {
+          "source": "litellm-intelligence",
+          "identifier": "fireworks_ai/accounts/fireworks/routers/kimi-k3p1-pro-spot",
+          "first_seen": "2026-12-10T01:56:21+00:00",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/8f881f406a95d57de49e78c185ba3720c2e55fa36526dcb01140b577441a7a4e.json.gz"
+        }
+      ],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev source definitions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/anomalyco/models.dev/commit/500cf2f9741ab5f493aeeeb16d3bf4c09254814f"
+        }
+      ],
+      "tracker_observed_at": "2026-12-10T15:09:54.107290+00:00",
+      "pricing": null,
+      "x_post_text": "registry evidence, not a launch: fireworks-ai/accounts/fireworks/routers/kimi-k3p1-pro-spot\nhttps://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f"
+    },
+    {
+      "id": "intel-f65cdeb592aef047166e",
+      "scanner": "models-dev-git",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "kimi-k3p1-pro-us-spot",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in models.dev source definitions; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "medium",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "kimi-k3p1-pro-us-spot",
+      "provider_slug": "kimi",
+      "provider_name": "Moonshot",
+      "provider_evidence": "Registry metadata",
+      "models": [
+        {
+          "id": "fireworks-ai/accounts/fireworks/routers/kimi-k3p1-pro-us-spot",
+          "name": "fireworks-ai/accounts/fireworks/routers/kimi-k3p1-pro-us-spot",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-12-10T15:09:35.770679+00:00",
+      "first_seen": "2026-12-10T15:06:38+00:00",
+      "observed_at": "2026-12-10T15:09:35.770679+00:00",
+      "backfill": false,
+      "build_label": "models.dev source definitions",
+      "build_transition": "3bc6cf419c40b88362364977578127e945a29553 -> 500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+      "build": "500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+      "source_text": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+      "artifact_sha256": "3ed4855614e94177bd9251af9a5d1acd3bfba831dac789db9677085461b80c70",
+      "verification": "Commit-pinned source definitions; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/models-dev-git/3ed4855614e94177bd9251af9a5d1acd3bfba831dac789db9677085461b80c70.json.gz",
+      "evidence_path": "data/intelligence/evidence/models-dev-git/3ed4855614e94177bd9251af9a5d1acd3bfba831dac789db9677085461b80c70.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "fireworks-ai/accounts/fireworks/routers/kimi-k3p1-pro-us-spot",
+          "family": "kimi-k3p1-pro-us-spot",
+          "file_path": "providers/fireworks-ai/models/accounts/fireworks/routers/kimi-k3p1-pro-us-spot.toml",
+          "file_sha256": "87fa57232c9ebba6966b596997425c146aaf4a18ae91cb4827ba1d8dc80ddbb0",
+          "excerpt": "{\"fireworks-ai/accounts/fireworks/routers/kimi-k3p1-pro-us-spot\": {\"schema\": 2, \"base_model\": \"moonshotai/kimi-k3.1-pro\", \"name\": \"Kimi K3.1 Pro Spot (US)\", \"modalities\": {\"input\": [\"text\", \"image/jpeg\", \"image/png\", \"image/gif\", \"image/webp\", \"image/bmp\"], \"output\": [\"text\"]}, \"capabilities\": {\"reasoning\": {\"supported\": true, \"toggle\": true, \"effort\": [\"low\", \"medium\", \"high\", \"max\"]}, \"structured_output\": true, \"cache\": {\"implicit\": true}}, \"api\": {\"chat-completions\": {\"base_url\": \"https://us.api.fireworks.ai/inference/v1\", \"compatibility\": {\"reasoning_field\": \"reasoning_content\"}, \"capabilities\": {\"system_updates\": true, \"tools\": {\"updates\": [\"add\"]}}}, \"responses\": {\"base_url\": \"https://us.api.fireworks.ai/inference/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/openai\", \"opencodeai\": \"@opencode/ai/providers/openai-compatible/responses\"}}, \"messages\": {\"base_url\": \"https://us.api.fireworks.ai/inference/v1\", \"sdk\": {\"aisdk\": \"@ai-sdk/anthropic\", \"opencodeai\": \"@opencode/ai/providers/anthropic-compatible\"}}}, \"cost\": {\"text\": {\"input\": {\"price\": 1.25, \"cache\": {\"read\": 0.125}}, \"output\": {\"price\": 6.25}}}}}",
+          "canonical_id": "moonshotai/kimi-k3.1-pro",
+          "provider": "kimi",
+          "provider_evidence": "Explicit canonical catalog mapping",
+          "method": "structured catalog definition",
+          "definition_url": "https://github.com/anomalyco/models.dev/blob/500cf2f9741ab5f493aeeeb16d3bf4c09254814f/providers/fireworks-ai/models/accounts/fireworks/routers/kimi-k3p1-pro-us-spot.toml",
+          "build": "500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "source_url": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f",
+          "first_seen": "2026-12-10T15:06:38+00:00"
+        }
+      ],
+      "sightings": [
+        {
+          "source": "litellm-intelligence",
+          "identifier": "fireworks_ai/accounts/fireworks/routers/kimi-k3p1-pro-us-spot",
+          "first_seen": "2026-12-09T23:28:36+00:00",
+          "evidence_path": "data/intelligence/evidence/litellm-intelligence/8f881f406a95d57de49e78c185ba3720c2e55fa36526dcb01140b577441a7a4e.json.gz"
+        }
+      ],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "models.dev source definitions",
+          "url": "https://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/anomalyco/models.dev/commit/500cf2f9741ab5f493aeeeb16d3bf4c09254814f"
+        }
+      ],
+      "tracker_observed_at": "2026-12-10T15:09:54.107290+00:00",
+      "pricing": null,
+      "x_post_text": "registry evidence, not a launch: fireworks-ai/accounts/fireworks/routers/kimi-k3p1-pro-us-spot\nhttps://codeload.github.com/anomalyco/models.dev/zip/500cf2f9741ab5f493aeeeb16d3bf4c09254814f"
+    },
     {
       "id": "openrouter-diff-deepseek_deepseek-v4-pro-fe9918e9",
       "category": "cli-sdk-diff",
@@ -109538,6 +110591,109 @@
       "x_post_text": "models.dev full catalog ff8d10aa2541: fireworks-ai/accounts/fireworks/models/inkling-2-mini\n\nregistry evidence, not a model launch. availability and lab ownership still need verification.\nhttps://models.dev/api.json?type=all"
     },
     {
+      "id": "intel-b3cbb8e4839973122a4e",
+      "scanner": "litellm-intelligence",
+      "intelligence": true,
+      "header": "REGISTRY UPDATE · MULTI-PROVIDER",
+      "title": "inkling",
+      "event_label": "Registry update",
+      "registry_update": true,
+      "subtitle": "1 identifier(s) observed in LiteLLM model registry; not a model release claim.",
+      "confidence": {
+        "existence": {
+          "level": "high",
+          "basis": "Identifier present in retained static evidence; not proof of a serving model"
+        },
+        "attribution": {
+          "level": "unknown",
+          "basis": "Explicit source metadata only; not independently verified lab ownership"
+        },
+        "availability": {
+          "level": "unknown",
+          "basis": "No authenticated inference or official launch verification performed"
+        },
+        "novelty": {
+          "level": "registry update",
+          "basis": "Never-forget source baseline; registry changes are not launches"
+        }
+      },
+      "candidate_only": false,
+      "timestamp_source": "Upstream release/commit timestamp; first inspected presence is an upper bound",
+      "family": "inkling",
+      "provider_slug": "unknown",
+      "provider_name": "Unattributed",
+      "provider_evidence": "No lab attribution established",
+      "models": [
+        {
+          "id": "together_ai/thinkingmachines/inkling",
+          "name": "together_ai/thinkingmachines/inkling",
+          "registry_update": true
+        }
+      ],
+      "detected_at": "2026-11-26T13:42:36.285192+00:00",
+      "first_seen": "2026-11-26T13:39:18+00:00",
+      "observed_at": "2026-11-26T13:42:36.285192+00:00",
+      "backfill": false,
+      "build_label": "LiteLLM model registry",
+      "build_transition": "b464a413221ea73ec1e0ddf73c3852a6585f42ce -> 82af66e3403be291b71b8a58fa790f1754443992",
+      "build": "82af66e3403be291b71b8a58fa790f1754443992",
+      "source_text": "https://raw.githubusercontent.com/BerriAI/litellm/82af66e3403be291b71b8a58fa790f1754443992/model_prices_and_context_window.json",
+      "artifact_sha256": "83d9e0a8887766256ead5a65761cc09974ec21aae87ea2b9ce649bc957b7faac",
+      "verification": "Commit-pinned upstream registry; local SHA-256 retained",
+      "evidence": "data/intelligence/evidence/litellm-intelligence/83d9e0a8887766256ead5a65761cc09974ec21aae87ea2b9ce649bc957b7faac.json.gz",
+      "evidence_path": "data/intelligence/evidence/litellm-intelligence/83d9e0a8887766256ead5a65761cc09974ec21aae87ea2b9ce649bc957b7faac.json.gz",
+      "evidence_retained": true,
+      "registry_evidence": [
+        {
+          "id": "together_ai/thinkingmachines/inkling",
+          "family": "inkling",
+          "file_path": "model_prices_and_context_window.json",
+          "excerpt": "{\"together_ai/thinkingmachines/inkling\": {\"cache_read_input_token_cost\": 1.7e-07, \"deprecation_date\": \"2026-12-09\", \"deprecation_source\": \"https://docs.together.ai/docs/deprecations\", \"input_cost_per_token\": 1e-06, \"litellm_provider\": \"together_ai\", \"max_input_tokens\": 524288, \"max_output_tokens\": 524288, \"mode\": \"chat\", \"output_cost_per_token\": 4.05e-06, \"source\": \"https://api.together.ai/v1/models\", \"successor_model\": \"together_ai/thinkingmachines/Inkling-2-Small\", \"supports_function_calling\": true, \"supports_parallel_function_calling\": true, \"supports_prompt_caching\": true, \"supports_response_schema\": true, \"supports_tool_choice\": true, \"supports_audio_input\": true, \"supports_reasoning\": true, \"supports_vision\": true, \"metadata\": {\"notes\": \"Audio input, vision and variable reasoning effort documented at https://www.together.ai/models/inkling, read 2026-11-17.\"}}}",
+          "provider": "unknown",
+          "provider_evidence": "Integration route is not lab ownership",
+          "file_sha256": "83d9e0a8887766256ead5a65761cc09974ec21aae87ea2b9ce649bc957b7faac",
+          "method": "structured registry",
+          "build": "82af66e3403be291b71b8a58fa790f1754443992",
+          "source_url": "https://raw.githubusercontent.com/BerriAI/litellm/82af66e3403be291b71b8a58fa790f1754443992/model_prices_and_context_window.json",
+          "first_seen": "2026-11-26T13:39:18+00:00"
+        }
+      ],
+      "sightings": [
+        {
+          "source": "devin-desktop",
+          "identifier": "inkling",
+          "first_seen": "2026-11-17T00:00:00+00:00",
+          "evidence_path": "data/intelligence/evidence/devin-desktop/56f318f713d7d1090ca30b470df4a1a529a4a3d5f9fdde5251d6e6e727b443b8.json.gz"
+        },
+        {
+          "source": "models-dev-api",
+          "identifier": "llmtr/thinkingmachines/inkling",
+          "first_seen": "2026-11-18T12:44:53.499743+00:00",
+          "evidence_path": "data/intelligence/evidence/models-dev-api/ba4ded4cbe19cf0e09cdd4433244dbefb50413197d3eb7fec156aaa2f389549c.json.gz"
+        },
+        {
+          "source": "models-dev-git",
+          "identifier": "thinkingmachines/inkling",
+          "first_seen": "2026-11-18T12:32:34+00:00",
+          "evidence_path": "data/intelligence/evidence/models-dev-git/e5b0376b85e299d5bc9fb497f1a5151d9cb74cb66c02048b71abf8fc4f4e198b.json.gz"
+        }
+      ],
+      "accent_color": "#0891b2",
+      "links": [
+        {
+          "label": "LiteLLM model registry",
+          "url": "https://raw.githubusercontent.com/BerriAI/litellm/82af66e3403be291b71b8a58fa790f1754443992/model_prices_and_context_window.json"
+        },
+        {
+          "label": "Release metadata",
+          "url": "https://github.com/BerriAI/litellm/commit/82af66e3403be291b71b8a58fa790f1754443992"
+        }
+      ],
+      "tracker_observed_at": "2026-12-10T15:08:46.113342+00:00",
+      "pricing": null,
+      "x_post_text": "registry evidence, not a launch: together_ai/thinkingmachines/inkling\nhttps://raw.githubusercontent.com/BerriAI/litellm/82af66e3403be291b71b8a58fa790f1754443992/model_prices_and_context_window.json"
+    },
+    {
       "id": "ag-acp-1.5.0-1.5.2-diff",
       "category": "desktop-diff",
       "scanner": "antigravity-acp",
@@ -109765,32 +110921,78 @@
       "filtered_released": 1,
       "pricing": null,
       "x_post_text": "🚨 ANTIGRAVITY ACP (UNMANIFESTED DROP) · GOOGLE\nSonnet 5.5 High BoN LE (ACP v1.4.2 Discovery Doc) spotted in Discovery Doc Diff v1.4.1 -> v1.4.2 · 1,478,577 -> 1,489,047 bytes (+10,470)!\n\n• Sonnet 5.5 High BoN LE (sonnet-5.5-high-bon-le)\n• Gemini 4 Argon Disabled (gemini-4-argon-disabled)\n• Barium B Concise Final Response DI TF (barium-b-concise-final-response-di-tf)\n• Barium B Final Visibles v7 TF (barium-b-final-visibles-v7-tf)\n• Gemini 4 Argon Cyber Permissive (gemini-4-argon-cyber-permissive)\n\nEvidence: agy_acp_server.par -> google3/google/internal/cloud/code/cloudcode-pa_prod_google_rest_v1internal.json\nSource: official Google Antigravity ACP Server release archives on dl.google.com.\n\nTracked by @StatsWire"
+    },
+    {
+      "id": "gh-python-genai-gemini-4-flash-scrubbed",
+      "category": "cli-sdk-diff",
+      "scanner": "git-forensics",
+      "header": "GOOGLE PYTHON-GENAI SDK GIT FORENSICS · GOOGLE",
+      "title": "Gemini 4 Flash Preview (Added Jun 10 -> Removed Aug 10)",
+      "subtitle": "Historical SDK tokenizer commit scrubbed 2.5 months ago — NOT in current main",
+      "build_label": "Git Commit History",
+      "build_transition": "ca97c580 (2026-06-10 Added) -> 6a4c0b0a (2026-08-10 Removed)",
+      "models": [
+        {
+          "id": "gemini-4-flash-preview",
+          "name": "Added Jun 10, 2026 (Gemma 4 Tokenizer · Commit ca97c580)"
+        },
+        {
+          "id": "-gemini-4-flash-preview",
+          "name": "Removed Aug 10, 2026 (Scrubbed from main · Commit 6a4c0b0a)"
+        },
+        {
+          "id": "gemini-3.8-flash",
+          "name": "Current Active Latest Flash in Google SDK / CLI Today",
+          "released_on": "2026-09-02"
+        }
+      ],
+      "evidence": "googleapis/python-genai -> google/genai/_local_tokenizer_loader.py",
+      "source_text": "official googleapis/python-genai git history (added Jun 10, 2026 in ca97c580; deleted Aug 10, 2026 in 6a4c0b0a — not present in main today).",
+      "disclaimer_1": "Fact-check note: circulating screenshots of gemini-4-flash-preview come from a June 10, 2026 commit removed by Google on August 10, 2026.",
+      "disclaimer_2": "Not a live API rollout; live monitoring is active if Google re-adds gemini-4-flash.",
+      "provider_name": "GOOGLE",
+      "provider_slug": "google",
+      "accent_color": "#38bdf8",
+      "links": [
+        {
+          "label": "Added Commit (Jun 10)",
+          "url": "https://github.com/googleapis/python-genai/commit/ca97c5805666f6386d0148848132c07ce81e2c72"
+        },
+        {
+          "label": "Removed Commit (Aug 10)",
+          "url": "https://github.com/googleapis/python-genai/commit/6a4c0b0a1748bf42ecd78bae9d401592be32eaca"
+        }
+      ],
+      "detected_at": "2026-08-10T16:50:03+00:00",
+      "x_post_text": "🚨 GOOGLE PYTHON-GENAI SDK GIT FORENSICS · GOOGLE\nGemini 4 Flash Preview (Added Jun 10 -> Removed Aug 10) spotted in Git Commit History ca97c580 (2026-06-10 Added) -> 6a4c0b0a (2026-08-10 Removed)!\n\n• Added Jun 10, 2026 (Gemma 4 Tokenizer · Commit ca97c580) (gemini-4-flash-preview)\n• Removed Aug 10, 2026 (Scrubbed from main · Commit 6a4c0b0a) (-gemini-4-flash-preview)\n• Current Active Latest Flash in Google SDK / CLI Today (gemini-3.8-flash)\n\nEvidence: googleapis/python-genai -> google/genai/_local_tokenizer_loader.py\nSource: official googleapis/python-genai git history (added Jun 10, 2026 in ca97c580; deleted Aug 10, 2026 in 6a4c0b0a — not present in main today).\n\nTracked by @StatsWire",
+      "tracker_observed_at": "2026-12-10T15:09:27.164329+00:00",
+      "pricing": null
     }
   ],
   "intelligence_status": {
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-10T15:02:29.950633+00:00",
+      "last_attempt": "2026-12-10T15:08:43.998143+00:00",
       "status": "ok",
-      "last_success": "2026-12-10T15:02:30.695290+00:00",
+      "last_success": "2026-12-10T15:09:11.676674+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.745,
-      "latest_build": "df3a8bd52a5004d9deaf21e8111e24921e37fa9a9495386be1a1ebbb7b85849f",
-      "builds_retained": 503,
-      "identifiers": 11093,
+      "duration_seconds": 27.679,
+      "latest_build": "605dde57d4c134fc891d45c6622df6c41de27c224bb9b34a688391b5dd2ae5ce",
+      "builds_retained": 504,
+      "identifiers": 11111,
       "error_detail": null
     },
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-10T15:02:29.956083+00:00",
+      "last_attempt": "2026-12-10T15:08:43.998321+00:00",
       "status": "ok",
-      "last_success": "2026-12-10T15:02:31.554477+00:00",
+      "last_success": "2026-12-10T15:08:46.113342+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.598,
+      "duration_seconds": 2.126,
       "latest_build": "c535b3eaae86d5b1c190b779c25212cb12149ebf",
       "builds_retained": 205,
       "identifiers": 7398,
@@ -109799,27 +111001,27 @@
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-10T14:57:16.692135+00:00",
+      "last_attempt": "2026-12-10T15:08:43.998554+00:00",
       "status": "ok",
-      "last_success": "2026-12-10T14:57:17.663329+00:00",
+      "last_success": "2026-12-10T15:09:54.107290+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.973,
-      "latest_build": "3bc6cf419c40b88362364977578127e945a29553",
-      "builds_retained": 546,
-      "identifiers": 12756,
+      "duration_seconds": 70.109,
+      "latest_build": "438a1fd3a0d05c8e9eaa263d2039bbe2219e71e6",
+      "builds_retained": 548,
+      "identifiers": 12777,
       "error_detail": null
     },
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-10T15:02:35.085591+00:00",
+      "last_attempt": "2026-12-10T15:09:02.944712+00:00",
       "status": "ok",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.626,
+      "duration_seconds": 0.604,
       "error_detail": null,
-      "last_success": "2026-12-10T15:02:35.711392+00:00",
+      "last_success": "2026-12-10T15:09:03.548817+00:00",
       "latest_build": "3000.17.16",
       "builds_retained": 3,
       "identifiers": 0,
@@ -109844,184 +111046,184 @@
     "npm": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-10T15:02:29.950174+00:00",
+      "last_attempt": "2026-12-10T15:08:43.997757+00:00",
       "status": "ok",
-      "last_success": "2026-12-10T15:02:41.956747+00:00",
+      "last_success": "2026-12-10T15:08:56.144975+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 12.007,
+      "duration_seconds": 12.147,
       "error_detail": null
     },
     "antigravity-acp": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-10T15:02:29.950281+00:00",
+      "last_attempt": "2026-12-10T15:08:43.997885+00:00",
       "status": "ok",
-      "last_success": "2026-12-10T15:02:34.543911+00:00",
+      "last_success": "2026-12-10T15:08:48.720712+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 4.594,
+      "duration_seconds": 4.723,
       "error_detail": null
     },
     "docs-registries": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-10T15:02:29.950390+00:00",
+      "last_attempt": "2026-12-10T15:08:43.997976+00:00",
       "status": "ok",
-      "last_success": "2026-12-10T15:03:11.191659+00:00",
+      "last_success": "2026-12-10T15:09:27.164329+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 41.257,
+      "duration_seconds": 43.166,
       "error_detail": null
     },
     "high-alpha": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-10T15:02:29.950488+00:00",
+      "last_attempt": "2026-12-10T15:08:43.998056+00:00",
       "status": "ok",
-      "last_success": "2026-12-10T15:03:46.626501+00:00",
+      "last_success": "2026-12-10T15:09:55.734909+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 76.676,
+      "duration_seconds": 71.737,
       "subsources": {
         "cloud-billing": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:02:53.972124+00:00",
+          "checked_at": "2026-12-10T15:09:09.982829+00:00",
           "reason": "fallback via public SKU catalog (HTTP 403)"
         },
         "cloud-billing-public": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:02:53.972103+00:00",
+          "checked_at": "2026-12-10T15:09:09.982806+00:00",
           "reason": ""
         },
         "gemini-v1alpha": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:09:36.711509+00:00",
+          "checked_at": "2026-12-10T15:09:56.609766+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:09:36.886620+00:00",
+          "checked_at": "2026-12-10T15:09:56.717258+00:00",
           "reason": ""
         },
         "live-api-openai": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:09:38.435972+00:00",
+          "checked_at": "2026-12-10T15:09:57.424326+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:09:38.436098+00:00",
+          "checked_at": "2026-12-10T15:09:57.424449+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:09:38.436156+00:00",
+          "checked_at": "2026-12-10T15:09:57.424504+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:09:38.436172+00:00",
+          "checked_at": "2026-12-10T15:09:57.424519+00:00",
           "reason": ""
         },
         "live-api-moonshot": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:09:38.436282+00:00",
+          "checked_at": "2026-12-10T15:09:57.424617+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:09:38.436303+00:00",
+          "checked_at": "2026-12-10T15:09:57.424636+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:09:36.886727+00:00",
+          "checked_at": "2026-12-10T15:09:56.717373+00:00",
           "reason": "cooldown"
         },
         "design-arena": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:09:37.397416+00:00",
+          "checked_at": "2026-12-10T15:09:56.617282+00:00",
           "reason": ""
         },
         "artificial-analysis": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:02:30.489251+00:00",
+          "checked_at": "2026-12-10T15:08:44.718532+00:00",
           "reason": ""
         },
         "keyless-provider-catalogs": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:09:36.603951+00:00",
+          "checked_at": "2026-12-10T15:09:56.521026+00:00",
           "reason": "cooldown"
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:09:37.402046+00:00",
+          "checked_at": "2026-12-10T15:09:56.846520+00:00",
           "reason": ""
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:09:37.402161+00:00",
+          "checked_at": "2026-12-10T15:09:56.846685+00:00",
           "reason": ""
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:09:37.403300+00:00",
+          "checked_at": "2026-12-10T15:09:56.848040+00:00",
           "reason": ""
         },
         "chutes-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:09:37.403814+00:00",
+          "checked_at": "2026-12-10T15:09:56.848558+00:00",
           "reason": ""
         },
         "docker-hub-tags": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:02:40.338081+00:00",
+          "checked_at": "2026-12-10T15:08:49.613426+00:00",
           "reason": ""
         },
         "cloud-catalog-azure": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:02:40.389832+00:00",
+          "checked_at": "2026-12-10T15:08:49.650020+00:00",
           "reason": ""
         },
         "cloud-catalog-bedrock": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:02:40.389838+00:00",
+          "checked_at": "2026-12-10T15:08:49.650026+00:00",
           "reason": ""
         },
         "media-labs-radar": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:02:40.406722+00:00",
+          "checked_at": "2026-12-10T15:08:49.673115+00:00",
           "reason": ""
         },
         "benchmark-radar": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:02:40.406726+00:00",
+          "checked_at": "2026-12-10T15:08:49.673119+00:00",
           "reason": ""
         },
         "lab-newsrooms-rss": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:02:43.321613+00:00",
+          "checked_at": "2026-12-10T15:08:49.709030+00:00",
           "reason": ""
         },
         "modelscope-hub": {
-          "status": "skipped",
-          "checked_at": "2026-12-10T15:02:50.010621+00:00",
-          "reason": "waf_egress (HTTPError)"
+          "status": "ok",
+          "checked_at": "2026-12-10T15:08:49.735553+00:00",
+          "reason": "cooldown"
         },
         "google-discovery-schemas": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:02:44.541436+00:00",
-          "reason": ""
+          "checked_at": "2026-12-10T15:08:49.575391+00:00",
+          "reason": "cooldown"
         },
         "live-api-xai": {
           "status": "failed",
-          "checked_at": "2026-12-10T15:09:38.436262+00:00",
+          "checked_at": "2026-12-10T15:09:57.424598+00:00",
           "reason": "HTTPError (HTTP 403:permission-denied)"
         },
         "eval-leaderboards": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:02:30.448883+00:00",
+          "checked_at": "2026-12-10T15:08:44.727574+00:00",
           "reason": ""
         },
         "chatgpt-workspace": {
@@ -110040,26 +111242,26 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-10T15:02:29.950633+00:00",
+      "last_attempt": "2026-12-10T15:08:43.998143+00:00",
       "status": "ok",
-      "last_success": "2026-12-10T15:02:30.695290+00:00",
+      "last_success": "2026-12-10T15:09:11.676674+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.745,
-      "latest_build": "df3a8bd52a5004d9deaf21e8111e24921e37fa9a9495386be1a1ebbb7b85849f",
-      "builds_retained": 503,
-      "identifiers": 11093,
+      "duration_seconds": 27.679,
+      "latest_build": "605dde57d4c134fc891d45c6622df6c41de27c224bb9b34a688391b5dd2ae5ce",
+      "builds_retained": 504,
+      "identifiers": 11111,
       "error_detail": null
     },
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-10T15:02:29.956083+00:00",
+      "last_attempt": "2026-12-10T15:08:43.998321+00:00",
       "status": "ok",
-      "last_success": "2026-12-10T15:02:31.554477+00:00",
+      "last_success": "2026-12-10T15:08:46.113342+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.598,
+      "duration_seconds": 2.126,
       "latest_build": "c535b3eaae86d5b1c190b779c25212cb12149ebf",
       "builds_retained": 205,
       "identifiers": 7398,
@@ -110068,27 +111270,27 @@
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-10T14:57:16.692135+00:00",
+      "last_attempt": "2026-12-10T15:08:43.998554+00:00",
       "status": "ok",
-      "last_success": "2026-12-10T14:57:17.663329+00:00",
+      "last_success": "2026-12-10T15:09:54.107290+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.973,
-      "latest_build": "3bc6cf419c40b88362364977578127e945a29553",
-      "builds_retained": 546,
-      "identifiers": 12756,
+      "duration_seconds": 70.109,
+      "latest_build": "438a1fd3a0d05c8e9eaa263d2039bbe2219e71e6",
+      "builds_retained": 548,
+      "identifiers": 12777,
       "error_detail": null
     },
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-10T15:02:35.085591+00:00",
+      "last_attempt": "2026-12-10T15:09:02.944712+00:00",
       "status": "ok",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.626,
+      "duration_seconds": 0.604,
       "error_detail": null,
-      "last_success": "2026-12-10T15:02:35.711392+00:00",
+      "last_success": "2026-12-10T15:09:03.548817+00:00",
       "latest_build": "3000.17.16",
       "builds_retained": 3,
       "identifiers": 0,
@@ -110111,123 +111313,123 @@
     "antigravity": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-10T15:02:29.956258+00:00",
+      "last_attempt": "2026-12-10T15:08:43.998768+00:00",
       "status": "ok",
-      "last_success": "2026-12-10T15:03:17.294516+00:00",
+      "last_success": "2026-12-10T15:09:33.078437+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 47.338,
+      "duration_seconds": 49.08,
       "error_detail": null
     },
     "kimi-vllm-openrouter": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-10T15:02:31.554515+00:00",
+      "last_attempt": "2026-12-10T15:08:48.720731+00:00",
       "status": "ok",
-      "last_success": "2026-12-10T15:02:40.774509+00:00",
+      "last_success": "2026-12-10T15:08:54.275886+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 9.22,
+      "duration_seconds": 5.555,
       "error_detail": null
     },
     "arena": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-10T15:02:32.166221+00:00",
+      "last_attempt": "2026-12-10T15:08:54.275927+00:00",
       "status": "ok",
-      "last_success": "2026-12-10T15:03:18.280107+00:00",
+      "last_success": "2026-12-10T15:09:36.029035+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 46.114,
+      "duration_seconds": 41.753,
       "error_detail": null
     },
     "huggingface": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-10T15:02:34.049929+00:00",
+      "last_attempt": "2026-12-10T15:08:56.145027+00:00",
       "status": "ok",
-      "last_success": "2026-12-10T15:02:41.379892+00:00",
+      "last_success": "2026-12-10T15:09:02.388474+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 7.33,
+      "duration_seconds": 6.243,
       "error_detail": null
     },
     "openai-spec": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-10T15:02:34.543928+00:00",
+      "last_attempt": "2026-12-10T15:09:02.388552+00:00",
       "status": "ok",
-      "last_success": "2026-12-10T15:02:35.085558+00:00",
+      "last_success": "2026-12-10T15:09:02.944663+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.542,
+      "duration_seconds": 0.556,
       "error_detail": null
     },
     "antigravity-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-10T15:02:30.695359+00:00",
+      "last_attempt": "2026-12-10T15:08:46.124535+00:00",
       "status": "ok",
-      "last_success": "2026-12-10T15:02:34.049900+00:00",
+      "last_success": "2026-12-10T15:08:48.684349+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 3.355,
+      "duration_seconds": 2.56,
       "error_detail": null
     },
     "high-alpha-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-10T15:09:36.391550+00:00",
+      "last_attempt": "2026-12-10T15:09:56.396735+00:00",
       "status": "ok",
-      "last_success": "2026-12-10T15:09:38.868941+00:00",
+      "last_success": "2026-12-10T15:09:57.499465+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.477,
+      "duration_seconds": 1.103,
       "subsources": {
         "keyless-provider-catalogs": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:09:36.603951+00:00",
+          "checked_at": "2026-12-10T15:09:56.521026+00:00",
           "reason": "cooldown"
         },
         "gemini-v1alpha": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:09:36.711509+00:00",
+          "checked_at": "2026-12-10T15:09:56.609766+00:00",
           "reason": ""
         },
         "design-arena": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:09:37.397416+00:00",
+          "checked_at": "2026-12-10T15:09:56.617282+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:09:36.886620+00:00",
+          "checked_at": "2026-12-10T15:09:56.717258+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:09:36.886727+00:00",
+          "checked_at": "2026-12-10T15:09:56.717373+00:00",
           "reason": "cooldown"
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:09:37.402046+00:00",
+          "checked_at": "2026-12-10T15:09:56.846520+00:00",
           "reason": ""
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:09:37.402161+00:00",
+          "checked_at": "2026-12-10T15:09:56.846685+00:00",
           "reason": ""
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:09:37.403300+00:00",
+          "checked_at": "2026-12-10T15:09:56.848040+00:00",
           "reason": ""
         },
         "chutes-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:09:37.403814+00:00",
+          "checked_at": "2026-12-10T15:09:56.848558+00:00",
           "reason": ""
         },
         "chatgpt-workspace": {
@@ -110237,37 +111439,37 @@
         },
         "live-api-openai": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:09:38.435972+00:00",
+          "checked_at": "2026-12-10T15:09:57.424326+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:09:38.436098+00:00",
+          "checked_at": "2026-12-10T15:09:57.424449+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:09:38.436156+00:00",
+          "checked_at": "2026-12-10T15:09:57.424504+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:09:38.436172+00:00",
+          "checked_at": "2026-12-10T15:09:57.424519+00:00",
           "reason": ""
         },
         "live-api-xai": {
           "status": "failed",
-          "checked_at": "2026-12-10T15:09:38.436262+00:00",
+          "checked_at": "2026-12-10T15:09:57.424598+00:00",
           "reason": "HTTPError (HTTP 403:permission-denied)"
         },
         "live-api-moonshot": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:09:38.436282+00:00",
+          "checked_at": "2026-12-10T15:09:57.424617+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "checked_at": "2026-12-10T15:09:38.436303+00:00",
+          "checked_at": "2026-12-10T15:09:57.424636+00:00",
           "reason": ""
         }
       }
@@ -110275,13 +111477,13 @@
     "openrouter-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-10T15:09:36.391670+00:00",
+      "last_attempt": "2026-12-10T15:09:56.396866+00:00",
       "status": "ok",
-      "last_success": "2026-12-10T15:09:38.138081+00:00",
+      "last_success": "2026-12-10T15:09:57.656022+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.746
+      "duration_seconds": 1.259
     },
     "antigravity-ide": {
       "poll_interval_seconds": 900,
@@ -110297,25 +111499,25 @@
     "cli-insights": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-10T14:57:17.940180+00:00",
+      "last_attempt": "2026-12-10T15:08:48.684382+00:00",
       "status": "ok",
-      "last_success": "2026-12-10T14:58:02.813938+00:00",
+      "last_success": "2026-12-10T15:09:33.978577+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 44.874
+      "duration_seconds": 45.294
     }
   },
   "identities": {
-    "identifiers": 34752,
-    "declared_aliases": 21497,
+    "identifiers": 34791,
+    "declared_aliases": 21536,
     "pending_candidates": 22
   },
   "intelligence_metrics": {
     "window": "Retained non-backfill cards; not an all-time performance claim",
     "detection_lag": {
-      "samples": 443,
-      "seconds_mean": 2224.068841693002,
+      "samples": 453,
+      "seconds_mean": 2178.9634175960264,
       "basis": "Observation minus first inspected build timestamp; upper-bound publication lag, not exact introduction time"
     },
     "missed_discoveries": {
@@ -110329,9 +111531,9 @@
       "rate": null
     },
     "evidence_completeness": {
-      "complete": 526,
-      "events": 567,
-      "rate": 0.927689594356261
+      "complete": 536,
+      "events": 577,
+      "rate": 0.92894280762565
     },
     "source_health": {
       "sources": 19,
