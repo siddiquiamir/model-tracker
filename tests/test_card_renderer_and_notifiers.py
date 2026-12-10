@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import json
 import unittest
 from unittest.mock import patch
@@ -41,7 +42,7 @@ class TestProviderAttributionAndCards(unittest.TestCase):
             "links": [{"label": "GCP Quotas", "url": "https://console.cloud.google.com/iam-admin/quotas"}],
             "detected_at": "2026-11-19T04:02:03+00:00",
         }
-        stories = build_stories([card], pricing_catalog=PricingCatalog({}))
+        stories = build_stories([card], now=datetime(2026, 11, 20, tzinfo=timezone.utc), pricing_catalog=PricingCatalog({}))
         self.assertEqual(len(stories), 1)
         st = stories[0]
         self.assertEqual(st["provider_slug"], "google")
@@ -65,7 +66,7 @@ class TestProviderAttributionAndCards(unittest.TestCase):
             "links": [{"label": "Vercel AI Gateway", "url": "https://ai-gateway.vercel.sh/v1/models"}],
             "detected_at": "2026-11-19T10:39:36+00:00",
         }
-        stories = build_stories([card], pricing_catalog=PricingCatalog({}))
+        stories = build_stories([card], now=datetime(2026, 11, 20, tzinfo=timezone.utc), pricing_catalog=PricingCatalog({}))
         self.assertEqual(stories[0]["provider_slug"], "google")
         self.assertEqual(stories[0]["provider_name"], "Google")
 
@@ -200,7 +201,7 @@ class TestProviderAttributionAndCards(unittest.TestCase):
             "accent_color": "#38bdf8",
             "detected_at": "2026-11-24T01:00:00+00:00",
         }
-        stories = build_stories([card], pricing_catalog=PricingCatalog({}))
+        stories = build_stories([card], now=datetime(2026, 11, 25, tzinfo=timezone.utc), pricing_catalog=PricingCatalog({}))
         self.assertEqual(stories[0]["provider_slug"], "anthropic")
         self.assertEqual(stories[0]["provider_name"], "Anthropic")
 
@@ -448,7 +449,7 @@ class TestProviderAttributionAndCards(unittest.TestCase):
                 "detected_at": "2026-12-04T08:35:00+00:00",
             },
         ]
-        stories = {s["id"]: s for s in build_stories(cards, pricing_catalog=PricingCatalog({}))}
+        stories = {s["id"]: s for s in build_stories(cards, now=datetime(2026, 12, 5, tzinfo=timezone.utc), pricing_catalog=PricingCatalog({}))}
         self.assertEqual(stories["story-minimax-m-4"]["provider_slug"], "minimax")
         self.assertEqual(stories["story-minimax-m-4"]["provider_name"], "MiniMax")
         self.assertEqual(stories["story-minimax-h-3"]["provider_slug"], "minimax")
@@ -748,7 +749,7 @@ class TestProviderAttributionAndCards(unittest.TestCase):
                 "detected_at": "2026-12-03T12:00:00+00:00",
             },
         ]
-        stories = build_stories(cards, pricing_catalog=PricingCatalog({}))
+        stories = build_stories(cards, now=datetime(2026, 12, 4, tzinfo=timezone.utc), pricing_catalog=PricingCatalog({}))
         self.assertEqual(len(stories), 1)
         self.assertEqual(stories[0]["kind"], "leak")
         self.assertFalse(stories[0]["intelligence_only"])

@@ -85,6 +85,7 @@ SCANNER_LABELS: Dict[str, str] = {
     "kimi-code": "Kimi Code",
     "vllm-registry": "vLLM registry",
     "openai-spec": "OpenAI API spec",
+    "chatgpt-workspace": "ChatGPT workspace registry",
     "pricing-radar": "Official pricing page",
     "github-code-leak": "GitHub benchmark & config",
     "provider-openapi": "Official OpenAPI spec",

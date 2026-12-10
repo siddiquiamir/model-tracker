@@ -5364,6 +5364,24 @@ class HighAlphaLeakChannelsScanner:
         re.IGNORECASE,
     )
 
+    CHATGPT_WORKSPACE_POLL_SECONDS = 120
+    CHATGPT_WORKSPACE_URLS: Tuple[str, ...] = (
+        "https://chatgpt.com/codex/enterprise",
+        "https://chatgpt.com/codex/pricing",
+    )
+    CHATGPT_WORKSPACE_GENERIC_SLUGS: Set[str] = {
+        "early-access", "pro", "reasoning", "default", "auto", "all",
+    }
+    CHATGPT_WORKSPACE_PERM_RE = re.compile(
+        r"chatgpt\.workspace\.model\.([A-Za-z0-9._-]+)"
+    )
+    CHATGPT_WORKSPACE_TAIL_RE = re.compile(
+        r"^(.+?)\.(access|reasoning\..+|speed\..+|instant\.access)$"
+    )
+    CHATGPT_WORKSPACE_CONFIG_VER_RE = re.compile(
+        r'\\?"3583985244\\?"\s*:\s*\{[^}]{0,260}\\?"version\\?"\s*:\s*(\d+)'
+    )
+
     def __init__(self) -> None:
         self.source_health: Dict[str, Any] = {}
         self._health_lock = threading.RLock()
@@ -10974,6 +10992,269 @@ class HighAlphaLeakChannelsScanner:
         c2, ch2 = self._scan_public_cloud_billing_skus(baselines, known_canon)
         return [*c1, *c2], (ch1 or ch2)
 
+    @classmethod
+    def _parse_chatgpt_workspace_permissions(cls, html_text: str) -> Dict[str, Any]:
+        """Parse chatgpt.workspace.model.* permissions and Statsig config 3583985244 version."""
+        raw_tails = sorted(
+            {
+                m.strip('."\\\'')
+                for m in cls.CHATGPT_WORKSPACE_PERM_RE.findall(html_text or "")
+                if m.strip('."\\\'')
+            }
+        )
+        canonical_names: Dict[str, str] = {}
+        caps_by_lower: Dict[str, Set[str]] = {}
+        for tail in raw_tails:
+            mt = cls.CHATGPT_WORKSPACE_TAIL_RE.match(tail)
+            if not mt:
+                continue
+            model_id, cap = mt.group(1).strip(), mt.group(2).strip()
+            low = model_id.lower()
+            if not model_id or low in cls.CHATGPT_WORKSPACE_GENERIC_SLUGS:
+                continue
+            canonical_names.setdefault(low, model_id)
+            caps_by_lower.setdefault(low, set()).add(cap)
+
+        models = {
+            canonical_names[low]: sorted(caps)
+            for low, caps in sorted(caps_by_lower.items())
+        }
+        ver_match = cls.CHATGPT_WORKSPACE_CONFIG_VER_RE.search(html_text or "")
+        config_version = int(ver_match.group(1)) if ver_match else None
+        return {
+            "config_version": config_version,
+            "total_keys": len(raw_tails),
+            "models": models,
+        }
+
+    def _scan_chatgpt_workspace_registry(
+        self,
+        baselines: Dict[str, Any],
+        fast_only: bool = False,
+    ) -> Tuple[List[Dict[str, Any]], bool]:
+        """Monitor ChatGPT's live Statsig workspace model permissions for staged/scrubbed OpenAI IDs & tiers."""
+        state = dict(baselines.get("chatgpt_workspace_registry") or {})
+        now_dt = datetime.now(timezone.utc)
+        now_iso = now_dt.isoformat()
+
+        if fast_only and state.get("last_checked"):
+            try:
+                prev_dt = datetime.fromisoformat(str(state["last_checked"]).replace("Z", "+00:00"))
+                if prev_dt.tzinfo is None:
+                    prev_dt = prev_dt.replace(tzinfo=timezone.utc)
+                if (now_dt - prev_dt).total_seconds() < self.CHATGPT_WORKSPACE_POLL_SECONDS:
+                    return [], False
+            except Exception:
+                pass
+
+        headers = {
+            "User-Agent": (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            ),
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Cache-Control": "no-cache",
+        }
+        parsed: Optional[Dict[str, Any]] = None
+        used_url = ""
+        last_err = ""
+        for url in self.CHATGPT_WORKSPACE_URLS:
+            try:
+                html_text = _http_get_text(url, timeout=12, extra_headers=headers)
+                cand = self._parse_chatgpt_workspace_permissions(html_text)
+                if len(cand.get("models") or {}) >= 5:
+                    parsed = cand
+                    used_url = url
+                    break
+                last_err = f"{url} yielded {len(cand.get('models') or {})} workspace models"
+            except Exception as exc:
+                last_err = f"{url}: {type(exc).__name__}"
+
+        if parsed is None:
+            self._record_source_health(
+                "chatgpt-workspace",
+                "degraded",
+                last_err or "too few workspace models",
+            )
+            return [], False
+
+        curr_models: Dict[str, List[str]] = dict(parsed.get("models") or {})
+        curr_ver: Optional[int] = parsed.get("config_version")
+        total_keys = int(parsed.get("total_keys") or 0)
+        curr_caps = sorted({c for caps in curr_models.values() for c in caps})
+
+        prev_seen_models: Set[str] = {str(m).lower() for m in (state.get("seen_models") or [])}
+        prev_seen_caps: Set[str] = {str(c) for c in (state.get("seen_capabilities") or [])}
+        prev_ver = state.get("config_version")
+        raw_recent = dict(state.get("recent_additions") or {})
+        had_seed = bool(prev_seen_models)
+
+        cutoff = now_dt - timedelta(days=7)
+        recent_additions: Dict[str, Dict[str, Any]] = {}
+        for k, rec in raw_recent.items():
+            if not isinstance(rec, dict):
+                continue
+            try:
+                added_dt = datetime.fromisoformat(str(rec.get("added_at") or "").replace("Z", "+00:00"))
+                if added_dt.tzinfo is None:
+                    added_dt = added_dt.replace(tzinfo=timezone.utc)
+                if added_dt >= cutoff:
+                    recent_additions[str(k).lower()] = rec
+            except Exception:
+                continue
+
+        cards: List[Dict[str, Any]] = []
+        ver_suffix = f" v{curr_ver}" if curr_ver is not None else ""
+        used_slug = used_url.replace("https://", "")
+        ev_tail = f"Statsig 3583985244{ver_suffix}, {total_keys} keys"
+
+        if had_seed:
+            new_models = [
+                m for m in curr_models
+                if m.lower() not in prev_seen_models and not is_legacy_model_id(m)
+            ]
+            reported_new_caps: Set[str] = set()
+            if new_models:
+                new_caps = sorted(
+                    {
+                        c
+                        for m in new_models
+                        for c in curr_models[m]
+                        if c not in prev_seen_caps and (c.startswith("reasoning.") or c.startswith("speed."))
+                    }
+                )
+                reported_new_caps.update(new_caps)
+                first_perm_cnt = len(curr_models[new_models[0]])
+                perm_note = f"{first_perm_cnt} workspace perms"
+                if curr_ver is not None:
+                    perm_note += f" · Statsig 3583985244 v{curr_ver}"
+                extra_notes = [perm_note]
+                if new_caps:
+                    extra_notes.append(f"New tier: {', '.join(new_caps[:3])}")
+                sig_src = ",".join(sorted(m.lower() for m in new_models))
+                sig = hashlib.sha256(sig_src.encode("utf-8")).hexdigest()[:10]
+                cards.append(
+                    {
+                        "id": f"chatgpt-workspace-{sig}",
+                        "category": "leak",
+                        "scanner": "chatgpt-workspace",
+                        "header": "CHATGPT WORKSPACE REGISTRY · OPENAI",
+                        "title": f"New OpenAI Model(s) in ChatGPT Workspace Registry: {', '.join(new_models[:3])}",
+                        "subtitle": f"Staged in ChatGPT Enterprise/Codex workspace permissions ({used_slug}).",
+                        "models": [{"id": m, "name": humanize_model_id(m)} for m in new_models[:8]],
+                        "extra_notes": extra_notes,
+                        "evidence": f"{used_slug} ({ev_tail})",
+                        "source_text": "ChatGPT Enterprise/Codex Statsig workspace permission registry.",
+                        "disclaimer_1": "",
+                        "disclaimer_2": "",
+                        "provider_name": "OPENAI",
+                        "provider_slug": "openai",
+                        "accent_color": "#10b981",
+                        "links": [{"label": "ChatGPT Codex Enterprise", "url": used_url}],
+                        "detected_at": now_iso,
+                    }
+                )
+                for m in new_models:
+                    recent_additions[m.lower()] = {
+                        "id": m,
+                        "added_at": now_iso,
+                        "perm_count": len(curr_models[m]),
+                    }
+
+            cap_additions: List[Tuple[str, str]] = [
+                (m, c)
+                for m, caps in curr_models.items()
+                if m.lower() in prev_seen_models
+                for c in caps
+                if c not in prev_seen_caps
+                and c not in reported_new_caps
+                and (c.startswith("reasoning.") or c.startswith("speed."))
+            ]
+            if cap_additions:
+                cap_sig_src = ",".join(f"{m.lower()}:{c}" for m, c in sorted(cap_additions))
+                cap_sig = hashlib.sha256(cap_sig_src.encode("utf-8")).hexdigest()[:10]
+                cap_note = (
+                    f"Statsig 3583985244 v{curr_ver} · {total_keys} keys"
+                    if curr_ver is not None
+                    else f"{total_keys} workspace keys"
+                )
+                cards.append(
+                    {
+                        "id": f"chatgpt-workspace-cap-{cap_sig}",
+                        "category": "leak",
+                        "scanner": "chatgpt-workspace",
+                        "card_headline": "New OpenAI Capability",
+                        "header": "CHATGPT WORKSPACE REGISTRY · OPENAI",
+                        "title": f"New OpenAI Capability in ChatGPT Workspace Registry: {', '.join(c for _, c in cap_additions[:3])}",
+                        "subtitle": f"New reasoning/speed permission tier(s) staged in ChatGPT workspace permissions ({used_slug}).",
+                        "models": [{"id": f"{m}.{c}", "name": f"{m} ({c})"} for m, c in cap_additions[:6]],
+                        "extra_notes": [cap_note],
+                        "evidence": f"{used_slug} ({ev_tail})",
+                        "source_text": "ChatGPT Enterprise/Codex Statsig workspace permission registry.",
+                        "disclaimer_1": "",
+                        "disclaimer_2": "",
+                        "provider_name": "OPENAI",
+                        "provider_slug": "openai",
+                        "accent_color": "#10b981",
+                        "links": [{"label": "ChatGPT Codex Enterprise", "url": used_url}],
+                        "detected_at": now_iso,
+                    }
+                )
+
+            if len(curr_models) >= 10:
+                curr_lower = {m.lower() for m in curr_models}
+                scrubbed_keys = [k for k in recent_additions if k not in curr_lower]
+                if scrubbed_keys:
+                    scrub_ids = [str(recent_additions[k].get("id") or k) for k in scrubbed_keys]
+                    scrub_sig_src = ",".join(sorted(s.lower() for s in scrub_ids)) + f":{curr_ver}"
+                    scrub_sig = hashlib.sha256(scrub_sig_src.encode("utf-8")).hexdigest()[:10]
+                    scrub_note = (
+                        f"Removed from ChatGPT workspace registry · Statsig v{prev_ver} -> v{curr_ver}"
+                        if prev_ver is not None and curr_ver is not None
+                        else "Removed from ChatGPT workspace registry"
+                    )
+                    cards.append(
+                        {
+                            "id": f"chatgpt-workspace-scrub-{scrub_sig}",
+                            "category": "leak",
+                            "scanner": "chatgpt-workspace",
+                            "card_headline": "OpenAI Model Scrubbed",
+                            "header": "CHATGPT WORKSPACE REGISTRY · OPENAI",
+                            "title": f"OpenAI Scrubbed Staged Model(s): {', '.join(scrub_ids[:3])}",
+                            "subtitle": f"Recently staged model ID(s) removed from ChatGPT workspace permissions ({used_slug}).",
+                            "models": [{"id": s, "name": humanize_model_id(s)} for s in scrub_ids[:6]],
+                            "extra_notes": [scrub_note],
+                            "evidence": f"{used_slug} ({ev_tail})",
+                            "source_text": "ChatGPT Enterprise/Codex Statsig workspace permission registry.",
+                            "disclaimer_1": "",
+                            "disclaimer_2": "",
+                            "provider_name": "OPENAI",
+                            "provider_slug": "openai",
+                            "accent_color": "#10b981",
+                            "links": [{"label": "ChatGPT Codex Enterprise", "url": used_url}],
+                            "detected_at": now_iso,
+                        }
+                    )
+                    for k in scrubbed_keys:
+                        recent_additions.pop(k, None)
+
+        baselines["chatgpt_workspace_registry"] = {
+            "config_version": curr_ver,
+            "total_keys": total_keys,
+            "models": curr_models,
+            "seen_models": sorted(prev_seen_models | {m.lower() for m in curr_models}),
+            "seen_capabilities": sorted(prev_seen_caps | set(curr_caps)),
+            "recent_additions": recent_additions,
+            "last_checked": now_iso,
+        }
+        ver_label = f"v{curr_ver}" if curr_ver is not None else "v?"
+        self._record_source_health(
+            "chatgpt-workspace",
+            "ok",
+            f"{len(curr_models)} models / {total_keys} keys ({ver_label})",
+        )
+        return cards, True
+
     def scan_fast(self) -> List[Dict[str, Any]]:
         """Fast-lane poll (~0.5-1.5s): concurrent live JSON /models APIs, Design Arena, and public gateways."""
         baselines = _load_baselines()
@@ -10985,9 +11266,10 @@ class HighAlphaLeakChannelsScanner:
             ("provider-apis", lambda b: self._scan_live_provider_apis(b, fast_only=True)),
             ("design-arena", lambda b: self._scan_design_arena(b)),
             ("gateways", lambda b: self._scan_public_gateways(b, known_canon)),
+            ("chatgpt-workspace", lambda b: self._scan_chatgpt_workspace_registry(b, fast_only=True)),
         ]
         all_cards, any_changed = self._run_parallel_subscanners(
-            baselines, tasks, max_workers=3, log_prefix="HighAlphaScanner:fast"
+            baselines, tasks, max_workers=4, log_prefix="HighAlphaScanner:fast"
         )
         if any_changed:
             _save_baselines(baselines)
@@ -11010,6 +11292,7 @@ class HighAlphaLeakChannelsScanner:
             ("vertex-ai-quotas", lambda b: self._scan_vertex_ai_quotas(b, known_canon)),
             ("web-bundles", lambda b: self._scan_google_web_bundles(b)),
             ("gateways", lambda b: self._scan_public_gateways(b, known_canon)),
+            ("chatgpt-workspace", lambda b: self._scan_chatgpt_workspace_registry(b, fast_only=False)),
             ("ide-builds", lambda b: self._scan_ide_desktop_builds(b, known_canon)),
             ("copilot-cli", lambda b: self._scan_copilot_cli_releases(b, known_canon)),
             ("engine-prs", lambda b: self._scan_inference_engine_prs(b, known_canon)),
