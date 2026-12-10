@@ -12,7 +12,7 @@ from tracker.novelty import RELEASE_GRACE, ReleasedCatalog, extract_embedded_dat
 from tracker.pricing import PricingCatalog, get_pricing_catalog
 
 # Scanners whose sighting means the model is publicly usable (a release, not a leak)
-RELEASE_SCANNERS: Set[str] = {"openrouter", "huggingface", "modelscope", "gateway-radar", "provider-openapi", "pricing-radar", "artificial-analysis", "newsroom-rss", "cloud-catalog", "media-labs", "benchmark-radar"}
+RELEASE_SCANNERS: Set[str] = {"openrouter", "huggingface", "modelscope", "gateway-radar", "provider-openapi", "pricing-radar", "artificial-analysis", "newsroom-rss", "official-changelog", "cloud-catalog", "media-labs", "benchmark-radar"}
 UNVERIFIED_SCANNERS: Set[str] = {"github-code-leak"}
 OPEN_WEIGHT_SCANNERS: Set[str] = {"huggingface", "modelscope", "engine-pr-leak", "docker-hub"}
 BENCHMARK_SCANNERS: Set[str] = {"artificial-analysis", "lmarena", "design-arena", "benchmark-radar", "eval-leaderboards", "statswire-eval"}
@@ -104,6 +104,7 @@ SCANNER_LABELS: Dict[str, str] = {
     "eval-leaderboards": "Live Eval Leaderboard",
     "statswire-eval": "StatsWire Canary Eval",
     "newsroom-rss": "Official Newsroom",
+    "official-changelog": "Official Changelog",
     "openrouter-diff": "OpenRouter Spec Diff",
     "openrouter-removal": "OpenRouter Removal",
 }

@@ -7,6 +7,7 @@ import copy
 from datetime import datetime, timedelta, timezone
 import gzip
 import hashlib
+import html
 import io
 import json
 import math
@@ -3334,6 +3335,17 @@ class DocsAndGlobalRegistryScanner:
             "link_url": "https://platform.claude.com/docs/en/models/overview",
         },
         {
+            "key": "anthropic-api-release-notes",
+            "url": "https://platform.claude.com/docs/en/release-notes/overview.md",
+            "header": "ANTHROPIC PLATFORM RELEASE NOTES · ANTHROPIC",
+            "title": "Anthropic Platform API Release Notes",
+            "evidence": "platform.claude.com/docs/en/release-notes/overview.md",
+            "source_text": "official Anthropic Claude Platform Markdown release notes.",
+            "provider_slug": "anthropic",
+            "accent_color": "#f97316",
+            "link_url": "https://platform.claude.com/docs/en/release-notes/overview",
+        },
+        {
             "key": "openai-models-all-md",
             "url": "https://developers.openai.com/api/docs/models/all.md",
             "header": "OPENAI DEVELOPER MODELS CATALOG · OPENAI",
@@ -3345,6 +3357,17 @@ class DocsAndGlobalRegistryScanner:
             "link_url": "https://developers.openai.com/api/docs/models/all",
         },
         {
+            "key": "openai-api-changelog",
+            "url": "https://developers.openai.com/api/docs/changelog.md",
+            "header": "OPENAI API CHANGELOG · OPENAI",
+            "title": "OpenAI Official API Changelog",
+            "evidence": "developers.openai.com/api/docs/changelog.md",
+            "source_text": "official OpenAI API & Platform Markdown changelog.",
+            "provider_slug": "openai",
+            "accent_color": "#10b981",
+            "link_url": "https://platform.openai.com/docs/changelog",
+        },
+        {
             "key": "gemini-docs",
             "url": "https://ai.google.dev/gemini-api/docs/models",
             "header": "GEMINI API DOCS RADAR · GOOGLE",
@@ -3354,6 +3377,17 @@ class DocsAndGlobalRegistryScanner:
             "provider_slug": "google",
             "accent_color": "#38bdf8",
             "link_url": "https://ai.google.dev/gemini-api/docs/models",
+        },
+        {
+            "key": "gemini-api-changelog",
+            "url": "https://aistudio.google.com/docs/changelog.md",
+            "header": "GEMINI API CHANGELOG · GOOGLE",
+            "title": "Google AI Studio Gemini API Changelog",
+            "evidence": "aistudio.google.com/docs/changelog.md",
+            "source_text": "official Google AI Studio / Gemini API Markdown changelog.",
+            "provider_slug": "google",
+            "accent_color": "#38bdf8",
+            "link_url": "https://aistudio.google.com/docs/changelog",
         },
         {
             "key": "google-aistudio-llms-txt",
@@ -5543,6 +5577,114 @@ class HighAlphaLeakChannelsScanner:
         ("deepmind", "GOOGLE DEEPMIND", "google", "#eab308", "https://deepmind.google/blog/rss.xml"),
         ("google-ai", "GOOGLE AI", "google", "#eab308", "https://blog.google/technology/ai/rss/"),
     ]
+    OFFICIAL_CHANGELOG_POLL_SECONDS = 900
+    # (key, provider_upper, provider_slug, color, fetch_url, display_url, parser_fmt, label)
+    OFFICIAL_CHANGELOG_FEEDS = [
+        (
+            "claude-changelog",
+            "ANTHROPIC",
+            "anthropic",
+            "#f97316",
+            "https://claude.com/changelog",
+            "https://claude.com/changelog",
+            "html_h2",
+            "Claude Changelog",
+        ),
+        (
+            "anthropic-api-release-notes",
+            "ANTHROPIC",
+            "anthropic",
+            "#f97316",
+            "https://platform.claude.com/docs/en/release-notes/overview.md",
+            "https://platform.claude.com/docs/en/release-notes/overview",
+            "md_entries",
+            "Claude Platform Release Notes",
+        ),
+        (
+            "openai-api-changelog",
+            "OPENAI",
+            "openai",
+            "#10b981",
+            "https://developers.openai.com/api/docs/changelog.md",
+            "https://platform.openai.com/docs/changelog",
+            "md_entries",
+            "OpenAI API Changelog",
+        ),
+        (
+            "openai-chatgpt-release-notes",
+            "OPENAI",
+            "openai",
+            "#10b981",
+            "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+            "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+            "html_h2",
+            "ChatGPT Release Notes",
+        ),
+        (
+            "openai-model-release-notes",
+            "OPENAI",
+            "openai",
+            "#10b981",
+            "https://help.openai.com/en/articles/9624314-model-release-notes",
+            "https://help.openai.com/en/articles/9624314-model-release-notes",
+            "html_h2",
+            "OpenAI Model Release Notes",
+        ),
+        (
+            "gemini-api-changelog",
+            "GOOGLE",
+            "google",
+            "#38bdf8",
+            "https://aistudio.google.com/docs/changelog.md",
+            "https://aistudio.google.com/docs/changelog",
+            "md_entries",
+            "Gemini API Changelog",
+        ),
+        (
+            "gemini-apps-release-notes",
+            "GOOGLE",
+            "google",
+            "#38bdf8",
+            "https://gemini.google/us/release-notes/?hl=en",
+            "https://gemini.google/release-notes/",
+            "html_h3",
+            "Gemini Apps Release Notes",
+        ),
+    ]
+    OFFICIAL_CHANGELOG_MODEL_RE = re.compile(
+        r"\b(?:"
+        r"gpt-[4567](?:\.[0-9]+)?|gpt-oss-[0-9]+b|o[345](?:-mini|-pro)?|"
+        r"sora\s*[2-9]|"
+        r"claude\s*(?:opus|sonnet|haiku|fable|mythos)?\s*[3456](?:\.[0-9]+)?|"
+        r"gemini\s*[2345](?:\.[0-9]+)?|"
+        r"gemini\s*(?:omni|transcribe|decision|robotics|embedding)(?:\s+live)?\s*[0-9]+(?:\.[0-9]+)?|"
+        r"nano\s*banana\s*[2-9](?:\.[0-9]+)?|"
+        r"gemma\s*[345](?:\.[0-9]+)?|veo\s*[2345]|imagen\s*[345]|lyria\s*[234]|genie\s*[234]|"
+        r"grok\s*[345](?:\.[0-9]+)?|"
+        r"qwen\s*[345](?:\.[0-9]+)?|"
+        r"deepseek\s*[vr]?[345]|kimi\s*k?[234]|glm-[456]|minimax\s*m?[234]"
+        r")\b",
+        re.IGNORECASE,
+    )
+    _CHANGELOG_DATE_ONLY_RE = re.compile(
+        r"^(?:"
+        r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|"
+        r"aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2},?\s+20\d{2}|"
+        r"20\d{2}[.\-/]\d{1,2}[.\-/]\d{1,2}|"
+        r"20\d{2}"
+        r")$",
+        re.IGNORECASE,
+    )
+    _CHANGELOG_BOILERPLATE = {
+        "changelog",
+        "release notes",
+        "ai agent context",
+        "table of contents",
+        "on this page",
+        "skip to main content",
+        "related articles",
+        "was this article helpful?",
+    }
     NEWSROOM_MODEL_RE = re.compile(
         r"\b(?:"
         r"gpt-[456](?:\.[0-9]+)?|o[345](?:-mini|-pro)?|"
@@ -8724,6 +8866,209 @@ class HighAlphaLeakChannelsScanner:
             self._record_source_health("lab-newsrooms-rss", "failed", last_err)
         return cards, changed
 
+    @classmethod
+    def _extract_official_changelog_entries(cls, raw_text: str, parser_fmt: str) -> List[str]:
+        """Extract clean, deduplicated changelog/release-note entries from official HTML or Markdown pages."""
+        entries: List[str] = []
+        seen_norm: Set[str] = set()
+
+        def _push(text: str) -> None:
+            cleaned = html.unescape(text or "")
+            cleaned = re.sub(r"\{%\s*[^%]+%\}", " ", cleaned)
+            cleaned = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", cleaned)
+            cleaned = re.sub(r"[*_`]+", "", cleaned)
+            cleaned = re.sub(r"\s+", " ", cleaned).strip(" :-–—|")
+            if len(cleaned) < 8:
+                return
+            low = cleaned.lower()
+            if low in cls._CHANGELOG_BOILERPLATE or cls._CHANGELOG_DATE_ONLY_RE.match(cleaned):
+                return
+            norm = re.sub(r"\s+", " ", low)
+            if norm not in seen_norm:
+                seen_norm.add(norm)
+                entries.append(cleaned[:240])
+
+        if parser_fmt in ("html_h2", "html_h3"):
+            tag = "h2" if parser_fmt == "html_h2" else "h3"
+            stripped = re.sub(r"<(script|style|noscript|svg)[^>]*>.*?</\1>", " ", raw_text, flags=re.I | re.S)
+            for match in re.findall(rf"<{tag}[^>]*>(.*?)</{tag}>", stripped, flags=re.I | re.S):
+                _push(re.sub(r"<[^>]+>", " ", match))
+            return entries
+
+        # Markdown changelogs (aistudio.google.com/docs/changelog.md, developers.openai.com/api/docs/changelog.md,
+        # platform.claude.com/docs/en/release-notes/overview.md): collect non-date headings and top-level bullets.
+        lines = raw_text.splitlines()
+        in_frontmatter = False
+        bullet_buf: List[str] = []
+
+        def _flush_bullet() -> None:
+            if not bullet_buf:
+                return
+            joined = " ".join(bullet_buf)
+            bullet_buf.clear()
+            _push(joined)
+
+        for idx, line in enumerate(lines):
+            s = line.strip()
+            if idx == 0 and s == "---":
+                in_frontmatter = True
+                continue
+            if in_frontmatter:
+                if s == "---":
+                    in_frontmatter = False
+                continue
+            if not s:
+                _flush_bullet()
+                continue
+            if s.startswith(">"):
+                _flush_bullet()
+                continue
+            hm = re.match(r"^#{2,4}\s+(.+)$", s)
+            if hm:
+                _flush_bullet()
+                _push(hm.group(1))
+                continue
+            bm = re.match(r"^(?:[-*])\s+(.+)$", line)
+            if bm:
+                _flush_bullet()
+                bullet_buf.append(bm.group(1).strip())
+                continue
+            if bullet_buf and (line.startswith("  ") or line.startswith("\t")):
+                # Keep continuation lines for wrapped Markdown bullets (excluding nested sub-bullets)
+                if not re.match(r"^\s+[-*]\s+", line):
+                    bullet_buf.append(s)
+                continue
+            _flush_bullet()
+        _flush_bullet()
+        return entries
+
+    @classmethod
+    def _match_official_changelog_models(cls, entry_text: str) -> List[str]:
+        """Return canonical non-legacy model slugs referenced in a changelog entry, or [] if non-model UI noise."""
+        matched: List[str] = []
+        seen: Set[str] = set()
+        for mid in sorted(extract_models_from_text(entry_text)):
+            if not is_legacy_model_id(mid) and mid not in seen:
+                seen.add(mid)
+                matched.append(mid)
+        if matched:
+            return matched[:6]
+        m_hit = cls.OFFICIAL_CHANGELOG_MODEL_RE.search(entry_text)
+        if not m_hit:
+            return []
+        slug = re.sub(r"\s+", "-", m_hit.group(0).strip().lower())
+        if is_legacy_model_id(slug):
+            return []
+        return [slug]
+
+    def _scan_official_changelogs(
+        self,
+        baselines: Dict[str, Any],
+        now_dt: Optional[datetime] = None,
+    ) -> Tuple[List[Dict[str, Any]], bool]:
+        """
+        Monitor official Anthropic, OpenAI, and Google changelogs & release-notes pages
+        (both API Markdown changelogs and consumer/model release-notes pages) for newly published model updates.
+        """
+        cards: List[Dict[str, Any]] = []
+        now_dt = now_dt or datetime.now(timezone.utc)
+        now_iso = now_dt.isoformat()
+        last_checked = str(baselines.get("official_changelog_last_checked") or "").strip()
+        if last_checked:
+            try:
+                prev_dt = datetime.fromisoformat(last_checked.replace("Z", "+00:00"))
+                if prev_dt.tzinfo is None:
+                    prev_dt = prev_dt.replace(tzinfo=timezone.utc)
+                if (now_dt - prev_dt).total_seconds() < self.OFFICIAL_CHANGELOG_POLL_SECONDS:
+                    self._record_source_health("official-changelogs", "ok")
+                    return cards, False
+            except Exception:
+                pass
+
+        seen_entries: Dict[str, List[str]] = {
+            str(k): list(v)
+            for k, v in (baselines.get("official_changelog_seen_entries") or {}).items()
+            if isinstance(v, list)
+        }
+        changed = False
+        any_ok = False
+        last_err = "empty_response"
+
+        hdrs = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/134.0.0.0 Safari/537.36",
+            "Accept-Language": "en-US,en;q=0.9",
+        }
+
+        for fkey, p_upper, p_slug, p_color, fetch_url, display_url, parser_fmt, label in self.OFFICIAL_CHANGELOG_FEEDS:
+            try:
+                raw_txt = _http_get_text(fetch_url, timeout=14, extra_headers=hdrs)
+                entries = self._extract_official_changelog_entries(raw_txt, parser_fmt)
+                if not entries:
+                    continue
+                any_ok = True
+                had_seed = fkey in seen_entries
+                prev_hashes = set(seen_entries.get(fkey, []))
+                entry_pairs = [
+                    (e, hashlib.sha256(e.lower().encode("utf-8")).hexdigest()[:16])
+                    for e in entries
+                ]
+                curr_hashes = [h for _, h in entry_pairs]
+                new_items = [(e, h) for e, h in entry_pairs if h not in prev_hashes]
+                if not had_seed or new_items:
+                    # Preserve insertion order while capping history cleanly per source
+                    merged = list(dict.fromkeys(list(seen_entries.get(fkey, [])) + curr_hashes))[-600:]
+                    seen_entries[fkey] = merged
+                    changed = True
+                if not had_seed:
+                    continue
+                for entry_text, h in new_items[:5]:
+                    mids = self._match_official_changelog_models(entry_text)
+                    if not mids:
+                        continue
+                    title_short = entry_text.split(". ")[0][:120].strip()
+                    sig = h[:8]
+                    card_c: Dict[str, Any] = {
+                        "id": f"changelog-{fkey}-{sig}",
+                        "category": "official-release",
+                        "scanner": "official-changelog",
+                        "header": f"OFFICIAL CHANGELOG · {p_upper}",
+                        "title": f"{label}: {title_short}"[:130],
+                        "subtitle": f"Official {p_upper} changelog / release-notes update ({display_url.replace('https://', '')})",
+                        "build_label": label,
+                        "build_transition": title_short[:80],
+                        "models": [{"id": mid, "name": humanize_model_id(mid)} for mid in mids[:6]],
+                        "evidence": display_url.replace("https://", ""),
+                        "source_text": f"official {p_upper} {label.lower()} page.",
+                        "disclaimer_1": "",
+                        "disclaimer_2": "",
+                        "provider_name": p_upper,
+                        "provider_slug": p_slug,
+                        "accent_color": p_color,
+                        "links": [{"label": label, "url": display_url}],
+                        "detected_at": now_iso,
+                        "evidence_diff": _format_evidence_diff(
+                            display_url.replace("https://", ""),
+                            last_checked,
+                            now_iso,
+                            added_lines=[f"entry: {entry_text[:180]}", f"models: {', '.join(mids[:6])}"],
+                        ),
+                    }
+                    if last_checked:
+                        card_c["prior_absent_at"] = last_checked
+                    cards.append(card_c)
+            except Exception as exc:
+                code = getattr(exc, "code", None)
+                last_err = f"{type(exc).__name__} (HTTP {code})" if code else type(exc).__name__
+
+        if any_ok:
+            self._record_source_health("official-changelogs", "ok")
+            baselines["official_changelog_last_checked"] = now_iso
+            baselines["official_changelog_seen_entries"] = seen_entries
+            changed = True
+        else:
+            self._record_source_health("official-changelogs", "failed", last_err)
+        return cards, changed
+
     @staticmethod
     def _short_boq_hash(build_key: str) -> str:
         # e.g. "boq-makersuite.MakerSuite.en_US.AdEI_nf8080.2018.O" -> "AdEI_nf8080"
@@ -11802,6 +12147,7 @@ class HighAlphaLeakChannelsScanner:
             ("cloud-catalogs", lambda b: self._scan_cloud_model_catalogs(b, known_canon)),
             ("media-benchmarks", lambda b: self._scan_media_labs_and_benchmarks(b, known_canon)),
             ("lab-newsrooms", lambda b: self._scan_lab_newsrooms(b)),
+            ("official-changelogs", lambda b: self._scan_official_changelogs(b)),
             ("modelscope-hub", lambda b: self._scan_modelscope_orgs(b, known_canon)),
         ]
         all_cards, any_changed = self._run_parallel_subscanners(
