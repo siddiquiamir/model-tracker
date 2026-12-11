@@ -15,8 +15,10 @@ deterministic property checks across >1,000 generated cases:
 
 from __future__ import annotations
 
+import copy
 from datetime import datetime, timezone
 import io
+import itertools
 import json
 import pathlib
 import random
@@ -295,6 +297,21 @@ class TrackerPropertyAndInvariantTests(unittest.TestCase):
                         [f"model-{i}-{j}" for j in range(5)],
                     )
 
+    def test_disjoint_snapshot_writes_survive_arbitrary_intervening_loads(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "baseline.json"
+            with patch.object(sc_mod, "BASELINES_FILE", path):
+                for n in (1, 128, 130, 257):
+                    with self.subTest(n=n):
+                        path.write_text('{"obsolete": true}', encoding="utf-8")
+                        first = sc_mod._load_baselines()
+                        others = [sc_mod._load_baselines() for _ in range(n)]
+                        others[-1]["sibling"] = [n]
+                        sc_mod._save_baselines(others[-1])
+                        del first["obsolete"]
+                        sc_mod._save_baselines(first)
+                        self.assertEqual(json.loads(path.read_bytes()), {"sibling": [n]})
+
     def test_invariant_http_etag_cache_sends_if_none_match_and_serves_304(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             etag_dir = pathlib.Path(tmp) / "http_etag"
@@ -336,6 +353,57 @@ class TrackerPropertyAndInvariantTests(unittest.TestCase):
             self.assertEqual(seen_if_none_match, ["", '"etag-v1"'])
             self.assertEqual(d1, {"data": [{"id": "qwen/qwen4-max"}]})
             self.assertEqual(d2, {"data": [{"id": "qwen/qwen4-max"}]})
+
+    def test_unreadable_disk_during_merge_is_never_overwritten(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "baseline.json"
+            with patch.object(sc_mod, "BASELINES_FILE", path):
+                snapshot = sc_mod._load_baselines()
+                snapshot["new"] = 1
+                for bad in (b"{", b"[]", b"null"):
+                    with self.subTest(bad=bad):
+                        path.write_bytes(bad)
+                        with self.assertRaises(ValueError):
+                            sc_mod._save_baselines(snapshot)
+                        self.assertEqual(path.read_bytes(), bad)
+
+    def test_task_merge_matches_isolated_json_reference(self) -> None:
+        scanner = sc_mod.HighAlphaLeakChannelsScanner()
+        original = {"nested": {"ids": []}, "typed": 1}
+
+        def mutate(state, op):
+            if op == "append":
+                state["nested"]["ids"].append("x")
+            elif op == "delete":
+                del state["nested"]
+            elif op == "bool":
+                state["typed"] = True
+            elif op == "new":
+                state.update({"b": 2, "a": 1})
+            else:
+                state["nested"]["ids"].append("discard")
+                return [], False
+            return [{"id": op}], True
+
+        operations = ("append", "delete", "bool", "new", "discard")
+        for ops in itertools.product(operations, repeat=2):
+            with self.subTest(ops=ops):
+                expected, expected_cards = copy.deepcopy(original), []
+                for op in ops:
+                    isolated = copy.deepcopy(original)
+                    cards, changed = mutate(isolated, op)
+                    if changed:
+                        expected_cards.extend(cards)
+                        for k in original.keys() - isolated.keys():
+                            expected.pop(k, None)
+                        for k, v in isolated.items():
+                            if k not in original or json.dumps(v) != json.dumps(original[k]):
+                                expected[k] = v
+                actual = copy.deepcopy(original)
+                tasks = [(op, lambda b, op=op: mutate(b, op)) for op in ops]
+                result = scanner._run_parallel_subscanners(actual, tasks, 2, "property")
+                self.assertEqual(result, (expected_cards, bool(expected_cards)))
+                self.assertEqual(json.dumps(actual), json.dumps(expected))
 
     def test_invariant_parallel_subscanner_runner_collapses_wall_time(self) -> None:
         scanner = sc_mod.HighAlphaLeakChannelsScanner()
@@ -521,10 +589,6 @@ class TrackerPropertyAndInvariantTests(unittest.TestCase):
         self.assertIsNone(cat.released_on("gemini-4-neon-r"))
         self.assertIsNone(cat.released_on("gemini-4-krypton"))
 
-        # 3. GitHub global code leak queries actively watch neon-r & krypton
-        joined_q = " ".join(HighAlphaLeakChannelsScanner.GITHUB_LEAK_QUERIES)
-        self.assertIn("gemini-4-neon-r", joined_q)
-        self.assertIn("gemini-4-krypton", joined_q)
         self.assertTrue(HighAlphaLeakChannelsScanner.PR_UNRELEASED_ID_RE.search("add support for gemini-4-neon-r and krypton-xhigh"))
 
     def test_lmarena_image_routes_and_extended_rsc_models(self) -> None:

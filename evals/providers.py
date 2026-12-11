@@ -14,11 +14,12 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Dict, Optional, Tuple
 
 
@@ -30,6 +31,7 @@ class CompletionResult:
     latency_ms: float
     cost_usd: float
     error: str = ""
+    trace: Dict[str, str] = field(default_factory=dict)
 
 
 # Approximate $/1M (input, output) reference prices for cost-per-solved-task estimates.
@@ -171,6 +173,8 @@ def call_model(
                 "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens},
             }
             data = _post_json(url, payload, {"User-Agent": "StatsWire-CanaryEval/1.0"}, timeout=timeout)
+            if not data.get("candidates") and not (data.get("promptFeedback") or {}).get("blockReason"):
+                raise ValueError("Missing completion")
             parts = (((data.get("candidates") or [{}])[0].get("content") or {}).get("parts") or [])
             text = "".join(str(p.get("text") or "") for p in parts if not p.get("thought"))
             usage = data.get("usageMetadata") or {}
@@ -193,7 +197,7 @@ def call_model(
                 {"x-api-key": api_key, "anthropic-version": "2023-06-01", "User-Agent": "StatsWire-CanaryEval/1.0"},
                 timeout=timeout,
             )
-            blocks = data.get("content") or []
+            blocks = data["content"]
             text = "".join(str(b.get("text") or "") for b in blocks if b.get("type") == "text")
             usage = data.get("usage") or {}
             in_tok = int(usage.get("input_tokens") or 0)
@@ -256,10 +260,13 @@ def call_model(
                     if e_first.code == 429 and attempt < 2 and "credit" not in err_body.lower() and "exceeded your current quota" not in err_body.lower():
                         time.sleep(4.0 * (attempt + 1))
                         continue
-                    raise RuntimeError(f"HTTP {e_first.code}: {err_body[:260]}")
+                    raise
             if data is None:
                 raise RuntimeError("No response after retries")
-            msg = ((data.get("choices") or [{}])[0].get("message") or {})
+            choice = data["choices"][0]
+            if data.get("error") or choice.get("error") or choice.get("finish_reason") == "error":
+                raise ValueError("Provider reported a completion error")
+            msg = choice["message"]
             text = str(msg.get("content") or "")
             usage = data.get("usage") or {}
             in_tok = int(usage.get("prompt_tokens") or 0)
@@ -276,16 +283,17 @@ def call_model(
                 cost = estimate_cost_usd(model, in_tok, out_tok, input_price_per_1m, output_price_per_1m)
         else:
             cost = estimate_cost_usd(model, in_tok, out_tok, input_price_per_1m, output_price_per_1m)
-        return CompletionResult(text=text, input_tokens=in_tok, output_tokens=out_tok, latency_ms=lat_ms, cost_usd=cost)
+        trace = {}
+        for key in ("model", "modelVersion", "system_fingerprint"):
+            value = data.get(key)
+            if isinstance(value, str) and re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9./:_-]{0,127}", value):
+                trace[key] = value
+        return CompletionResult(text=text, input_tokens=in_tok, output_tokens=out_tok, latency_ms=lat_ms, cost_usd=cost, trace=trace)
 
     except urllib.error.HTTPError as e:
         lat_ms = round((time.perf_counter() - t0) * 1000.0, 1)
-        detail = ""
-        try:
-            detail = e.read().decode("utf-8", "replace")[:160]
-        except Exception:
-            pass
-        return CompletionResult(text="", input_tokens=0, output_tokens=0, latency_ms=lat_ms, cost_usd=0.0, error=f"HTTP {e.code}: {detail}")
+        return CompletionResult(text="", input_tokens=0, output_tokens=0, latency_ms=lat_ms, cost_usd=0.0,
+                                error=f"HTTP {e.code}", trace={"http_status": str(e.code)})
     except Exception as exc:
         lat_ms = round((time.perf_counter() - t0) * 1000.0, 1)
-        return CompletionResult(text="", input_tokens=0, output_tokens=0, latency_ms=lat_ms, cost_usd=0.0, error=f"{type(exc).__name__}: {exc}")
+        return CompletionResult(text="", input_tokens=0, output_tokens=0, latency_ms=lat_ms, cost_usd=0.0, error=type(exc).__name__)

@@ -10,22 +10,28 @@ import re
 import statistics
 from typing import Any, Dict, List, Optional
 
+from .metrics import latency, publishable, score_tasks, summarize
+from .tasks import CANARY_TASKS, CATEGORIES
+
 ROOT_DIR = pathlib.Path(__file__).resolve().parent.parent
 RESULTS_DIR = ROOT_DIR / "evals" / "results"
 DOCS_EVALS_FILE = ROOT_DIR / "docs" / "data" / "evals.json"
 
 
 def model_slug(model: str) -> str:
-    return re.sub(r"[^a-z0-9._-]+", "-", (model or "unknown").lower()).strip("-") or "unknown"
+    return re.sub(r"[^a-z0-9._-]+", "-", (model or "unknown").lower()).strip("-.") or "unknown"
 
 
 def save_run(run_record: Dict[str, Any], results_dir: pathlib.Path = RESULTS_DIR) -> pathlib.Path:
+    if not publishable(run_record):
+        raise ValueError("Cannot persist a run with no tasks or more than 10% API failures")
     slug = model_slug(str(run_record.get("model") or "unknown"))
     ts = re.sub(r"[^0-9A-Za-z_-]+", "-", str(run_record.get("timestamp") or "run")).strip("-")
     out_dir = results_dir / slug
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"{ts}.json"
-    path.write_text(json.dumps(run_record, indent=2) + "\n", encoding="utf-8")
+    with path.open("x", encoding="utf-8") as f:
+        f.write(json.dumps(run_record, indent=2) + "\n")
     return path
 
 
@@ -60,7 +66,22 @@ def detect_checkpoint_drift(
     """
     base_tasks = {t["task_id"]: t for t in (baseline_run.get("tasks") or [])}
     curr_tasks = {t["task_id"]: t for t in (latest_run.get("tasks") or [])}
-    shared = sorted(set(base_tasks.keys()) & set(curr_tasks.keys()))
+
+    def same_task(a, b):
+        a_hash = (a.get("trace") or {}).get("prompt_sha256")
+        b_hash = (b.get("trace") or {}).get("prompt_sha256")
+        return a.get("category") == b.get("category") and not (a_hash and b_hash and a_hash != b_hash)
+
+    comparable = (
+        publishable(baseline_run) and publishable(latest_run)
+        and all(k in baseline_run and k in latest_run and baseline_run[k] == latest_run[k]
+                for k in ("suite", "model", "provider", "temperature"))
+        and base_tasks.keys() == curr_tasks.keys()
+        and len(base_tasks) == len(baseline_run["tasks"]) == len(latest_run["tasks"])
+        and all(same_task(base_tasks[t], curr_tasks[t]) for t in base_tasks)
+    )
+    shared = sorted(t for t in base_tasks if not base_tasks[t].get("api_error")
+                    and not curr_tasks[t].get("api_error")) if comparable else []
 
     regressions: List[str] = []
     improvements: List[str] = []
@@ -72,16 +93,17 @@ def detect_checkpoint_drift(
         elif not bp and cp:
             improvements.append(tid)
 
-    base_score = float(baseline_run.get("score_pct") or 0.0)
-    curr_score = float(latest_run.get("score_pct") or 0.0)
+    base_rows, curr_rows = [base_tasks[t] for t in shared], [curr_tasks[t] for t in shared]
+    base_score = score_tasks(base_rows)["score_pct"]
+    curr_score = score_tasks(curr_rows)["score_pct"]
     score_delta = round(curr_score - base_score, 2)
 
-    base_lat = float(baseline_run.get("median_latency_ms") or 0.0)
-    curr_lat = float(latest_run.get("median_latency_ms") or 0.0)
+    base_lat = latency(base_rows)
+    curr_lat = latency(curr_rows)
     lat_delta_pct = round(((curr_lat - base_lat) / base_lat) * 100.0, 1) if base_lat > 0 else 0.0
 
-    base_chars = statistics.median([int(t.get("output_chars") or 0) for t in base_tasks.values()] or [0])
-    curr_chars = statistics.median([int(t.get("output_chars") or 0) for t in curr_tasks.values()] or [0])
+    base_chars = statistics.median([int(t.get("output_chars") or 0) for t in base_rows] or [0])
+    curr_chars = statistics.median([int(t.get("output_chars") or 0) for t in curr_rows] or [0])
     verb_delta_pct = round(((curr_chars - base_chars) / base_chars) * 100.0, 1) if base_chars > 0 else 0.0
 
     signals: List[str] = []
@@ -99,6 +121,7 @@ def detect_checkpoint_drift(
         "baseline_timestamp": baseline_run.get("timestamp"),
         "latest_timestamp": latest_run.get("timestamp"),
         "shared_tasks": len(shared),
+        "comparable": bool(shared),
         "baseline_score_pct": base_score,
         "latest_score_pct": curr_score,
         "score_delta_pct": score_delta,
@@ -113,6 +136,14 @@ def detect_checkpoint_drift(
     }
 
 
+def latest_comparison(history, latest):
+    for previous in reversed(history):
+        report = detect_checkpoint_drift(previous, latest)
+        if report["comparable"]:
+            return report
+    return None
+
+
 def export_dashboard_evals(
     results_dir: pathlib.Path = RESULTS_DIR,
     out_file: pathlib.Path = DOCS_EVALS_FILE,
@@ -124,10 +155,10 @@ def export_dashboard_evals(
         for model_dir in sorted(results_dir.iterdir()):
             if not model_dir.is_dir():
                 continue
-            runs = load_model_history(model_dir.name, results_dir=results_dir)
+            runs = [r for r in load_model_history(model_dir.name, results_dir=results_dir) if publishable(r)]
             if not runs:
                 continue
-            latest = runs[-1]
+            latest = {**runs[-1], **summarize(runs[-1]["tasks"])}
             entry = {
                 "model": latest.get("model"),
                 "slug": model_dir.name,
@@ -136,14 +167,16 @@ def export_dashboard_evals(
                 "score_pct": latest.get("score_pct"),
                 "passed": latest.get("passed"),
                 "total": latest.get("total"),
+                "attempted": latest["attempted"],
+                "api_errors": latest["api_errors"],
                 "categories": latest.get("categories") or {},
                 "median_latency_ms": latest.get("median_latency_ms"),
                 "total_cost_usd": latest.get("total_cost_usd"),
                 "cost_per_solved_usd": latest.get("cost_per_solved_usd"),
                 "run_count": len(runs),
             }
-            if len(runs) >= 2:
-                drift = detect_checkpoint_drift(runs[-2], runs[-1])
+            drift = latest_comparison(runs[:-1], latest)
+            if drift:
                 entry["drift"] = drift
                 if drift["drift_detected"]:
                     drifts.append(drift)
@@ -152,8 +185,8 @@ def export_dashboard_evals(
     models_summary.sort(key=lambda x: (-float(x.get("score_pct") or 0.0), float(x.get("median_latency_ms") or 0.0)))
     doc = {
         "suite": "StatsWire Day-0 Canary Eval v1",
-        "task_count": 24,
-        "categories": ["agentic", "coding", "constraints", "visual_svg"],
+        "task_count": len(CANARY_TASKS),
+        "categories": list(CATEGORIES),
         "models": models_summary,
         "drift_alerts": drifts,
     }

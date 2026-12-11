@@ -5,8 +5,10 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import json
 import os
+import re
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 from typing import Any, Callable, Dict, List, Optional, Tuple
@@ -260,6 +262,10 @@ PROVIDER_DISCORD_COLORS: Dict[str, int] = {
 
 def build_story_embed(story: Dict[str, Any], github_user: str = "statswire") -> Dict[str, Any]:
     """Authentic live-drop tracker Discord embed: bold New <Provider> Model + raw bullets + relative timestamp."""
+    from tracker.stories import active_source
+
+    source = active_source(story)
+    tracker_url = f"https://{github_user}.github.io/modelpulse/"
     if story.get("leaderboard_top20"):
         lb_title = str(story.get("leaderboard_title") or story.get("title") or "Artificial Analysis — Intelligence Index · Top 20")
         lb_lines: List[str] = []
@@ -290,13 +296,13 @@ def build_story_embed(story: Dict[str, Any], github_user: str = "statswire") -> 
             lb_lines.append(f"{prefix} {name} — `{score:.2f}`{suffix}")
         lb_lines.extend([
             "",
-            f"Data: [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models) · Developed by [@StatsWire](https://x.com/StatsWire) on X · Join Discord: [discord.gg/UAxbnVZBTV](https://discord.gg/UAxbnVZBTV) · [Live Tracker](https://{github_user}.github.io/{_DEFAULT_REPO_NAME}/)",
+            f"Data: [{source.get('label') or 'Leaderboard'}]({source.get('url') or tracker_url}) · Developed by [@StatsWire](https://x.com/StatsWire) on X · Join Discord: [discord.gg/UAxbnVZBTV](https://discord.gg/UAxbnVZBTV) · [Live Tracker]({tracker_url})",
         ])
         return {
             "title": lb_title[:256],
             "description": "\n".join(lb_lines)[:4000],
             "color": 0x7C3AED,
-            "url": "https://artificialanalysis.ai/leaderboards/models",
+            "url": source.get("url") or tracker_url,
             "timestamp": story.get("updated_at") or story.get("detected_at"),
         }
 
@@ -320,17 +326,15 @@ def build_story_embed(story: Dict[str, Any], github_user: str = "statswire") -> 
                     ins_lines.append(f"• {body}")
         ins_lines.extend([
             "",
-            f"Developed by [@StatsWire](https://x.com/StatsWire) on X · Join Discord: [discord.gg/UAxbnVZBTV](https://discord.gg/UAxbnVZBTV) · [Live Tracker](https://{github_user}.github.io/{_DEFAULT_REPO_NAME}/)",
+            f"Developed by [@StatsWire](https://x.com/StatsWire) on X · Join Discord: [discord.gg/UAxbnVZBTV](https://discord.gg/UAxbnVZBTV) · [Live Tracker]({tracker_url})",
         ])
         icon_slug = str(story.get("insights_icon_slug") or story.get("provider_slug") or "google").lower().strip()
-        srcs = story.get("sources") or []
-        link_url = str((srcs[0].get("url") if srcs and isinstance(srcs[0], dict) else "") or f"https://{github_user}.github.io/{_DEFAULT_REPO_NAME}/")
         return {
             "title": ins_title[:256],
             "description": "\n".join(ins_lines)[:4000],
             "color": hex_to_discord_color(str(story.get("accent_color") or "#4285F4")),
             "thumbnail": {"url": _provider_logo_url(icon_slug, github_user=github_user)},
-            "url": link_url,
+            "url": source.get("url") or tracker_url,
             "timestamp": story.get("updated_at") or story.get("detected_at"),
         }
 
@@ -340,18 +344,7 @@ def build_story_embed(story: Dict[str, Any], github_user: str = "statswire") -> 
     models = story.get("models") or []
     ep = _epoch(story.get("updated_at") or story.get("detected_at", ""))
 
-    _reg_scanners = {"models-dev-api", "models-dev-git", "litellm", "litellm-intelligence"}
-    story_sources = story.get("sources") or []
-    non_reg_sources = [s for s in story_sources if str(s.get("scanner") or "").lower() not in _reg_scanners]
-    latest_non_reg = max(non_reg_sources, key=lambda s: str(s.get("detected_at") or ""), default=None)
-    src_lbl = str(
-        (latest_non_reg.get("label") if latest_non_reg and (
-            (story_sources and str(story_sources[0].get("scanner") or "").lower() in _reg_scanners)
-            or str(latest_non_reg.get("detected_at") or "") > str(story_sources[0].get("detected_at") or "")
-        ) else "")
-        or story.get("first_source")
-        or ""
-    ).strip()
+    src_lbl = str(source.get("label") or "").strip()
 
     lines: List[str] = []
     if ep > 0:
@@ -414,7 +407,7 @@ def build_story_embed(story: Dict[str, Any], github_user: str = "statswire") -> 
     if srcs:
         lines.extend(["", f"**Source:** {' · '.join(srcs)}"])
 
-    lines.extend(["", f"Developed by [@StatsWire](https://x.com/StatsWire) on X · Join Discord: [discord.gg/UAxbnVZBTV](https://discord.gg/UAxbnVZBTV) · [Live Tracker](https://{github_user}.github.io/model-tracker/)"])
+    lines.extend(["", f"Developed by [@StatsWire](https://x.com/StatsWire) on X · Join Discord: [discord.gg/UAxbnVZBTV](https://discord.gg/UAxbnVZBTV) · [Live Tracker]({tracker_url})"])
 
     from tracker.card_renderer import resolve_card_headline
 
@@ -428,9 +421,8 @@ def build_story_embed(story: Dict[str, Any], github_user: str = "statswire") -> 
         "thumbnail": {"url": _provider_logo_url(slug, github_user=github_user)},
         "timestamp": story.get("detected_at"),
     }
-    first_url = next((s["url"] for s in story.get("sources", []) if s.get("url")), "")
-    if first_url:
-        embed["url"] = first_url
+    if source.get("url"):
+        embed["url"] = source["url"]
     return embed
 
 
@@ -465,7 +457,10 @@ def build_multipart_webhook_body(
     return b"".join(parts), f"multipart/form-data; boundary={boundary}"
 
 
-def _post_discord_request(url: str, data: bytes, content_type: str) -> bool:
+def _post_discord_request(url: str, data: bytes, content_type: str) -> Optional[str]:
+    parts = urllib.parse.urlsplit(url)
+    query = [(k, v) for k, v in urllib.parse.parse_qsl(parts.query) if k != "wait"]
+    url = parts._replace(query=urllib.parse.urlencode([*query, ("wait", "true")])).geturl()
     for attempt in range(2):
         req = urllib.request.Request(
             url,
@@ -478,14 +473,19 @@ def _post_discord_request(url: str, data: bytes, content_type: str) -> bool:
         )
         try:
             with urllib.request.urlopen(req, timeout=20) as resp:
-                return resp.status in (200, 204)
+                if resp.status == 200:
+                    mid = json.loads(resp.read())["id"]
+                    if isinstance(mid, str) and re.fullmatch(r"[0-9]{1,20}", mid):
+                        return mid
+                return None
         except urllib.error.HTTPError as exc:
+            exc.close()
             if exc.code == 429 and attempt == 0:
                 retry_after = float(exc.headers.get("Retry-After", "1.5") or "1.5")
                 time.sleep(min(max(retry_after, 0.5), 5.0))
                 continue
             raise
-    return False
+    return None
 
 
 def send_discord_webhook(
@@ -494,17 +494,18 @@ def send_discord_webhook(
     github_user: str = "statswire",
     embed_builder: Callable[..., Dict[str, Any]] = build_discord_embed,
     attach_card: bool = True,
-) -> bool:
+) -> Dict[str, str]:
     """
     Send 1 or more diff cards / stories to a Discord Webhook URL.
     When attach_card=True and Pillow is available, renders and attaches a high-res
     @StatsWire PNG card inline inside each Discord message.
     Reads DISCORD_WEBHOOK_URL from environment if not passed explicitly.
-    Never logs or exposes the webhook URL.
+    Returns only acknowledged item -> message IDs. One item per message also
+    ensures a correction cannot replace an unrelated alert.
     """
     url = (webhook_url or os.environ.get("DISCORD_WEBHOOK_URL") or "").strip()
     if not url or not cards:
-        return False
+        return {}
 
     renderer = None
     filename_fn = None
@@ -517,16 +518,18 @@ def send_discord_webhook(
         except Exception:
             renderer = None
 
-    if renderer is not None and filename_fn is not None:
-        all_ok = True
-        for idx, item in enumerate(cards):
+    receipts = {}
+    for idx, item in enumerate(cards):
+        try:
+            item_id = item["id"]
             embed = embed_builder(item, github_user=github_user)
             png_bytes: Optional[bytes] = None
-            try:
-                png_bytes = renderer(item)
-            except Exception as exc:
-                print(f"[ModelPulse] Card render fallback (text-only embed): {exc}")
-            if png_bytes:
+            if renderer:
+                try:
+                    png_bytes = renderer(item)
+                except Exception:
+                    print("[ModelPulse] Card render fallback (text-only embed).")
+            if png_bytes and filename_fn:
                 fname = filename_fn(item)
                 embed = dict(embed)
                 embed["image"] = {"url": f"attachment://{fname}"}
@@ -536,23 +539,15 @@ def send_discord_webhook(
                     "attachments": [{"id": 0, "filename": fname}],
                 }
                 body, content_type = build_multipart_webhook_body(payload, fname, png_bytes)
-                if not _post_discord_request(url, body, content_type):
-                    all_ok = False
             else:
                 payload = {"username": "Stats Wire Model Tracker", "embeds": [embed]}
-                if not _post_discord_request(url, json.dumps(payload).encode("utf-8"), "application/json"):
-                    all_ok = False
-            if idx + 1 < len(cards):
-                time.sleep(0.35)
-        return all_ok
-
-    # Fallback: Discord allows up to 10 JSON embeds per message
-    for i in range(0, len(cards), 10):
-        batch = cards[i : i + 10]
-        payload = {
-            "username": "Stats Wire Model Tracker",
-            "embeds": [embed_builder(c, github_user=github_user) for c in batch],
-        }
-        if not _post_discord_request(url, json.dumps(payload).encode("utf-8"), "application/json"):
-            return False
-    return True
+                body, content_type = json.dumps(payload).encode("utf-8"), "application/json"
+            mid = _post_discord_request(url, body, content_type)
+            if mid:
+                receipts[item_id] = mid
+        except Exception:
+            # HTTP exceptions may include the webhook token in the URL.
+            print("[ModelPulse] Discord message not acknowledged.")
+        if idx + 1 < len(cards):
+            time.sleep(0.35)
+    return receipts

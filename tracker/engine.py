@@ -19,6 +19,7 @@ from tracker.intelligence import DevinCliScanner, DevinDesktopScanner, LiteLlmRe
 from tracker.extractor import is_legacy_model_id
 from tracker.notifiers import build_intelligence_embed, build_story_embed, build_x_post_text, send_discord_webhook
 from tracker.feeds import write_syndication_feeds
+from tracker.discord_receipts import read_json as read_receipts, record_delivery
 from tracker.scanners import (
     BASELINES_FILE,
     AntigravityAcpScanner,
@@ -150,6 +151,7 @@ CARD_RETENTION = timedelta(days=14)
 NOTIFY_MAX_AGE = timedelta(hours=48)
 STORY_ALERT_VERSION = "alerts:evidence:v1"
 _ENGINE_WRITE_LOCK = threading.RLock()
+_RETRACTED_MODEL_IDS = {"gemini-cw-1", "gemini-cw-200"}
 
 
 def _story_alert_marks(story: Dict[str, Any]) -> Set[str]:
@@ -183,6 +185,10 @@ def _is_retired_card(card: Dict[str, Any]) -> bool:
         or cid.startswith("openrouter-removed-")
         or cid.startswith("gh-scrub-")
         or cid.startswith("gh-code-leak-")
+        or (
+            (scanner == "provider-openapi" or cid.startswith("openapi-spec-"))
+            and card.get("provider_evidence_kind") != "official_model_document_link"
+        )
         or card.get("category") == "subdomain-ct"
         or cid.startswith("web-bundle-aistudio-routes-")
         or scanner == "models-dev-kimi"
@@ -198,24 +204,11 @@ def _is_retired_card(card: Dict[str, Any]) -> bool:
         or cid.endswith("-gemini-pluginits")
         # Go .rodata string-gluing artifact on existing ClaimBankedQuotaReset RPC ("Temporary..." adjacent literal)
         or cid == "ag-rpc-claimbankedquotaresettemporary"
-        # False-positive PR-scrub deployment/test aliases & generic product/provider slugs (Dec 10-11, 2026)
-        or cid in ("gh-scrub-a06189a64b", "gh-scrub-dc76bf8da8", "gh-scrub-ebf4ca0916", "gh-scrub-7869944197")
-        or (
-            scanner == "github-pr-scrub"
-            and bool(card.get("models"))
-            and all(
-                str(m.get("id") or "").lower()
-                in (
-                    "gemini-code",
-                    "gemini-vertex",
-                    "gemini-cw-1",
-                    "gemini-cw-200",
-                    "deepseek-v41-flash-8",
-                    "gpt-5-mini-fwd",
-                    "gpt-5-mini-sources",
-                )
-                for m in card.get("models", [])
-            )
+        # Withhold the whole card: its title, evidence or rendered image can still repeat the claim.
+        or any(
+            str(model.get("id") or "").strip().lower().rsplit("/", 1)[-1] in _RETRACTED_MODEL_IDS
+            for model in card.get("models") or []
+            if isinstance(model, dict)
         )
         # Official Microsoft org mirror of 4-month-old Ruicheng/moge-3-* weights (Aug 18, 2026, byte-for-byte identical)
         or cid in ("hf-microsoft_moge-3-vitg", "hf-microsoft_moge-3-vitl")
@@ -323,6 +316,7 @@ class TrackerEngine:
             if (
                 marker in seen
                 or _is_retired_card(card)
+                or card.get("skip_discord")
                 or card.get("backfill")
                 or card.get("candidate_only")
                 or card.get("registry_update")
@@ -354,21 +348,30 @@ class TrackerEngine:
                 continue
             pending.append(card)
         for card in pending[:20]:
-            try:
-                if send_discord_webhook([card], github_user=self.github_user, embed_builder=build_intelligence_embed):
-                    card["discord_alerted_at"] = datetime.now(timezone.utc).isoformat()
-                    seen.add(f"intel-alert-{card['id']}")
-                    self.save_seen_ids(seen)
-            except Exception:
-                print("[ModelPulse] Intelligence Discord delivery failed; retained event will retry.")
+            marks = {f"intel-alert-{card['id']}"}
+            if self._deliver_item(card, marks, build_intelligence_embed):
+                seen.update(marks)
+                self.save_seen_ids(seen)
+
+    def _deliver_item(self, item, marks, builder) -> bool:
+        mid = send_discord_webhook([item], github_user=self.github_user, embed_builder=builder).get(item["id"])
+        if not mid:
+            return False
+        delivered_at = datetime.now(timezone.utc).isoformat()
+        record_delivery(DATA_DIR / "discord_receipts.json", mid, item, marks, delivered_at)
+        item["discord_alerted_at"] = delivered_at
+        return True
 
     def load_seen_ids(self) -> Set[str]:
+        # A previous scan may have stopped after saving its receipt but before
+        # publishing the feed and updating the legacy seen set.
+        seen = {mark for r in read_receipts(DATA_DIR / "discord_receipts.json", {}).values() for mark in r["marks"]}
         if SEEN_FILE.exists():
             try:
-                return set(json.loads(SEEN_FILE.read_text(encoding="utf-8")))
+                seen.update(json.loads(SEEN_FILE.read_text(encoding="utf-8")))
             except Exception:
-                return set()
-        return set()
+                pass
+        return seen
 
     def save_seen_ids(self, seen: Set[str]) -> None:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -778,28 +781,19 @@ class TrackerEngine:
                 if c["id"] not in seen_ids and c.get("scanner") not in SNAPSHOT_SCANNERS and not c.get("backfill")
             ]
 
-            notified_ok = True
+            unsent = notify_stories[20:]
             if notify_discord and notify_stories and not first_run and not story_migration:
-                try:
-                    notified_ok = send_discord_webhook(
-                        notify_stories[:20], github_user=self.github_user, embed_builder=build_story_embed
-                    )
-                    if notified_ok:
-                        delivered_at = datetime.now(timezone.utc).isoformat()
-                        card_by_id = {c["id"]: c for c in all_cards}
-                        for story in notify_stories[:20]:
-                            story["discord_alerted_at"] = delivered_at
-                            for cid in story.get("card_ids", []):
-                                if cid in card_by_id:
-                                    card_by_id[cid].setdefault("discord_alerted_at", delivered_at)
-                    print(f"[ModelPulse] Discord: {'sent' if notified_ok else 'not sent'} {min(len(notify_stories), 20)} story alert(s).")
-                except Exception as exc:
-                    notified_ok = False
-                    print(f"[ModelPulse] Discord notification failed: {exc}")
+                card_by_id = {c["id"]: c for c in all_cards}
+                for story in notify_stories[:20]:
+                    if self._deliver_item(story, _story_alert_marks(story), build_story_embed):
+                        for cid in story.get("card_ids", []):
+                            if cid in card_by_id:
+                                card_by_id[cid].setdefault("discord_alerted_at", story["discord_alerted_at"])
+                    elif os.environ.get("DISCORD_WEBHOOK_URL"):
+                        unsent.append(story)
 
             # Stories whose Discord alert failed, or didn't fit in this batch, stay unseen so the next scan sends them
             retry_ids: Set[str] = set()
-            unsent = notify_stories if (not notified_ok and os.environ.get("DISCORD_WEBHOOK_URL")) else notify_stories[20:]
             if not first_run and not story_migration:
                 for s in unsent:
                     retry_ids |= _story_alert_marks(s)

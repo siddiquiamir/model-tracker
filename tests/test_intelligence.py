@@ -458,17 +458,24 @@ class StoryAlertTests(unittest.TestCase):
             stack.enter_context(patch("tracker.engine.pricing_mod.enrich_cards_with_pricing"))
             stack.enter_context(patch("tracker.engine.story_mod.story_x_text", return_value="draft"))
             stories = stack.enter_context(patch("tracker.engine.story_mod.build_stories", return_value=[story]))
-            send = stack.enter_context(patch("tracker.engine.send_discord_webhook", side_effect=[False, True]))
+            send = stack.enter_context(patch("tracker.engine.send_discord_webhook",
+                                             side_effect=[{"story-carbon": "101"}, {}, {"story-other": "102"}]))
             stack.enter_context(patch.dict(os.environ, {"DISCORD_WEBHOOK_URL": "https://example.invalid/webhook"}))
             engine.run_all_scans()
             send.assert_not_called()
-            stories.return_value = [{**story, "card_ids": ["npm-old", "billing-new"]}]
-            engine.run_all_scans()
-            self.assertEqual(send.call_count, 1)
-            engine.run_all_scans()
-            self.assertEqual(send.call_count, 2)
+            stories.return_value = [{**story, "card_ids": ["npm-old", "billing-new"]},
+                                    {**story, "id": "story-other", "card_ids": ["other"]}]
             engine.run_all_scans()
             self.assertEqual(send.call_count, 2)
+            # Simulate interruption between receipt write and the seen checkpoint.
+            (root / "data/seen_ids.json").write_text(json.dumps([story["id"]]), encoding="utf-8")
+            engine.run_all_scans()
+            engine.run_all_scans()
+            self.assertEqual([call.args[0][0]["id"] for call in send.call_args_list],
+                             ["story-carbon", "story-other", "story-other"])
+            records = json.loads((root / "data/discord_receipts.json").read_text(encoding="utf-8"))
+            self.assertEqual(records["101"]["evidence_ids"], ["npm-old", "billing-new"])
+            self.assertEqual(records["102"]["item_id"], "story-other")
 
 
 class RegistryTests(unittest.TestCase):
@@ -843,7 +850,7 @@ class RegistryTests(unittest.TestCase):
 
         engine = TrackerEngine()
         card = {"id": "intel-a", "first_seen": datetime.now(timezone.utc).isoformat(), "evidence_path": "tests/test_intelligence.py", "evidence_retained": True, "artifact_sha256": "a" * 64}
-        with patch.object(engine, "load_seen_ids", return_value=set()), patch.object(engine, "save_seen_ids") as save, patch("tracker.engine._load_json", return_value={"artifact_sha256": "a" * 64}), patch("tracker.engine.send_discord_webhook", side_effect=[False, True]) as send:
+        with tempfile.TemporaryDirectory() as directory, patch("tracker.engine.DATA_DIR", pathlib.Path(directory)), patch.object(engine, "load_seen_ids", return_value=set()), patch.object(engine, "save_seen_ids") as save, patch("tracker.engine._load_json", return_value={"artifact_sha256": "a" * 64}), patch("tracker.engine.send_discord_webhook", side_effect=[{}, {"intel-a": "101"}]) as send:
             engine.notify_intelligence([card])
             save.assert_not_called()
             self.assertNotIn("discord_alerted_at", card)
@@ -851,8 +858,15 @@ class RegistryTests(unittest.TestCase):
             self.assertEqual(send.call_count, 2)
             save.assert_called_once_with({"intel-alert-intel-a"})
             self.assertGreaterEqual(card["discord_alerted_at"], card["first_seen"])
+            records = json.loads((pathlib.Path(directory) / "discord_receipts.json").read_text(encoding="utf-8"))
+            self.assertEqual(records["101"]["artifact_sha256"], card["artifact_sha256"])
         with patch.object(engine, "load_seen_ids", return_value=set()), patch("tracker.engine.send_discord_webhook") as send:
             engine.notify_intelligence([{**card, "evidence_path": "missing-evidence.json"}])
+            send.assert_not_called()
+        with patch.object(engine, "load_seen_ids", return_value=set()), patch(
+            "tracker.engine._load_json", return_value={"artifact_sha256": card["artifact_sha256"]}
+        ), patch.object(engine, "save_seen_ids"), patch("tracker.engine.send_discord_webhook") as send:
+            engine.notify_intelligence([{**card, "skip_discord": True}])
             send.assert_not_called()
 
     def test_engine_publishes_grouped_intelligence_and_failed_source_health(self):
@@ -1283,9 +1297,12 @@ class OldModelAndAlertRegressionTests(unittest.TestCase):
         self.assertEqual(stories[0]["kind"], "registry")
         self.assertEqual(stories[0]["released_on"], "2026-11-16")
 
-        launch = dict(pinned, id="provider-release", scanner="provider-openapi", intelligence=False)
-        stories = build_stories([legacy, pinned, launch], now=now, pricing_catalog=pricing)
+        document = dict(pinned, id="provider-doc", scanner="provider-openapi", intelligence=False)
+        stories = build_stories([legacy, pinned, document], now=now, pricing_catalog=pricing)
         self.assertEqual(len(stories), 1)
+        self.assertNotEqual(stories[0]["kind"], "release")
+        launch = dict(pinned, id="router-listing", scanner="openrouter", intelligence=False)
+        stories = build_stories([legacy, pinned, document, launch], now=now, pricing_catalog=pricing)
         self.assertEqual(stories[0]["kind"], "release")
 
     def test_stories_merge_dotted_vendor_families_and_discord_never_double_alerts_or_spams_registry(self) -> None:
@@ -1436,7 +1453,7 @@ class OldModelAndAlertRegressionTests(unittest.TestCase):
             stack.enter_context(patch("tracker.engine.novelty.get_catalog", return_value=None))
             stack.enter_context(patch("tracker.engine.pricing_mod.get_pricing_catalog", return_value=pricing))
             stack.enter_context(patch("tracker.engine.pricing_mod.enrich_cards_with_pricing"))
-            send = stack.enter_context(patch("tracker.engine.send_discord_webhook", return_value=True))
+            send = stack.enter_context(patch("tracker.engine.send_discord_webhook", return_value={"intel-volcano-new": "101"}))
             stack.enter_context(patch.dict(os.environ, {"DISCORD_WEBHOOK_URL": "https://example.invalid/webhook"}))
 
             feed = engine.run_all_scans()

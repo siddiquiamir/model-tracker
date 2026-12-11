@@ -7,12 +7,13 @@ subprocess execution — zero LLM-as-a-judge variance).
 
 from __future__ import annotations
 
+import ast
 import json
 import math
 import re
+import secrets
 import subprocess
 import sys
-import tempfile
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Tuple
@@ -61,33 +62,42 @@ def _extract_python(text: str) -> str:
     return raw
 
 
+class VerifierUnavailable(RuntimeError):
+    """Infrastructure failure, never a model score."""
+
+
 def _run_python_tests(code: str, test_harness: str, timeout_s: float = 5.0) -> Tuple[bool, str]:
-    """Execute generated Python + hidden assertions in an isolated subprocess."""
-    script = f"{code}\n\n# --- VERIFIER HARNESS ---\n{test_harness}\nprint('SW_PASS')\n"
-    with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False, encoding="utf-8") as tf:
-        tf.write(script)
-        path = tf.name
+    from .providers import _MOCK_GOLD
+
+    try:
+        ast.parse(code)
+    except (ValueError, SyntaxError):
+        return False, "invalid Python"
+    # Only checked-in, byte-identical reference programs can run on the host.
+    trusted = any(code == _extract_python(v) for k, v in _MOCK_GOLD.items() if k.startswith("cd-"))
+    cmd = [sys.executable, "-IB", "-"] if trusted else [
+        "docker", "run", "--rm", "-i", "--pull=never", "--network=none", "--read-only",
+        "--cap-drop=ALL", "--security-opt=no-new-privileges", "--user=65534:65534",
+        "--pids-limit=16", "--memory=128m", "--memory-swap=128m", "--cpus=1",
+        "python:3.12-slim", "timeout", "-s", "KILL", str(timeout_s), "python", "-IB", "-",
+    ]
+    # Discard model-controlled stdout/stderr. Normal early exit is not success.
+    success_status = 32 + secrets.randbelow(88)
+    script = (f"namespace = {{}}\ntry:\n    exec({code!r}, namespace)\n"
+              f"    exec({test_harness!r}, namespace)\nexcept BaseException:\n    raise SystemExit(1)\n"
+              f"raise SystemExit({success_status})\n")
     try:
         proc = subprocess.run(
-            [sys.executable, "-I", path],
-            capture_output=True,
-            text=True,
-            timeout=timeout_s,
+            cmd, input=script.encode(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            timeout=timeout_s + 10,
         )
-        if proc.returncode == 0 and "SW_PASS" in proc.stdout:
+        if not trusted and proc.returncode in (125, 126, 127):
+            raise VerifierUnavailable("Docker verifier unavailable; pull python:3.12-slim before running")
+        if proc.returncode == success_status:
             return True, "all assertions passed"
-        err = (proc.stderr or proc.stdout or f"exit={proc.returncode}").strip().splitlines()
-        return False, (err[-1] if err else f"exit={proc.returncode}")[:140]
-    except subprocess.TimeoutExpired:
-        return False, f"timeout>{timeout_s}s"
-    except Exception as exc:
-        return False, f"runner_error:{type(exc).__name__}"
-    finally:
-        import os
-        try:
-            os.remove(path)
-        except OSError:
-            pass
+        return False, "assertions or resource limit failed"
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise VerifierUnavailable("Could not run isolated coding verifier") from exc
 
 
 # =============================================================================
@@ -729,5 +739,7 @@ CANARY_TASKS: List[CanaryTask] = [
 def verify_task(task: CanaryTask, response_text: str) -> Tuple[bool, str]:
     try:
         return task.verifier(response_text)
+    except VerifierUnavailable:
+        raise
     except Exception as exc:
         return False, f"verifier_exception:{type(exc).__name__}: {exc}"

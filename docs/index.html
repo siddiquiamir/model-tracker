@@ -607,8 +607,8 @@
         <button class="tab active" data-tab="all">All Drops</button>
         <button class="tab" data-tab="leak">Leaks</button>
         <button class="tab" data-tab="billing">Pricing</button>
-        <button class="tab" data-tab="release">New Models</button>
-        <button class="tab" data-tab="open">Open Weights</button>
+        <button class="tab" data-tab="release">Listings</button>
+        <button class="tab" data-tab="open">Model Hubs</button>
         <button class="tab" data-tab="benchmark">Benchmarks</button>
         <button class="tab" data-tab="diffs">Removals &amp; Diffs</button>
         <button class="tab" data-tab="unverified">Early Signals</button>
@@ -631,7 +631,7 @@
 
   <footer class="site-foot">
     <span>Developed by <a href="https://x.com/StatsWire" target="_blank" rel="noopener">@StatsWire</a> on X · Join Discord: <a href="https://discord.gg/UAxbnVZBTV" target="_blank" rel="noopener">discord.gg/UAxbnVZBTV</a> · <a href="feed.xml" target="_blank" rel="noopener">Atom XML</a> · <a href="feed.json" target="_blank" rel="noopener">JSON Feed</a></span>
-    <span>Live AI model drop radar · Credit <a href="https://x.com/StatsWire" target="_blank" rel="noopener">@StatsWire</a> when sharing cards</span>
+    <span><a href="corrections.html">Correction history</a> · Credit <a href="https://x.com/StatsWire" target="_blank" rel="noopener">@StatsWire</a> when sharing cards</span>
   </footer>
 
   <div class="modal" id="modal" onclick="if (event.target === this) closeShare()">
@@ -680,6 +680,7 @@
   </div>
   <div class="toast" id="toast"></div>
 
+  <script src="feed-selection.js"></script>
   <script>
     let FEED = { stories: [], cards: [] };
     let STORIES = [];
@@ -834,6 +835,7 @@
       return best;
     }
     function displaySource(s) {
+      if (s.active_source) return s.active_source;
       const srcs = s.sources || [];
       const latest = latestNonRegSource(s);
       if (latest) {
@@ -878,8 +880,8 @@
     };
     const STAGE_LABEL = {
       leak: "LEAK",
-      release: "NEW MODEL",
-      open: "OPEN WEIGHTS",
+      release: "LISTING",
+      open: "HUB LISTING",
       registry: "REGISTRY",
       unverified: "EARLY SIGNAL",
       removed: "REMOVED",
@@ -1101,6 +1103,12 @@
       if (s.is_metadata_diff && s.title) return s.title;
       if (s.is_removal || s.pulled_from_api) return `Removed ${disp} ${models.length > 1 ? "Models" : "Model"}`;
       if (isCkpt) return `New ${disp} Checkpoint`;
+      const source = displaySource(s) || { scanner: s.scanner, label: s.gateway_name || s.first_source };
+      const label = source.label || "Source";
+      if (["gateway-radar","openrouter","zai-gateway","live-api-diff","huggingface","modelscope","cloud-catalog","design-arena","lmarena"].includes(source.scanner)) return `Listed on ${label}`;
+      if (source.scanner === "engine-pr-leak") return `ID in ${label.replace("pull request", "PR")}`;
+      if (["provider-openapi","docs-radar","openai-spec","npm","docker-hub","ide-build-diff","antigravity","antigravity-cli","antigravity-ide","git-forensics","web-bundle-diff","vllm-registry"].includes(source.scanner)) return `ID in ${label}`;
+      if (REGISTRY_SCANNERS.has(source.scanner) || source.scanner === "models-dev") return "Registry listing";
       const kind = String(s.kind || "").toLowerCase();
       if (scanners.size === 1 && scanners.has("vertex-ai-quotas") && kind !== "release") {
         return `New ${disp} Quota ${models.length > 1 ? "IDs" : "ID"}`;
@@ -1109,8 +1117,7 @@
         return `New ${disp} Model ${models.length > 1 ? "IDs" : "ID"}`;
       }
       if (kind === "unverified") return `New ${disp} Signal`;
-      const noun = models.length > 1 ? "Models" : "Model";
-      return `New ${disp} ${noun}`;
+      return "Model listing";
     }
 
     function modelRowsHtml(models) {
@@ -1437,14 +1444,13 @@
     }
     function renderStatus() {
       const feedScan = FEED.scan_completed_at || FEED.generated_at;
-      const hb = HEARTBEAT && HEARTBEAT.last_scan && new Date(HEARTBEAT.last_scan) > new Date(feedScan || 0) ? HEARTBEAT : null;
-      const last = hb ? hb.last_scan : feedScan;
+      const last = feedScan;
       if (!last) return;
       const mins = (Date.now() - new Date(last)) / 60000;
       document.getElementById("status-dot").className = "live-dot" + (mins > 15 ? " stale" : "");
-      const n = hb ? hb.sources_ok : FEED.stats?.sources_ok;
-      document.getElementById("status-text").textContent = `LIVE · ${ago(last)}${n ? ` · ${n} core` : ""}`;
-      document.getElementById("status-text").title = `Last scan: ${fmtUTC(last, true)}`;
+      const n = FEED.stats?.sources_ok;
+      document.getElementById("status-text").textContent = `${mins > 15 ? "STALE" : "LIVE"} · ${ago(last)}${n ? ` · ${n} core` : ""}`;
+      document.getElementById("status-text").title = `Displayed feed: ${fmtUTC(last, true)}`;
     }
 
     async function loadFeed(opts = {}) {
@@ -1456,13 +1462,21 @@
         "./data/feed.json?t=" + bust,
       ];
       const results = await Promise.allSettled(urls.map(u => fetch(u, { cache: "no-store" }).then(r => r.ok ? r.json() : null)));
-      const feeds = results.filter(r => r.status === "fulfilled" && r.value && (Array.isArray(r.value.stories) || Array.isArray(r.value.cards))).map(r => r.value);
-      if (!feeds.length) return false;
-      feeds.sort((a, b) => (!!b.stories - !!a.stories) || (new Date(b.generated_at || 0) - new Date(a.generated_at || 0)));
+      const feed = selectLatestFeed(results.filter(r => r.status === "fulfilled").map(r => r.value), LAST_LOADED_SCAN_TS);
+      if (!feed) return false;
       const prevIds = KNOWN_STORY_IDS;
-      FEED = feeds[0];
+      FEED = feed;
       CARDS_BY_ID = new Map((FEED.cards || []).map(c => [c.id, c]));
-      STORIES = storiesFromFeed(FEED).sort((a, b) => activityTime(b) - activityTime(a));
+      STORIES = storiesFromFeed(FEED).map(s => {
+        if (s.active_source || (s.sources || []).length < 2) return s;
+        // Older feeds mixed prices and account access from different sources into gateway alerts.
+        const src = displaySource(s);
+        if (!src || !["gateway-radar", "openrouter", "zai-gateway"].includes(src.scanner)) return s;
+        const card = (s.card_ids || []).map(id => CARDS_BY_ID.get(id)).find(c =>
+          c && c.scanner === src.scanner && c.detected_at === src.detected_at);
+        return { ...s, is_benchmark: false, open_weights: false, account_visible: card?.account_visible, context_length: card?.context_length,
+          pricing: card?.pricing, input_modalities: card?.input_modalities, output_modalities: card?.output_modalities };
+      }).sort((a, b) => activityTime(b) - activityTime(a));
       const scanTs = Date.parse(FEED.scan_completed_at || FEED.generated_at);
       if (Number.isFinite(scanTs) && scanTs > LAST_LOADED_SCAN_TS) LAST_LOADED_SCAN_TS = scanTs;
       KNOWN_STORY_IDS = new Set(STORIES.map(s => s.id));
@@ -1472,7 +1486,7 @@
         const arrived = STORIES.filter(s => !prevIds.has(s.id) && !s.backfill);
         if (arrived.length) {
           notifyNewArrivals(arrived);
-          toast(`${arrived.length} new model drop${arrived.length > 1 ? "s" : ""} arrived!`);
+          toast(`${arrived.length} new tracker update${arrived.length > 1 ? "s" : ""}`);
         }
       }
       if (!HASH_HANDLED) {
@@ -2529,13 +2543,13 @@
       if (sc === "openrouter" || sc === "gateway-radar") return "Public Router";
       if (sc === "openrouter-diff") return "Spec / Pricing Update";
       if (sc === "openrouter-removal") return "Removed from Catalog";
-      if (sc === "huggingface" || sc === "modelscope") return "Open Weights";
+      if (sc === "huggingface" || sc === "modelscope") return "Model Hub Listing";
       if (sc === "docker-hub" || sc === "vllm-registry") return "Serving Runtime";
       if (sc === "live-api-diff") return "Account-Visible API";
       if (sc === "cloud-catalog" || sc === "cloud-billing") return "Cloud Catalog";
       if (sc === "newsroom-rss" || sc === "docs-radar" || sc === "provider-openapi" || sc === "pricing-radar" || sc === "media-labs") return "Official Docs / Feed";
       if (sc === "artificial-analysis" || sc === "lmarena" || sc === "design-arena" || sc === "benchmark-radar") return "Benchmark / Arena";
-      return "Pre-release / Leak";
+      return "Identifier Observed";
     }
 
     function openDossier(idx) {
@@ -2550,7 +2564,7 @@
       const isCkpt = models.some(m => m && m.uuid);
       const slug = String(s.provider_slug || "opensource").toLowerCase();
       const headline = dropHeadline(s, models, isCkpt);
-      const logoSlug = (isInsights && s.insights_icon_slug) ? String(s.insights_icon_slug).toLowerCase() : slug;
+      const logoSlug = (s.cli_insights?.length && s.insights_icon_slug) ? String(s.insights_icon_slug).toLowerCase() : slug;
       const logo = logoMarkupForStory(logoSlug, s.provider_name, s.title, models);
 
       if (s.group) {
@@ -2568,7 +2582,7 @@
       if (s.pricing) specs.push(["Pricing", s.pricing]);
       if ((s.input_modalities || []).length) specs.push(["Input Modalities", s.input_modalities.join(", ")]);
       if ((s.output_modalities || []).length) specs.push(["Output Modalities", s.output_modalities.join(", ")]);
-      if (s.released_on) specs.push(["First Released", s.released_on]);
+      if (s.released_on) specs.push(["Catalog / identifier date", s.released_on]);
       if (s.lead) specs.push(["Detection Lead", s.lead]);
       if ((s.codenames || []).length) specs.push(["Codenames", s.codenames.join(", ")]);
       const specHtml = specs.length
@@ -2583,7 +2597,7 @@
       sortedSrcs.forEach((src, i) => {
         const u = safeUrl(src.url || "");
         const link = u ? ` <a href="${escapeHtml(u)}" target="_blank" rel="noopener">Open source ↗</a>` : "";
-        const tag = i === 0 ? "First Sighting" : "Cross-Source Confirmation";
+        const tag = i === 0 ? "First observed" : "Also observed";
         tlItems.push(`<li class="tl-item"><div class="tl-time">${escapeHtml(fmtUTC(src.detected_at, true))} (${escapeHtml(ago(src.detected_at))})</div><div><b>${escapeHtml(tag)}</b> via <b>${escapeHtml(src.label || src.scanner || "Scanner")}</b>${src.build ? ` · Build <code>${escapeHtml(src.build)}</code>` : ""}${link}</div></li>`);
       });
       if (s.discord_alerted_at) {

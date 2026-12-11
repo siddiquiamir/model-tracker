@@ -46,9 +46,11 @@ def _story_headline(story: Dict[str, Any]) -> str:
         return title
     if story.get("is_feature_rpc"):
         return f"[Feature RPC · {prov}] {title}"
+    if story.get("card_headline"):
+        return f"[{story['card_headline']}] {title}"
     stage = {
         "leak": "Leak",
-        "release": "Open Weights" if story.get("open_weights") else "New Model",
+        "release": "Hub Listing" if story.get("open_weights") else "Listing",
         "unverified": "Early Signal",
         "registry": "Registry Update",
     }.get(str(story.get("kind") or "leak"), "Model Drop")

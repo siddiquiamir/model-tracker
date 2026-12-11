@@ -15,6 +15,16 @@ from tracker.stories import build_stories, story_key
 
 
 class TestProviderAttributionAndCards(unittest.TestCase):
+    def test_story_embed_links_the_source_it_names(self) -> None:
+        stale = {"label": "Earlier registry", "url": "https://example.org/registry", "scanner": "litellm"}
+        active = {"label": "Vendor catalog", "url": "https://example.org/catalog", "scanner": "live-api-diff"}
+        story = {"id": "story-example", "sources": [stale, active], "active_source": active,
+                 "detected_at": "2026-11-19T04:02:03+00:00", "title": "Example"}
+        embed = build_story_embed(story)
+        self.assertEqual(embed["url"], active["url"])
+        self.assertIn("`Vendor catalog`", embed["description"])
+        self.assertIn("github.io/modelpulse/", embed["description"])
+
     def test_google_genie_and_lyria_story_stays_google(self) -> None:
         self.assertEqual(infer_provider("genie-4")["slug"], "google")
         self.assertEqual(infer_provider("lyria-realtime")["slug"], "google")
@@ -145,7 +155,10 @@ class TestProviderAttributionAndCards(unittest.TestCase):
         captured = {}
 
         class _FakeResp:
-            status = 204
+            status = 200
+
+            def read(self):
+                return b'{"id":"123456789012345678","content":"not retained"}'
 
             def __enter__(self):
                 return self
@@ -156,17 +169,19 @@ class TestProviderAttributionAndCards(unittest.TestCase):
         def _fake_urlopen(req, timeout=20):
             captured["content_type"] = req.get_header("Content-type")
             captured["data"] = req.data
+            captured["url"] = req.full_url
             return _FakeResp()
 
         with patch("tracker.notifiers.urllib.request.urlopen", side_effect=_fake_urlopen):
             ok = send_discord_webhook(
                 [story],
-                webhook_url="https://discord.com/api/webhooks/test/token",
+                webhook_url="https://discord.com/api/webhooks/test/token?thread_id=42&wait=false",
                 embed_builder=build_story_embed,
                 attach_card=True,
             )
 
-        self.assertTrue(ok)
+        self.assertEqual(ok, {"story-genie-4": "123456789012345678"})
+        self.assertTrue(captured["url"].endswith("?thread_id=42&wait=true"))
         self.assertTrue(captured["content_type"].startswith("multipart/form-data; boundary="))
         self.assertIn(b'name="payload_json"', captured["data"])
         self.assertIn(b'name="files[0]"; filename="statswire-genie-4.png"', captured["data"])
@@ -252,18 +267,36 @@ class TestProviderAttributionAndCards(unittest.TestCase):
         self.assertEqual(new_models, {"gemini-v4s-jarvis-sc"})
         self.assertEqual(new_models - old_models, set())
 
-    def test_provider_docs_scanner_detects_minimax_m4_without_duplicates(self) -> None:
+    def test_provider_docs_only_emits_first_party_model_link_delta(self) -> None:
         from tracker import scanners as sc_mod
 
+        index = "- [MiniMax-M3.1](/docs/models/minimax-m3.1.md)"
+
         def fake_get_text(url, timeout=12, **kwargs):
-            if "minimaxi.com/docs/llms.txt" in url or "models-intro" in url:
-                return "# Models\n- MiniMax-M3.1-Flash\n- MiniMax-M4\n"
+            if "githubusercontent.com" in url:
+                return '{"model":{"enum":["glm-5.3-flashx-legal"]}}'
+            if "minimax" in url:
+                return index
             return ""
 
         scanner = sc_mod.HighAlphaLeakChannelsScanner()
-        baselines = {}
-        with patch.object(sc_mod, "_http_get_text", side_effect=fake_get_text):
+        key, name, slug, color, _, docs, pat = scanner.PROVIDER_OPENAPI_SOURCES[-1]
+        mirror = ("mirror-" + key, name, slug, color, "https://raw.githubusercontent.com/other/cache.json", docs, pat)
+        baselines = {"provider_openapi_enums": {"minimax-docs-cn": ["untrusted-old-entry"]}}
+        with patch.object(scanner, "PROVIDER_OPENAPI_SOURCES", [mirror, *scanner.PROVIDER_OPENAPI_SOURCES]), \
+             patch.object(scanner, "_fetch_provider_doc_index", side_effect=fake_get_text) as get:
+            self.assertEqual(scanner._scan_provider_openapi_specs(baselines, set()), ([], True))
+            index += (
+                "\nMiniMax-M4 in a quickstart"
+                "\n- [MiniMax-M4](https://other.invalid/docs/models/minimax-m4.md)"
+                "\n- [MiniMax-M4](/docs/examples/minimax-m4.md)"
+                "\n```\n- [MiniMax-M4](/docs/models/minimax-m4.md)\n```"
+            )
+            self.assertEqual(scanner._scan_provider_openapi_specs(baselines, set()), ([], False))
+            index += "\n- [MiniMax-M4](/docs/models/minimax-m4.md)"
             cards, changed = scanner._scan_provider_openapi_specs(baselines, known_canon=set())
+            self.assertEqual(scanner._scan_provider_openapi_specs(baselines, set()), ([], False))
+            self.assertFalse(any("githubusercontent" in call.args[0] for call in get.call_args_list))
 
         self.assertTrue(changed)
         mm_cards = [c for c in cards if c.get("provider_slug") == "minimax"]
@@ -271,6 +304,8 @@ class TestProviderAttributionAndCards(unittest.TestCase):
         self.assertEqual(mm_cards[0]["models"][0]["id"], "minimax-m4")
         self.assertEqual(mm_cards[0]["build_label"], "Official Docs")
         self.assertIn("OFFICIAL DOCS DIFF", mm_cards[0]["header"])
+        self.assertIn("lists identifier", mm_cards[0]["title"])
+        self.assertIn("+ [minimax-m4]", mm_cards[0]["evidence_diff"])
 
     def test_openrouter_all_modalities_metadata_propagates_to_story_discord_and_png(self) -> None:
         from tracker import scanners as sc_mod

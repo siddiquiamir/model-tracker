@@ -86,9 +86,9 @@ class TestCardHeadlinesAndQuotaFilters(unittest.TestCase):
             "sources": [{"scanner": "ide-build-diff", "label": "Cursor IDE"}],
             "models": [{"id": "grok-4.7-cyber-red"}, {"id": "grok-4.7-bio"}],
         }
-        self.assertEqual(resolve_card_headline(story), "New xAI Model IDs")
+        self.assertEqual(resolve_card_headline(story), "ID in Cursor IDE")
 
-    def test_confirmed_release_keeps_new_model_headline(self):
+    def test_live_api_evidence_claims_listing_not_launch(self):
         story = {
             "kind": "release",
             "provider_slug": "google",
@@ -96,7 +96,25 @@ class TestCardHeadlinesAndQuotaFilters(unittest.TestCase):
             "sources": [{"scanner": "live-api-diff", "label": "Gemini Live API"}],
             "models": [{"id": "gemini-nano-banana-3"}],
         }
-        self.assertEqual(resolve_card_headline(story), "New Google Model")
+        self.assertEqual(resolve_card_headline(story), "Listed on Gemini Live API")
+
+    def test_gateway_update_uses_its_own_source_not_the_creators_older_specs(self):
+        creator = {
+            "id": "google-api", "scanner": "live-api-diff", "models": [{"id": "gemini-4-example"}],
+            "provider_slug": "google", "detected_at": "2026-12-09T12:00:00Z",
+            "context_length": 131072, "account_visible": True, "input_modalities": ["video"],
+        }
+        gateway = {
+            "id": "opencode", "scanner": "gateway-radar", "gateway_name": "OpenCode Zen",
+            "models": creator["models"], "detected_at": "2026-12-10T11:14:00Z",
+            "links": [{"url": "https://opencode.ai/zen/v1/models"}],
+        }
+        story, = build_stories([gateway, creator], pricing_catalog=PricingCatalog({}))
+        self.assertEqual(story["provider_slug"], "google")
+        self.assertEqual(resolve_card_headline(story), "Listed on OpenCode Zen")
+        self.assertEqual(story["active_source"]["url"], gateway["links"][0]["url"])
+        for field in ("account_visible", "context_length", "input_modalities"):
+            self.assertNotIn(field, story)
 
     def test_metadata_diff_uses_diff_title(self):
         story = {

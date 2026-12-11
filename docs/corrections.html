@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Public corrections · ModelPulse</title>
+<main><a href="./">ModelPulse</a><h1>Public corrections</h1>
+<p>Confirmed corrections and retractions to Discord alerts, newest first. <a href="data/corrections.json">Download JSON</a></p>
+<p id="status" role="status">Loading corrections…</p><ol id="entries"></ol></main>
+<script>
+fetch('data/corrections.json', {cache: 'no-store'}).then(response => {
+  if (!response.ok) throw Error();
+  return response.json();
+}).then(entries => {
+  for (const entry of entries.reverse()) {
+    const li = document.createElement('li');
+    const heading = document.createElement('strong');
+    heading.textContent = `${entry.action} · ${entry.at} · ${entry.item_id}`;
+    const body = document.createElement('p');
+    body.textContent = entry.text;
+    li.append(heading, body);
+    document.getElementById('entries').append(li);
+  }
+  document.getElementById('status').textContent = entries.length ? '' : 'No corrections recorded.';
+}).catch(() => {document.getElementById('status').textContent = 'The correction log could not be loaded.';});
+</script></html>

@@ -1,9 +1,8 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 import io
 import json
-import os
 import unittest
 from unittest.mock import patch
 
@@ -212,144 +211,6 @@ class TestDesignArenaStealthSlots(unittest.TestCase):
             assert png is not None
             im = Image.open(io.BytesIO(png))
             self.assertEqual(im.width, 1200)
-
-
-class TestGitHubPrScrubWatcher(unittest.TestCase):
-    def setUp(self) -> None:
-        self.scanner = HighAlphaLeakChannelsScanner()
-
-    def test_missing_github_token_skips_without_network_calls(self) -> None:
-        baselines: dict = {}
-        clean_env = {k: v for k, v in os.environ.items() if k not in ("GITHUB_TOKEN", "GH_TOKEN")}
-        with patch.dict(os.environ, clean_env, clear=True):
-            with patch.object(
-                HighAlphaLeakChannelsScanner,
-                "_github_graphql_query",
-                side_effect=AssertionError("should not call GraphQL without token"),
-            ):
-                cards, changed = self.scanner._scan_github_pr_scrubs(baselines, set())
-
-        self.assertFalse(changed)
-        self.assertEqual(cards, [])
-        self.assertEqual(self.scanner.source_health["github-pr-scrub"]["status"], "skipped")
-        self.assertEqual(self.scanner.source_health["github-pr-scrub"]["reason"], "missing_github_token")
-
-    def test_bootstrap_scrub_detection_filtering_and_cooldown(self) -> None:
-        def _repo_doc(pr_nodes: list[dict], issue_nodes: list[dict] | None = None) -> dict:
-            return {
-                "data": {
-                    "repository": {
-                        "pullRequests": {"nodes": pr_nodes},
-                        "issues": {"nodes": issue_nodes or []},
-                    }
-                }
-            }
-
-        seed_pr = {
-            "number": 66000,
-            "title": "Historical PR",
-            "url": "https://github.com/openai/codex/pull/66000",
-            "updatedAt": "2026-12-09T10:00:00Z",
-            "body": "Cleaned description",
-            "userContentEdits": {
-                "totalCount": 2,
-                "nodes": [
-                    {"editedAt": "2026-12-09T10:05:00Z", "diff": "Cleaned description"},
-                    {"editedAt": "2026-12-09T10:00:00Z", "diff": "Tested gemini-4-zirconium in old diff"},
-                ],
-            },
-        }
-        baselines: dict = {}
-        known_canon = {"gpt62astra"}
-
-        # 1. Bootstrap seeds historical scrub events without emitting alert spam
-        with patch.dict(os.environ, {"GITHUB_TOKEN": "test-token"}, clear=False):
-            with patch.object(
-                HighAlphaLeakChannelsScanner,
-                "_github_graphql_query",
-                return_value=_repo_doc([seed_pr]),
-            ):
-                cards1, ch1 = self.scanner._scan_github_pr_scrubs(baselines, known_canon)
-        self.assertTrue(ch1)
-        self.assertEqual(cards1, [])
-        self.assertIn("openai/codex#66000:gemini-4-zirconium", baselines["github_scrub_watch"]["seen_events"])
-
-        # Advance last_checked past cooldown and test genuine scrubbed model ID vs public/legacy filters
-        baselines["github_scrub_watch"]["last_checked"] = (
-            datetime.now(timezone.utc) - timedelta(seconds=1200)
-        ).isoformat()
-
-        scrub_pr = {
-            "number": 66850,
-            "title": "Add persistent turn budgets",
-            "url": "https://github.com/openai/codex/pull/66850",
-            "updatedAt": "2026-12-10T08:05:00Z",
-            "body": "Updated turn budgets for long-running sessions.",
-            "userContentEdits": {
-                "totalCount": 2,
-                "nodes": [
-                    {"editedAt": "2026-12-10T08:05:00Z", "diff": "Updated turn budgets for long-running sessions."},
-                    {
-                        "editedAt": "2026-12-10T08:01:00Z",
-                        "diff": "Testing gpt-6.3-astra alongside public gpt-6.2-astra and legacy gpt-4o",
-                    },
-                ],
-            },
-        }
-
-        def _mock_graphql(query: str, variables: dict, token: str, timeout: int = 12) -> dict:
-            if variables["owner"] == "openai" and variables["name"] == "codex":
-                return _repo_doc([seed_pr, scrub_pr])
-            return _repo_doc([])
-
-        with patch.dict(os.environ, {"GITHUB_TOKEN": "test-token"}, clear=False):
-            with patch.object(HighAlphaLeakChannelsScanner, "_github_graphql_query", side_effect=_mock_graphql):
-                cards2, ch2 = self.scanner._scan_github_pr_scrubs(baselines, known_canon)
-
-        self.assertTrue(ch2)
-        self.assertEqual(len(cards2), 1)
-        card = cards2[0]
-        self.assertEqual(card["scanner"], "github-pr-scrub")
-        self.assertEqual(card["provider_slug"], "openai")
-        self.assertEqual(resolve_card_headline(card), "Scrubbed OpenAI Model ID")
-        self.assertEqual([m["id"] for m in card["models"]], ["gpt-6.3-astra"])
-        self.assertEqual(self.scanner.source_health["github-pr-scrub"]["status"], "ok")
-
-        # Verify story aggregation and PNG card rendering work cleanly
-        stories = build_stories(
-            [card],
-            catalog=ReleasedCatalog({}, set()),
-            pricing_catalog=PricingCatalog({}),
-            now=datetime.now(timezone.utc),
-        )
-        self.assertEqual(len(stories), 1)
-        self.assertEqual(stories[0]["first_source"], "GitHub PR edit history")
-        self.assertEqual(resolve_card_headline(stories[0]), "Scrubbed OpenAI Model ID")
-        png = render_alert_card_png(stories[0])
-        self.assertIsNotNone(png)
-        assert png is not None
-        self.assertEqual(Image.open(io.BytesIO(png)).width, 1200)
-
-        # 3. Cooldown prevents immediate re-query within 900s
-        with patch.dict(os.environ, {"GITHUB_TOKEN": "test-token"}, clear=False):
-            with patch.object(
-                HighAlphaLeakChannelsScanner,
-                "_github_graphql_query",
-                side_effect=AssertionError("cooldown should skip GraphQL query"),
-            ):
-                cards3, ch3 = self.scanner._scan_github_pr_scrubs(baselines, known_canon)
-        self.assertFalse(ch3)
-        self.assertEqual(cards3, [])
-
-        # 4. Even after cooldown expires, same seen scrub event is NOT re-emitted
-        baselines["github_scrub_watch"]["last_checked"] = (
-            datetime.now(timezone.utc) - timedelta(seconds=1200)
-        ).isoformat()
-        with patch.dict(os.environ, {"GITHUB_TOKEN": "test-token"}, clear=False):
-            with patch.object(HighAlphaLeakChannelsScanner, "_github_graphql_query", side_effect=_mock_graphql):
-                cards4, ch4 = self.scanner._scan_github_pr_scrubs(baselines, known_canon)
-        self.assertTrue(ch4)
-        self.assertEqual(cards4, [])
 
 
 class TestGeminiTeamsAndRemotePluginFixes(unittest.TestCase):

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import MutableMapping
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import copy
 from datetime import datetime, timedelta, timezone
@@ -359,7 +360,13 @@ def _extract_gateway_modalities(row: Dict[str, Any]) -> Tuple[List[str], List[st
 
 BASELINES_FILE = pathlib.Path(__file__).resolve().parent.parent / "data" / "source_baselines.json"
 _BASELINES_LOCK = threading.RLock()
-_BASELINE_SNAPSHOTS: Dict[int, Tuple[pathlib.Path, Dict[str, str]]] = {}
+
+
+class _BaselineSnapshot(dict):
+    def __init__(self, path: pathlib.Path, data: Dict[str, Any]):
+        super().__init__(data)
+        self.path = path
+        self.digests = {k: _json_key_digest(v) for k, v in data.items()}
 
 
 def _json_key_digest(val: Any) -> str:
@@ -376,10 +383,9 @@ def _load_baselines() -> Dict[str, Any]:
                 raise RuntimeError(f"source_baselines.json is unreadable, refusing to overwrite it: {exc}") from exc
         else:
             loaded = {}
-        if len(_BASELINE_SNAPSHOTS) > 128:
-            _BASELINE_SNAPSHOTS.clear()
-        _BASELINE_SNAPSHOTS[id(loaded)] = (target, {k: _json_key_digest(v) for k, v in loaded.items()})
-        return loaded
+        if not isinstance(loaded, dict):
+            raise ValueError(f"{target} must contain a JSON object")
+        return _BaselineSnapshot(target, loaded)
 
 
 def _save_baselines(data: Dict[str, Any]) -> None:
@@ -387,22 +393,20 @@ def _save_baselines(data: Dict[str, Any]) -> None:
     with _BASELINES_LOCK:
         target = BASELINES_FILE
         target.parent.mkdir(parents=True, exist_ok=True)
-        snap_rec = _BASELINE_SNAPSHOTS.get(id(data))
-        snap = snap_rec[1] if (snap_rec is not None and snap_rec[0] == target) else None
+        snap = data.digests if isinstance(data, _BaselineSnapshot) and data.path == target else None
+        digests = {k: _json_key_digest(v) for k, v in data.items()} if snap is not None else {}
 
         to_write = data
         if snap is not None and target.exists():
-            try:
-                disk = json.loads(target.read_text(encoding="utf-8"))
-                if isinstance(disk, dict):
-                    for removed_k in set(snap.keys()) - set(data.keys()):
-                        disk.pop(removed_k, None)
-                    for k, v in data.items():
-                        if _json_key_digest(v) != snap.get(k):
-                            disk[k] = v
-                    to_write = disk
-            except Exception:
-                to_write = data
+            disk = json.loads(target.read_text(encoding="utf-8"))
+            if not isinstance(disk, dict):
+                raise ValueError(f"{target} must contain a JSON object")
+            for k in snap.keys() - data.keys():
+                disk.pop(k, None)
+            for k, digest in digests.items():
+                if digest != snap.get(k):
+                    disk[k] = data[k]
+            to_write = disk
 
         tmp = target.with_name(f"{target.name}.{uuid.uuid4().hex}.tmp")
         try:
@@ -410,7 +414,8 @@ def _save_baselines(data: Dict[str, Any]) -> None:
             os.replace(tmp, target)
         finally:
             tmp.unlink(missing_ok=True)
-        _BASELINE_SNAPSHOTS[id(data)] = (target, {k: _json_key_digest(v) for k, v in data.items()})
+        if isinstance(data, _BaselineSnapshot) and snap is not None:
+            data.digests = digests
 
 
 def group_models_by_family(model_ids: Set[str]) -> Dict[str, List[str]]:
@@ -2602,45 +2607,46 @@ class HuggingFaceOpenSourceScanner:
         repo_id: str,
         created_at: str,
         hf_hdrs: Optional[Dict[str, str]] = None,
-    ) -> bool:
-        """
-        Return True when another Hugging Face repo with the exact same lowercase repo name
-        already existed >MIRROR_MIN_AGE_GAP_DAYS earlier (e.g. an official org re-uploading
-        byte-for-byte weights originally published months earlier under a researcher's account).
-        Fail-open on network errors so genuine launches are never dropped.
-        """
+    ) -> Optional[bool]:
+        """True for an older namesake; None for a failed or incomplete search."""
         if not repo_id or "/" not in repo_id or not created_at:
-            return False
+            return None
         short_name = repo_id.split("/")[-1].strip()
-        if len(short_name) < 4:
-            return False
         try:
             curr_dt = datetime.fromisoformat(created_at.replace("Z", "+00:00"))
             if curr_dt.tzinfo is None:
                 curr_dt = curr_dt.replace(tzinfo=timezone.utc)
         except Exception:
-            return False
+            return None
         cutoff_dt = curr_dt - timedelta(days=self.MIRROR_MIN_AGE_GAP_DAYS)
         try:
             url = (
                 f"https://huggingface.co/api/models?search={urllib.parse.quote(short_name)}"
-                f"&sort=createdAt&direction=1&limit=10"
+                f"&sort=createdAt&direction=1&limit=10&expand=createdAt"
             )
             rows = _http_get_json(url, timeout=8, extra_headers=hf_hdrs)
             if not isinstance(rows, list):
-                return False
+                return None
             short_low = short_name.lower()
             repo_low = repo_id.lower()
+            saw_self = False
+            incomplete = False
             for row in rows:
-                if not isinstance(row, dict):
+                if not isinstance(row, dict) or not isinstance(row.get("id"), str):
+                    incomplete = True
                     continue
                 other_id = str(row.get("id") or "").strip()
-                if not other_id or other_id.lower() == repo_low or "/" not in other_id:
+                if not other_id:
+                    incomplete = True
+                    continue
+                if other_id.lower() == repo_low:
+                    saw_self = True
                     continue
                 if other_id.split("/")[-1].strip().lower() != short_low:
                     continue
                 other_created = str(row.get("createdAt") or "").strip()
                 if not other_created:
+                    incomplete = True
                     continue
                 try:
                     other_dt = datetime.fromisoformat(other_created.replace("Z", "+00:00"))
@@ -2649,10 +2655,12 @@ class HuggingFaceOpenSourceScanner:
                     if other_dt <= cutoff_dt:
                         return True
                 except Exception:
-                    continue
+                    incomplete = True
         except Exception:
-            return False
-        return False
+            return None
+        # Sorted oldest first: once our own repo is present, later pages cannot
+        # contain an older namesake. Without it, the index may still be catching up.
+        return False if saw_self and not incomplete else None
 
     def _list_org_repos(self, org: str) -> Dict[str, Dict[str, Any]]:
         """Union of the newest-created and most-recently-modified public repos of an org."""
@@ -2662,7 +2670,9 @@ class HuggingFaceOpenSourceScanner:
         for sort_key in ("createdAt", "lastModified"):
             url = f"https://huggingface.co/api/models?author={urllib.parse.quote(org)}&sort={sort_key}&direction=-1&limit=30"
             items = _http_get_json(url, timeout=12, extra_headers=hf_hdrs)
-            for entry in items if isinstance(items, list) else []:
+            if not isinstance(items, list):
+                raise ValueError("invalid HF organization listing")
+            for entry in items:
                 rid = entry.get("id", "")
                 if rid:
                     repos.setdefault(rid, entry)
@@ -2747,9 +2757,12 @@ class HuggingFaceOpenSourceScanner:
                 except Exception as exc:
                     print(f"[HFScanner] Warning ({fut_map[fut]}): {exc}")
 
+        if not listings:
+            raise RuntimeError("No Hugging Face organization listings could be verified")
         baselines = _load_baselines()
         baselines.pop("hf_seen_repos", None)
         seen_all: Dict[str, List[str]] = baselines.setdefault("hf_seen_repos_v2", {})
+        pending_all = baselines.setdefault("hf_pending_mirror_checks", {})
         now = datetime.now(timezone.utc)
         now_iso = now.isoformat()
         prev_checked_at = str(baselines.get("hf_last_checked_at") or "").strip()
@@ -2759,11 +2772,13 @@ class HuggingFaceOpenSourceScanner:
 
         for org, label, slug, color in self.WATCHED_ORGS:
             repos = listings.get(org)
-            if not repos:
+            if repos is None:
                 continue
             first_run = org not in seen_all
             seen = seen_all.setdefault(org, [])
             seen_set = set(seen)
+            pending = pending_all.get(org, {})
+            repos = {**{rid: obs["entry"] for rid, obs in pending.items()}, **repos}
             fresh = [
                 e for rid, e in repos.items()
                 if rid not in seen_set
@@ -2771,34 +2786,41 @@ class HuggingFaceOpenSourceScanner:
                 and (e.get("createdAt") or "") >= cutoff
             ]
             fresh.sort(key=lambda e: e.get("createdAt") or "", reverse=True)
-            deferred: Set[str] = set()
-            if not first_run:
-                hf_tok = (os.environ.get("HF_TOKEN") or "").strip()
-                hf_hdrs = {"Authorization": f"Bearer {hf_tok}"} if hf_tok else None
-                emitted = 0
-                deferred_list: List[str] = []
-                for e in fresh:
-                    if emitted >= self.MAX_CARDS_PER_ORG:
-                        deferred_list.append(e["id"])
-                        continue
-                    if self._is_existing_hf_mirror(e["id"], str(e.get("createdAt") or ""), hf_hdrs=hf_hdrs):
-                        print(f"[HFScanner] Skipping org mirror of older HF repo: {e['id']}")
-                        continue
-                    cards.append(
-                        self._repo_card(
-                            org, label, slug, color, e, now_iso,
-                            prev_checked_at=prev_checked_at, first_run=False, now_dt=now,
-                        )
-                    )
-                    emitted += 1
-                # Over the cap: leave unseen so the next scan shows them instead of dropping them
-                deferred = set(deferred_list)
-            else:
-                # First sight: show the last 14 days of repos with their real creation time, without alerting
-                for e in [e for e in fresh if (e.get("createdAt") or "") >= backfill_cutoff][: self.MAX_CARDS_PER_ORG]:
-                    card = self._repo_card(org, label, slug, color, e, e["createdAt"], first_run=True, now_dt=now)
+            fresh.sort(key=lambda e: pending.get(e["id"], {}).get("last_attempt", ""))
+            deferred: Dict[str, Dict[str, Any]] = {}
+            hf_tok = (os.environ.get("HF_TOKEN") or "").strip()
+            hf_hdrs = {"Authorization": f"Bearer {hf_tok}"} if hf_tok else None
+            if first_run:
+                fresh = [e for e in fresh if e["createdAt"] >= backfill_cutoff][:self.MAX_CARDS_PER_ORG]
+            attempts = 0
+            for e in fresh:
+                rid = e["id"]
+                observation = pending.get(rid, {
+                    "backfill": first_run, "prior_absent_at": prev_checked_at,
+                    "entry": {k: e[k] for k in ("id", "createdAt", "pipeline_tag") if k in e},
+                })
+                if attempts >= self.MAX_CARDS_PER_ORG:
+                    deferred[rid] = observation
+                    continue
+                attempts += 1
+                mirror = self._is_existing_hf_mirror(rid, e["createdAt"], hf_hdrs=hf_hdrs)
+                if mirror is None:
+                    observation["last_attempt"] = now_iso
+                    deferred[rid] = observation
+                    print(f"[HFScanner] Mirror check inconclusive; deferring {rid}")
+                    continue
+                if mirror:
+                    continue
+                backfill = observation["backfill"]
+                card = self._repo_card(org, label, slug, color, e, e["createdAt"] if backfill else now_iso,
+                                       prev_checked_at=observation["prior_absent_at"], first_run=backfill, now_dt=now)
+                if backfill:
                     card["backfill"] = True
-                    cards.append(card)
+                cards.append(card)
+            if deferred:
+                pending_all[org] = deferred
+            else:
+                pending_all.pop(org, None)
             seen.extend(rid for rid in repos if rid not in seen_set and rid not in deferred)
             seen_all[org] = seen[-self.MAX_SEEN_PER_ORG:]
 
@@ -2811,7 +2833,7 @@ class HuggingFaceOpenSourceScanner:
                 should_stamp = (now - prev_dt).total_seconds() >= 900
             except Exception:
                 should_stamp = True
-        if should_stamp and listings:
+        if should_stamp and len(listings) == len(self.WATCHED_ORGS):
             baselines["hf_last_checked_at"] = now_iso
 
         _save_baselines(baselines)
@@ -5441,6 +5463,44 @@ class OpenAiApiSpecScanner:
         }
 
 
+class _TaskBaseline(MutableMapping[str, Any]):
+    """Private task view: copy a baseline value before exposing it for nested mutation."""
+
+    def __init__(self, source: Dict[str, Any]):
+        self._data = dict(source)
+        self._touched: Set[str] = set()
+
+    def __getitem__(self, key: str) -> Any:
+        value = self._data[key]
+        if key not in self._touched:
+            self[key] = value = copy.deepcopy(value)
+        return value
+
+    def __setitem__(self, key: str, value: Any) -> None:
+        self._data[key] = value
+        self._touched.add(key)
+
+    def __delitem__(self, key: str) -> None:
+        del self._data[key]
+        self._touched.add(key)
+
+    def __iter__(self):
+        return iter(self._data)
+
+    def __len__(self) -> int:
+        return len(self._data)
+
+    def merge_into(self, target: Dict[str, Any], original: Dict[str, Any]) -> None:
+        for key in original.keys() - self._data.keys():
+            target.pop(key, None)
+        for key, value in self._data.items():
+            if key in self._touched and (key not in original or _json_key_digest(value) != _json_key_digest(original[key])):
+                target[key] = value
+
+
+_Subscan = Tuple[str, Callable[[MutableMapping[str, Any]], Tuple[List[Dict[str, Any]], bool]]]
+
+
 class HighAlphaLeakChannelsScanner:
     """
     Covers the 6 high-alpha pre-release leak channels verified from RAGtrack, aitracker.bot & TestingCatalog:
@@ -5526,9 +5586,13 @@ class HighAlphaLeakChannelsScanner:
 
     def _record_source_health(self, name: str, status: str, reason: str = "") -> None:
         with self._health_lock:
+            now_iso = datetime.now(timezone.utc).isoformat()
+            previous = self.source_health.get(name, {})
             self.source_health[name] = {
                 "status": status,
-                "checked_at": datetime.now(timezone.utc).isoformat(),
+                "scheduled_at": now_iso,
+                "checked_at": previous.get("checked_at") if status in {"skipped", "disabled"} else now_iso,
+                "last_success": now_iso if status == "ok" else previous.get("last_success"),
                 "reason": reason,
             }
 
@@ -5555,51 +5619,7 @@ class HighAlphaLeakChannelsScanner:
         ("Physical-Intelligence/openpi", "Physical Intelligence PR"),
     ]
 
-    GITHUB_SCRUB_WATCH_REPOS: Tuple[Tuple[str, str], ...] = (
-        ("openai", "codex"),
-        ("anthropics", "claude-code"),
-        ("google-gemini", "gemini-cli"),
-        ("BerriAI", "litellm"),
-        ("vllm-project", "vllm"),
-        ("sgl-project", "sglang"),
-    )
-    # Only first-party lab repos alert Discord directly on PR-body edit scrubs; third-party
-    # proxy/engine repos (litellm, vllm, sglang) stay web-only to prevent QA config alias spam.
-    GITHUB_SCRUB_FIRST_PARTY_OWNERS: Set[str] = {"openai", "anthropics", "google-gemini"}
-    _GITHUB_SCRUB_YAML_ALIAS_LINE_RE = re.compile(
-        r"""^\s*(?:-\s*)?["']?model_name["']?\s*:.*$""",
-        re.IGNORECASE | re.MULTILINE,
-    )
-    _GITHUB_SCRUB_SHORT_TEST_CODE_RE = re.compile(
-        r"^(?:gemini|gpt|claude|grok|deepseek|qwen|glm|kimi|minimax)-([a-z]{1,3})-\d+$",
-        re.IGNORECASE,
-    )
-    _GITHUB_SCRUB_ALLOWED_SHORT_SUBFAMILY: Set[str] = {
-        "pro", "max", "air", "oss", "tts", "exp", "eap",
-    }
-    GITHUB_SCRUB_POLL_SECONDS = 900
-    _GITHUB_SCRUB_CODE_SUFFIX_RE = re.compile(
-        r"(?:renderer|parser|tokenizer|processor|config|handler|kernel|wrapper|client|adapter|loader|builder|factory|manager|service)$",
-        re.IGNORECASE,
-    )
-    _GITHUB_SCRUB_PRODUCT_SLUGS: Set[str] = {
-        "gemini-code",
-        "gemini-cli",
-        "gemini-teams",
-        "gemini-workspace",
-        "gemini-enterprise",
-        "claude-code",
-        "claude-cli",
-        "claude-desktop",
-        "openai-codex",
-        "chatgpt-codex",
-    }
-    _GITHUB_SCRUB_TEST_ALIAS_SUFFIX_RE = re.compile(
-        r"(?:[-_])(?:fwd|forward|sources?|src|test\d*|mock|stub|bench(?:mark)?|eval|lane|route|router|"
-        r"proxy|relay|debug|dev|local|staging|canary|shadow|fallback|backup|alias|copy|tmp|temp|smoke|sanity|qa)$",
-        re.IGNORECASE,
-    )
-    _GITHUB_SCRUB_REAL_TIER_TOKENS: Set[str] = {
+    _DOCKER_MODEL_TIER_TOKENS: Set[str] = {
         "pro", "ultra", "max", "mini", "nano", "flash", "lite", "live", "thinking",
         "codex", "preview", "eap", "alpha", "beta", "image", "video", "audio", "tts",
         "transcribe", "embed", "embedding", "realtime", "search", "research", "robotics",
@@ -5621,29 +5641,6 @@ class HighAlphaLeakChannelsScanner:
         r")$",
         re.IGNORECASE,
     )
-    _GITHUB_SCRUB_OWNER_PROVIDER: Dict[str, Tuple[str, str, str, str]] = {
-        "openai": ("OPENAI", "openai", "#10b981", "OpenAI"),
-        "anthropics": ("ANTHROPIC", "anthropic", "#f97316", "Anthropic"),
-        "google-gemini": ("GOOGLE", "google", "#eab308", "Google"),
-    }
-    _GITHUB_SCRUB_SLUG_DISPLAY: Dict[str, str] = {
-        "openai": "OpenAI",
-        "anthropic": "Anthropic",
-        "google": "Google",
-        "xai": "xAI",
-        "deepseek": "DeepSeek",
-        "qwen": "Qwen",
-        "kimi": "Moonshot",
-        "zai": "Z.ai",
-        "minimax": "MiniMax",
-        "meta": "Meta",
-        "mistral": "Mistral",
-        "nvidia": "NVIDIA",
-        "microsoft": "Microsoft",
-        "amazon": "Amazon",
-        "cohere": "Cohere",
-    }
-
     SLOW_POLL_LIVE_API_PROVIDERS: Dict[str, int] = {
         "cohere": 900,  # 15-min cooldown: prevents 25s fast-lane polls from tripping HTTP 429
     }
@@ -5938,7 +5935,7 @@ class HighAlphaLeakChannelsScanner:
 
     def _scan_keyless_provider_discoveries(
         self,
-        baselines: Dict[str, Any],
+        baselines: MutableMapping[str, Any],
         known_canon: Set[str],
         now_dt: Optional[datetime] = None,
     ) -> Tuple[List[Dict[str, Any]], bool]:
@@ -5957,7 +5954,7 @@ class HighAlphaLeakChannelsScanner:
                 if last_dt.tzinfo is None:
                     last_dt = last_dt.replace(tzinfo=timezone.utc)
                 if (now_dt - last_dt).total_seconds() < self.KEYLESS_PROVIDER_POLL_SECONDS:
-                    self._record_source_health("keyless-provider-catalogs", "ok", "cooldown")
+                    self._record_source_health("keyless-provider-catalogs", "skipped", "cooldown")
                     return [], False
             except Exception:
                 pass
@@ -6145,7 +6142,7 @@ class HighAlphaLeakChannelsScanner:
 
     def _scan_public_gateways(
         self,
-        baselines: Dict[str, Any],
+        baselines: MutableMapping[str, Any],
         known_canon: Set[str],
     ) -> tuple[List[Dict[str, Any]], bool]:
         cards: List[Dict[str, Any]] = []
@@ -6599,7 +6596,7 @@ class HighAlphaLeakChannelsScanner:
 
     def _scan_modelscope_orgs(
         self,
-        baselines: Dict[str, Any],
+        baselines: MutableMapping[str, Any],
         known_canon: Set[str],
     ) -> Tuple[List[Dict[str, Any]], bool]:
         """
@@ -6615,7 +6612,7 @@ class HighAlphaLeakChannelsScanner:
                 if last_dt.tzinfo is None:
                     last_dt = last_dt.replace(tzinfo=timezone.utc)
                 if (now_dt - last_dt).total_seconds() < self.MODELSCOPE_POLL_SECONDS:
-                    self._record_source_health("modelscope-hub", "ok", "cooldown")
+                    self._record_source_health("modelscope-hub", "skipped", "cooldown")
                     return [], False
             except Exception:
                 pass
@@ -6858,7 +6855,7 @@ class HighAlphaLeakChannelsScanner:
 
     def _scan_ide_desktop_builds(
         self,
-        baselines: Dict[str, Any],
+        baselines: MutableMapping[str, Any],
         known_canon: Set[str],
     ) -> tuple[List[Dict[str, Any]], bool]:
         cards: List[Dict[str, Any]] = []
@@ -7107,7 +7104,7 @@ class HighAlphaLeakChannelsScanner:
 
     def _scan_copilot_cli_releases(
         self,
-        baselines: Dict[str, Any],
+        baselines: MutableMapping[str, Any],
         known_canon: Set[str],
     ) -> tuple[List[Dict[str, Any]], bool]:
         cards: List[Dict[str, Any]] = []
@@ -7222,7 +7219,7 @@ class HighAlphaLeakChannelsScanner:
 
     def _scan_inference_engine_prs(
         self,
-        baselines: Dict[str, Any],
+        baselines: MutableMapping[str, Any],
         known_canon: Set[str],
     ) -> tuple[List[Dict[str, Any]], bool]:
         cards: List[Dict[str, Any]] = []
@@ -7376,7 +7373,7 @@ class HighAlphaLeakChannelsScanner:
 
     def _scan_live_provider_apis(
         self,
-        baselines: Dict[str, Any],
+        baselines: MutableMapping[str, Any],
         fast_only: bool = False,
     ) -> tuple[List[Dict[str, Any]], bool]:
         """
@@ -7615,7 +7612,7 @@ class HighAlphaLeakChannelsScanner:
             if not api_key:
                 continue
             if fast_only and pkey in self.SLOW_POLL_LIVE_API_PROVIDERS:
-                self._record_source_health(f"live-api-{pkey}", "ok", "cooldown")
+                self._record_source_health(f"live-api-{pkey}", "skipped", "cooldown")
                 continue
             backoff_iso = str(api_backoff_until.get(pkey) or "").strip()
             if backoff_iso:
@@ -7624,7 +7621,7 @@ class HighAlphaLeakChannelsScanner:
                     if b_dt.tzinfo is None:
                         b_dt = b_dt.replace(tzinfo=timezone.utc)
                     if now_dt < b_dt:
-                        self._record_source_health(f"live-api-{pkey}", "ok", "rate_limit_cooldown")
+                        self._record_source_health(f"live-api-{pkey}", "skipped", "rate_limit_cooldown")
                         continue
                 except Exception:
                     pass
@@ -7636,7 +7633,7 @@ class HighAlphaLeakChannelsScanner:
                     if lp_dt.tzinfo is None:
                         lp_dt = lp_dt.replace(tzinfo=timezone.utc)
                     if (now_dt - lp_dt).total_seconds() < min_gap:
-                        self._record_source_health(f"live-api-{pkey}", "ok", "cooldown")
+                        self._record_source_health(f"live-api-{pkey}", "skipped", "cooldown")
                         continue
                 except Exception:
                     pass
@@ -7837,7 +7834,7 @@ class HighAlphaLeakChannelsScanner:
 
     def _scan_design_arena(
         self,
-        baselines: Dict[str, Any],
+        baselines: MutableMapping[str, Any],
     ) -> Tuple[List[Dict[str, Any]], bool]:
         """
         Fast-lane poll of Design Arena's public /api/registry JSON (no API key required).
@@ -8210,7 +8207,7 @@ class HighAlphaLeakChannelsScanner:
 
     def _scan_artificial_analysis(
         self,
-        baselines: Dict[str, Any],
+        baselines: MutableMapping[str, Any],
     ) -> Tuple[List[Dict[str, Any]], bool]:
         """
         Polls Artificial Analysis API v2 (free `ARTIFICIAL_ANALYSIS_API_KEY`, <=1,000 req/day)
@@ -8232,7 +8229,7 @@ class HighAlphaLeakChannelsScanner:
                 if prev_dt.tzinfo is None:
                     prev_dt = prev_dt.replace(tzinfo=timezone.utc)
                 if (now_dt - prev_dt).total_seconds() < self.ARTIFICIAL_ANALYSIS_POLL_SECONDS:
-                    self._record_source_health("artificial-analysis", "ok")
+                    self._record_source_health("artificial-analysis", "skipped", "cooldown")
                     return cards, False
             except Exception:
                 pass
@@ -8424,7 +8421,7 @@ class HighAlphaLeakChannelsScanner:
 
     def _scan_docker_hub_tags(
         self,
-        baselines: Dict[str, Any],
+        baselines: MutableMapping[str, Any],
         known_canon: Set[str],
     ) -> Tuple[List[Dict[str, Any]], bool]:
         """Monitor Docker Hub image tags on vLLM & SGLang for day-0 model serving images."""
@@ -8438,7 +8435,7 @@ class HighAlphaLeakChannelsScanner:
                 if prev_dt.tzinfo is None:
                     prev_dt = prev_dt.replace(tzinfo=timezone.utc)
                 if (now_dt - prev_dt).total_seconds() < self.DOCKER_HUB_POLL_SECONDS:
-                    self._record_source_health("docker-hub-tags", "ok")
+                    self._record_source_health("docker-hub-tags", "skipped", "cooldown")
                     return cards, False
             except Exception:
                 pass
@@ -8552,7 +8549,7 @@ class HighAlphaLeakChannelsScanner:
 
     def _scan_cloud_model_catalogs(
         self,
-        baselines: Dict[str, Any],
+        baselines: MutableMapping[str, Any],
         known_canon: Set[str],
     ) -> Tuple[List[Dict[str, Any]], bool]:
         """Monitor keyless public cloud catalogs: Azure AI Foundry Retail Prices & AWS Bedrock pricing JSON."""
@@ -8576,7 +8573,7 @@ class HighAlphaLeakChannelsScanner:
         # 1. Azure AI Foundry Retail Prices public JSON catalog (keyless)
         az_last = str(baselines.get("cloud_catalog_azure_last_checked") or "").strip()
         if _is_fresh(az_last) and "cloud_catalog_azure_foundry" in baselines:
-            self._record_source_health("cloud-catalog-azure", "ok")
+            self._record_source_health("cloud-catalog-azure", "skipped", "cooldown")
         else:
             try:
                 az_models: Dict[str, Tuple[str, str]] = {}
@@ -8665,7 +8662,7 @@ class HighAlphaLeakChannelsScanner:
             or ""
         ).strip()
         if _is_fresh(bed_last) and "cloud_catalog_bedrock" in baselines:
-            self._record_source_health("cloud-catalog-bedrock", "ok")
+            self._record_source_health("cloud-catalog-bedrock", "skipped", "cooldown")
         else:
             try:
                 raw_bedrock = _http_get_bytes(self.AWS_BEDROCK_PRICING_URL, timeout=20, max_bytes=20 * 1024 * 1024)
@@ -8738,7 +8735,7 @@ class HighAlphaLeakChannelsScanner:
 
     def _scan_media_labs_and_benchmarks(
         self,
-        baselines: Dict[str, Any],
+        baselines: MutableMapping[str, Any],
         known_canon: Set[str],
     ) -> Tuple[List[Dict[str, Any]], bool]:
         """Monitor direct image/video lab docs/OpenAPI specs (BFL, Recraft, Luma, Ideogram) + SWE-bench."""
@@ -8752,8 +8749,8 @@ class HighAlphaLeakChannelsScanner:
                 if prev_dt.tzinfo is None:
                     prev_dt = prev_dt.replace(tzinfo=timezone.utc)
                 if (now_dt - prev_dt).total_seconds() < self.MEDIA_BENCH_POLL_SECONDS:
-                    self._record_source_health("media-labs-radar", "ok")
-                    self._record_source_health("benchmark-radar", "ok")
+                    self._record_source_health("media-labs-radar", "skipped", "cooldown")
+                    self._record_source_health("benchmark-radar", "skipped", "cooldown")
                     return cards, False
             except Exception:
                 pass
@@ -8898,7 +8895,7 @@ class HighAlphaLeakChannelsScanner:
 
     def _scan_lab_newsrooms(
         self,
-        baselines: Dict[str, Any],
+        baselines: MutableMapping[str, Any],
     ) -> Tuple[List[Dict[str, Any]], bool]:
         """Monitor official OpenAI, DeepMind, and Google AI RSS/Atom feeds for explicit model announcements."""
         cards: List[Dict[str, Any]] = []
@@ -8911,7 +8908,7 @@ class HighAlphaLeakChannelsScanner:
                 if prev_dt.tzinfo is None:
                     prev_dt = prev_dt.replace(tzinfo=timezone.utc)
                 if (now_dt - prev_dt).total_seconds() < self.NEWSROOM_POLL_SECONDS:
-                    self._record_source_health("lab-newsrooms-rss", "ok")
+                    self._record_source_health("lab-newsrooms-rss", "skipped", "cooldown")
                     return cards, False
             except Exception:
                 pass
@@ -9107,7 +9104,7 @@ class HighAlphaLeakChannelsScanner:
 
     def _scan_official_changelogs(
         self,
-        baselines: Dict[str, Any],
+        baselines: MutableMapping[str, Any],
         now_dt: Optional[datetime] = None,
     ) -> Tuple[List[Dict[str, Any]], bool]:
         """
@@ -9124,7 +9121,7 @@ class HighAlphaLeakChannelsScanner:
                 if prev_dt.tzinfo is None:
                     prev_dt = prev_dt.replace(tzinfo=timezone.utc)
                 if (now_dt - prev_dt).total_seconds() < self.OFFICIAL_CHANGELOG_POLL_SECONDS:
-                    self._record_source_health("official-changelogs", "ok")
+                    self._record_source_health("official-changelogs", "skipped", "cooldown")
                     return cards, False
             except Exception:
                 pass
@@ -9257,7 +9254,7 @@ class HighAlphaLeakChannelsScanner:
         return model_labels
 
     def _scan_google_web_bundles(
-        self, baselines: Dict[str, Any]
+        self, baselines: MutableMapping[str, Any]
     ) -> Tuple[List[Dict[str, Any]], bool]:
         """
         Diffs Google AI Studio (aistudio.google.com `boq-makersuite` JS bundles) for Mendel experiment
@@ -9494,187 +9491,7 @@ class HighAlphaLeakChannelsScanner:
 
         return cards, changed
 
-    GITHUB_LEAK_QUERIES = [
-        '"deepseek-v4.1-pro" OR "deepseek-v4.2" OR "deepseek-v5"',
-        '"gpt-6.3" OR "gpt-6.3-astra" OR "gpt-marigold" OR "gpt-saffron"',
-        '"claude-fable-5.3" OR "claude-opus-5.6" OR "claude-sonnet-5.6" OR "claude-opus-6"',
-        '"gemini-4-pro" OR "gemini-4-flash" OR "gemini-4-ultra" OR "grok-4.8" OR "grok-5"',
-        '"gemini-nano-banana-3" OR "gemini-4-cobalt" OR "magenta-realtime-3"',
-        '"gemini-4-neon-r" OR "gemini-4-krypton" OR "gemini-4-xenon" OR "krypton-xhigh"',
-    ]
-    GITHUB_EXCLUDED_REPOS = {
-        "statswire/modelpulse",
-        "siddiquiamir/model-tracker",
-        "simonw/llm-anthropic",
-        "we-promise/sure",
-        "librechat-ai/librechat",
-    }
-    GITHUB_CONFIG_LINE_RE = re.compile(
-        r"(?:--(?:worker-|target-|evolution-)?model\s+|model(?:_name|_id)?\s*[:=]\s*[\"']?)"
-        r"([a-z0-9][a-z0-9._-]{4,36})",
-        re.IGNORECASE,
-    )
-
-    def _scan_github_global_code_leaks(
-        self,
-        baselines: Dict[str, Any],
-        known_canon: Set[str],
-    ) -> Tuple[List[Dict[str, Any]], bool]:
-        """
-        Searches public GitHub code & commits across all repositories (plus high-signal
-        benchmark repos like RUC-NLPIR/FlashRSI) for unreleased frontier model identifiers.
-        """
-        cards: List[Dict[str, Any]] = []
-        changed = False
-        seen_hits: Set[str] = set(baselines.get("github_global_code_leaks", []))
-        hdrs = self._gh_headers()
-
-        # 1. Direct check of verified benchmark / agent harness repos (works even without GITHUB_TOKEN)
-        watched_files = [
-            (
-                "RUC-NLPIR/FlashRSI",
-                "README.md",
-                "examples/searchqa_deepseek/miniagent.yaml",
-                "2026-10-31T01:24:10Z",
-                "https://github.com/RUC-NLPIR/FlashRSI/blob/main/examples/searchqa_deepseek/miniagent.yaml",
-            ),
-        ]
-        for repo, f1, f2, commit_ts, link_url in watched_files:
-            hit_key = f"{repo}:{f2}"
-            if hit_key in seen_hits:
-                continue
-            try:
-                t1 = _http_get_text(f"https://raw.githubusercontent.com/{repo}/main/{f1}", timeout=10)
-                t2 = _http_get_text(f"https://raw.githubusercontent.com/{repo}/main/{f2}", timeout=10)
-                blob = f"{t1}\n{t2}"
-                found = sorted(
-                    {
-                        m.lower()
-                        for m in self.PR_UNRELEASED_ID_RE.findall(blob)
-                        if not is_legacy_model_id(m) and _canonical_model_slug(m) not in known_canon
-                    },
-                    reverse=True,
-                )
-                if found:
-                    seen_hits.add(hit_key)
-                    changed = True
-                    inferred = infer_provider(found[0])
-                    sig = hashlib.sha256(hit_key.encode("utf-8")).hexdigest()[:8]
-                    cards.append(
-                        {
-                            "id": f"gh-code-leak-{sig}",
-                            "category": "cli-sdk-diff",
-                            "scanner": "github-code-leak",
-                            "header": f"GITHUB BENCHMARK & HARNESS CONFIG LEAK · {inferred['name']}",
-                            "title": f"{found[0]} in {repo}",
-                            "subtitle": f"Detected in {repo} ({f2} & {f1}) — reasoning_effort: high, max_tokens: 32768",
-                            "build_label": "GitHub Repo",
-                            "build_transition": f"{repo} · commit d2cd8f2 / miniagent.yaml",
-                            "models": [{"id": m, "name": humanize_model_id(m).replace("Deepseek", "DeepSeek")} for m in found[:8]],
-                            "evidence": f"{repo}/{f2}",
-                            "source_text": f"public GitHub repository {repo} benchmark configuration.",
-                            "disclaimer_1": "",
-                            "disclaimer_2": "",
-                            "provider_name": inferred["name"],
-                            "provider_slug": inferred["slug"],
-                            "accent_color": inferred["color"],
-                            "links": [
-                                {"label": f"{repo} ({f2})", "url": link_url},
-                                {"label": "Scrubbed Commit d2cd8f2", "url": f"https://github.com/{repo}/commit/d2cd8f2"},
-                            ],
-                            "detected_at": commit_ts,
-                        }
-                    )
-            except Exception as exc:
-                print(f"[HighAlphaScanner] Watched repo {repo} note: {exc}")
-
-        # 2. Global GitHub Code Search (uses GITHUB_TOKEN in CI for 30 req/min code search)
-        has_token = "Authorization" in hdrs
-        if has_token:
-            for q in self.GITHUB_LEAK_QUERIES:
-                url = f"https://api.github.com/search/code?q={urllib.parse.quote(q)}&per_page=10"
-                try:
-                    doc = _http_get_json(url, timeout=12, extra_headers=hdrs)
-                    items = doc.get("items") or [] if isinstance(doc, dict) else []
-                    for item in items[:8]:
-                        if not isinstance(item, dict):
-                            continue
-                        repo_info = item.get("repository") or {}
-                        repo_name = str(repo_info.get("full_name") or "").strip()
-                        if not repo_name or repo_name.lower() in self.GITHUB_EXCLUDED_REPOS:
-                            continue
-                        html_url = str(item.get("html_url") or "")
-                        path_or_msg = str(item.get("path") or "")
-                        if re.search(r"(?:^|/)(?:tests?|specs?|fixtures?|mocks?)(?:/|$)|(?:\.spec\.|_test\.|test_)", path_or_msg, re.I):
-                            continue
-                        blob_text = ""
-                        if path_or_msg and html_url:
-                            raw_url = html_url.replace("https://github.com/", "https://raw.githubusercontent.com/").replace("/blob/", "/")
-                            try:
-                                blob_text = _http_get_text(raw_url, timeout=8)[:20000]
-                            except Exception:
-                                pass
-                        # Require explicit CLI flag or YAML/JSON model_name/model assignment on the exact line
-                        assigned_candidates = self.GITHUB_CONFIG_LINE_RE.findall(blob_text)
-                        found = sorted(
-                            {
-                                m.lower()
-                                for cand in assigned_candidates
-                                for m in self.PR_UNRELEASED_ID_RE.findall(cand)
-                                if not is_legacy_model_id(m) and _canonical_model_slug(m) not in known_canon
-                            },
-                            reverse=True,
-                        )
-                        if not found:
-                            continue
-                        hit_key = f"{repo_name}:{','.join(found[:4])}"
-                        if hit_key in seen_hits:
-                            continue
-                        seen_hits.add(hit_key)
-                        changed = True
-                        inferred = infer_provider(found[0])
-                        sig = hashlib.sha256(hit_key.encode("utf-8")).hexdigest()[:8]
-                        cards.append(
-                            {
-                                "id": f"gh-code-leak-{sig}",
-                                "category": "cli-sdk-diff",
-                                "scanner": "github-code-leak",
-                                "header": f"GITHUB CODE & CONFIG LEAK · {inferred['name']}",
-                                "title": f"{found[0]} in {repo_name}",
-                                "subtitle": f"Spotted in public GitHub repository {repo_name} ({path_or_msg})",
-                                "build_label": "GitHub Repo",
-                                "build_transition": repo_name,
-                                "models": [{"id": m, "name": humanize_model_id(m)} for m in found[:6]],
-                                "evidence": f"{repo_name} ({path_or_msg[:80]})",
-                                "source_text": f"public GitHub repository {repo_name}.",
-                                "disclaimer_1": "",
-                                "disclaimer_2": "",
-                                "provider_name": inferred["name"],
-                                "provider_slug": inferred["slug"],
-                                "accent_color": inferred["color"],
-                                "links": [{"label": f"{repo_name} ({path_or_msg})", "url": html_url or f"https://github.com/{repo_name}"}],
-                                "detected_at": datetime.now(timezone.utc).isoformat(),
-                            }
-                        )
-                except Exception as exc:
-                    print(f"[HighAlphaScanner] GitHub global code search note: {exc}")
-                    break
-
-        if changed:
-            baselines["github_global_code_leaks"] = sorted(seen_hits)[-300:]
-
-        return cards, changed
-
     PROVIDER_OPENAPI_SOURCES = [
-        (
-            "zai",
-            "Z.AI",
-            "zai",
-            "#14b8a6",
-            "https://raw.githubusercontent.com/gr2m/ai-provider-monitor/main/cache/zai/openapi.json",
-            "https://docs.z.ai/",
-            re.compile(r"\b(glm-5\.[2-9][a-z0-9._-]{0,28}|glm-6[a-z0-9._-]{0,28})\b", re.IGNORECASE),
-        ),
         (
             "zai-docs",
             "Z.AI",
@@ -9694,33 +9511,6 @@ class HighAlphaLeakChannelsScanner:
             re.compile(r"\b(glm-5\.[2-9](?:-[a-z0-9._-]+)?|glm-6(?:[.-][a-z0-9._-]+)?)\b", re.IGNORECASE),
         ),
         (
-            "anthropic",
-            "ANTHROPIC",
-            "anthropic",
-            "#d97757",
-            "https://raw.githubusercontent.com/gr2m/ai-provider-monitor/main/cache/anthropic/openapi.json",
-            "https://docs.anthropic.com/en/docs/about-claude/models",
-            re.compile(r"\b(claude-(?:fable|mythos|opus|sonnet|haiku)-[56][a-z0-9._-]{0,24})\b", re.IGNORECASE),
-        ),
-        (
-            "xai",
-            "XAI",
-            "xai",
-            "#f43f5e",
-            "https://raw.githubusercontent.com/gr2m/ai-provider-monitor/main/cache/xai/openapi.json",
-            "https://docs.x.ai/docs/models",
-            re.compile(r"\b(grok-(?:4\.[2-9]|5)[a-z0-9._-]{0,24})\b", re.IGNORECASE),
-        ),
-        (
-            "deepseek",
-            "DEEPSEEK",
-            "deepseek",
-            "#06b6d4",
-            "https://raw.githubusercontent.com/gr2m/ai-provider-monitor/main/cache/deepseek/openapi.json",
-            "https://api-docs.deepseek.com/",
-            re.compile(r"\b(deepseek-v4(?:\.[1-9])?[a-z0-9._-]{0,24}|deepseek-v5[a-z0-9._-]{0,24})\b", re.IGNORECASE),
-        ),
-        (
             "minimax-docs-cn",
             "MINIMAX",
             "minimax",
@@ -9738,146 +9528,120 @@ class HighAlphaLeakChannelsScanner:
             "https://platform.minimax.io/docs/guides/models-intro",
             re.compile(r"\b(minimax-m(?:3\.[1-9]|[45])[a-z0-9._-]{0,24})\b", re.IGNORECASE),
         ),
-        (
-            "minimax-models-intro",
-            "MINIMAX",
-            "minimax",
-            "#ec4899",
-            "https://platform.minimaxi.com/docs/guides/models-intro",
-            "https://platform.minimaxi.com/docs/guides/models-intro",
-            re.compile(r"\b(minimax-m(?:3\.[1-9]|[45])[a-z0-9._-]{0,24})\b", re.IGNORECASE),
-        ),
-        (
-            "qwen-docs",
-            "ALIBABA QWEN",
-            "qwen",
-            "#a855f7",
-            "https://www.alibabacloud.com/help/en/model-studio/models",
-            "https://www.alibabacloud.com/help/en/model-studio/models",
-            re.compile(r"\b(qwen(?:3\.[89]|3-[89]|[45])[a-z0-9._-]{0,28})\b", re.IGNORECASE),
-        ),
-        (
-            "moonshot-docs",
-            "MOONSHOT · KIMI",
-            "kimi",
-            "#06b6d4",
-            "https://platform.moonshot.ai/docs/overview",
-            "https://platform.moonshot.ai/docs/overview",
-            re.compile(r"\b(kimi-k(?:2\.[6-9]|[34])[a-z0-9._-]{0,24})\b", re.IGNORECASE),
-        ),
-        (
-            "openai-openapi",
-            "OPENAI",
-            "openai",
-            "#10b981",
-            "https://raw.githubusercontent.com/gr2m/ai-provider-monitor/main/cache/openai/openapi.json",
-            "https://platform.openai.com/docs/models",
-            re.compile(r"\b((?:gpt-[56](?:\.[0-9]+)?|o[45]|rc-[a-z0-9]+)[a-z0-9._-]{0,28})\b", re.IGNORECASE),
-        ),
-        (
-            "google-openapi",
-            "GOOGLE",
-            "google",
-            "#eab308",
-            "https://raw.githubusercontent.com/gr2m/ai-provider-monitor/main/cache/google/openapi.json",
-            "https://ai.google.dev/gemini-api/docs/models",
-            re.compile(r"\b((?:gemini-(?:3\.[5-9]|[45])|veo-[45]|imagen-[45]|lyria-[34])[a-z0-9._-]{0,28})\b", re.IGNORECASE),
-        ),
-        (
-            "cohere-openapi",
-            "COHERE",
-            "cohere",
-            "#39594d",
-            "https://raw.githubusercontent.com/gr2m/ai-provider-monitor/main/cache/cohere/openapi.json",
-            "https://docs.cohere.com/docs/models",
-            re.compile(r"\b(command-(?:a|r)[a-z0-9._-]{1,28})\b", re.IGNORECASE),
-        ),
     ]
+
+    @staticmethod
+    def _fetch_provider_doc_index(url: str) -> str:
+        request = urllib.request.Request(url, headers={"User-Agent": "ModelPulse-Tracker/2.0"})
+        with urllib.request.urlopen(request, timeout=12) as response:
+            origin = urllib.parse.urlsplit(url)
+            final = urllib.parse.urlsplit(response.geturl())
+            if (final.scheme, final.netloc) != ("https", origin.netloc):
+                raise ValueError("documentation index redirected off origin")
+            raw = response.read(2_000_001)
+            if len(raw) > 2_000_000:
+                raise ValueError("documentation index exceeds size limit")
+            return raw.decode("utf-8")
+
+    @staticmethod
+    def _provider_model_doc_links(raw: str, index_url: str) -> Dict[str, Tuple[str, int]]:
+        """Only an index entry naming the same ID as its same-origin model page counts."""
+        origin = urllib.parse.urlsplit(index_url)
+        links = {}
+        fence = ""
+        for line_no, line in enumerate(raw.splitlines(), 1):
+            marker = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
+            if marker:
+                token = marker[1]
+                if not fence:
+                    fence = token
+                elif token.startswith(fence):
+                    fence = ""
+                continue
+            if fence:
+                continue
+            entry = re.fullmatch(r" {0,3}[-*] \[([a-zA-Z0-9._-]+)\]\(([^()\s]+)\)(?::.*)?\s*", line)
+            if not entry:
+                continue
+            model, target = entry.groups()
+            url = urllib.parse.urljoin(index_url, target)
+            dest = urllib.parse.urlsplit(url)
+            if (dest.scheme, dest.netloc) != ("https", origin.netloc) or dest.query or dest.fragment:
+                continue
+            path = dest.path.rstrip("/").lower().removesuffix(".md")
+            directory, _, page = path.rpartition("/")
+            if model.lower() != page or not re.fullmatch(
+                r"(?:/(?:cn|en|docs|guide|guides))*/(?:models?(?:/(?:text|vlm|llm))?|llm|text-generation)",
+                directory,
+            ):
+                continue
+            links[page] = (url, line_no)
+        return links
 
     def _scan_provider_openapi_specs(
         self,
-        baselines: Dict[str, Any],
+        baselines: MutableMapping[str, Any],
         known_canon: Set[str],
     ) -> Tuple[List[Dict[str, Any]], bool]:
-        """
-        Monitors official provider OpenAPI specifications and keyless docs/llms.txt
-        endpoints (Z.ai / BigModel, MiniMax, Qwen, Moonshot, Anthropic, xAI, DeepSeek)
-        for newly added model IDs.
-        """
+        """Diff first-party model document links; never use third-party mirror state as proof."""
         cards: List[Dict[str, Any]] = []
         changed = False
-        openapi_state: Dict[str, List[str]] = dict(baselines.get("provider_openapi_enums", {}))
-        seen_new_canon: Set[str] = set()
+        state = dict(baselines.get("provider_model_doc_links_v1", {}))
+        seen_canon = known_canon | {
+            _canonical_model_slug(m) for snapshot in state.values() for m in snapshot["ids"]
+        }
+        now = datetime.now(timezone.utc).isoformat()
 
         for key, prov_name, prov_slug, color, spec_url, docs_url, pat in self.PROVIDER_OPENAPI_SOURCES:
             try:
-                raw = _http_get_text(spec_url, timeout=12)
-                found = sorted(
-                    {
-                        m.lower()
-                        for m in pat.findall(raw)
-                        if not is_legacy_model_id(m)
-                    }
-                )
-                if not found:
+                origin = urllib.parse.urlsplit(spec_url)
+                if (origin.scheme, origin.netloc) != ("https", urllib.parse.urlsplit(docs_url).netloc):
+                    self._record_source_health(key, "skipped", "non_vendor_index")
                     continue
-                prev = set(openapi_state.get(key, []))
-                # On first bootstrap of zai, treat glm-5.3-flashx-legal as the newly added enum from PR #1156
-                if not prev and key == "zai" and "glm-5.3-flashx-legal" in found:
-                    prev = {m for m in found if m != "glm-5.3-flashx-legal"}
-                elif not prev and key == "minimax-docs-cn" and "minimax-m4" in found:
-                    prev = {m for m in found if m != "minimax-m4"}
-                elif not prev:
-                    openapi_state[key] = found
-                    changed = True
+                raw = self._fetch_provider_doc_index(spec_url)
+                links = self._provider_model_doc_links(raw, spec_url)
+                if not links:
+                    self._record_source_health(key, "blind", "no_structured_model_links")
                     continue
-
-                added = [
-                    m for m in found
-                    if m not in prev
-                    and _canonical_model_slug(m) not in known_canon
-                    and _canonical_model_slug(m) not in seen_new_canon
-                ]
-                if set(found) != prev:
-                    openapi_state[key] = found
+                self._record_source_health(key, "ok")
+                prior = state.get(key, {})
+                prev = set(prior.get("ids", []))
+                found = set(links)
+                if found - prev:
+                    state[key] = {"ids": sorted(prev | found), "observed_at": now}
                     changed = True
-
-                if added:
-                    for m in added:
-                        seen_new_canon.add(_canonical_model_slug(m))
-                    sig = hashlib.sha256(f"{key}:{','.join(added)}".encode("utf-8")).hexdigest()[:8]
-                    is_docs = any(tok in key for tok in ("docs", "models-intro"))
-                    evidence_str = spec_url.replace("https://", "").split("?")[0] if is_docs else f"cache/{key}/openapi.json -> model enum"
-                    cards.append(
-                        {
-                            "id": f"openapi-spec-{key}-{sig}",
-                            "category": "cli-sdk-diff",
-                            "scanner": "provider-openapi",
-                            "header": f"OFFICIAL DOCS DIFF · {prov_name}" if is_docs else f"OFFICIAL OPENAPI SPEC DIFF · {prov_name}",
-                            "title": f"New {prov_name} Model in Official Docs: {added[0]}" if is_docs else f"New {prov_name} Model in OpenAPI Spec: {added[0]}",
-                            "subtitle": f"Spotted in {prov_name} official documentation ({len(added)} new)" if is_docs else f"Added to {prov_name} ChatCompletion OpenAPI enum ({len(added)} new)",
-                            "build_label": "Official Docs" if is_docs else "OpenAPI Spec",
-                            "build_transition": f"{key} (+{len(added)} model)" if is_docs else f"{key}/openapi.json (+{len(added)} enum)",
-                            "models": [{"id": m, "name": humanize_model_id(m).replace("Glm", "GLM").replace("Flashx", "FlashX").replace("Minimax", "MiniMax")} for m in added[:8]],
-                            "evidence": evidence_str,
-                            "source_text": f"official {prov_name} developer documentation." if is_docs else f"official {prov_name} OpenAPI specification and documentation.",
-                            "disclaimer_1": "",
-                            "disclaimer_2": "",
-                            "provider_name": prov_name,
-                            "provider_slug": prov_slug,
-                            "accent_color": color,
-                            "links": [
-                                {"label": f"{prov_name} Docs", "url": docs_url},
-                                {"label": "Source Endpoint" if is_docs else "OpenAPI Spec Diff", "url": spec_url},
-                            ],
-                            "detected_at": "2026-11-02T10:05:34Z" if "glm-5.3-flashx-legal" in added else datetime.now(timezone.utc).isoformat(),
-                        }
-                    )
+                for mid in sorted(found - prev):
+                    canon = _canonical_model_slug(mid)
+                    if not pat.fullmatch(mid) or is_legacy_model_id(mid) or canon in seen_canon:
+                        continue
+                    seen_canon.add(canon)
+                    if not prev:
+                        continue
+                    url, line_no = links[mid]
+                    sig = hashlib.sha256(f"{key}:{mid}".encode()).hexdigest()[:8]
+                    cards.append({
+                        "id": f"openapi-spec-{key}-{sig}", "category": "cli-sdk-diff",
+                        "scanner": "provider-openapi", "provider_evidence_kind": "official_model_document_link",
+                        "header": f"OFFICIAL DOCS DIFF · {prov_name}",
+                        "title": f"{prov_name} documentation lists identifier: {mid}",
+                        "subtitle": "Model document link added; API availability not established.",
+                        "build_label": "Official Docs", "build_transition": f"{key} (+1 identifier)",
+                        "models": [{"id": mid, "name": humanize_model_id(mid)}],
+                        "evidence": f"{spec_url} · line {line_no}",
+                        "evidence_diff": _format_evidence_diff(spec_url, prior["observed_at"], now,
+                                                                [f"[{mid}]({url})"]),
+                        "source_text": f"official {prov_name} documentation index.",
+                        "provider_name": prov_name, "provider_slug": prov_slug, "accent_color": color,
+                        "links": [{"label": "Documentation index", "url": spec_url},
+                                  {"label": "Indexed model document", "url": url}],
+                        "detected_at": now,
+                    })
             except Exception as exc:
+                self._record_source_health(key, "failed", type(exc).__name__)
                 print(f"[HighAlphaScanner] OpenAPI spec scan ({key}) note: {exc}")
 
         if changed:
-            baselines["provider_openapi_enums"] = openapi_state
+            baselines["provider_model_doc_links_v1"] = state
 
         return cards, changed
 
@@ -9989,7 +9753,7 @@ class HighAlphaLeakChannelsScanner:
 
     def _scan_google_discovery_schemas(
         self,
-        baselines: Dict[str, Any],
+        baselines: MutableMapping[str, Any],
         known_canon: Set[str],
     ) -> Tuple[List[Dict[str, Any]], bool]:
         """
@@ -10008,7 +9772,7 @@ class HighAlphaLeakChannelsScanner:
                 if prev_dt.tzinfo is None:
                     prev_dt = prev_dt.replace(tzinfo=timezone.utc)
                 if (now_dt - prev_dt).total_seconds() < self.GOOGLE_SCHEMA_POLL_SECONDS:
-                    self._record_source_health("google-discovery-schemas", "ok", "cooldown")
+                    self._record_source_health("google-discovery-schemas", "skipped", "cooldown")
                     return cards, False
             except Exception:
                 pass
@@ -10421,7 +10185,7 @@ class HighAlphaLeakChannelsScanner:
 
     def _scan_vertex_ai_quotas(
         self,
-        baselines: Dict[str, Any],
+        baselines: MutableMapping[str, Any],
         known_canon: Set[str],
     ) -> Tuple[List[Dict[str, Any]], bool]:
         """
@@ -10888,7 +10652,7 @@ class HighAlphaLeakChannelsScanner:
 
     def _finalize_cloud_billing_skus(
         self,
-        baselines: Dict[str, Any],
+        baselines: MutableMapping[str, Any],
         known_canon: Set[str],
         sku_counts_by_model: Dict[str, int],
         sku_samples_by_model: Dict[str, List[str]],
@@ -10992,7 +10756,7 @@ class HighAlphaLeakChannelsScanner:
 
     def _scan_cloud_billing_skus(
         self,
-        baselines: Dict[str, Any],
+        baselines: MutableMapping[str, Any],
         known_canon: Set[str],
     ) -> Tuple[List[Dict[str, Any]], bool]:
         """
@@ -11050,7 +10814,7 @@ class HighAlphaLeakChannelsScanner:
 
     def _scan_public_cloud_billing_skus(
         self,
-        baselines: Dict[str, Any],
+        baselines: MutableMapping[str, Any],
         known_canon: Set[str],
     ) -> Tuple[List[Dict[str, Any]], bool]:
         """
@@ -11119,7 +10883,7 @@ class HighAlphaLeakChannelsScanner:
 
     def _scan_factory_droid_cli(
         self,
-        baselines: Dict[str, Any],
+        baselines: MutableMapping[str, Any],
         known_canon: Set[str],
     ) -> Tuple[List[Dict[str, Any]], bool]:
         """
@@ -11340,7 +11104,7 @@ class HighAlphaLeakChannelsScanner:
 
     def _scan_amp_cli(
         self,
-        baselines: Dict[str, Any],
+        baselines: MutableMapping[str, Any],
         known_canon: Set[str],
     ) -> Tuple[List[Dict[str, Any]], bool]:
         """
@@ -11687,7 +11451,7 @@ class HighAlphaLeakChannelsScanner:
 
     def _scan_eval_leaderboards(
         self,
-        baselines: Dict[str, Any],
+        baselines: MutableMapping[str, Any],
     ) -> Tuple[List[Dict[str, Any]], bool]:
         """
         Monitor live frontier eval leaderboards (Terminal-Bench, ARC-AGI-2, LiveBench)
@@ -11704,7 +11468,7 @@ class HighAlphaLeakChannelsScanner:
                 if prev_dt.tzinfo is None:
                     prev_dt = prev_dt.replace(tzinfo=timezone.utc)
                 if (now_dt - prev_dt).total_seconds() < self.EVAL_LEADERBOARDS_POLL_SECONDS:
-                    self._record_source_health("eval-leaderboards", "ok")
+                    self._record_source_health("eval-leaderboards", "skipped", "cooldown")
                     return cards, False
             except Exception:
                 pass
@@ -11873,16 +11637,16 @@ class HighAlphaLeakChannelsScanner:
     def _run_parallel_subscanners(
         self,
         baselines: Dict[str, Any],
-        tasks: List[Tuple[str, Callable[[Dict[str, Any]], Tuple[List[Dict[str, Any]], bool]]]],
+        tasks: List[_Subscan],
         max_workers: int,
         log_prefix: str,
     ) -> Tuple[List[Dict[str, Any]], bool]:
         """Run independent sub-scanners concurrently on isolated baseline copies, then deterministically merge deltas."""
-        orig_digests = {k: _json_key_digest(v) for k, v in baselines.items()}
+        original = dict(baselines)
 
-        def _exec(item: Tuple[str, Callable[[Dict[str, Any]], Tuple[List[Dict[str, Any]], bool]]]):
+        def _exec(item: _Subscan):
             t_name, t_fn = item
-            sub_b = copy.deepcopy(baselines)
+            sub_b = _TaskBaseline(original)
             try:
                 c_list, ch = t_fn(sub_b)
                 return t_name, c_list, ch, sub_b, None
@@ -11901,16 +11665,12 @@ class HighAlphaLeakChannelsScanner:
             all_cards.extend(c_list)
             if ch:
                 any_changed = True
-                for removed_k in set(orig_digests.keys()) - set(sub_b.keys()):
-                    baselines.pop(removed_k, None)
-                for k, v in sub_b.items():
-                    if _json_key_digest(v) != orig_digests.get(k):
-                        baselines[k] = v
+                sub_b.merge_into(baselines, original)
         return all_cards, any_changed
 
     def _scan_cloud_billing_pair(
         self,
-        baselines: Dict[str, Any],
+        baselines: MutableMapping[str, Any],
         known_canon: Set[str],
     ) -> Tuple[List[Dict[str, Any]], bool]:
         c1, ch1 = self._scan_cloud_billing_skus(baselines, known_canon)
@@ -11954,7 +11714,7 @@ class HighAlphaLeakChannelsScanner:
 
     def _scan_chatgpt_workspace_registry(
         self,
-        baselines: Dict[str, Any],
+        baselines: MutableMapping[str, Any],
         fast_only: bool = False,
     ) -> Tuple[List[Dict[str, Any]], bool]:
         """Monitor ChatGPT's live Statsig workspace model permissions for staged/scrubbed OpenAI IDs & tiers."""
@@ -11968,6 +11728,7 @@ class HighAlphaLeakChannelsScanner:
                 if prev_dt.tzinfo is None:
                     prev_dt = prev_dt.replace(tzinfo=timezone.utc)
                 if (now_dt - prev_dt).total_seconds() < self.CHATGPT_WORKSPACE_POLL_SECONDS:
+                    self._record_source_health("chatgpt-workspace", "skipped", "cooldown")
                     return [], False
             except Exception:
                 pass
@@ -12233,312 +11994,9 @@ class HighAlphaLeakChannelsScanner:
             pref_canon = _canonical_model_slug(prefix_slug)
             if pref_canon in known_canon:
                 trailing = norm_tokens[cut:]
-                if all(t not in cls._GITHUB_SCRUB_REAL_TIER_TOKENS for t in trailing):
+                if all(t not in cls._DOCKER_MODEL_TIER_TOKENS for t in trailing):
                     return False
         return True
-
-    @classmethod
-    def _is_known_base_deployment_alias(cls, mid: str, known_and_curr: Set[str]) -> bool:
-        """
-        Return True when `mid` is a deployment/test/benchmark alias of an already-known or
-        still-present model (e.g. `gpt-5-mini-fwd`, `gpt-5-mini-sources`, `deepseek-v41-flash-8`).
-        """
-        low = mid.strip().lower()
-        if low in cls._GITHUB_SCRUB_PRODUCT_SLUGS:
-            return True
-        if re.match(r"^(?:gemini|claude|gpt|openai)-for-", low):
-            return True
-        if cls._GITHUB_SCRUB_TEST_ALIAS_SUFFIX_RE.search(low):
-            return True
-        # Reject synthetic QA/test abbreviations like gemini-cw-1, gemini-cw-200, gpt-qa-2
-        short_m = cls._GITHUB_SCRUB_SHORT_TEST_CODE_RE.match(low)
-        if short_m and short_m.group(1).lower() not in cls._GITHUB_SCRUB_ALLOWED_SHORT_SUBFAMILY:
-            return True
-        parts = [p for p in re.split(r"[-_]+", low) if p]
-        if len(parts) >= 2:
-            for cut in range(len(parts) - 1, 0, -1):
-                prefix = "-".join(parts[:cut])
-                if not re.search(r"\d", prefix):
-                    continue
-                pref_canon = _canonical_model_slug(prefix)
-                if pref_canon and pref_canon in known_and_curr:
-                    trailing = parts[cut:]
-                    # Block numeric lane/GPU counts (-8, -16) and non-tier deployment suffixes
-                    if all(
-                        (t.isdigit() or t not in cls._GITHUB_SCRUB_REAL_TIER_TOKENS)
-                        for t in trailing
-                    ):
-                        return True
-        return False
-
-    @classmethod
-    def _extract_scrubbed_model_ids(
-        cls,
-        revisions: List[str],
-        current_body: str,
-        title: str,
-        known_canon: Set[str],
-    ) -> List[str]:
-        """Return non-legacy, non-public frontier model IDs removed from older PR/issue revisions."""
-        curr_text = f"{title or ''}\n{current_body or ''}"
-        curr_ids = {m.lower() for m in extract_models_from_bytes(curr_text.encode("utf-8", "ignore"))}
-        curr_canons = {_canonical_model_slug(m) for m in curr_ids}
-        known_and_curr = known_canon | curr_canons
-        scrubbed: Dict[str, str] = {}
-        for rev in revisions:
-            if not rev:
-                continue
-            # Strip LiteLLM/proxy YAML/JSON `model_name:` alias declarations (user-chosen test aliases)
-            cleaned_rev = cls._GITHUB_SCRUB_YAML_ALIAS_LINE_RE.sub("", str(rev))
-            for mid in extract_models_from_bytes(cleaned_rev.encode("utf-8", "ignore")):
-                low = mid.lower()
-                if low in curr_ids:
-                    continue
-                # In free-form GitHub PR prose, versionless <family>-<word> strings (e.g.
-                # gemini-vertex, gemini-code, claude-bedrock, gpt-azure) are provider/product
-                # slugs rather than model IDs; require either a version digit or explicit -eap.
-                if not re.search(r"\d", low) and not (low.endswith("-eap") or "-eap-" in low):
-                    continue
-                canon = _canonical_model_slug(mid)
-                if not canon or canon in known_and_curr:
-                    continue
-                if (
-                    is_legacy_model_id(mid)
-                    or cls._GITHUB_SCRUB_CODE_SUFFIX_RE.search(mid)
-                    or cls._is_known_base_deployment_alias(mid, known_and_curr)
-                ):
-                    continue
-                scrubbed.setdefault(low, mid)
-        return sorted(scrubbed.values(), key=str.lower)
-
-    @staticmethod
-    def _github_graphql_query(
-        query: str,
-        variables: Dict[str, Any],
-        token: str,
-        timeout: int = 12,
-    ) -> Dict[str, Any]:
-        """Execute an authenticated query against GitHub's official GraphQL API."""
-        payload = json.dumps({"query": query, "variables": variables}).encode("utf-8")
-        req = urllib.request.Request(
-            "https://api.github.com/graphql",
-            data=payload,
-            method="POST",
-            headers={
-                "Authorization": f"Bearer {token}",
-                "Content-Type": "application/json",
-                "Accept": "application/vnd.github+json",
-                "User-Agent": "ModelPulse-Tracker/2.0",
-            },
-        )
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return json.loads(_decode_http_body(resp).decode("utf-8", "replace"))
-
-    def _scan_github_pr_scrubs(
-        self,
-        baselines: Dict[str, Any],
-        known_canon: Set[str],
-    ) -> Tuple[List[Dict[str, Any]], bool]:
-        """Monitor edited PRs/issues in high-alpha GitHub repos via GraphQL userContentEdits."""
-        token = (os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or "").strip()
-        if not token:
-            self._record_source_health("github-pr-scrub", "skipped", "missing_github_token")
-            return [], False
-
-        state = dict(baselines.get("github_scrub_watch") or {})
-        now_dt = datetime.now(timezone.utc)
-        now_iso = now_dt.isoformat()
-        last_checked = str(state.get("last_checked") or "").strip()
-        is_bootstrap = not bool(last_checked)
-
-        if last_checked:
-            try:
-                prev_dt = datetime.fromisoformat(last_checked.replace("Z", "+00:00"))
-                if prev_dt.tzinfo is None:
-                    prev_dt = prev_dt.replace(tzinfo=timezone.utc)
-                if (now_dt - prev_dt).total_seconds() < self.GITHUB_SCRUB_POLL_SECONDS:
-                    return [], False
-            except Exception:
-                pass
-
-        graphql_query = """
-        query($owner: String!, $name: String!) {
-          repository(owner: $owner, name: $name) {
-            pullRequests(first: 12, orderBy: {field: UPDATED_AT, direction: DESC}) {
-              nodes {
-                number
-                title
-                url
-                updatedAt
-                body
-                userContentEdits(first: 6) {
-                  totalCount
-                  nodes {
-                    editedAt
-                    diff
-                  }
-                }
-              }
-            }
-            issues(first: 8, orderBy: {field: UPDATED_AT, direction: DESC}) {
-              nodes {
-                number
-                title
-                url
-                updatedAt
-                body
-                userContentEdits(first: 6) {
-                  totalCount
-                  nodes {
-                    editedAt
-                    diff
-                  }
-                }
-              }
-            }
-          }
-        }
-        """
-
-        def _fetch_repo(spec: Tuple[str, str]) -> Tuple[str, str, Optional[Dict[str, Any]], Optional[str]]:
-            owner, name = spec
-            try:
-                doc = self._github_graphql_query(
-                    graphql_query,
-                    {"owner": owner, "name": name},
-                    token=token,
-                    timeout=12,
-                )
-                if not isinstance(doc, dict):
-                    return owner, name, None, "invalid_graphql_response"
-                if doc.get("errors"):
-                    first_err = doc["errors"][0]
-                    msg = str(first_err.get("message") if isinstance(first_err, dict) else first_err)
-                    return owner, name, None, msg[:80]
-                return owner, name, doc, None
-            except Exception as exc:
-                code = getattr(exc, "code", None)
-                reason = f"{type(exc).__name__} (HTTP {code})" if code else type(exc).__name__
-                return owner, name, None, reason
-
-        repo_results: List[Tuple[str, str, Optional[Dict[str, Any]], Optional[str]]] = []
-        with ThreadPoolExecutor(max_workers=4) as pool:
-            for res in pool.map(_fetch_repo, self.GITHUB_SCRUB_WATCH_REPOS):
-                repo_results.append(res)
-
-        seen_events: Set[str] = {str(e) for e in (state.get("seen_events") or []) if str(e).strip()}
-        cards: List[Dict[str, Any]] = []
-        succeeded = 0
-        last_err = ""
-
-        for owner, name, doc, err in repo_results:
-            if err or doc is None:
-                last_err = err or "graphql_error"
-                continue
-            repo_obj = ((doc.get("data") or {}).get("repository")) if isinstance(doc.get("data"), dict) else None
-            if not isinstance(repo_obj, dict):
-                last_err = "missing_repository_data"
-                continue
-            succeeded += 1
-
-            combined_items: List[Dict[str, Any]] = []
-            for conn_key in ("pullRequests", "issues"):
-                conn = repo_obj.get(conn_key)
-                if isinstance(conn, dict) and isinstance(conn.get("nodes"), list):
-                    for node in conn["nodes"]:
-                        if isinstance(node, dict):
-                            combined_items.append(node)
-
-            for item in combined_items:
-                number = item.get("number")
-                if not number:
-                    continue
-                edits_obj = item.get("userContentEdits") if isinstance(item.get("userContentEdits"), dict) else {}
-                nodes = [n for n in (edits_obj.get("nodes") or []) if isinstance(n, dict)]
-                total_count = int(edits_obj.get("totalCount") or len(nodes))
-                if total_count < 2 or len(nodes) < 2:
-                    continue
-
-                older_revs = [str(n.get("diff") or "") for n in nodes[1:] if n and n.get("diff")]
-                if not older_revs:
-                    continue
-
-                title = str(item.get("title") or "").strip()
-                body = str(item.get("body") or "")
-                scrubbed = self._extract_scrubbed_model_ids(older_revs, body, title, known_canon)
-                if not scrubbed:
-                    continue
-
-                fresh_scrubbed: List[str] = []
-                for mid in scrubbed:
-                    ev_key = f"{owner}/{name}#{number}:{mid.lower()}"
-                    if ev_key not in seen_events:
-                        seen_events.add(ev_key)
-                        fresh_scrubbed.append(mid)
-
-                if is_bootstrap or not fresh_scrubbed:
-                    continue
-
-                inf = infer_provider(fresh_scrubbed[0])
-                slug = str(inf.get("slug") or "")
-                if slug in ("", "unknown", "openrouter", "opensource"):
-                    prov_upper, prov_slug, prov_color, prov_title = self._GITHUB_SCRUB_OWNER_PROVIDER.get(
-                        owner.lower(),
-                        ("OPEN SOURCE", "opensource", "#34d399", "AI"),
-                    )
-                else:
-                    prov_upper = str(inf.get("name") or slug.upper())
-                    prov_slug = slug
-                    prov_color = str(inf.get("color") or "#10b981")
-                    prov_title = self._GITHUB_SCRUB_SLUG_DISPLAY.get(slug, prov_upper.title())
-
-                latest_edit_at = str(nodes[0].get("editedAt") or item.get("updatedAt") or now_iso)
-                edit_stamp = latest_edit_at[:16].replace("T", " ") if len(latest_edit_at) >= 16 else latest_edit_at
-                item_url = str(item.get("url") or f"https://github.com/{owner}/{name}/issues/{number}")
-                sig_src = f"{owner}/{name}#{number}:{','.join(m.lower() for m in fresh_scrubbed)}"
-                sig = hashlib.sha256(sig_src.encode("utf-8")).hexdigest()[:10]
-
-                card_payload: Dict[str, Any] = {
-                    "id": f"gh-scrub-{sig}",
-                    "category": "leak",
-                    "scanner": "github-pr-scrub",
-                    "card_headline": f"Scrubbed {prov_title} Model ID",
-                    "header": f"GITHUB PR EDIT SCRUB · {prov_upper}",
-                    "title": f"Model ID Scrubbed from {owner}/{name} #{number}: {', '.join(fresh_scrubbed[:3])}",
-                    "subtitle": f"Appeared in an earlier revision of {owner}/{name} #{number} and was edited out of the current body.",
-                    "models": [{"id": m, "name": humanize_model_id(m)} for m in fresh_scrubbed[:6]],
-                    "card_notes": [
-                        f"Repo: {owner}/{name} #{number}",
-                        f"Edited: {edit_stamp} UTC",
-                    ],
-                    "evidence": f"github.com/{owner}/{name}#{number} (GraphQL userContentEdits)",
-                    "source_text": "public GitHub issue/PR edit history via GitHub GraphQL API.",
-                    "disclaimer_1": "",
-                    "disclaimer_2": "",
-                    "provider_name": prov_upper,
-                    "provider_slug": prov_slug,
-                    "accent_color": prov_color,
-                    "links": [{"label": f"{owner}/{name} #{number}", "url": item_url}],
-                    "detected_at": now_iso,
-                }
-                if owner.lower() not in self.GITHUB_SCRUB_FIRST_PARTY_OWNERS:
-                    card_payload["skip_discord"] = True
-                cards.append(card_payload)
-
-        if succeeded == 0:
-            self._record_source_health("github-pr-scrub", "degraded", last_err or "all_repos_failed")
-            return [], False
-
-        baselines["github_scrub_watch"] = {
-            "seen_events": sorted(seen_events)[-500:],
-            "last_checked": now_iso,
-        }
-        self._record_source_health(
-            "github-pr-scrub",
-            "ok",
-            f"{succeeded}/{len(self.GITHUB_SCRUB_WATCH_REPOS)} repos",
-        )
-        return cards, True
 
     def scan_fast(self) -> List[Dict[str, Any]]:
         """Fast-lane poll (~0.5-1.5s): concurrent live JSON /models APIs, Design Arena, and public gateways."""
@@ -12548,7 +12006,7 @@ class HighAlphaLeakChannelsScanner:
             | {_canonical_model_slug(k) for k in baselines.get("models_dev", [])}
             | {_canonical_model_slug(k) for k in baselines.get("openrouter_models_v2", [])}
         )
-        tasks: List[Tuple[str, Callable[[Dict[str, Any]], Tuple[List[Dict[str, Any]], bool]]]] = [
+        tasks: List[_Subscan] = [
             ("provider-apis", lambda b: self._scan_live_provider_apis(b, fast_only=True)),
             ("design-arena", lambda b: self._scan_design_arena(b)),
             ("gateways", lambda b: self._scan_public_gateways(b, known_canon)),
@@ -12568,7 +12026,7 @@ class HighAlphaLeakChannelsScanner:
             | {_canonical_model_slug(k) for k in baselines.get("models_dev", [])}
             | {_canonical_model_slug(k) for k in baselines.get("openrouter_models_v2", [])}
         )
-        tasks: List[Tuple[str, Callable[[Dict[str, Any]], Tuple[List[Dict[str, Any]], bool]]]] = [
+        tasks: List[_Subscan] = [
             ("cloud-billing", lambda b: self._scan_cloud_billing_pair(b, known_canon)),
             ("factory-droid-cli", lambda b: self._scan_factory_droid_cli(b, known_canon)),
             ("amp-cli", lambda b: self._scan_amp_cli(b, known_canon)),

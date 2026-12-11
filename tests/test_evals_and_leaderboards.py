@@ -5,17 +5,90 @@ from __future__ import annotations
 import pathlib
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from evals.card import render_drift_card_png, render_eval_card_png
-from evals.drift import detect_checkpoint_drift, export_dashboard_evals, load_model_history, save_run
-from evals.run import run_eval_for_model
-from evals.tasks import CANARY_TASKS, CATEGORIES
+from evals.dispatch import dispatch_args
+from evals.drift import detect_checkpoint_drift, export_dashboard_evals, latest_comparison, load_model_history, save_run
+from evals.metrics import publishable
+from evals.providers import CompletionResult, call_model
+from evals.run import main, run_eval_for_model
+from evals.tasks import CANARY_TASKS, CATEGORIES, VerifierUnavailable, verify_task
 from tracker.card_renderer import render_alert_card_png
 from tracker.scanners import HighAlphaLeakChannelsScanner
 from tracker.stories import build_stories
 
 
 class TestEvalLeaderboardsAndCanarySuite(unittest.TestCase):
+    def test_dispatch_preserves_false_and_rejects_malformed_inputs(self):
+        args = dispatch_args("groq:openai/gpt-oss-120b, google/gemma:free", "", "false")
+        self.assertEqual(args[:4], ["--model", "groq:openai/gpt-oss-120b", "--model", "google/gemma:free"])
+        self.assertNotIn("--drift-check", args)
+        self.assertIn("--drift-check", dispatch_args("gpt-model", "openai", "true"))
+        for value in ("model\nid", "../model", "id,", "--model", "model name", "a" * 129,
+                      ",".join("model" + str(i) for i in range(9))):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                dispatch_args(value, "", "true")
+        with self.assertRaises(ValueError):
+            dispatch_args("id", "invalid", "true")
+
+    def test_transport_errors_excluded_from_scores_and_legacy_drift(self):
+        model = "example"
+        def sometimes_unavailable(*args, **kwargs):
+            if kwargs["task_id"] == CANARY_TASKS[0].task_id:
+                return CompletionResult("", 0, 0, 99999, 0, "private provider detail")
+            return call_model(*args, **kwargs)
+
+        with patch("evals.run.call_model", side_effect=sometimes_unavailable):
+            partial = run_eval_for_model(model, "mock")
+            with patch("evals.run.save_run") as save, patch("evals.run.export_dashboard_evals") as export:
+                self.assertNotEqual(main(["--model", model, "--provider", "mock", "--category", "agentic"]), 0)
+                save.assert_not_called()
+                export.assert_not_called()
+        self.assertTrue(publishable(partial))
+        self.assertEqual((partial["score_pct"], partial["passed"], partial["total"], partial["attempted"]), (100, 23, 23, 24))
+        self.assertEqual(partial["categories"]["agentic"]["total"], 5)
+        self.assertNotIn("private provider detail", str(partial))
+        full = run_eval_for_model(model, "mock")
+        legacy = {**partial, "total": 24, "score_pct": 95.83, "median_latency_ms": 4000}
+        report = latest_comparison([legacy, {**full, "provider": "other"}], full)
+        self.assertEqual(report["shared_tasks"], 23)
+        self.assertFalse(report["drift_detected"])
+        for update in ({"model": "other"}, {"temperature": 1.0}, {"suite": "v2"}, {"tasks": full["tasks"][1:]}):
+            self.assertIsNone(latest_comparison([{**full, **update}], full))
+        for size in (6, 9, 10, 11):
+            with self.subTest(size=size):
+                self.assertEqual(publishable({**partial, "tasks": partial["tasks"][:size]}), size >= 10)
+        with tempfile.TemporaryDirectory(dir=".") as td:
+            history = pathlib.Path(td) / "results"
+            out = pathlib.Path(td) / "dashboard.json"
+            save_run(legacy, history)
+            summary = export_dashboard_evals(history, out)["models"][0]
+            self.assertEqual((summary["total"], summary["score_pct"], summary["api_errors"]), (23, 100, 1))
+            self.assertEqual(load_model_history(model, history)[0]["score_pct"], 95.83)
+
+    def test_provider_errors_and_public_trace(self):
+        response = {"choices": [{"message": {"content": "answer"}}], "model": "org/checkpoint",
+                    "system_fingerprint": "invalid\nmetadata", "id": "not-public"}
+        with patch.dict("os.environ", {"OPENROUTER_API_KEY": "test-key"}), patch(
+            "evals.providers._post_json", side_effect=[{"error": {"message": "sensitive"}}, response]
+        ):
+            error = call_model("openrouter", "example", "question")
+            result = call_model("openrouter", "example", "question")
+        self.assertTrue(error.error)
+        self.assertNotIn("sensitive", error.error)
+        self.assertEqual(result.trace, {"model": "org/checkpoint"})
+
+    def test_nonfixture_coding_answer_requires_isolation(self):
+        task = next(t for t in CANARY_TASKS if t.category == "coding")
+        with patch("evals.tasks.subprocess.run", side_effect=FileNotFoundError) as launch:
+            with self.assertRaises(VerifierUnavailable):
+                verify_task(task, "def merge_weighted(intervals): return intervals")
+        cmd = launch.call_args.args[0]
+        self.assertEqual(cmd[:2], ["docker", "run"])
+        self.assertIn("--network=none", cmd)
+        self.assertIn("--read-only", cmd)
+
     def test_terminal_bench_arc_and_livebench_parsers_and_diff(self) -> None:
         tb_html = (
             r'{"display_date":"Nov 17, 2026","agent_display":{"url":"https://a","label":"Codex"},'
@@ -100,7 +173,7 @@ class TestEvalLeaderboardsAndCanarySuite(unittest.TestCase):
         self.assertEqual(len(drift["regressions"]), 2)
         self.assertGreater(drift["latency_delta_pct"], 50.0)
 
-        with tempfile.TemporaryDirectory() as td:
+        with tempfile.TemporaryDirectory(dir=".") as td:
             res_dir = pathlib.Path(td) / "results"
             out_json = pathlib.Path(td) / "evals.json"
             save_run(base_run, results_dir=res_dir)

@@ -27,7 +27,8 @@ class Phase1ScannerFixTests(unittest.TestCase):
              patch.object(sc_mod, "_http_get_json", side_effect=AssertionError("Cohere must skip on fast lane")):
             cards, changed = scanner._scan_live_provider_apis(baselines, fast_only=True)
         self.assertEqual((cards, changed), ([], False))
-        self.assertEqual(scanner.source_health["live-api-cohere"]["status"], "ok")
+        self.assertEqual(scanner.source_health["live-api-cohere"]["status"], "skipped")
+        self.assertIsNone(scanner.source_health["live-api-cohere"]["last_success"])
         self.assertEqual(scanner.source_health["live-api-cohere"]["reason"], "cooldown")
 
         # 2. Full scan polls Cohere once and records live_provider_api_last_checked["cohere"]
@@ -39,6 +40,7 @@ class Phase1ScannerFixTests(unittest.TestCase):
         self.assertEqual(cards[0]["models"][0]["id"], "command-next-preview")
         self.assertIn("evidence_diff", cards[0])
         self.assertIn("cohere", baselines["live_provider_api_last_checked"])
+        last_success = scanner.source_health["live-api-cohere"]["last_success"]
 
         # 3. Second full scan immediately after hits 900s cooldown -> 0 network calls
         with patch.dict(os.environ, env, clear=True), \
@@ -46,6 +48,8 @@ class Phase1ScannerFixTests(unittest.TestCase):
             cards2, _ = scanner._scan_live_provider_apis(baselines, fast_only=False)
         self.assertEqual(cards2, [])
         self.assertEqual(scanner.source_health["live-api-cohere"]["reason"], "cooldown")
+        self.assertEqual(scanner.source_health["live-api-cohere"]["checked_at"], last_success)
+        self.assertEqual(scanner.source_health["live-api-cohere"]["last_success"], last_success)
 
         # 4. HTTP 429 records Retry-After backoff and blocks next poll
         baselines["live_provider_api_last_checked"]["cohere"] = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
@@ -183,6 +187,7 @@ class Phase2ExpansionAndDiffTests(unittest.TestCase):
                 }
             }
             with patch.object(sc_mod, "BASELINES_FILE", bl_file), \
+                 patch.object(scanner, "_is_existing_hf_mirror", return_value=False), \
                  patch.object(scanner, "_list_org_repos", side_effect=lambda org: listings.get(org, {})):
                 cards = scanner.scan()
         self.assertEqual(len(cards), 1)

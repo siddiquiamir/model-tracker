@@ -46,6 +46,12 @@ GitHub throttles `*/5` cron schedules to one run every few hours, so the workflo
 
 Each scanner is isolated: a failure in one source is logged and its previous cards are kept. Baselines live in `data/source_baselines.json` (atomic writes); Discord alerts are only sent for cards detected within the last 48 h and are retried if the webhook fails.
 
+**Reading an alert:** The provider badge identifies the attributed model family; the headline and source link identify what was actually observed. “Listed on OpenCode Zen” describes a gateway catalog entry, not a Google launch or proof that inference works. Context limits, modalities, price, and account visibility on a grouped update refer to the current source, not a different endpoint in its history. The dashboard selects the newest valid scan snapshot, including an empty one after withdrawals.
+
+See the [public correction history](https://statswire.github.io/modelpulse/corrections.html) and [moderator guide](./DISCORD-CORRECTIONS.md). A delivery receipt lets a moderator correct the original Discord message; old messages without a receipt still require manual handling.
+
+The optional canary workflow evaluates on the default branch with read-only repository access. Only the separate publishing job can write results. Local live coding checks require Docker and `docker pull python:3.12-slim`. Scores exclude API errors; runs with more than 10% API errors are not published. Drift comparisons require compatible configurations and report their shared scored tasks.
+
 ### Google early-warning coverage
 
 The earliest retained Argon card compares `@google/genai` **2.29.1 -> 2.30.0**, with npm source timestamp **2026-10-15 00:06:41 UTC**. A live replay verified both npm integrity hashes: `gemini-4-argon` is absent from the older archive and present in the newer `dist/genai.d.ts`, `dist/node/node.d.ts` and `dist/web/web.d.ts`. The next retained source is Antigravity ACP 1.4.2 on 23 October. This is the earliest evidence retained here, not a claim of being first globally or before release.

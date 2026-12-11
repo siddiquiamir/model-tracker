@@ -20,16 +20,20 @@ on:
     # Weekly silent checkpoint drift check every Sunday at 14:00 UTC
     - cron: "0 14 * * 0"
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
   canary-eval:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -39,34 +43,21 @@ jobs:
       - name: Install Pillow for Retina card rendering
         run: pip install --quiet pillow
 
+      - name: Prepare isolated coding verifier
+        run: docker pull python:3.12-slim
+
       - name: Run StatsWire Canary Eval Suite
         env:
+          MODELS: ${{ github.event_name == 'schedule' && 'groq:llama-3.3-70b-versatile,groq:openai/gpt-oss-120b,openrouter/free' || inputs.models }}
+          PROVIDER: ${{ inputs.provider }}
+          DRIFT_CHECK: ${{ github.event_name == 'schedule' && 'true' || toJSON(inputs.drift_check) }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-        run: |
-          MODELS="${{ inputs.models || 'groq:llama-3.3-70b-versatile,groq:openai/gpt-oss-120b,openrouter/free' }}"
-          PROVIDER="${{ inputs.provider || '' }}"
-          DRIFT="${{ inputs.drift_check || 'true' }}"
-          ARGS=()
-          IFS=',' read -ra LIST <<< "$MODELS"
-          for m in "${LIST[@]}"; do
-            m_trim="$(echo "$m" | xargs)"
-            if [ -n "$m_trim" ]; then
-              ARGS+=(--model "$m_trim")
-            fi
-          done
-          if [ -n "$PROVIDER" ]; then
-            ARGS+=(--provider "$PROVIDER")
-          fi
-          if [ "$DRIFT" = "true" ]; then
-            ARGS+=(--drift-check --drift-card canary_drift_card.png)
-          fi
-          ARGS+=(--workers 2 --delay 0.5 --card canary_eval_card.png)
-          python -m evals.run "${ARGS[@]}"
+        run: python -m evals.dispatch
 
       - name: Upload Retina Eval Cards
         uses: actions/upload-artifact@v4
@@ -77,15 +68,49 @@ jobs:
             canary_drift_card.png
           if-no-files-found: ignore
 
-      - name: Commit updated eval history & docs/data/evals.json
+      - name: Collect new immutable history only
         run: |
+          mkdir canary-history
+          git ls-files --others --exclude-standard -z -- 'evals/results/*/*.json' |
+            xargs -0 -r cp --parents -t canary-history --
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: canary-history
+          path: canary-history/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: canary-eval
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency: canary-history-publish
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: canary-history
+          path: incoming
+      - name: Merge history and rebuild the dashboard
+        env:
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          cp -an -- incoming/evals/results/. evals/results/
+          python -c "from evals.drift import export_dashboard_evals; export_dashboard_evals()"
           git config user.name "modelpulse-bot"
           git config user.email "modelpulse-bot@users.noreply.github.com"
-          git add evals/results docs/data/evals.json 2>/dev/null || true
+          git add -- 'evals/results/*/*.json' docs/data/evals.json
           if ! git diff --cached --quiet; then
             git commit -m "chore(evals): update StatsWire canary eval & drift results"
             for i in 1 2 3; do
-              git pull --rebase origin main && git push origin main && break
+              git pull --rebase origin "$BRANCH" && git push origin "HEAD:$BRANCH" && exit 0
               sleep 3
             done
+            exit 1
           fi

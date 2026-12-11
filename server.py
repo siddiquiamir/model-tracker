@@ -166,7 +166,7 @@ def run_ci_daemon(
 
         with git_lock:
             paths = ["data/feed.json", "data/seen_ids.json", "data/source_baselines.json", "data/hints.json", "docs/data/feed.json"]
-            for extra in ("docs/feed.xml", "docs/feed.json", "docs/feeds"):
+            for extra in ("data/discord_receipts.json", "docs/feed.xml", "docs/feed.json", "docs/feeds"):
                 if (ROOT_DIR / extra).exists():
                     paths.append(extra)
             existing_paths = [p for p in paths if (ROOT_DIR / p).exists()]
