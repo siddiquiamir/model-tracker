@@ -1,18 +1,240 @@
 {
-  "generated_at": "2026-12-11T21:19:27.291850+00:00",
-  "scan_completed_at": "2026-12-11T21:25:56.665099+00:00",
+  "generated_at": "2026-12-11T21:25:09.631687+00:00",
+  "scan_completed_at": "2026-12-11T21:27:29.545090+00:00",
   "github_user": "statswire",
   "stats": {
     "stories": 468,
-    "leaks": 86,
-    "releases": 143,
+    "leaks": 84,
+    "releases": 145,
     "stories_24h": 51,
-    "sources_ok": 22,
-    "total_cards": 988,
+    "sources_ok": 17,
+    "total_cards": 990,
     "new_in_this_scan": 0,
     "scan_mode": "fast"
   },
   "stories": [
+    {
+      "id": "story-gpt-6-3-astra-healthcare",
+      "group": "gpt-6-3-astra-healthcare",
+      "kind": "release",
+      "open_weights": false,
+      "title": "GPT 6.3 Astra Healthcare",
+      "provider_slug": "openai",
+      "provider_name": "OpenAI",
+      "accent_color": "#10b981",
+      "detected_at": "2026-12-11T19:26:52.605978+00:00",
+      "updated_at": "2026-12-11T21:25:40.474955+00:00",
+      "first_source": "OpenAI API spec",
+      "lead": "1 h before detection on Official pricing page",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "gpt-6.1-terra-healthcare",
+          "name": "GPT 6.1 Terra Healthcare"
+        },
+        {
+          "id": "gpt-6.3-astra-healthcare",
+          "name": "GPT 6.3 Astra Healthcare"
+        }
+      ],
+      "sources": [
+        {
+          "label": "OpenAI API spec",
+          "scanner": "openai-spec",
+          "detected_at": "2026-12-11T19:26:52.605978+00:00",
+          "title": "New model ID in OpenAI's API spec: gpt-6-luna-healthcare",
+          "url": "https://github.com/openai/openai-openapi/blob/main/openapi.yaml",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        },
+        {
+          "label": "OpenAI SDK GitHub Master",
+          "scanner": "docs-radar",
+          "detected_at": "2026-12-11T19:32:24.266119+00:00",
+          "title": "New OpenAI Model Merged to SDK Master: gpt-6-luna-healthcare",
+          "url": "https://github.com/openai/openai-node/commits/master/src/resources/shared.ts",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        },
+        {
+          "label": "Live Provider API",
+          "scanner": "live-api-diff",
+          "detected_at": "2026-12-11T19:59:15.947997+00:00",
+          "title": "New OPENAI API Model: gpt-6.3-astra-healthcare",
+          "url": "https://platform.openai.com/docs/models",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        },
+        {
+          "label": "OpenAI API Changelog",
+          "scanner": "docs-radar",
+          "detected_at": "2026-12-11T21:25:17.341244+00:00",
+          "title": "New Model Spotted in OpenAI Official API Changelog",
+          "url": "https://platform.openai.com/docs/changelog",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        },
+        {
+          "label": "Official pricing page",
+          "scanner": "pricing-radar",
+          "detected_at": "2026-12-11T21:25:40.474955+00:00",
+          "title": "New Model Pricing Published on OpenAI: gpt-6.3-astra-healthcare ($8 / $40 per 1M tokens ($0.40 cached))",
+          "url": "https://developers.openai.com/api/docs/pricing",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        }
+      ],
+      "active_source": {
+        "scanner": "pricing-radar",
+        "label": "Official pricing page",
+        "url": "https://developers.openai.com/api/docs/pricing",
+        "detected_at": "2026-12-11T21:25:40.474955+00:00"
+      },
+      "source_count": 5,
+      "backfill": false,
+      "header": "LISTING · OPENAI",
+      "card_ids": [
+        "openai-spec-ids-67c8ad01",
+        "pre-release-gh_openai_sdk_union-67c8ad01",
+        "live-api-openai-8d866006",
+        "docs-diff-openai-api-changelog-c6e4cc6c",
+        "pricing-radar-openai_pricing_md-e9e7ab5e"
+      ],
+      "event_label": "",
+      "intelligence_only": false,
+      "candidate_only": false,
+      "registry_evidence": [],
+      "prior_absent_at": "2026-12-11T19:50:45.415646+00:00",
+      "evidence_diffs": [
+        {
+          "source": "Live Provider API",
+          "scanner": "live-api-diff",
+          "detected_at": "2026-12-11T19:59:15.947997+00:00",
+          "prior_absent_at": "2026-12-11T19:50:45.415646+00:00",
+          "diff": "--- api.openai.com/v1/models (2026-12-11T19:50:45.415646+00:00)\n+++ api.openai.com/v1/models (2026-12-11T19:59:10.387678+00:00)\n+ id: gpt-6.3-astra-healthcare"
+        }
+      ],
+      "discord_alerted_at": "2026-12-11T21:26:06.383491+00:00",
+      "x_post_text": "🟢 LISTING: GPT 6.3 Astra Healthcare by OpenAI\n\nFirst detected 11 Dec 19:26 UTC in OpenAI API spec\n⏱ 1 h before detection on Official pricing page\nAlso observed in OpenAI SDK GitHub Master, Live Provider API, OpenAI API Changelog +1\n\nvia @StatsWire"
+    },
+    {
+      "id": "story-gpt-6-luna-healthcare",
+      "group": "gpt-6-luna-healthcare",
+      "kind": "release",
+      "open_weights": false,
+      "title": "GPT 6 Luna Healthcare",
+      "provider_slug": "openai",
+      "provider_name": "OpenAI",
+      "accent_color": "#10b981",
+      "detected_at": "2026-12-11T19:26:52.605978+00:00",
+      "updated_at": "2026-12-11T21:25:40.474955+00:00",
+      "first_source": "OpenAI API spec",
+      "lead": "1 h before detection on Official pricing page",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "gpt-6-luna-healthcare",
+          "name": "GPT 6 Luna Healthcare"
+        },
+        {
+          "id": "gpt-6.1-terra-healthcare",
+          "name": "GPT 6.1 Terra Healthcare"
+        }
+      ],
+      "sources": [
+        {
+          "label": "OpenAI API spec",
+          "scanner": "openai-spec",
+          "detected_at": "2026-12-11T19:26:52.605978+00:00",
+          "title": "New model ID in OpenAI's API spec: gpt-6-luna-healthcare",
+          "url": "https://github.com/openai/openai-openapi/blob/main/openapi.yaml",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        },
+        {
+          "label": "OpenAI SDK GitHub Master",
+          "scanner": "docs-radar",
+          "detected_at": "2026-12-11T19:32:24.266119+00:00",
+          "title": "New OpenAI Model Merged to SDK Master: gpt-6-luna-healthcare",
+          "url": "https://github.com/openai/openai-node/commits/master/src/resources/shared.ts",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        },
+        {
+          "label": "Live Provider API",
+          "scanner": "live-api-diff",
+          "detected_at": "2026-12-11T19:50:45.415646+00:00",
+          "title": "New OPENAI API Model: gpt-6-luna-healthcare",
+          "url": "https://platform.openai.com/docs/models",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        },
+        {
+          "label": "OpenAI API Changelog",
+          "scanner": "docs-radar",
+          "detected_at": "2026-12-11T21:25:17.341244+00:00",
+          "title": "New Model Spotted in OpenAI Official API Changelog",
+          "url": "https://platform.openai.com/docs/changelog",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        },
+        {
+          "label": "Official pricing page",
+          "scanner": "pricing-radar",
+          "detected_at": "2026-12-11T21:25:40.474955+00:00",
+          "title": "New Model Pricing Published on OpenAI: gpt-6.3-astra-healthcare ($8 / $40 per 1M tokens ($0.40 cached))",
+          "url": "https://developers.openai.com/api/docs/pricing",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        }
+      ],
+      "active_source": {
+        "scanner": "pricing-radar",
+        "label": "Official pricing page",
+        "url": "https://developers.openai.com/api/docs/pricing",
+        "detected_at": "2026-12-11T21:25:40.474955+00:00"
+      },
+      "source_count": 5,
+      "backfill": false,
+      "header": "LISTING · OPENAI",
+      "card_ids": [
+        "openai-spec-ids-67c8ad01",
+        "pre-release-gh_openai_sdk_union-67c8ad01",
+        "live-api-openai-4ccec496",
+        "docs-diff-openai-api-changelog-c6e4cc6c",
+        "pricing-radar-openai_pricing_md-e9e7ab5e"
+      ],
+      "event_label": "",
+      "intelligence_only": false,
+      "candidate_only": false,
+      "registry_evidence": [],
+      "prior_absent_at": "2026-12-11T18:54:15.601776+00:00",
+      "evidence_diffs": [
+        {
+          "source": "Live Provider API",
+          "scanner": "live-api-diff",
+          "detected_at": "2026-12-11T19:50:45.415646+00:00",
+          "prior_absent_at": "2026-12-11T18:54:15.601776+00:00",
+          "diff": "--- api.openai.com/v1/models (2026-12-11T18:54:15.601776+00:00)\n+++ api.openai.com/v1/models (2026-12-11T19:50:45.415646+00:00)\n+ id: gpt-6-luna-healthcare\n+ id: gpt-6.1-terra-healthcare"
+        }
+      ],
+      "discord_alerted_at": "2026-12-11T21:26:07.210114+00:00",
+      "x_post_text": "🟢 LISTING: GPT 6 Luna Healthcare by OpenAI\n\nFirst detected 11 Dec 19:26 UTC in OpenAI API spec\n⏱ 1 h before detection on Official pricing page\nAlso observed in OpenAI SDK GitHub Master, Live Provider API, OpenAI API Changelog +1\n\nvia @StatsWire"
+    },
     {
       "id": "story-diff-deepseek-4",
       "group": "diff-deepseek-4",
@@ -1211,200 +1433,6 @@
       "new_version": "2.1.346",
       "discord_alerted_at": "2026-12-11T20:01:30.565557+00:00",
       "x_post_text": "🔎 New Claude Code Insights (2.1.345 -> 2.1.346)\n\n• Hooks, Plugins & Skills: Added a warning to `claude plugin uninstall` and `/plugin` when a plugin's saved options or secrets may not have been deleted, with what to do next.\n• Auth, Security & Sandbox: Added `sandbox.allowNewR..."
-    },
-    {
-      "id": "story-gpt-6-3-astra-healthcare",
-      "group": "gpt-6-3-astra-healthcare",
-      "kind": "leak",
-      "open_weights": false,
-      "title": "GPT 6.3 Astra Healthcare",
-      "provider_slug": "openai",
-      "provider_name": "OpenAI",
-      "accent_color": "#10b981",
-      "detected_at": "2026-12-11T19:26:52.605978+00:00",
-      "updated_at": "2026-12-11T19:59:15.947997+00:00",
-      "first_source": "OpenAI API spec",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "gpt-6.3-astra-healthcare",
-          "name": "GPT 6.3 Astra Healthcare"
-        }
-      ],
-      "sources": [
-        {
-          "label": "OpenAI API spec",
-          "scanner": "openai-spec",
-          "detected_at": "2026-12-11T19:26:52.605978+00:00",
-          "title": "New model ID in OpenAI's API spec: gpt-6-luna-healthcare",
-          "url": "https://github.com/openai/openai-openapi/blob/main/openapi.yaml",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        },
-        {
-          "label": "OpenAI SDK GitHub Master",
-          "scanner": "docs-radar",
-          "detected_at": "2026-12-11T19:32:24.266119+00:00",
-          "title": "New OpenAI Model Merged to SDK Master: gpt-6-luna-healthcare",
-          "url": "https://github.com/openai/openai-node/commits/master/src/resources/shared.ts",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        },
-        {
-          "label": "Live Provider API",
-          "scanner": "live-api-diff",
-          "detected_at": "2026-12-11T19:59:15.947997+00:00",
-          "title": "New OPENAI API Model: gpt-6.3-astra-healthcare",
-          "url": "https://platform.openai.com/docs/models",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        }
-      ],
-      "active_source": {
-        "scanner": "live-api-diff",
-        "label": "Live Provider API",
-        "url": "https://platform.openai.com/docs/models",
-        "detected_at": "2026-12-11T19:59:15.947997+00:00"
-      },
-      "source_count": 3,
-      "backfill": false,
-      "header": "LEAK · OPENAI",
-      "card_ids": [
-        "openai-spec-ids-67c8ad01",
-        "pre-release-gh_openai_sdk_union-67c8ad01",
-        "live-api-openai-8d866006"
-      ],
-      "event_label": "",
-      "intelligence_only": false,
-      "candidate_only": false,
-      "registry_evidence": [],
-      "observed_models": [
-        {
-          "id": "gpt-6.3-astra-healthcare",
-          "name": "GPT 6.3 Astra Healthcare"
-        }
-      ],
-      "account_visible": true,
-      "prior_absent_at": "2026-12-11T19:50:45.415646+00:00",
-      "evidence_diffs": [
-        {
-          "source": "Live Provider API",
-          "scanner": "live-api-diff",
-          "detected_at": "2026-12-11T19:59:15.947997+00:00",
-          "prior_absent_at": "2026-12-11T19:50:45.415646+00:00",
-          "diff": "--- api.openai.com/v1/models (2026-12-11T19:50:45.415646+00:00)\n+++ api.openai.com/v1/models (2026-12-11T19:59:10.387678+00:00)\n+ id: gpt-6.3-astra-healthcare"
-        }
-      ],
-      "card_headline": "Listed on Live Provider API",
-      "discord_alerted_at": "2026-12-11T19:59:27.486817+00:00",
-      "x_post_text": "Listed on Live Provider API: GPT 6.3 Astra Healthcare\n\nFirst detected 11 Dec 19:26 UTC in OpenAI API spec\nAlso observed in OpenAI SDK GitHub Master, Live Provider API\nIDs: gpt-6.3-astra-healthcare\n\nvia @StatsWire"
-    },
-    {
-      "id": "story-gpt-6-luna-healthcare",
-      "group": "gpt-6-luna-healthcare",
-      "kind": "leak",
-      "open_weights": false,
-      "title": "GPT 6 Luna Healthcare",
-      "provider_slug": "openai",
-      "provider_name": "OpenAI",
-      "accent_color": "#10b981",
-      "detected_at": "2026-12-11T19:26:52.605978+00:00",
-      "updated_at": "2026-12-11T19:50:45.415646+00:00",
-      "first_source": "OpenAI API spec",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "gpt-6-luna-healthcare",
-          "name": "GPT 6 Luna Healthcare"
-        },
-        {
-          "id": "gpt-6.1-terra-healthcare",
-          "name": "GPT 6.1 Terra Healthcare"
-        }
-      ],
-      "sources": [
-        {
-          "label": "OpenAI API spec",
-          "scanner": "openai-spec",
-          "detected_at": "2026-12-11T19:26:52.605978+00:00",
-          "title": "New model ID in OpenAI's API spec: gpt-6-luna-healthcare",
-          "url": "https://github.com/openai/openai-openapi/blob/main/openapi.yaml",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        },
-        {
-          "label": "OpenAI SDK GitHub Master",
-          "scanner": "docs-radar",
-          "detected_at": "2026-12-11T19:32:24.266119+00:00",
-          "title": "New OpenAI Model Merged to SDK Master: gpt-6-luna-healthcare",
-          "url": "https://github.com/openai/openai-node/commits/master/src/resources/shared.ts",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        },
-        {
-          "label": "Live Provider API",
-          "scanner": "live-api-diff",
-          "detected_at": "2026-12-11T19:50:45.415646+00:00",
-          "title": "New OPENAI API Model: gpt-6-luna-healthcare",
-          "url": "https://platform.openai.com/docs/models",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        }
-      ],
-      "active_source": {
-        "scanner": "live-api-diff",
-        "label": "Live Provider API",
-        "url": "https://platform.openai.com/docs/models",
-        "detected_at": "2026-12-11T19:50:45.415646+00:00"
-      },
-      "source_count": 3,
-      "backfill": false,
-      "header": "LEAK · OPENAI",
-      "card_ids": [
-        "openai-spec-ids-67c8ad01",
-        "pre-release-gh_openai_sdk_union-67c8ad01",
-        "live-api-openai-4ccec496"
-      ],
-      "event_label": "",
-      "intelligence_only": false,
-      "candidate_only": false,
-      "registry_evidence": [],
-      "observed_models": [
-        {
-          "id": "gpt-6-luna-healthcare",
-          "name": "GPT 6 Luna Healthcare"
-        },
-        {
-          "id": "gpt-6.1-terra-healthcare",
-          "name": "GPT 6.1 Terra Healthcare"
-        }
-      ],
-      "account_visible": true,
-      "prior_absent_at": "2026-12-11T18:54:15.601776+00:00",
-      "evidence_diffs": [
-        {
-          "source": "Live Provider API",
-          "scanner": "live-api-diff",
-          "detected_at": "2026-12-11T19:50:45.415646+00:00",
-          "prior_absent_at": "2026-12-11T18:54:15.601776+00:00",
-          "diff": "--- api.openai.com/v1/models (2026-12-11T18:54:15.601776+00:00)\n+++ api.openai.com/v1/models (2026-12-11T19:50:45.415646+00:00)\n+ id: gpt-6-luna-healthcare\n+ id: gpt-6.1-terra-healthcare"
-        }
-      ],
-      "card_headline": "Listed on Live Provider API",
-      "discord_alerted_at": "2026-12-11T19:50:47.704413+00:00",
-      "x_post_text": "Listed on Live Provider API: GPT 6 Luna Healthcare\n\nFirst detected 11 Dec 19:26 UTC in OpenAI API spec\nAlso observed in OpenAI SDK GitHub Master, Live Provider API\nIDs: gpt-6-luna-healthcare, gpt-6.1-terra-healthcare\n\nvia @StatsWire"
     },
     {
       "id": "story-gpt-6-3",
@@ -41866,6 +41894,98 @@
     }
   ],
   "cards": [
+    {
+      "id": "pricing-radar-openai_pricing_md-e9e7ab5e",
+      "category": "cli-sdk-diff",
+      "scanner": "pricing-radar",
+      "header": "OPENAI OFFICIAL PRICING RADAR · OPENAI",
+      "title": "New Model Pricing Published on OpenAI: gpt-6.3-astra-healthcare ($8 / $40 per 1M tokens ($0.40 cached))",
+      "subtitle": "Verified official token pricing in developers.openai.com/api/docs/pricing.md",
+      "build_label": "Official Pricing",
+      "build_transition": "gpt-6.3-astra-healthcare: $8 / $40 per 1M tokens ($0.40 cached)",
+      "pricing": null,
+      "models": [
+        {
+          "id": "gpt-6.3-astra-healthcare",
+          "name": "GPT 6.3 Astra Healthcare — $8 / $40 per 1M tokens ($0.40 cached)"
+        },
+        {
+          "id": "gpt-6.1-terra-healthcare",
+          "name": "GPT 6.1 Terra Healthcare — $1 / $5 per 1M tokens ($0.05 cached)"
+        },
+        {
+          "id": "gpt-6-luna-healthcare",
+          "name": "GPT 6 Luna Healthcare — $0.10 / $0.50 per 1M tokens ($0.01 cached)"
+        }
+      ],
+      "evidence": "developers.openai.com/api/docs/pricing.md",
+      "source_text": "official OpenAI API pricing page (developers.openai.com/api/docs/pricing.md).",
+      "disclaimer_1": "Extracted directly from official first-party API pricing tables.",
+      "disclaimer_2": "",
+      "provider_name": "OPENAI",
+      "provider_slug": "openai",
+      "accent_color": "#10b981",
+      "links": [
+        {
+          "label": "Official Pricing Page",
+          "url": "https://developers.openai.com/api/docs/pricing"
+        },
+        {
+          "label": "Raw Pricing Markdown",
+          "url": "https://developers.openai.com/api/docs/pricing.md"
+        }
+      ],
+      "detected_at": "2026-12-11T21:25:40.474955+00:00",
+      "tracker_observed_at": "2026-12-11T21:25:41.660674+00:00",
+      "x_post_text": "🚨 OPENAI OFFICIAL PRICING RADAR · OPENAI\nNew Model Pricing Published on OpenAI: gpt-6.3-astra-healthcare ($8 / $40 per 1M tokens ($0.40 cached)) spotted in Official Pricing gpt-6.3-astra-healthcare: $8 / $40 per 1M tokens ($0.40 cached)!\n\n• GPT 6.3 Astra Healthcare — $8 / $40 per 1M tokens ($0.40 cached) (gpt-6.3-astra-healthcare)\n• GPT 6.1 Terra Healthcare — $1 / $5 per 1M tokens ($0.05 cached) (gpt-6.1-terra-healthcare)\n• GPT 6 Luna Healthcare — $0.10 / $0.50 per 1M tokens ($0.01 cached) (gpt-6-luna-healthcare)\n\nEvidence: developers.openai.com/api/docs/pricing.md\nSource: official OpenAI API pricing page (developers.openai.com/api/docs/pricing.md).\n\nTracked by @StatsWire",
+      "discord_alerted_at": "2026-12-11T21:26:06.383491+00:00"
+    },
+    {
+      "id": "docs-diff-openai-api-changelog-c6e4cc6c",
+      "category": "cli-sdk-diff",
+      "scanner": "docs-radar",
+      "header": "OPENAI API CHANGELOG · OPENAI",
+      "title": "New Model Spotted in OpenAI Official API Changelog",
+      "subtitle": "Verified live API documentation diff",
+      "build_label": "Docs Diff",
+      "build_transition": "+3 new identifier(s)",
+      "models": [
+        {
+          "id": "gpt-6-luna-healthcare",
+          "name": "GPT 6 Luna Healthcare"
+        },
+        {
+          "id": "gpt-6.1-terra-healthcare",
+          "name": "GPT 6.1 Terra Healthcare"
+        },
+        {
+          "id": "gpt-6.3-astra-healthcare",
+          "name": "GPT 6.3 Astra Healthcare"
+        }
+      ],
+      "evidence": "developers.openai.com/api/docs/changelog.md",
+      "source_text": "official OpenAI API & Platform Markdown changelog.",
+      "disclaimer_1": "",
+      "disclaimer_2": "",
+      "provider_name": "OPENAI",
+      "provider_slug": "openai",
+      "accent_color": "#10b981",
+      "links": [
+        {
+          "label": "Official Docs Page",
+          "url": "https://platform.openai.com/docs/changelog"
+        },
+        {
+          "label": "Raw Docs Feed",
+          "url": "https://developers.openai.com/api/docs/changelog.md"
+        }
+      ],
+      "detected_at": "2026-12-11T21:25:17.341244+00:00",
+      "tracker_observed_at": "2026-12-11T21:25:41.660674+00:00",
+      "pricing": null,
+      "x_post_text": "🚨 OPENAI API CHANGELOG · OPENAI\nNew Model Spotted in OpenAI Official API Changelog spotted in Docs Diff +3 new identifier(s)!\n\n• GPT 6 Luna Healthcare (gpt-6-luna-healthcare)\n• GPT 6.1 Terra Healthcare (gpt-6.1-terra-healthcare)\n• GPT 6.3 Astra Healthcare (gpt-6.3-astra-healthcare)\n\nEvidence: developers.openai.com/api/docs/changelog.md\nSource: official OpenAI API & Platform Markdown changelog.\n\nTracked by @StatsWire",
+      "discord_alerted_at": "2026-12-11T21:26:06.383491+00:00"
+    },
     {
       "id": "openrouter-diff-deepseek_deepseek-v4-pro-8c79db5d",
       "category": "cli-sdk-diff",
@@ -117543,12 +117663,12 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-11T21:19:27.298961+00:00",
+      "last_attempt": "2026-12-11T21:25:09.638858+00:00",
       "status": "ok",
-      "last_success": "2026-12-11T21:19:28.144302+00:00",
+      "last_success": "2026-12-11T21:25:10.219696+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.845,
+      "duration_seconds": 0.586,
       "latest_build": "283ca880a050963e73704698aa12fc78d88f8c53c58c0e5e3cb0f2429d6f1f6b",
       "builds_retained": 531,
       "identifiers": 11170,
@@ -117557,12 +117677,12 @@
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-11T21:19:27.299937+00:00",
+      "last_attempt": "2026-12-11T21:25:09.640061+00:00",
       "status": "ok",
-      "last_success": "2026-12-11T21:19:28.125078+00:00",
+      "last_success": "2026-12-11T21:25:10.258309+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.825,
+      "duration_seconds": 0.62,
       "latest_build": "e3d23d8baefe87adfa165742812fe21aacde1ba9",
       "builds_retained": 215,
       "identifiers": 7410,
@@ -117585,13 +117705,13 @@
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-11T21:19:41.068668+00:00",
+      "last_attempt": "2026-12-11T21:25:20.633938+00:00",
       "status": "ok",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.513,
+      "duration_seconds": 0.65,
       "error_detail": null,
-      "last_success": "2026-12-11T21:19:41.582061+00:00",
+      "last_success": "2026-12-11T21:25:21.284384+00:00",
       "latest_build": "3000.17.16",
       "builds_retained": 3,
       "identifiers": 0,
@@ -117616,245 +117736,245 @@
     "npm": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-11T21:19:27.292145+00:00",
+      "last_attempt": "2026-12-11T21:25:09.631995+00:00",
       "status": "ok",
-      "last_success": "2026-12-11T21:19:40.541722+00:00",
+      "last_success": "2026-12-11T21:25:22.482025+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 13.25,
+      "duration_seconds": 12.85,
       "error_detail": null
     },
     "antigravity-acp": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-11T21:19:27.292322+00:00",
+      "last_attempt": "2026-12-11T21:25:09.632106+00:00",
       "status": "ok",
-      "last_success": "2026-12-11T21:20:28.700680+00:00",
+      "last_success": "2026-12-11T21:26:04.823972+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 61.408,
+      "duration_seconds": 55.192,
       "error_detail": null
     },
     "docs-registries": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-11T21:19:27.292484+00:00",
+      "last_attempt": "2026-12-11T21:25:09.632257+00:00",
       "status": "ok",
-      "last_success": "2026-12-11T21:20:06.922087+00:00",
+      "last_success": "2026-12-11T21:25:41.660674+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 39.637,
+      "duration_seconds": 32.035,
       "error_detail": null
     },
     "high-alpha": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-11T21:19:27.292595+00:00",
+      "last_attempt": "2026-12-11T21:25:09.632397+00:00",
       "status": "ok",
-      "last_success": "2026-12-11T21:20:12.021893+00:00",
+      "last_success": "2026-12-11T21:25:50.524086+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 44.729,
+      "duration_seconds": 40.892,
       "subsources": {
         "cloud-billing": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T21:19:54.668057+00:00",
-          "checked_at": "2026-12-11T21:19:54.668057+00:00",
-          "last_success": "2026-12-11T21:19:54.668057+00:00",
+          "scheduled_at": "2026-12-11T21:25:33.062399+00:00",
+          "checked_at": "2026-12-11T21:25:33.062399+00:00",
+          "last_success": "2026-12-11T21:25:33.062399+00:00",
           "reason": "fallback via public SKU catalog (HTTP 403)"
         },
         "cloud-billing-public": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T21:19:54.668037+00:00",
-          "checked_at": "2026-12-11T21:19:54.668037+00:00",
-          "last_success": "2026-12-11T21:19:54.668037+00:00",
+          "scheduled_at": "2026-12-11T21:25:33.062379+00:00",
+          "checked_at": "2026-12-11T21:25:33.062379+00:00",
+          "last_success": "2026-12-11T21:25:33.062379+00:00",
           "reason": ""
         },
         "gemini-v1alpha": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T21:25:54.672984+00:00",
-          "checked_at": "2026-12-11T21:25:54.672984+00:00",
-          "last_success": "2026-12-11T21:25:54.672984+00:00",
+          "scheduled_at": "2026-12-11T21:26:14.224066+00:00",
+          "checked_at": "2026-12-11T21:26:14.224066+00:00",
+          "last_success": "2026-12-11T21:26:14.224066+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T21:25:54.943338+00:00",
-          "checked_at": "2026-12-11T21:25:54.943338+00:00",
-          "last_success": "2026-12-11T21:25:54.943338+00:00",
+          "scheduled_at": "2026-12-11T21:26:14.500807+00:00",
+          "checked_at": "2026-12-11T21:26:14.500807+00:00",
+          "last_success": "2026-12-11T21:26:14.500807+00:00",
           "reason": ""
         },
         "live-api-openai": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T21:25:55.950367+00:00",
-          "checked_at": "2026-12-11T21:25:55.950367+00:00",
-          "last_success": "2026-12-11T21:25:55.950367+00:00",
+          "scheduled_at": "2026-12-11T21:26:15.255962+00:00",
+          "checked_at": "2026-12-11T21:26:15.255962+00:00",
+          "last_success": "2026-12-11T21:26:15.255962+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T21:25:55.950480+00:00",
-          "checked_at": "2026-12-11T21:25:55.950480+00:00",
-          "last_success": "2026-12-11T21:25:55.950480+00:00",
+          "scheduled_at": "2026-12-11T21:26:15.256072+00:00",
+          "checked_at": "2026-12-11T21:26:15.256072+00:00",
+          "last_success": "2026-12-11T21:26:15.256072+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T21:25:55.950548+00:00",
-          "checked_at": "2026-12-11T21:25:55.950548+00:00",
-          "last_success": "2026-12-11T21:25:55.950548+00:00",
+          "scheduled_at": "2026-12-11T21:26:15.256139+00:00",
+          "checked_at": "2026-12-11T21:26:15.256139+00:00",
+          "last_success": "2026-12-11T21:26:15.256139+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T21:25:55.950566+00:00",
-          "checked_at": "2026-12-11T21:25:55.950566+00:00",
-          "last_success": "2026-12-11T21:25:55.950566+00:00",
+          "scheduled_at": "2026-12-11T21:26:15.256156+00:00",
+          "checked_at": "2026-12-11T21:26:15.256156+00:00",
+          "last_success": "2026-12-11T21:26:15.256156+00:00",
           "reason": ""
         },
         "live-api-moonshot": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T21:25:55.950705+00:00",
-          "checked_at": "2026-12-11T21:25:55.950705+00:00",
-          "last_success": "2026-12-11T21:25:55.950705+00:00",
+          "scheduled_at": "2026-12-11T21:26:15.256255+00:00",
+          "checked_at": "2026-12-11T21:26:15.256255+00:00",
+          "last_success": "2026-12-11T21:26:15.256255+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T21:25:55.950724+00:00",
-          "checked_at": "2026-12-11T21:25:55.950724+00:00",
-          "last_success": "2026-12-11T21:25:55.950724+00:00",
+          "scheduled_at": "2026-12-11T21:26:15.256273+00:00",
+          "checked_at": "2026-12-11T21:26:15.256273+00:00",
+          "last_success": "2026-12-11T21:26:15.256273+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "skipped",
-          "scheduled_at": "2026-12-11T21:25:54.943463+00:00",
+          "scheduled_at": "2026-12-11T21:26:14.500908+00:00",
           "checked_at": null,
           "last_success": null,
           "reason": "cooldown"
         },
         "design-arena": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T21:25:54.747047+00:00",
-          "checked_at": "2026-12-11T21:25:54.747047+00:00",
-          "last_success": "2026-12-11T21:25:54.747047+00:00",
+          "scheduled_at": "2026-12-11T21:26:14.483679+00:00",
+          "checked_at": "2026-12-11T21:26:14.483679+00:00",
+          "last_success": "2026-12-11T21:26:14.483679+00:00",
           "reason": ""
         },
         "artificial-analysis": {
           "status": "skipped",
-          "scheduled_at": "2026-12-11T21:19:27.884344+00:00",
+          "scheduled_at": "2026-12-11T21:25:09.986093+00:00",
           "checked_at": "2026-12-11T21:03:24.252036+00:00",
           "last_success": null,
           "reason": "cooldown"
         },
         "keyless-provider-catalogs": {
           "status": "skipped",
-          "scheduled_at": "2026-12-11T21:25:54.373594+00:00",
+          "scheduled_at": "2026-12-11T21:26:14.043214+00:00",
           "checked_at": "2026-12-11T21:23:50.938669+00:00",
           "last_success": "2026-12-11T21:23:50.938669+00:00",
           "reason": "cooldown"
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T21:25:55.176858+00:00",
-          "checked_at": "2026-12-11T21:25:55.176858+00:00",
-          "last_success": "2026-12-11T21:25:55.176858+00:00",
+          "scheduled_at": "2026-12-11T21:26:14.862447+00:00",
+          "checked_at": "2026-12-11T21:26:14.862447+00:00",
+          "last_success": "2026-12-11T21:26:14.862447+00:00",
           "reason": ""
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T21:25:55.177045+00:00",
-          "checked_at": "2026-12-11T21:25:55.177045+00:00",
-          "last_success": "2026-12-11T21:25:55.177045+00:00",
+          "scheduled_at": "2026-12-11T21:26:14.862635+00:00",
+          "checked_at": "2026-12-11T21:26:14.862635+00:00",
+          "last_success": "2026-12-11T21:26:14.862635+00:00",
           "reason": ""
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T21:25:55.178640+00:00",
-          "checked_at": "2026-12-11T21:25:55.178640+00:00",
-          "last_success": "2026-12-11T21:25:55.178640+00:00",
+          "scheduled_at": "2026-12-11T21:26:14.864146+00:00",
+          "checked_at": "2026-12-11T21:26:14.864146+00:00",
+          "last_success": "2026-12-11T21:26:14.864146+00:00",
           "reason": ""
         },
         "chutes-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T21:25:55.179522+00:00",
-          "checked_at": "2026-12-11T21:25:55.179522+00:00",
-          "last_success": "2026-12-11T21:25:55.179522+00:00",
+          "scheduled_at": "2026-12-11T21:26:14.864951+00:00",
+          "checked_at": "2026-12-11T21:26:14.864951+00:00",
+          "last_success": "2026-12-11T21:26:14.864951+00:00",
           "reason": ""
         },
         "docker-hub-tags": {
-          "status": "ok",
-          "scheduled_at": "2026-12-11T21:19:35.886589+00:00",
+          "status": "skipped",
+          "scheduled_at": "2026-12-11T21:25:17.155719+00:00",
           "checked_at": "2026-12-11T21:19:35.886589+00:00",
           "last_success": "2026-12-11T21:19:35.886589+00:00",
-          "reason": ""
+          "reason": "cooldown"
         },
         "cloud-catalog-azure": {
           "status": "skipped",
-          "scheduled_at": "2026-12-11T21:19:35.417037+00:00",
+          "scheduled_at": "2026-12-11T21:25:17.155815+00:00",
           "checked_at": "2026-12-11T21:03:31.214746+00:00",
           "last_success": "2026-12-11T21:03:31.214746+00:00",
           "reason": "cooldown"
         },
         "cloud-catalog-bedrock": {
           "status": "skipped",
-          "scheduled_at": "2026-12-11T21:19:35.417078+00:00",
+          "scheduled_at": "2026-12-11T21:25:17.155838+00:00",
           "checked_at": "2026-12-11T21:03:32.161458+00:00",
           "last_success": "2026-12-11T21:03:32.161458+00:00",
           "reason": "cooldown"
         },
         "media-labs-radar": {
           "status": "skipped",
-          "scheduled_at": "2026-12-11T21:19:35.417098+00:00",
+          "scheduled_at": "2026-12-11T21:25:17.155852+00:00",
           "checked_at": "2026-12-11T21:03:32.503198+00:00",
           "last_success": "2026-12-11T21:03:32.503198+00:00",
           "reason": "cooldown"
         },
         "benchmark-radar": {
           "status": "skipped",
-          "scheduled_at": "2026-12-11T21:19:35.417102+00:00",
+          "scheduled_at": "2026-12-11T21:25:17.155856+00:00",
           "checked_at": "2026-12-11T21:03:32.943818+00:00",
           "last_success": "2026-12-11T21:03:32.943818+00:00",
           "reason": "cooldown"
         },
         "lab-newsrooms-rss": {
-          "status": "ok",
-          "scheduled_at": "2026-12-11T21:19:37.300360+00:00",
+          "status": "skipped",
+          "scheduled_at": "2026-12-11T21:25:17.155868+00:00",
           "checked_at": "2026-12-11T21:19:37.300360+00:00",
           "last_success": "2026-12-11T21:19:37.300360+00:00",
-          "reason": ""
+          "reason": "cooldown"
         },
         "modelscope-hub": {
           "status": "skipped",
-          "scheduled_at": "2026-12-11T21:19:42.356686+00:00",
+          "scheduled_at": "2026-12-11T21:25:17.155892+00:00",
           "checked_at": null,
           "last_success": null,
-          "reason": "waf_egress (HTTPError)"
+          "reason": "cooldown"
         },
         "google-discovery-schemas": {
-          "status": "ok",
-          "scheduled_at": "2026-12-11T21:19:40.028783+00:00",
+          "status": "skipped",
+          "scheduled_at": "2026-12-11T21:25:17.155700+00:00",
           "checked_at": "2026-12-11T21:19:40.028783+00:00",
           "last_success": "2026-12-11T21:19:40.028783+00:00",
-          "reason": ""
+          "reason": "cooldown"
         },
         "live-api-xai": {
           "status": "failed",
-          "scheduled_at": "2026-12-11T21:25:55.950684+00:00",
-          "checked_at": "2026-12-11T21:25:55.950684+00:00",
+          "scheduled_at": "2026-12-11T21:26:15.256234+00:00",
+          "checked_at": "2026-12-11T21:26:15.256234+00:00",
           "last_success": null,
           "reason": "HTTPError (HTTP 403:permission-denied)"
         },
         "eval-leaderboards": {
           "status": "skipped",
-          "scheduled_at": "2026-12-11T21:19:27.884724+00:00",
+          "scheduled_at": "2026-12-11T21:25:09.986404+00:00",
           "checked_at": "2026-12-11T21:03:29.086303+00:00",
           "last_success": "2026-12-11T21:03:29.086303+00:00",
           "reason": "cooldown"
         },
         "chatgpt-workspace": {
           "status": "skipped",
-          "scheduled_at": "2026-12-11T21:25:54.393467+00:00",
+          "scheduled_at": "2026-12-11T21:26:14.043882+00:00",
           "checked_at": "2026-12-11T21:24:11.549754+00:00",
           "last_success": "2026-12-11T21:24:11.549754+00:00",
           "reason": "cooldown"
@@ -117865,37 +117985,37 @@
           "reason": "6/6 repos"
         },
         "official-changelogs": {
-          "status": "ok",
-          "scheduled_at": "2026-12-11T21:19:42.942636+00:00",
+          "status": "skipped",
+          "scheduled_at": "2026-12-11T21:25:17.155880+00:00",
           "checked_at": "2026-12-11T21:19:42.942636+00:00",
           "last_success": "2026-12-11T21:19:42.942636+00:00",
-          "reason": ""
+          "reason": "cooldown"
         },
         "zai-docs": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T21:19:34.971673+00:00",
-          "checked_at": "2026-12-11T21:19:34.971673+00:00",
-          "last_success": "2026-12-11T21:19:34.971673+00:00",
+          "scheduled_at": "2026-12-11T21:25:16.912209+00:00",
+          "checked_at": "2026-12-11T21:25:16.912209+00:00",
+          "last_success": "2026-12-11T21:25:16.912209+00:00",
           "reason": ""
         },
         "bigmodel-docs": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T21:19:35.320032+00:00",
-          "checked_at": "2026-12-11T21:19:35.320032+00:00",
-          "last_success": "2026-12-11T21:19:35.320032+00:00",
+          "scheduled_at": "2026-12-11T21:25:17.475842+00:00",
+          "checked_at": "2026-12-11T21:25:17.475842+00:00",
+          "last_success": "2026-12-11T21:25:17.475842+00:00",
           "reason": ""
         },
         "minimax-docs-cn": {
           "status": "failed",
-          "scheduled_at": "2026-12-11T21:19:39.214241+00:00",
-          "checked_at": "2026-12-11T21:19:39.214241+00:00",
+          "scheduled_at": "2026-12-11T21:25:21.217117+00:00",
+          "checked_at": "2026-12-11T21:25:21.217117+00:00",
           "last_success": null,
           "reason": "ValueError"
         },
         "minimax-docs": {
           "status": "blind",
-          "scheduled_at": "2026-12-11T21:19:39.692718+00:00",
-          "checked_at": "2026-12-11T21:19:39.692718+00:00",
+          "scheduled_at": "2026-12-11T21:25:21.515536+00:00",
+          "checked_at": "2026-12-11T21:25:21.515536+00:00",
           "last_success": null,
           "reason": "no_structured_model_links"
         }
@@ -117905,12 +118025,12 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-11T21:19:27.298961+00:00",
+      "last_attempt": "2026-12-11T21:25:09.638858+00:00",
       "status": "ok",
-      "last_success": "2026-12-11T21:19:28.144302+00:00",
+      "last_success": "2026-12-11T21:25:10.219696+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.845,
+      "duration_seconds": 0.586,
       "latest_build": "283ca880a050963e73704698aa12fc78d88f8c53c58c0e5e3cb0f2429d6f1f6b",
       "builds_retained": 531,
       "identifiers": 11170,
@@ -117919,12 +118039,12 @@
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-11T21:19:27.299937+00:00",
+      "last_attempt": "2026-12-11T21:25:09.640061+00:00",
       "status": "ok",
-      "last_success": "2026-12-11T21:19:28.125078+00:00",
+      "last_success": "2026-12-11T21:25:10.258309+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.825,
+      "duration_seconds": 0.62,
       "latest_build": "e3d23d8baefe87adfa165742812fe21aacde1ba9",
       "builds_retained": 215,
       "identifiers": 7410,
@@ -117947,13 +118067,13 @@
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-11T21:19:41.068668+00:00",
+      "last_attempt": "2026-12-11T21:25:20.633938+00:00",
       "status": "ok",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.513,
+      "duration_seconds": 0.65,
       "error_detail": null,
-      "last_success": "2026-12-11T21:19:41.582061+00:00",
+      "last_success": "2026-12-11T21:25:21.284384+00:00",
       "latest_build": "3000.17.16",
       "builds_retained": 3,
       "identifiers": 0,
@@ -117976,197 +118096,197 @@
     "antigravity": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-11T21:19:27.540667+00:00",
+      "last_attempt": "2026-12-11T21:25:09.641136+00:00",
       "status": "ok",
-      "last_success": "2026-12-11T21:20:27.797634+00:00",
+      "last_success": "2026-12-11T21:26:04.477276+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 60.257,
+      "duration_seconds": 54.836,
       "error_detail": null
     },
     "kimi-vllm-openrouter": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-11T21:19:28.144380+00:00",
+      "last_attempt": "2026-12-11T21:25:10.224874+00:00",
       "status": "ok",
-      "last_success": "2026-12-11T21:19:37.424198+00:00",
+      "last_success": "2026-12-11T21:25:20.254685+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 9.28,
+      "duration_seconds": 10.03,
       "error_detail": null
     },
     "arena": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-11T21:19:32.521581+00:00",
+      "last_attempt": "2026-12-11T21:25:10.259645+00:00",
       "status": "ok",
-      "last_success": "2026-12-11T21:20:19.099641+00:00",
+      "last_success": "2026-12-11T21:26:02.516404+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 46.578,
+      "duration_seconds": 52.257,
       "error_detail": null
     },
     "huggingface": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-11T21:19:37.424236+00:00",
+      "last_attempt": "2026-12-11T21:25:10.260385+00:00",
       "status": "ok",
-      "last_success": "2026-12-11T21:19:44.362509+00:00",
+      "last_success": "2026-12-11T21:25:21.222737+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 6.938,
+      "duration_seconds": 10.987,
       "error_detail": null
     },
     "openai-spec": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-11T21:19:40.541765+00:00",
+      "last_attempt": "2026-12-11T21:25:20.254731+00:00",
       "status": "ok",
-      "last_success": "2026-12-11T21:19:41.068628+00:00",
+      "last_success": "2026-12-11T21:25:20.633897+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.527,
+      "duration_seconds": 0.379,
       "error_detail": null
     },
     "antigravity-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-11T21:19:28.089354+00:00",
+      "last_attempt": "2026-12-11T21:25:09.712885+00:00",
       "status": "ok",
-      "last_success": "2026-12-11T21:19:32.521547+00:00",
+      "last_success": "2026-12-11T21:25:10.260370+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 4.432,
+      "duration_seconds": 0.547,
       "error_detail": null
     },
     "high-alpha-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-11T21:25:54.063112+00:00",
+      "last_attempt": "2026-12-11T21:26:13.958969+00:00",
       "status": "ok",
-      "last_success": "2026-12-11T21:25:56.418488+00:00",
+      "last_success": "2026-12-11T21:26:15.291568+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.355,
+      "duration_seconds": 1.333,
       "subsources": {
         "gemini-v1alpha": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T21:25:54.672984+00:00",
-          "checked_at": "2026-12-11T21:25:54.672984+00:00",
-          "last_success": "2026-12-11T21:25:54.672984+00:00",
+          "scheduled_at": "2026-12-11T21:26:14.224066+00:00",
+          "checked_at": "2026-12-11T21:26:14.224066+00:00",
+          "last_success": "2026-12-11T21:26:14.224066+00:00",
           "reason": ""
         },
         "keyless-provider-catalogs": {
           "status": "skipped",
-          "scheduled_at": "2026-12-11T21:25:54.373594+00:00",
+          "scheduled_at": "2026-12-11T21:26:14.043214+00:00",
           "checked_at": "2026-12-11T21:23:50.938669+00:00",
           "last_success": "2026-12-11T21:23:50.938669+00:00",
           "reason": "cooldown"
         },
         "design-arena": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T21:25:54.747047+00:00",
-          "checked_at": "2026-12-11T21:25:54.747047+00:00",
-          "last_success": "2026-12-11T21:25:54.747047+00:00",
+          "scheduled_at": "2026-12-11T21:26:14.483679+00:00",
+          "checked_at": "2026-12-11T21:26:14.483679+00:00",
+          "last_success": "2026-12-11T21:26:14.483679+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T21:25:54.943338+00:00",
-          "checked_at": "2026-12-11T21:25:54.943338+00:00",
-          "last_success": "2026-12-11T21:25:54.943338+00:00",
+          "scheduled_at": "2026-12-11T21:26:14.500807+00:00",
+          "checked_at": "2026-12-11T21:26:14.500807+00:00",
+          "last_success": "2026-12-11T21:26:14.500807+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "skipped",
-          "scheduled_at": "2026-12-11T21:25:54.943463+00:00",
+          "scheduled_at": "2026-12-11T21:26:14.500908+00:00",
           "checked_at": null,
           "last_success": null,
           "reason": "cooldown"
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T21:25:55.176858+00:00",
-          "checked_at": "2026-12-11T21:25:55.176858+00:00",
-          "last_success": "2026-12-11T21:25:55.176858+00:00",
+          "scheduled_at": "2026-12-11T21:26:14.862447+00:00",
+          "checked_at": "2026-12-11T21:26:14.862447+00:00",
+          "last_success": "2026-12-11T21:26:14.862447+00:00",
           "reason": ""
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T21:25:55.177045+00:00",
-          "checked_at": "2026-12-11T21:25:55.177045+00:00",
-          "last_success": "2026-12-11T21:25:55.177045+00:00",
+          "scheduled_at": "2026-12-11T21:26:14.862635+00:00",
+          "checked_at": "2026-12-11T21:26:14.862635+00:00",
+          "last_success": "2026-12-11T21:26:14.862635+00:00",
           "reason": ""
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T21:25:55.178640+00:00",
-          "checked_at": "2026-12-11T21:25:55.178640+00:00",
-          "last_success": "2026-12-11T21:25:55.178640+00:00",
+          "scheduled_at": "2026-12-11T21:26:14.864146+00:00",
+          "checked_at": "2026-12-11T21:26:14.864146+00:00",
+          "last_success": "2026-12-11T21:26:14.864146+00:00",
           "reason": ""
         },
         "chutes-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T21:25:55.179522+00:00",
-          "checked_at": "2026-12-11T21:25:55.179522+00:00",
-          "last_success": "2026-12-11T21:25:55.179522+00:00",
+          "scheduled_at": "2026-12-11T21:26:14.864951+00:00",
+          "checked_at": "2026-12-11T21:26:14.864951+00:00",
+          "last_success": "2026-12-11T21:26:14.864951+00:00",
           "reason": ""
         },
         "chatgpt-workspace": {
           "status": "skipped",
-          "scheduled_at": "2026-12-11T21:25:54.393467+00:00",
+          "scheduled_at": "2026-12-11T21:26:14.043882+00:00",
           "checked_at": "2026-12-11T21:24:11.549754+00:00",
           "last_success": "2026-12-11T21:24:11.549754+00:00",
           "reason": "cooldown"
         },
         "live-api-openai": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T21:25:55.950367+00:00",
-          "checked_at": "2026-12-11T21:25:55.950367+00:00",
-          "last_success": "2026-12-11T21:25:55.950367+00:00",
+          "scheduled_at": "2026-12-11T21:26:15.255962+00:00",
+          "checked_at": "2026-12-11T21:26:15.255962+00:00",
+          "last_success": "2026-12-11T21:26:15.255962+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T21:25:55.950480+00:00",
-          "checked_at": "2026-12-11T21:25:55.950480+00:00",
-          "last_success": "2026-12-11T21:25:55.950480+00:00",
+          "scheduled_at": "2026-12-11T21:26:15.256072+00:00",
+          "checked_at": "2026-12-11T21:26:15.256072+00:00",
+          "last_success": "2026-12-11T21:26:15.256072+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T21:25:55.950548+00:00",
-          "checked_at": "2026-12-11T21:25:55.950548+00:00",
-          "last_success": "2026-12-11T21:25:55.950548+00:00",
+          "scheduled_at": "2026-12-11T21:26:15.256139+00:00",
+          "checked_at": "2026-12-11T21:26:15.256139+00:00",
+          "last_success": "2026-12-11T21:26:15.256139+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T21:25:55.950566+00:00",
-          "checked_at": "2026-12-11T21:25:55.950566+00:00",
-          "last_success": "2026-12-11T21:25:55.950566+00:00",
+          "scheduled_at": "2026-12-11T21:26:15.256156+00:00",
+          "checked_at": "2026-12-11T21:26:15.256156+00:00",
+          "last_success": "2026-12-11T21:26:15.256156+00:00",
           "reason": ""
         },
         "live-api-xai": {
           "status": "failed",
-          "scheduled_at": "2026-12-11T21:25:55.950684+00:00",
-          "checked_at": "2026-12-11T21:25:55.950684+00:00",
+          "scheduled_at": "2026-12-11T21:26:15.256234+00:00",
+          "checked_at": "2026-12-11T21:26:15.256234+00:00",
           "last_success": null,
           "reason": "HTTPError (HTTP 403:permission-denied)"
         },
         "live-api-moonshot": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T21:25:55.950705+00:00",
-          "checked_at": "2026-12-11T21:25:55.950705+00:00",
-          "last_success": "2026-12-11T21:25:55.950705+00:00",
+          "scheduled_at": "2026-12-11T21:26:15.256255+00:00",
+          "checked_at": "2026-12-11T21:26:15.256255+00:00",
+          "last_success": "2026-12-11T21:26:15.256255+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T21:25:55.950724+00:00",
-          "checked_at": "2026-12-11T21:25:55.950724+00:00",
-          "last_success": "2026-12-11T21:25:55.950724+00:00",
+          "scheduled_at": "2026-12-11T21:26:15.256273+00:00",
+          "checked_at": "2026-12-11T21:26:15.256273+00:00",
+          "last_success": "2026-12-11T21:26:15.256273+00:00",
           "reason": ""
         }
       }
@@ -118174,13 +118294,13 @@
     "openrouter-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-11T21:25:54.063302+00:00",
+      "last_attempt": "2026-12-11T21:26:13.959108+00:00",
       "status": "ok",
-      "last_success": "2026-12-11T21:25:56.161891+00:00",
+      "last_success": "2026-12-11T21:26:14.687453+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.099
+      "duration_seconds": 0.728
     },
     "antigravity-ide": {
       "poll_interval_seconds": 900,
