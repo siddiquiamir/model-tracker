@@ -630,7 +630,7 @@
   </main>
 
   <footer class="site-foot">
-    <span>Developed by <a href="https://x.com/StatsWire" target="_blank" rel="noopener">@StatsWire</a> on X · <a href="feed.xml" target="_blank" rel="noopener">Atom XML</a> · <a href="feed.json" target="_blank" rel="noopener">JSON Feed</a></span>
+    <span>Developed by <a href="https://x.com/StatsWire" target="_blank" rel="noopener">@StatsWire</a> on X · Join Discord: <a href="https://discord.gg/UAxbnVZBTV" target="_blank" rel="noopener">discord.gg/UAxbnVZBTV</a> · <a href="feed.xml" target="_blank" rel="noopener">Atom XML</a> · <a href="feed.json" target="_blank" rel="noopener">JSON Feed</a></span>
     <span>Live AI model drop radar · Credit <a href="https://x.com/StatsWire" target="_blank" rel="noopener">@StatsWire</a> when sharing cards</span>
   </footer>
 
@@ -1274,7 +1274,7 @@
               <div class="embed-foot">
                 <div class="credit">
                   <img src="${STATSWIRE_LOGO_URI}" alt="StatsWire" />
-                  <span>Developed by <a href="https://x.com/StatsWire" target="_blank" rel="noopener">@StatsWire</a> on X</span>
+                  <span>Developed by <a href="https://x.com/StatsWire" target="_blank" rel="noopener">@StatsWire</a> on X · Join Discord: <a href="https://discord.gg/UAxbnVZBTV" target="_blank" rel="noopener">discord.gg/UAxbnVZBTV</a></span>
                 </div>
                 <div class="card-actions">
                   <button class="btn btn-sm" onclick="openDossier(${idx})">Inspect dossier</button>
@@ -1843,7 +1843,10 @@
           ctx.fillText("@StatsWire", fx, fyC);
           fx += ctx.measureText("@StatsWire").width;
           ctx.fillStyle = "#b5bac1";
-          ctx.fillText(" on X", fx, fyC);
+          ctx.fillText(" on X · Join Discord: ", fx, fyC);
+          fx += ctx.measureText(" on X · Join Discord: ").width;
+          ctx.fillStyle = "#7aa2f7";
+          ctx.fillText("discord.gg/UAxbnVZBTV", fx, fyC);
           ctx.textBaseline = "alphabetic";
 
           const dimEl = document.getElementById("share-dim");
@@ -2077,7 +2080,10 @@
           ctx.fillText("@StatsWire", fx, fyC);
           fx += ctx.measureText("@StatsWire").width;
           ctx.fillStyle = "#b5bac1";
-          ctx.fillText(" on X", fx, fyC);
+          ctx.fillText(" on X · Join Discord: ", fx, fyC);
+          fx += ctx.measureText(" on X · Join Discord: ").width;
+          ctx.fillStyle = "#7aa2f7";
+          ctx.fillText("discord.gg/UAxbnVZBTV", fx, fyC);
           ctx.textBaseline = "alphabetic";
 
           const dimEl = document.getElementById("share-dim");
@@ -2238,7 +2244,7 @@
           ctx.restore();
 
           ctx.textBaseline = "middle";
-          ctx.font = '700 22px Inter, "Segoe UI", sans-serif';
+          ctx.font = '700 20px Inter, "Segoe UI", sans-serif';
           let fx = lx + 42;
           ctx.fillStyle = "#b5bac1";
           ctx.fillText("Developed by ", fx, fyC);
@@ -2247,8 +2253,18 @@
           ctx.fillText("@StatsWire", fx, fyC);
           fx += ctx.measureText("@StatsWire").width;
           ctx.fillStyle = "#b5bac1";
+          ctx.fillText(" on X · Join Discord: ", fx, fyC);
+          fx += ctx.measureText(" on X · Join Discord: ").width;
+          ctx.fillStyle = "#7aa2f7";
+          ctx.fillText("discord.gg/UAxbnVZBTV", fx, fyC);
+          fx += ctx.measureText("discord.gg/UAxbnVZBTV").width;
           const lbSrc = String(story.leaderboard_source || "artificialanalysis.ai");
-          ctx.fillText(` on X  ·  Data: ${lbSrc}`, fx, fyC);
+          const dataLbl = `Data: ${lbSrc}`;
+          const dataW = ctx.measureText(dataLbl).width;
+          if (fx + 24 + dataW <= rx) {
+            ctx.fillStyle = "#949ba4";
+            ctx.fillText(dataLbl, rx - dataW, fyC);
+          }
           ctx.textBaseline = "alphabetic";
 
           const dimEl = document.getElementById("share-dim");
@@ -2450,8 +2466,12 @@
         ctx.restore();
 
         ctx.textBaseline = "middle";
-        ctx.font = '700 26px Inter, "Segoe UI", sans-serif';
         let fx = lx + 48;
+        ctx.font = '700 26px Inter, "Segoe UI", sans-serif';
+        const fullFoot = "Developed by @StatsWire on X · Join Discord: discord.gg/UAxbnVZBTV";
+        if (ctx.measureText(fullFoot).width > (ex1 - 40) - fx) {
+          ctx.font = '700 22px Inter, "Segoe UI", sans-serif';
+        }
         ctx.fillStyle = "#b5bac1";
         ctx.fillText("Developed by ", fx, fyC);
         fx += ctx.measureText("Developed by ").width;
@@ -2459,7 +2479,10 @@
         ctx.fillText("@StatsWire", fx, fyC);
         fx += ctx.measureText("@StatsWire").width;
         ctx.fillStyle = "#b5bac1";
-        ctx.fillText(" on X", fx, fyC);
+        ctx.fillText(" on X · Join Discord: ", fx, fyC);
+        fx += ctx.measureText(" on X · Join Discord: ").width;
+        ctx.fillStyle = "#7aa2f7";
+        ctx.fillText("discord.gg/UAxbnVZBTV", fx, fyC);
         ctx.textBaseline = "alphabetic";
 
         const dimEl = document.getElementById("share-dim");

@@ -102,6 +102,9 @@ PROVIDER_DISPLAY: Dict[str, Tuple[str, str]] = {
     "multi": ("AI", "@Models"),
 }
 
+DISCORD_INVITE_SHORT = "discord.gg/UAxbnVZBTV"
+DISCORD_INVITE_URL = "https://discord.gg/UAxbnVZBTV"
+
 STAGE_PILL_STYLE: Dict[str, Tuple[str, Tuple[int, int, int], Tuple[int, int, int], Tuple[int, int, int]]] = {
     "leak": ("LEAK", (250, 204, 21), (42, 34, 14), (118, 92, 32)),
     "release": ("NEW MODEL", (74, 222, 128), (15, 36, 24), (38, 108, 66)),
@@ -900,10 +903,16 @@ def _render_leaderboard_card_png(item: Dict[str, Any]) -> Optional[bytes]:
     fy_c = y_footer + footer_h // 2
     base.paste(sw, (inner_lx, fy_c - 16), sw)
     fx = inner_lx + 42
-    fx += _draw_vcenter_text(draw, fx, fy_c, "Developed by ", f_foot, (181, 186, 193))
-    fx += _draw_vcenter_text(draw, fx, fy_c, "@StatsWire", f_foot, LINK_BLUE)
+    f_foot_lb = _load_font(_SANS_BOLD_FONTS, 20)
+    fx += _draw_vcenter_text(draw, fx, fy_c, "Developed by ", f_foot_lb, (181, 186, 193))
+    fx += _draw_vcenter_text(draw, fx, fy_c, "@StatsWire", f_foot_lb, LINK_BLUE)
+    fx += _draw_vcenter_text(draw, fx, fy_c, " on X · Join Discord: ", f_foot_lb, (181, 186, 193))
+    fx += _draw_vcenter_text(draw, fx, fy_c, DISCORD_INVITE_SHORT, f_foot_lb, LINK_BLUE)
     lb_src = str(item.get("leaderboard_source") or "artificialanalysis.ai").strip()
-    _draw_vcenter_text(draw, fx, fy_c, f" on X  ·  Data: {lb_src}", f_foot, (181, 186, 193))
+    data_lbl = f"Data: {lb_src}"
+    data_w = int(draw.textlength(data_lbl, font=f_foot_lb))
+    if fx + 24 + data_w <= inner_rx:
+        _draw_vcenter_text(draw, inner_rx - data_w, fy_c, data_lbl, f_foot_lb, (148, 155, 164))
 
     buf = io.BytesIO()
     base.save(buf, format="PNG", optimize=True)
@@ -1169,7 +1178,8 @@ def _render_cli_insights_card_png(item: Dict[str, Any]) -> Optional[bytes]:
     fx = inner_lx + 42
     fx += _draw_vcenter_text(draw, fx, fy_c, "Developed by ", f_foot, (181, 186, 193))
     fx += _draw_vcenter_text(draw, fx, fy_c, "@StatsWire", f_foot, LINK_BLUE)
-    _draw_vcenter_text(draw, fx, fy_c, " on X", f_foot, (181, 186, 193))
+    fx += _draw_vcenter_text(draw, fx, fy_c, " on X · Join Discord: ", f_foot, (181, 186, 193))
+    _draw_vcenter_text(draw, fx, fy_c, DISCORD_INVITE_SHORT, f_foot, LINK_BLUE)
 
     buf = io.BytesIO()
     base.save(buf, format="PNG", optimize=True)
@@ -1364,7 +1374,8 @@ def _render_billing_pricing_card_png(item: Dict[str, Any]) -> Optional[bytes]:
     fx = inner_lx + 44
     fx += _draw_vcenter_text(draw, fx, fy, "Developed by ", f_foot, (181, 186, 193))
     fx += _draw_vcenter_text(draw, fx, fy, "@StatsWire", f_foot, LINK_BLUE)
-    _draw_vcenter_text(draw, fx, fy, " on X", f_foot, (181, 186, 193))
+    fx += _draw_vcenter_text(draw, fx, fy, " on X · Join Discord: ", f_foot, (181, 186, 193))
+    _draw_vcenter_text(draw, fx, fy, DISCORD_INVITE_SHORT, f_foot, LINK_BLUE)
 
     buf = io.BytesIO()
     base.save(buf, format="PNG", optimize=True)
@@ -1665,9 +1676,15 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
     fy_c = y_footer + footer_h // 2
     base.paste(sw, (inner_lx, fy_c - 18), sw)
     fx = inner_lx + 48
-    fx += _draw_vcenter_text(draw, fx, fy_c, "Developed by ", f_foot, (181, 186, 193))
-    fx += _draw_vcenter_text(draw, fx, fy_c, "@StatsWire", f_foot, LINK_BLUE)
-    _draw_vcenter_text(draw, fx, fy_c, " on X", f_foot, (181, 186, 193))
+    f_foot_draw = f_foot
+    full_foot_txt = f"Developed by @StatsWire on X · Join Discord: {DISCORD_INVITE_SHORT}"
+    max_foot_w = (embed_x1 - 40) - fx
+    if draw.textlength(full_foot_txt, font=f_foot_draw) > max_foot_w:
+        f_foot_draw = _load_font(_SANS_BOLD_FONTS, 22)
+    fx += _draw_vcenter_text(draw, fx, fy_c, "Developed by ", f_foot_draw, (181, 186, 193))
+    fx += _draw_vcenter_text(draw, fx, fy_c, "@StatsWire", f_foot_draw, LINK_BLUE)
+    fx += _draw_vcenter_text(draw, fx, fy_c, " on X · Join Discord: ", f_foot_draw, (181, 186, 193))
+    _draw_vcenter_text(draw, fx, fy_c, DISCORD_INVITE_SHORT, f_foot_draw, LINK_BLUE)
 
     buf = io.BytesIO()
     base.save(buf, format="PNG", optimize=True)

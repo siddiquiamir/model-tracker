@@ -141,7 +141,7 @@ def build_discord_embed(card: Dict[str, Any], github_user: str = "statswire") ->
     desc_parts.extend(
         [
             "",
-            "Developed by [@StatsWire](https://x.com/StatsWire) on X",
+            "Developed by [@StatsWire](https://x.com/StatsWire) on X · Join Discord: [discord.gg/UAxbnVZBTV](https://discord.gg/UAxbnVZBTV)",
         ]
     )
 
@@ -290,7 +290,7 @@ def build_story_embed(story: Dict[str, Any], github_user: str = "statswire") -> 
             lb_lines.append(f"{prefix} {name} — `{score:.2f}`{suffix}")
         lb_lines.extend([
             "",
-            f"Data: [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models) · Developed by [@StatsWire](https://x.com/StatsWire) on X · [Live Tracker](https://{github_user}.github.io/{_DEFAULT_REPO_NAME}/)",
+            f"Data: [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models) · Developed by [@StatsWire](https://x.com/StatsWire) on X · Join Discord: [discord.gg/UAxbnVZBTV](https://discord.gg/UAxbnVZBTV) · [Live Tracker](https://{github_user}.github.io/{_DEFAULT_REPO_NAME}/)",
         ])
         return {
             "title": lb_title[:256],
@@ -320,7 +320,7 @@ def build_story_embed(story: Dict[str, Any], github_user: str = "statswire") -> 
                     ins_lines.append(f"• {body}")
         ins_lines.extend([
             "",
-            f"Developed by [@StatsWire](https://x.com/StatsWire) on X · [Live Tracker](https://{github_user}.github.io/{_DEFAULT_REPO_NAME}/)",
+            f"Developed by [@StatsWire](https://x.com/StatsWire) on X · Join Discord: [discord.gg/UAxbnVZBTV](https://discord.gg/UAxbnVZBTV) · [Live Tracker](https://{github_user}.github.io/{_DEFAULT_REPO_NAME}/)",
         ])
         icon_slug = str(story.get("insights_icon_slug") or story.get("provider_slug") or "google").lower().strip()
         srcs = story.get("sources") or []
@@ -414,7 +414,7 @@ def build_story_embed(story: Dict[str, Any], github_user: str = "statswire") -> 
     if srcs:
         lines.extend(["", f"**Source:** {' · '.join(srcs)}"])
 
-    lines.extend(["", f"Developed by [@StatsWire](https://x.com/StatsWire) on X · [Live Tracker](https://{github_user}.github.io/model-tracker/)"])
+    lines.extend(["", f"Developed by [@StatsWire](https://x.com/StatsWire) on X · Join Discord: [discord.gg/UAxbnVZBTV](https://discord.gg/UAxbnVZBTV) · [Live Tracker](https://{github_user}.github.io/model-tracker/)"])
 
     from tracker.card_renderer import resolve_card_headline
 

@@ -408,7 +408,9 @@ def render_card(
     fx += int(draw.textlength("Developed by ", font=f_foot))
     draw.text((fx, fy + 6), "@StatsWire", font=f_foot, fill=ACCENT_BLUE)
     fx += int(draw.textlength("@StatsWire", font=f_foot))
-    draw.text((fx, fy + 6), " on X", font=f_foot, fill=TEXT_MUTED)
+    draw.text((fx, fy + 6), " on X · Join Discord: ", font=f_foot, fill=TEXT_MUTED)
+    fx += int(draw.textlength(" on X · Join Discord: ", font=f_foot))
+    draw.text((fx, fy + 6), "discord.gg/UAxbnVZBTV", font=f_foot, fill=ACCENT_BLUE)
 
     wm_layer = Image.new("RGBA", (W, h), (0, 0, 0, 0))
     for wy in range(-40, h + 100, 165):
