@@ -11041,6 +11041,44 @@ class HighAlphaLeakChannelsScanner:
             baselines, known_canon, sku_counts_by_model, sku_samples_by_model, keyless=True, sku_records_by_model=sku_records_by_model
         )
 
+    @staticmethod
+    def _classify_build_model_transitions(
+        curr_models: Iterable[str],
+        prev_current: Optional[Iterable[str]],
+        seen_models: Iterable[str],
+        positive_control_ok: bool = True,
+    ) -> Dict[str, List[str]]:
+        """
+        Classify live build models against the previous build's `current_models` snapshot
+        and historical `seen_models` into four distinct lifecycle events:
+          - NEW: First-ever discovery (in curr, not in seen).
+          - REMOVED: Disappeared from the latest build (in prev_current, not in curr).
+          - RETURNED: Previously removed but detected again (in curr, not in prev_current, in seen).
+          - UNCHANGED: Already present in the previous build (in curr and prev_current).
+        When `prev_current` is None (one-time migration from legacy monotonic `models` baselines),
+        REMOVED and RETURNED are left empty so historical removals are never misclassified.
+        """
+        curr_set = {str(m).strip() for m in curr_models if str(m).strip()}
+        seen_set = {str(m).strip() for m in seen_models if str(m).strip()}
+        new_ids = sorted(curr_set - seen_set)
+        if prev_current is None:
+            return {
+                "NEW": new_ids,
+                "REMOVED": [],
+                "RETURNED": [],
+                "UNCHANGED": sorted(curr_set & seen_set),
+            }
+        prev_curr_set = {str(m).strip() for m in prev_current if str(m).strip()}
+        removed_ids = sorted(prev_curr_set - curr_set) if positive_control_ok else []
+        returned_ids = sorted((curr_set - prev_curr_set) & seen_set)
+        unchanged_ids = sorted(curr_set & prev_curr_set)
+        return {
+            "NEW": new_ids,
+            "REMOVED": removed_ids,
+            "RETURNED": returned_ids,
+            "UNCHANGED": unchanged_ids,
+        }
+
     def _scan_factory_droid_cli(
         self,
         baselines: Dict[str, Any],
@@ -11049,6 +11087,7 @@ class HighAlphaLeakChannelsScanner:
         """
         Monitor Factory's Droid CLI (@factory/cli on npm / downloads.factory.ai) by reading
         the .bun ELF section via HTTP Range requests whenever a new release version lands.
+        Tracks `current_models` separately from `seen_models` (NEW / REMOVED / RETURNED / UNCHANGED).
         """
         import struct
 
@@ -11056,7 +11095,11 @@ class HighAlphaLeakChannelsScanner:
         changed = False
         droid_state: Dict[str, Any] = dict(baselines.get("factory_droid_cli", {}))
         last_ver = str(droid_state.get("version") or "").strip()
-        seen_models: Set[str] = set(droid_state.get("models", []))
+        seen_models: Set[str] = set(droid_state.get("seen_models") or droid_state.get("models") or [])
+        prev_current: Optional[Set[str]] = (
+            set(droid_state["current_models"]) if "current_models" in droid_state else None
+        )
+        prev_removed: Set[str] = set(droid_state.get("removed_models", []))
 
         meta = _http_get_json("https://registry.npmjs.org/@factory/cli/latest", timeout=15)
         if not isinstance(meta, dict):
@@ -11118,10 +11161,15 @@ class HighAlphaLeakChannelsScanner:
             m for m in extract_models_from_text(bun_text)
             if not is_legacy_model_id(m)
         )
-        added = [
-            m for m in found
-            if m not in seen_models and _canonical_model_slug(m) not in known_canon
-        ]
+        found_set = set(found)
+        pos_ok = (prev_current is None) or (len(prev_current) == 0) or (len(found_set) >= max(3, int(len(prev_current) * 0.5)))
+        transitions = self._classify_build_model_transitions(
+            found_set, prev_current, seen_models, positive_control_ok=pos_ok
+        )
+        added = [m for m in transitions["NEW"] if _canonical_model_slug(m) not in known_canon]
+        returned = [m for m in transitions["RETURNED"] if _canonical_model_slug(m) not in known_canon]
+        removed = [m for m in transitions["REMOVED"] if _canonical_model_slug(m) not in known_canon]
+
         if added and seen_models:
             p_info = infer_provider(added[0])
             cards.append(
@@ -11129,9 +11177,10 @@ class HighAlphaLeakChannelsScanner:
                     "id": f"cli-factory-droid-{last_ver}-{curr_ver}",
                     "category": "cli-sdk-diff",
                     "scanner": "npm",
+                    "model_event": "NEW",
                     "header": f"CLI BINARY DIFF · FACTORY DROID · {p_info['name']}",
                     "title": f"Factory Droid CLI v{curr_ver} ({', '.join(added[:3])})",
-                    "subtitle": f"Added to Factory Droid CLI (@factory/cli v{last_ver} -> v{curr_ver}) built-in model registry.",
+                    "subtitle": f"First-ever detection in Factory Droid CLI (@factory/cli v{last_ver} -> v{curr_ver}) built-in model registry.",
                     "build_label": "Droid CLI Diff",
                     "build_transition": f"{last_ver} -> {curr_ver}",
                     "old_version": last_ver,
@@ -11152,9 +11201,83 @@ class HighAlphaLeakChannelsScanner:
                     "artifact_modified_at": artifact_modified_at,
                 }
             )
+        if returned:
+            p_info = infer_provider(returned[0])
+            cards.append(
+                {
+                    "id": f"cli-factory-droid-returned-{last_ver}-{curr_ver}",
+                    "category": "cli-sdk-diff",
+                    "scanner": "npm",
+                    "model_event": "RETURNED",
+                    "header": f"CLI BINARY RE-APPEARANCE · FACTORY DROID · {p_info['name']}",
+                    "title": f"Factory Droid CLI v{curr_ver}: Returned ({', '.join(returned[:3])})",
+                    "subtitle": f"Previously removed model ID(s) returned in Factory Droid CLI (@factory/cli v{last_ver} -> v{curr_ver}).",
+                    "build_label": "Droid CLI Returned",
+                    "build_transition": f"{last_ver} -> {curr_ver}",
+                    "old_version": last_ver,
+                    "new_version": curr_ver,
+                    "models": [{"id": m, "name": humanize_model_id(m)} for m in returned[:8]],
+                    "evidence": f"@factory/cli v{curr_ver} (.bun ELF section in downloads.factory.ai/factory-cli/releases/{curr_ver}/linux/x64/droid)",
+                    "source_text": "Factory Droid CLI standalone binary (.bun ELF section).",
+                    "disclaimer_1": "",
+                    "disclaimer_2": "",
+                    "provider_name": p_info["name"],
+                    "provider_slug": p_info["slug"],
+                    "accent_color": p_info["color"],
+                    "links": [
+                        {"label": "npm (@factory/cli)", "url": "https://www.npmjs.com/package/@factory/cli?activeTab=versions"},
+                        {"label": "Factory Docs", "url": "https://docs.factory.ai"},
+                    ],
+                    "detected_at": datetime.now(timezone.utc).isoformat(),
+                    "artifact_modified_at": artifact_modified_at,
+                }
+            )
+        if removed:
+            p_info = infer_provider(removed[0])
+            cards.append(
+                {
+                    "id": f"cli-factory-droid-removed-{last_ver}-{curr_ver}",
+                    "category": "cli-sdk-diff",
+                    "scanner": "npm",
+                    "model_event": "REMOVED",
+                    "skip_discord": True,
+                    "header": f"CLI BINARY SCRUB · FACTORY DROID · {p_info['name']}",
+                    "title": f"Factory Droid CLI v{curr_ver}: Removed ({', '.join(removed[:3])})",
+                    "subtitle": f"Model ID(s) removed from Factory Droid CLI (@factory/cli v{last_ver} -> v{curr_ver}) built-in model registry.",
+                    "build_label": "Droid CLI Removed",
+                    "build_transition": f"{last_ver} -> {curr_ver}",
+                    "old_version": last_ver,
+                    "new_version": curr_ver,
+                    "models": [{"id": m, "name": humanize_model_id(m)} for m in removed[:8]],
+                    "evidence": f"@factory/cli v{curr_ver} (.bun ELF section in downloads.factory.ai/factory-cli/releases/{curr_ver}/linux/x64/droid)",
+                    "source_text": "Factory Droid CLI standalone binary (.bun ELF section).",
+                    "disclaimer_1": "",
+                    "disclaimer_2": "",
+                    "provider_name": p_info["name"],
+                    "provider_slug": p_info["slug"],
+                    "accent_color": p_info["color"],
+                    "links": [
+                        {"label": "npm (@factory/cli)", "url": "https://www.npmjs.com/package/@factory/cli?activeTab=versions"},
+                        {"label": "Factory Docs", "url": "https://docs.factory.ai"},
+                    ],
+                    "detected_at": datetime.now(timezone.utc).isoformat(),
+                    "artifact_modified_at": artifact_modified_at,
+                }
+            )
 
+        droid_state.pop("models", None)
         droid_state["version"] = curr_ver
-        droid_state["models"] = sorted(seen_models | set(found))
+        droid_state["current_models"] = found
+        droid_state["seen_models"] = sorted(seen_models | found_set)
+        droid_state["removed_models"] = sorted((prev_removed - found_set) | set(transitions["REMOVED"]))
+        droid_state["last_transition"] = {
+            "from": last_ver,
+            "to": curr_ver,
+            "new": transitions["NEW"],
+            "removed": transitions["REMOVED"],
+            "returned": transitions["RETURNED"],
+            "unchanged_count": len(transitions["UNCHANGED"]),
+        }
         baselines["factory_droid_cli"] = droid_state
         return cards, True
 
@@ -11185,6 +11308,7 @@ class HighAlphaLeakChannelsScanner:
         """
         Monitor Sourcegraph/Amp CLI (static.ampcode.com/cli/cli-version.txt & amp-linux-x64)
         by reading its .bun ELF section via HTTP Range requests whenever a new build ships.
+        Tracks `current_models` separately from `seen_models` (NEW / REMOVED / RETURNED / UNCHANGED).
         """
         import struct
 
@@ -11192,7 +11316,11 @@ class HighAlphaLeakChannelsScanner:
         changed = False
         amp_state: Dict[str, Any] = dict(baselines.get("amp_cli", {}))
         last_ver = str(amp_state.get("version") or "").strip()
-        seen_models: Set[str] = set(amp_state.get("models", []))
+        seen_models: Set[str] = set(amp_state.get("seen_models") or amp_state.get("models") or [])
+        prev_current: Optional[Set[str]] = (
+            set(amp_state["current_models"]) if "current_models" in amp_state else None
+        )
+        prev_removed: Set[str] = set(amp_state.get("removed_models", []))
 
         ver_txt = _http_get_text("https://static.ampcode.com/cli/cli-version.txt", timeout=12).strip()
         curr_ver = ver_txt.splitlines()[0].strip() if ver_txt else ""
@@ -11252,12 +11380,17 @@ class HighAlphaLeakChannelsScanner:
         if not bun_text:
             return cards, changed
 
-        found_set = extract_models_from_text(bun_text) | self._extract_amp_registry_codenames(bun_text)
-        found = sorted(m for m in found_set if not is_legacy_model_id(m))
-        added = [
-            m for m in found
-            if m not in seen_models and _canonical_model_slug(m) not in known_canon
-        ]
+        found_set_raw = extract_models_from_text(bun_text) | self._extract_amp_registry_codenames(bun_text)
+        found = sorted(m for m in found_set_raw if not is_legacy_model_id(m))
+        found_set = set(found)
+        pos_ok = (prev_current is None) or (len(prev_current) == 0) or (len(found_set) >= max(3, int(len(prev_current) * 0.5)))
+        transitions = self._classify_build_model_transitions(
+            found_set, prev_current, seen_models, positive_control_ok=pos_ok
+        )
+        added = [m for m in transitions["NEW"] if _canonical_model_slug(m) not in known_canon]
+        returned = [m for m in transitions["RETURNED"] if _canonical_model_slug(m) not in known_canon]
+        removed = [m for m in transitions["REMOVED"] if _canonical_model_slug(m) not in known_canon]
+
         if added and seen_models:
             p_info = infer_provider(added[0])
             cards.append(
@@ -11265,9 +11398,10 @@ class HighAlphaLeakChannelsScanner:
                     "id": f"cli-amp-{last_ver}-{curr_ver}",
                     "category": "cli-sdk-diff",
                     "scanner": "npm",
+                    "model_event": "NEW",
                     "header": f"CLI BINARY DIFF · AMP CLI · {p_info['name']}",
                     "title": f"AMP CLI v{curr_ver} ({', '.join(added[:3])})",
-                    "subtitle": f"Added to AMP CLI (@ampcode/cli {last_ver} -> {curr_ver}) built-in model registry.",
+                    "subtitle": f"First-ever detection in AMP CLI (@ampcode/cli {last_ver} -> {curr_ver}) built-in model registry.",
                     "build_label": "AMP CLI Diff",
                     "build_transition": f"{last_ver} -> {curr_ver}",
                     "old_version": last_ver,
@@ -11288,9 +11422,83 @@ class HighAlphaLeakChannelsScanner:
                     "artifact_modified_at": artifact_modified_at,
                 }
             )
+        if returned:
+            p_info = infer_provider(returned[0])
+            cards.append(
+                {
+                    "id": f"cli-amp-returned-{last_ver}-{curr_ver}",
+                    "category": "cli-sdk-diff",
+                    "scanner": "npm",
+                    "model_event": "RETURNED",
+                    "header": f"CLI BINARY RE-APPEARANCE · AMP CLI · {p_info['name']}",
+                    "title": f"AMP CLI v{curr_ver}: Returned ({', '.join(returned[:3])})",
+                    "subtitle": f"Previously removed model ID(s) returned in AMP CLI (@ampcode/cli {last_ver} -> {curr_ver}).",
+                    "build_label": "AMP CLI Returned",
+                    "build_transition": f"{last_ver} -> {curr_ver}",
+                    "old_version": last_ver,
+                    "new_version": curr_ver,
+                    "models": [{"id": m, "name": humanize_model_id(m)} for m in returned[:8]],
+                    "evidence": f"@ampcode/cli v{curr_ver} (.bun ELF section in static.ampcode.com/cli/{curr_ver}/amp-linux-x64)",
+                    "source_text": "AMP CLI standalone binary (.bun ELF section).",
+                    "disclaimer_1": "",
+                    "disclaimer_2": "",
+                    "provider_name": p_info["name"],
+                    "provider_slug": p_info["slug"],
+                    "accent_color": p_info["color"],
+                    "links": [
+                        {"label": "npm (@ampcode/cli)", "url": "https://www.npmjs.com/package/@ampcode/cli?activeTab=versions"},
+                        {"label": "Amp Docs", "url": "https://ampcode.com/docs"},
+                    ],
+                    "detected_at": datetime.now(timezone.utc).isoformat(),
+                    "artifact_modified_at": artifact_modified_at,
+                }
+            )
+        if removed:
+            p_info = infer_provider(removed[0])
+            cards.append(
+                {
+                    "id": f"cli-amp-removed-{last_ver}-{curr_ver}",
+                    "category": "cli-sdk-diff",
+                    "scanner": "npm",
+                    "model_event": "REMOVED",
+                    "skip_discord": True,
+                    "header": f"CLI BINARY SCRUB · AMP CLI · {p_info['name']}",
+                    "title": f"AMP CLI v{curr_ver}: Removed ({', '.join(removed[:3])})",
+                    "subtitle": f"Model ID(s) removed from AMP CLI (@ampcode/cli {last_ver} -> {curr_ver}) built-in model registry.",
+                    "build_label": "AMP CLI Removed",
+                    "build_transition": f"{last_ver} -> {curr_ver}",
+                    "old_version": last_ver,
+                    "new_version": curr_ver,
+                    "models": [{"id": m, "name": humanize_model_id(m)} for m in removed[:8]],
+                    "evidence": f"@ampcode/cli v{curr_ver} (.bun ELF section in static.ampcode.com/cli/{curr_ver}/amp-linux-x64)",
+                    "source_text": "AMP CLI standalone binary (.bun ELF section).",
+                    "disclaimer_1": "",
+                    "disclaimer_2": "",
+                    "provider_name": p_info["name"],
+                    "provider_slug": p_info["slug"],
+                    "accent_color": p_info["color"],
+                    "links": [
+                        {"label": "npm (@ampcode/cli)", "url": "https://www.npmjs.com/package/@ampcode/cli?activeTab=versions"},
+                        {"label": "Amp Docs", "url": "https://ampcode.com/docs"},
+                    ],
+                    "detected_at": datetime.now(timezone.utc).isoformat(),
+                    "artifact_modified_at": artifact_modified_at,
+                }
+            )
 
+        amp_state.pop("models", None)
         amp_state["version"] = curr_ver
-        amp_state["models"] = sorted(seen_models | set(found))
+        amp_state["current_models"] = found
+        amp_state["seen_models"] = sorted(seen_models | found_set)
+        amp_state["removed_models"] = sorted((prev_removed - found_set) | set(transitions["REMOVED"]))
+        amp_state["last_transition"] = {
+            "from": last_ver,
+            "to": curr_ver,
+            "new": transitions["NEW"],
+            "removed": transitions["REMOVED"],
+            "returned": transitions["RETURNED"],
+            "unchanged_count": len(transitions["UNCHANGED"]),
+        }
         baselines["amp_cli"] = amp_state
         return cards, True
 
