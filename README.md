@@ -50,6 +50,8 @@ Each scanner is isolated: a failure in one source is logged and its previous car
 
 See the [public correction history](https://statswire.github.io/modelpulse/corrections.html) and [moderator guide](./DISCORD-CORRECTIONS.md). A delivery receipt lets a moderator correct the original Discord message; old messages without a receipt still require manual handling.
 
+Gateway and API listing alerts show the exact routes from the triggering source, including qualifiers such as `:batch`. Related variants seen elsewhere in the family history are not evidence that the same gateway lists them.
+
 The optional canary workflow evaluates on the default branch with read-only repository access. Only the separate publishing job can write results. Local live coding checks require Docker and `docker pull python:3.12-slim`. Scores exclude API errors; runs with more than 10% API errors are not published. Drift comparisons require compatible configurations and report their shared scored tasks.
 
 ### Google early-warning coverage

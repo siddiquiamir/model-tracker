@@ -1047,6 +1047,7 @@
       return (FEED.cards || []).filter(card => idSet.has(card.id));
     }
     function modelsFor(s) {
+      if (Array.isArray(s.observed_models)) return s.observed_models;
       const originals = evidenceFor(s).flatMap(card => card.models || []);
       return (s.models || []).map(model => {
         const labeled = originals.find(original => original.id === model.id && /\(M\d+\)/.test(original.name || ""));

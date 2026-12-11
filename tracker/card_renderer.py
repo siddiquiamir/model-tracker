@@ -728,7 +728,8 @@ def resolve_card_headline(item: Dict[str, Any]) -> str:
     default_disp, _ = PROVIDER_DISPLAY.get(slug, (raw_prov or "AI", "@Models"))
     prov_display = default_disp if slug in PROVIDER_DISPLAY else (raw_prov or default_disp)
 
-    raw_models = item.get("models") or []
+    from tracker.stories import displayed_models
+    raw_models = displayed_models(item)
     is_ckpt = any(isinstance(m, dict) and m.get("uuid") for m in raw_models)
     model_ids: List[str] = []
     seen_m: Set[str] = set()
@@ -1432,7 +1433,8 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
     ts_short = _fmt_hhmm_utc(iso_ts)
 
     # Collect raw model IDs + detect Arena checkpoint metadata
-    raw_models = item.get("models") or []
+    from tracker.stories import displayed_models
+    raw_models = displayed_models(item)
     ckpt_items = [m for m in raw_models if isinstance(m, dict) and m.get("uuid")]
     is_ckpt = bool(ckpt_items)
 

@@ -72,7 +72,8 @@ def _story_summary_text(story: Dict[str, Any]) -> str:
                 text = str(ins.get("text") or "").strip()
                 parts.append(f"- {topic}: {text}" if topic else f"- {text}")
         return "\n".join(parts) or str(story.get("title") or "")
-    models = [str(m.get("id") or m.get("name") or "").strip() for m in (story.get("models") or [])[:10]]
+    from tracker.stories import displayed_models
+    models = [str(m.get("id") or m.get("name") or "").strip() for m in displayed_models(story)[:10]]
     models = [m for m in models if m]
     if models:
         parts.append("Models: " + ", ".join(models))

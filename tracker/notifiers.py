@@ -338,10 +338,11 @@ def build_story_embed(story: Dict[str, Any], github_user: str = "statswire") -> 
             "timestamp": story.get("updated_at") or story.get("detected_at"),
         }
 
-    ckpt_items = [v for v in story.get("models", [])[:6] if v.get("uuid")]
+    from tracker.stories import displayed_models
+    models = displayed_models(story)
+    ckpt_items = [v for v in models[:6] if v.get("uuid")]
     slug = str(story.get("provider_slug") or "opensource").lower().strip()
     prov_name = str(story.get("provider_name") or slug.title() or "AI").strip()
-    models = story.get("models") or []
     ep = _epoch(story.get("updated_at") or story.get("detected_at", ""))
 
     src_lbl = str(source.get("label") or "").strip()

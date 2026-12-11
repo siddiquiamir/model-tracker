@@ -127,6 +127,24 @@ class TestCardHeadlinesAndQuotaFilters(unittest.TestCase):
         }
         self.assertEqual(resolve_card_headline(story), "Google: Gemma 4 26B Spec Diff")
 
+    def test_gateway_embed_reports_exact_route_not_other_sources_family_variants(self):
+        from tracker.notifiers import build_story_embed
+        from tracker.stories import story_x_text
+
+        older = {
+            "id": "older", "scanner": "openrouter", "detected_at": "2026-12-09T12:00:00Z",
+            "models": [{"id": "qwen/qwen4-35b-a3b"}, {"id": "qwen/qwen4-35b-a3b-fast"}],
+        }
+        newer = {
+            "id": "newer", "scanner": "gateway-radar", "gateway_name": "Example gateway",
+            "detected_at": "2026-12-10T12:00:00Z", "models": [{"id": "Qwen/Qwen4-35B-A3B:batch"}],
+        }
+        story = next(s for s in build_stories([older, newer], pricing_catalog=PricingCatalog({}))
+                     if s["active_source"]["label"] == "Example gateway")
+        for text in (build_story_embed(story)["description"], story_x_text(story)):
+            self.assertIn("Qwen/Qwen4-35B-A3B:batch", text)
+            self.assertNotIn("a3b-fast", text.lower())
+
     def test_quota_bucket_ids_filtered_and_retired(self):
         self.assertEqual(clean_go_model_id("gemini-google-teamfood-wtu"), "")
         self.assertEqual(clean_go_model_id("gemini-google-teamfood-wtu-v2"), "")

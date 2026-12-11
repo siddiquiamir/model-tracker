@@ -209,6 +209,10 @@ def observation_headline(item: Dict[str, Any]) -> str:
     return ""
 
 
+def displayed_models(item: Dict[str, Any]) -> List[Dict[str, Any]]:
+    return item.get("observed_models", item.get("models") or [])
+
+
 def _model_label(m: Dict[str, Any]) -> str:
     mid = str(m.get("id", ""))
     return str(m.get("name", "")) if (not mid or mid.startswith("org:") or " · " in mid) else mid
@@ -713,6 +717,13 @@ def _make_story(
     }
     if context_length > 0:
         story_out["context_length"] = context_length
+    if updated_at_src.get("scanner") in {"gateway-radar", "openrouter", "live-api-diff", "zai-gateway"}:
+        # A family may span multiple gateways; a source-specific listing must not inherit their variants.
+        group_ids = {m.get("id") for m in models}
+        story_out["observed_models"] = [
+            {"id": m["id"], "name": m.get("name") or m["id"]}
+            for m in updated_at_src.get("models") or [] if m.get("id") and m["id"] in group_ids
+        ][:40]
     if in_mods:
         story_out["input_modalities"] = in_mods
     if out_mods:
@@ -905,7 +916,8 @@ def story_x_text(story: Dict[str, Any]) -> str:
         optional.append((4, f"Also observed in {', '.join(others[:3])}{extra}"))
     if story.get("codenames"):
         optional.append((5, f"Codename: {', '.join(story['codenames'][:3])}"))
-    ckpt_models = [v for v in story["models"] if v.get("uuid")]
+    shown_models = displayed_models(story)
+    ckpt_models = [v for v in shown_models if v.get("uuid")]
     if ckpt_models:
         if len(ckpt_models) == 1:
             optional.append((2, f"🆔 UUID: {ckpt_models[0]['uuid']}"))
@@ -914,9 +926,9 @@ def story_x_text(story: Dict[str, Any]) -> str:
         if ckpt_models[0].get("prev_uuid"):
             optional.append((7, f"📜 Prev: {ckpt_models[0]['prev_uuid'][:8]}"))
     else:
-        ids = [v["id"] for v in story["models"][:3]]
-        if len(story["models"]) > 1:
-            optional.append((6, f"IDs: {', '.join(ids)}" + (f" +{len(story['models']) - 3}" if len(story["models"]) > 3 else "")))
+        ids = [v["id"] for v in shown_models[:3]]
+        if len(shown_models) > 1 or ("observed_models" in story and ids):
+            optional.append((6, f"IDs: {', '.join(ids)}" + (f" +{len(shown_models) - 3}" if len(shown_models) > 3 else "")))
     while True:
         lines = [head, "", f"First detected {when} in {story['first_source']}"]
         lines += [line for _, line in sorted(optional)]
