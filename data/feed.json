@@ -1,18 +1,119 @@
 {
-  "generated_at": "2026-12-11T19:47:22.324117+00:00",
-  "scan_completed_at": "2026-12-11T19:50:40.830923+00:00",
+  "generated_at": "2026-12-11T19:50:45.356391+00:00",
+  "scan_completed_at": "2026-12-11T19:50:47.710396+00:00",
   "github_user": "statswire",
   "stats": {
     "stories": 463,
     "leaks": 82,
     "releases": 142,
     "stories_24h": 46,
-    "sources_ok": 12,
+    "sources_ok": 19,
     "total_cards": 971,
-    "new_in_this_scan": 0,
+    "new_in_this_scan": 1,
     "scan_mode": "fast"
   },
   "stories": [
+    {
+      "id": "story-gpt-6-luna-healthcare",
+      "group": "gpt-6-luna-healthcare",
+      "kind": "leak",
+      "open_weights": false,
+      "title": "GPT 6 Luna Healthcare",
+      "provider_slug": "openai",
+      "provider_name": "OpenAI",
+      "accent_color": "#10b981",
+      "detected_at": "2026-12-11T19:26:52.605978+00:00",
+      "updated_at": "2026-12-11T19:50:45.415646+00:00",
+      "first_source": "OpenAI API spec",
+      "lead": "",
+      "released_on": "",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "gpt-6-luna-healthcare",
+          "name": "GPT 6 Luna Healthcare"
+        },
+        {
+          "id": "gpt-6.1-terra-healthcare",
+          "name": "GPT 6.1 Terra Healthcare"
+        }
+      ],
+      "sources": [
+        {
+          "label": "OpenAI API spec",
+          "scanner": "openai-spec",
+          "detected_at": "2026-12-11T19:26:52.605978+00:00",
+          "title": "New model ID in OpenAI's API spec: gpt-6-luna-healthcare",
+          "url": "https://github.com/openai/openai-openapi/blob/main/openapi.yaml",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        },
+        {
+          "label": "OpenAI SDK GitHub Master",
+          "scanner": "docs-radar",
+          "detected_at": "2026-12-11T19:32:24.266119+00:00",
+          "title": "New OpenAI Model Merged to SDK Master: gpt-6-luna-healthcare",
+          "url": "https://github.com/openai/openai-node/commits/master/src/resources/shared.ts",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        },
+        {
+          "label": "Live Provider API",
+          "scanner": "live-api-diff",
+          "detected_at": "2026-12-11T19:50:45.415646+00:00",
+          "title": "New OPENAI API Model: gpt-6-luna-healthcare",
+          "url": "https://platform.openai.com/docs/models",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        }
+      ],
+      "active_source": {
+        "scanner": "live-api-diff",
+        "label": "Live Provider API",
+        "url": "https://platform.openai.com/docs/models",
+        "detected_at": "2026-12-11T19:50:45.415646+00:00"
+      },
+      "source_count": 3,
+      "backfill": false,
+      "header": "LEAK · OPENAI",
+      "card_ids": [
+        "openai-spec-ids-67c8ad01",
+        "pre-release-gh_openai_sdk_union-67c8ad01",
+        "live-api-openai-4ccec496"
+      ],
+      "event_label": "",
+      "intelligence_only": false,
+      "candidate_only": false,
+      "registry_evidence": [],
+      "observed_models": [
+        {
+          "id": "gpt-6-luna-healthcare",
+          "name": "GPT 6 Luna Healthcare"
+        },
+        {
+          "id": "gpt-6.1-terra-healthcare",
+          "name": "GPT 6.1 Terra Healthcare"
+        }
+      ],
+      "account_visible": true,
+      "prior_absent_at": "2026-12-11T18:54:15.601776+00:00",
+      "evidence_diffs": [
+        {
+          "source": "Live Provider API",
+          "scanner": "live-api-diff",
+          "detected_at": "2026-12-11T19:50:45.415646+00:00",
+          "prior_absent_at": "2026-12-11T18:54:15.601776+00:00",
+          "diff": "--- api.openai.com/v1/models (2026-12-11T18:54:15.601776+00:00)\n+++ api.openai.com/v1/models (2026-12-11T19:50:45.415646+00:00)\n+ id: gpt-6-luna-healthcare\n+ id: gpt-6.1-terra-healthcare"
+        }
+      ],
+      "card_headline": "Listed on Live Provider API",
+      "discord_alerted_at": "2026-12-11T19:50:47.704413+00:00",
+      "x_post_text": "Listed on Live Provider API: GPT 6 Luna Healthcare\n\nFirst detected 11 Dec 19:26 UTC in OpenAI API spec\nAlso observed in OpenAI SDK GitHub Master, Live Provider API\nIDs: gpt-6-luna-healthcare, gpt-6.1-terra-healthcare\n\nvia @StatsWire"
+    },
     {
       "id": "story-diff-qwen-3-6",
       "group": "diff-qwen-3-6",
@@ -349,75 +450,6 @@
       "card_headline": "ID in Docker Hub",
       "discord_alerted_at": "2026-12-11T19:39:52.967454+00:00",
       "x_post_text": "ID in Docker Hub: Qwen 38 Fn Gb 300 7bac 562\n\nFirst detected 11 Dec 19:37 UTC in Docker Hub\nCodename: unlabelled\nIDs: qwen38-fn-gb300-7bac562, qwen38-fn-gb300-7bac562-unlabelled\n\nvia @StatsWire"
-    },
-    {
-      "id": "story-gpt-6-luna-healthcare",
-      "group": "gpt-6-luna-healthcare",
-      "kind": "leak",
-      "open_weights": false,
-      "title": "GPT 6 Luna Healthcare",
-      "provider_slug": "openai",
-      "provider_name": "OpenAI",
-      "accent_color": "#10b981",
-      "detected_at": "2026-12-11T19:26:52.605978+00:00",
-      "updated_at": "2026-12-11T19:32:24.266119+00:00",
-      "first_source": "OpenAI API spec",
-      "lead": "",
-      "released_on": "",
-      "pricing": "",
-      "codenames": [],
-      "models": [
-        {
-          "id": "gpt-6-luna-healthcare",
-          "name": "GPT 6 Luna Healthcare"
-        },
-        {
-          "id": "gpt-6.1-terra-healthcare",
-          "name": "GPT 6.1 Terra Healthcare"
-        }
-      ],
-      "sources": [
-        {
-          "label": "OpenAI API spec",
-          "scanner": "openai-spec",
-          "detected_at": "2026-12-11T19:26:52.605978+00:00",
-          "title": "New model ID in OpenAI's API spec: gpt-6-luna-healthcare",
-          "url": "https://github.com/openai/openai-openapi/blob/main/openapi.yaml",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        },
-        {
-          "label": "OpenAI SDK GitHub Master",
-          "scanner": "docs-radar",
-          "detected_at": "2026-12-11T19:32:24.266119+00:00",
-          "title": "New OpenAI Model Merged to SDK Master: gpt-6-luna-healthcare",
-          "url": "https://github.com/openai/openai-node/commits/master/src/resources/shared.ts",
-          "backfill": false,
-          "build": "",
-          "evidence_path": ""
-        }
-      ],
-      "active_source": {
-        "scanner": "docs-radar",
-        "label": "OpenAI SDK GitHub Master",
-        "url": "https://github.com/openai/openai-node/commits/master/src/resources/shared.ts",
-        "detected_at": "2026-12-11T19:32:24.266119+00:00"
-      },
-      "source_count": 2,
-      "backfill": false,
-      "header": "LEAK · OPENAI",
-      "card_ids": [
-        "openai-spec-ids-67c8ad01",
-        "pre-release-gh_openai_sdk_union-67c8ad01"
-      ],
-      "event_label": "",
-      "intelligence_only": false,
-      "candidate_only": false,
-      "registry_evidence": [],
-      "card_headline": "ID in OpenAI SDK GitHub Master",
-      "discord_alerted_at": "2026-12-11T19:33:02.339657+00:00",
-      "x_post_text": "ID in OpenAI SDK GitHub Master: GPT 6 Luna Healthcare\n\nFirst detected 11 Dec 19:26 UTC in OpenAI API spec\nAlso observed in OpenAI SDK GitHub Master\nIDs: gpt-6-luna-healthcare, gpt-6.1-terra-healthcare\n\nvia @StatsWire"
     },
     {
       "id": "story-gpt-6-3-astra",
@@ -41288,6 +41320,50 @@
     }
   ],
   "cards": [
+    {
+      "id": "live-api-openai-4ccec496",
+      "category": "cli-sdk-diff",
+      "scanner": "live-api-diff",
+      "header": "LIVE OFFICIAL API CATALOG DIFF · OPENAI",
+      "title": "New OPENAI API Model: gpt-6-luna-healthcare",
+      "subtitle": "Account-visible listing in live https://api.openai.com/v1/models response",
+      "build_label": "Live API Diff",
+      "build_transition": "+2 new model(s)",
+      "models": [
+        {
+          "id": "gpt-6-luna-healthcare",
+          "name": "GPT 6 Luna Healthcare"
+        },
+        {
+          "id": "gpt-6.1-terra-healthcare",
+          "name": "GPT 6.1 Terra Healthcare"
+        }
+      ],
+      "evidence": "api.openai.com/v1/models",
+      "source_text": "official OPENAI live /models API endpoint.",
+      "disclaimer_1": "",
+      "disclaimer_2": "",
+      "provider_name": "OPENAI",
+      "provider_slug": "openai",
+      "accent_color": "#10b981",
+      "account_visible": true,
+      "card_notes": [
+        "Account-visible listing."
+      ],
+      "links": [
+        {
+          "label": "OPENAI Models Docs",
+          "url": "https://platform.openai.com/docs/models"
+        }
+      ],
+      "detected_at": "2026-12-11T19:50:45.415646+00:00",
+      "evidence_diff": "--- api.openai.com/v1/models (2026-12-11T18:54:15.601776+00:00)\n+++ api.openai.com/v1/models (2026-12-11T19:50:45.415646+00:00)\n+ id: gpt-6-luna-healthcare\n+ id: gpt-6.1-terra-healthcare",
+      "prior_absent_at": "2026-12-11T18:54:15.601776+00:00",
+      "tracker_observed_at": "2026-12-11T19:50:46.472750+00:00",
+      "pricing": null,
+      "x_post_text": "🚨 LIVE OFFICIAL API CATALOG DIFF · OPENAI\nNew OPENAI API Model: gpt-6-luna-healthcare spotted in Live API Diff +2 new model(s)!\n\n• GPT 6 Luna Healthcare (gpt-6-luna-healthcare)\n• GPT 6.1 Terra Healthcare (gpt-6.1-terra-healthcare)\n\nEvidence: api.openai.com/v1/models\nSource: official OPENAI live /models API endpoint.\n\nTracked by @StatsWire",
+      "discord_alerted_at": "2026-12-11T19:50:47.704413+00:00"
+    },
     {
       "id": "openrouter-diff-qwen_qwen3.6-35b-a3b-8f758f11",
       "category": "cli-sdk-diff",
@@ -115910,52 +115986,6 @@
       "filtered_released": 1,
       "pricing": null,
       "x_post_text": "🚨 ANTIGRAVITY ACP (UNMANIFESTED DROP) · GOOGLE\nSonnet 5.5 High BoN LE (ACP v1.4.2 Discovery Doc) spotted in Discovery Doc Diff v1.4.1 -> v1.4.2 · 1,478,577 -> 1,489,047 bytes (+10,470)!\n\n• Sonnet 5.5 High BoN LE (sonnet-5.5-high-bon-le)\n• Gemini 4 Argon Disabled (gemini-4-argon-disabled)\n• Barium B Concise Final Response DI TF (barium-b-concise-final-response-di-tf)\n• Barium B Final Visibles v7 TF (barium-b-final-visibles-v7-tf)\n• Gemini 4 Argon Cyber Permissive (gemini-4-argon-cyber-permissive)\n\nEvidence: agy_acp_server.par -> google3/google/internal/cloud/code/cloudcode-pa_prod_google_rest_v1internal.json\nSource: official Google Antigravity ACP Server release archives on dl.google.com.\n\nTracked by @StatsWire"
-    },
-    {
-      "id": "gh-python-genai-gemini-4-flash-scrubbed",
-      "category": "cli-sdk-diff",
-      "scanner": "git-forensics",
-      "header": "GOOGLE PYTHON-GENAI SDK GIT FORENSICS · GOOGLE",
-      "title": "Gemini 4 Flash Preview (Added Jun 10 -> Removed Aug 10)",
-      "subtitle": "Historical SDK tokenizer commit scrubbed 2.5 months ago — NOT in current main",
-      "build_label": "Git Commit History",
-      "build_transition": "ca97c580 (2026-06-10 Added) -> 6a4c0b0a (2026-08-10 Removed)",
-      "models": [
-        {
-          "id": "gemini-4-flash-preview",
-          "name": "Added Jun 10, 2026 (Gemma 4 Tokenizer · Commit ca97c580)"
-        },
-        {
-          "id": "-gemini-4-flash-preview",
-          "name": "Removed Aug 10, 2026 (Scrubbed from main · Commit 6a4c0b0a)"
-        },
-        {
-          "id": "gemini-3.8-flash",
-          "name": "Current Active Latest Flash in Google SDK / CLI Today",
-          "released_on": "2026-09-02"
-        }
-      ],
-      "evidence": "googleapis/python-genai -> google/genai/_local_tokenizer_loader.py",
-      "source_text": "official googleapis/python-genai git history (added Jun 10, 2026 in ca97c580; deleted Aug 10, 2026 in 6a4c0b0a — not present in main today).",
-      "disclaimer_1": "Fact-check note: circulating screenshots of gemini-4-flash-preview come from a June 10, 2026 commit removed by Google on August 10, 2026.",
-      "disclaimer_2": "Not a live API rollout; live monitoring is active if Google re-adds gemini-4-flash.",
-      "provider_name": "GOOGLE",
-      "provider_slug": "google",
-      "accent_color": "#38bdf8",
-      "links": [
-        {
-          "label": "Added Commit (Jun 10)",
-          "url": "https://github.com/googleapis/python-genai/commit/ca97c5805666f6386d0148848132c07ce81e2c72"
-        },
-        {
-          "label": "Removed Commit (Aug 10)",
-          "url": "https://github.com/googleapis/python-genai/commit/6a4c0b0a1748bf42ecd78bae9d401592be32eaca"
-        }
-      ],
-      "detected_at": "2026-08-10T16:50:03+00:00",
-      "x_post_text": "🚨 GOOGLE PYTHON-GENAI SDK GIT FORENSICS · GOOGLE\nGemini 4 Flash Preview (Added Jun 10 -> Removed Aug 10) spotted in Git Commit History ca97c580 (2026-06-10 Added) -> 6a4c0b0a (2026-08-10 Removed)!\n\n• Added Jun 10, 2026 (Gemma 4 Tokenizer · Commit ca97c580) (gemini-4-flash-preview)\n• Removed Aug 10, 2026 (Scrubbed from main · Commit 6a4c0b0a) (-gemini-4-flash-preview)\n• Current Active Latest Flash in Google SDK / CLI Today (gemini-3.8-flash)\n\nEvidence: googleapis/python-genai -> google/genai/_local_tokenizer_loader.py\nSource: official googleapis/python-genai git history (added Jun 10, 2026 in ca97c580; deleted Aug 10, 2026 in 6a4c0b0a — not present in main today).\n\nTracked by @StatsWire",
-      "tracker_observed_at": "2026-12-11T19:47:54.504246+00:00",
-      "pricing": null
     }
   ],
   "intelligence_status": {
@@ -116091,72 +116121,72 @@
         },
         "gemini-v1alpha": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T19:49:30.698035+00:00",
-          "checked_at": "2026-12-11T19:49:30.698035+00:00",
-          "last_success": "2026-12-11T19:49:30.698035+00:00",
+          "scheduled_at": "2026-12-11T19:50:45.515708+00:00",
+          "checked_at": "2026-12-11T19:50:45.515708+00:00",
+          "last_success": "2026-12-11T19:50:45.515708+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T19:49:31.167975+00:00",
-          "checked_at": "2026-12-11T19:49:31.167975+00:00",
-          "last_success": "2026-12-11T19:49:31.167975+00:00",
+          "scheduled_at": "2026-12-11T19:50:45.615991+00:00",
+          "checked_at": "2026-12-11T19:50:45.615991+00:00",
+          "last_success": "2026-12-11T19:50:45.615991+00:00",
           "reason": ""
         },
         "live-api-openai": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T19:49:32.011406+00:00",
-          "checked_at": "2026-12-11T19:49:32.011406+00:00",
-          "last_success": "2026-12-11T19:49:32.011406+00:00",
+          "scheduled_at": "2026-12-11T19:50:46.286404+00:00",
+          "checked_at": "2026-12-11T19:50:46.286404+00:00",
+          "last_success": "2026-12-11T19:50:46.286404+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T19:49:32.011500+00:00",
-          "checked_at": "2026-12-11T19:49:32.011500+00:00",
-          "last_success": "2026-12-11T19:49:32.011500+00:00",
+          "scheduled_at": "2026-12-11T19:50:46.286569+00:00",
+          "checked_at": "2026-12-11T19:50:46.286569+00:00",
+          "last_success": "2026-12-11T19:50:46.286569+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T19:49:32.011561+00:00",
-          "checked_at": "2026-12-11T19:49:32.011561+00:00",
-          "last_success": "2026-12-11T19:49:32.011561+00:00",
+          "scheduled_at": "2026-12-11T19:50:46.286637+00:00",
+          "checked_at": "2026-12-11T19:50:46.286637+00:00",
+          "last_success": "2026-12-11T19:50:46.286637+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T19:49:32.011577+00:00",
-          "checked_at": "2026-12-11T19:49:32.011577+00:00",
-          "last_success": "2026-12-11T19:49:32.011577+00:00",
+          "scheduled_at": "2026-12-11T19:50:46.286655+00:00",
+          "checked_at": "2026-12-11T19:50:46.286655+00:00",
+          "last_success": "2026-12-11T19:50:46.286655+00:00",
           "reason": ""
         },
         "live-api-moonshot": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T19:49:32.011653+00:00",
-          "checked_at": "2026-12-11T19:49:32.011653+00:00",
-          "last_success": "2026-12-11T19:49:32.011653+00:00",
+          "scheduled_at": "2026-12-11T19:50:46.286733+00:00",
+          "checked_at": "2026-12-11T19:50:46.286733+00:00",
+          "last_success": "2026-12-11T19:50:46.286733+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T19:49:32.011670+00:00",
-          "checked_at": "2026-12-11T19:49:32.011670+00:00",
-          "last_success": "2026-12-11T19:49:32.011670+00:00",
+          "scheduled_at": "2026-12-11T19:50:46.286748+00:00",
+          "checked_at": "2026-12-11T19:50:46.286748+00:00",
+          "last_success": "2026-12-11T19:50:46.286748+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "skipped",
-          "scheduled_at": "2026-12-11T19:49:31.168066+00:00",
+          "scheduled_at": "2026-12-11T19:50:45.616095+00:00",
           "checked_at": null,
           "last_success": null,
           "reason": "cooldown"
         },
         "design-arena": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T19:49:30.881251+00:00",
-          "checked_at": "2026-12-11T19:49:30.881251+00:00",
-          "last_success": "2026-12-11T19:49:30.881251+00:00",
+          "scheduled_at": "2026-12-11T19:50:45.600294+00:00",
+          "checked_at": "2026-12-11T19:50:45.600294+00:00",
+          "last_success": "2026-12-11T19:50:45.600294+00:00",
           "reason": ""
         },
         "artificial-analysis": {
@@ -116167,38 +116197,38 @@
           "reason": "cooldown"
         },
         "keyless-provider-catalogs": {
-          "status": "skipped",
-          "scheduled_at": "2026-12-11T19:49:30.539828+00:00",
-          "checked_at": "2026-12-11T19:47:22.949020+00:00",
-          "last_success": "2026-12-11T19:47:22.949020+00:00",
-          "reason": "cooldown"
+          "status": "ok",
+          "scheduled_at": "2026-12-11T19:50:45.935360+00:00",
+          "checked_at": "2026-12-11T19:50:45.935360+00:00",
+          "last_success": "2026-12-11T19:50:45.935360+00:00",
+          "reason": ""
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T19:49:31.626910+00:00",
-          "checked_at": "2026-12-11T19:49:31.626910+00:00",
-          "last_success": "2026-12-11T19:49:31.626910+00:00",
+          "scheduled_at": "2026-12-11T19:50:46.430089+00:00",
+          "checked_at": "2026-12-11T19:50:46.430089+00:00",
+          "last_success": "2026-12-11T19:50:46.430089+00:00",
           "reason": ""
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T19:49:31.627067+00:00",
-          "checked_at": "2026-12-11T19:49:31.627067+00:00",
-          "last_success": "2026-12-11T19:49:31.627067+00:00",
+          "scheduled_at": "2026-12-11T19:50:46.430285+00:00",
+          "checked_at": "2026-12-11T19:50:46.430285+00:00",
+          "last_success": "2026-12-11T19:50:46.430285+00:00",
           "reason": ""
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T19:49:31.628593+00:00",
-          "checked_at": "2026-12-11T19:49:31.628593+00:00",
-          "last_success": "2026-12-11T19:49:31.628593+00:00",
+          "scheduled_at": "2026-12-11T19:50:46.431785+00:00",
+          "checked_at": "2026-12-11T19:50:46.431785+00:00",
+          "last_success": "2026-12-11T19:50:46.431785+00:00",
           "reason": ""
         },
         "chutes-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T19:49:31.629334+00:00",
-          "checked_at": "2026-12-11T19:49:31.629334+00:00",
-          "last_success": "2026-12-11T19:49:31.629334+00:00",
+          "scheduled_at": "2026-12-11T19:50:46.432488+00:00",
+          "checked_at": "2026-12-11T19:50:46.432488+00:00",
+          "last_success": "2026-12-11T19:50:46.432488+00:00",
           "reason": ""
         },
         "docker-hub-tags": {
@@ -116259,8 +116289,8 @@
         },
         "live-api-xai": {
           "status": "failed",
-          "scheduled_at": "2026-12-11T19:49:32.011632+00:00",
-          "checked_at": "2026-12-11T19:49:32.011632+00:00",
+          "scheduled_at": "2026-12-11T19:50:46.286714+00:00",
+          "checked_at": "2026-12-11T19:50:46.286714+00:00",
           "last_success": null,
           "reason": "HTTPError (HTTP 403:permission-denied)"
         },
@@ -116272,11 +116302,11 @@
           "reason": "cooldown"
         },
         "chatgpt-workspace": {
-          "status": "ok",
-          "scheduled_at": "2026-12-11T19:49:31.833796+00:00",
+          "status": "skipped",
+          "scheduled_at": "2026-12-11T19:50:45.418280+00:00",
           "checked_at": "2026-12-11T19:49:31.833796+00:00",
           "last_success": "2026-12-11T19:49:31.833796+00:00",
-          "reason": "29 models / 111 keys (v142)"
+          "reason": "cooldown"
         },
         "github-pr-scrub": {
           "status": "ok",
@@ -116461,131 +116491,131 @@
     "high-alpha-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-11T19:49:30.483441+00:00",
+      "last_attempt": "2026-12-11T19:50:45.356659+00:00",
       "status": "ok",
-      "last_success": "2026-12-11T19:49:32.047013+00:00",
+      "last_success": "2026-12-11T19:50:46.472750+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.564,
+      "duration_seconds": 1.116,
       "subsources": {
         "gemini-v1alpha": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T19:49:30.698035+00:00",
-          "checked_at": "2026-12-11T19:49:30.698035+00:00",
-          "last_success": "2026-12-11T19:49:30.698035+00:00",
+          "scheduled_at": "2026-12-11T19:50:45.515708+00:00",
+          "checked_at": "2026-12-11T19:50:45.515708+00:00",
+          "last_success": "2026-12-11T19:50:45.515708+00:00",
           "reason": ""
         },
         "keyless-provider-catalogs": {
-          "status": "skipped",
-          "scheduled_at": "2026-12-11T19:49:30.539828+00:00",
-          "checked_at": "2026-12-11T19:47:22.949020+00:00",
-          "last_success": "2026-12-11T19:47:22.949020+00:00",
-          "reason": "cooldown"
+          "status": "ok",
+          "scheduled_at": "2026-12-11T19:50:45.935360+00:00",
+          "checked_at": "2026-12-11T19:50:45.935360+00:00",
+          "last_success": "2026-12-11T19:50:45.935360+00:00",
+          "reason": ""
         },
         "design-arena": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T19:49:30.881251+00:00",
-          "checked_at": "2026-12-11T19:49:30.881251+00:00",
-          "last_success": "2026-12-11T19:49:30.881251+00:00",
+          "scheduled_at": "2026-12-11T19:50:45.600294+00:00",
+          "checked_at": "2026-12-11T19:50:45.600294+00:00",
+          "last_success": "2026-12-11T19:50:45.600294+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T19:49:31.167975+00:00",
-          "checked_at": "2026-12-11T19:49:31.167975+00:00",
-          "last_success": "2026-12-11T19:49:31.167975+00:00",
+          "scheduled_at": "2026-12-11T19:50:45.615991+00:00",
+          "checked_at": "2026-12-11T19:50:45.615991+00:00",
+          "last_success": "2026-12-11T19:50:45.615991+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "skipped",
-          "scheduled_at": "2026-12-11T19:49:31.168066+00:00",
+          "scheduled_at": "2026-12-11T19:50:45.616095+00:00",
           "checked_at": null,
           "last_success": null,
           "reason": "cooldown"
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T19:49:31.626910+00:00",
-          "checked_at": "2026-12-11T19:49:31.626910+00:00",
-          "last_success": "2026-12-11T19:49:31.626910+00:00",
+          "scheduled_at": "2026-12-11T19:50:46.430089+00:00",
+          "checked_at": "2026-12-11T19:50:46.430089+00:00",
+          "last_success": "2026-12-11T19:50:46.430089+00:00",
           "reason": ""
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T19:49:31.627067+00:00",
-          "checked_at": "2026-12-11T19:49:31.627067+00:00",
-          "last_success": "2026-12-11T19:49:31.627067+00:00",
+          "scheduled_at": "2026-12-11T19:50:46.430285+00:00",
+          "checked_at": "2026-12-11T19:50:46.430285+00:00",
+          "last_success": "2026-12-11T19:50:46.430285+00:00",
           "reason": ""
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T19:49:31.628593+00:00",
-          "checked_at": "2026-12-11T19:49:31.628593+00:00",
-          "last_success": "2026-12-11T19:49:31.628593+00:00",
+          "scheduled_at": "2026-12-11T19:50:46.431785+00:00",
+          "checked_at": "2026-12-11T19:50:46.431785+00:00",
+          "last_success": "2026-12-11T19:50:46.431785+00:00",
           "reason": ""
         },
         "chutes-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T19:49:31.629334+00:00",
-          "checked_at": "2026-12-11T19:49:31.629334+00:00",
-          "last_success": "2026-12-11T19:49:31.629334+00:00",
+          "scheduled_at": "2026-12-11T19:50:46.432488+00:00",
+          "checked_at": "2026-12-11T19:50:46.432488+00:00",
+          "last_success": "2026-12-11T19:50:46.432488+00:00",
           "reason": ""
         },
         "chatgpt-workspace": {
-          "status": "ok",
-          "scheduled_at": "2026-12-11T19:49:31.833796+00:00",
+          "status": "skipped",
+          "scheduled_at": "2026-12-11T19:50:45.418280+00:00",
           "checked_at": "2026-12-11T19:49:31.833796+00:00",
           "last_success": "2026-12-11T19:49:31.833796+00:00",
-          "reason": "29 models / 111 keys (v142)"
+          "reason": "cooldown"
         },
         "live-api-openai": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T19:49:32.011406+00:00",
-          "checked_at": "2026-12-11T19:49:32.011406+00:00",
-          "last_success": "2026-12-11T19:49:32.011406+00:00",
+          "scheduled_at": "2026-12-11T19:50:46.286404+00:00",
+          "checked_at": "2026-12-11T19:50:46.286404+00:00",
+          "last_success": "2026-12-11T19:50:46.286404+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T19:49:32.011500+00:00",
-          "checked_at": "2026-12-11T19:49:32.011500+00:00",
-          "last_success": "2026-12-11T19:49:32.011500+00:00",
+          "scheduled_at": "2026-12-11T19:50:46.286569+00:00",
+          "checked_at": "2026-12-11T19:50:46.286569+00:00",
+          "last_success": "2026-12-11T19:50:46.286569+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T19:49:32.011561+00:00",
-          "checked_at": "2026-12-11T19:49:32.011561+00:00",
-          "last_success": "2026-12-11T19:49:32.011561+00:00",
+          "scheduled_at": "2026-12-11T19:50:46.286637+00:00",
+          "checked_at": "2026-12-11T19:50:46.286637+00:00",
+          "last_success": "2026-12-11T19:50:46.286637+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T19:49:32.011577+00:00",
-          "checked_at": "2026-12-11T19:49:32.011577+00:00",
-          "last_success": "2026-12-11T19:49:32.011577+00:00",
+          "scheduled_at": "2026-12-11T19:50:46.286655+00:00",
+          "checked_at": "2026-12-11T19:50:46.286655+00:00",
+          "last_success": "2026-12-11T19:50:46.286655+00:00",
           "reason": ""
         },
         "live-api-xai": {
           "status": "failed",
-          "scheduled_at": "2026-12-11T19:49:32.011632+00:00",
-          "checked_at": "2026-12-11T19:49:32.011632+00:00",
+          "scheduled_at": "2026-12-11T19:50:46.286714+00:00",
+          "checked_at": "2026-12-11T19:50:46.286714+00:00",
           "last_success": null,
           "reason": "HTTPError (HTTP 403:permission-denied)"
         },
         "live-api-moonshot": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T19:49:32.011653+00:00",
-          "checked_at": "2026-12-11T19:49:32.011653+00:00",
-          "last_success": "2026-12-11T19:49:32.011653+00:00",
+          "scheduled_at": "2026-12-11T19:50:46.286733+00:00",
+          "checked_at": "2026-12-11T19:50:46.286733+00:00",
+          "last_success": "2026-12-11T19:50:46.286733+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "scheduled_at": "2026-12-11T19:49:32.011670+00:00",
-          "checked_at": "2026-12-11T19:49:32.011670+00:00",
-          "last_success": "2026-12-11T19:49:32.011670+00:00",
+          "scheduled_at": "2026-12-11T19:50:46.286748+00:00",
+          "checked_at": "2026-12-11T19:50:46.286748+00:00",
+          "last_success": "2026-12-11T19:50:46.286748+00:00",
           "reason": ""
         }
       }
@@ -116593,13 +116623,13 @@
     "openrouter-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-11T19:49:30.483647+00:00",
+      "last_attempt": "2026-12-11T19:50:45.356796+00:00",
       "status": "ok",
-      "last_success": "2026-12-11T19:49:32.897934+00:00",
+      "last_success": "2026-12-11T19:50:46.510028+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.414
+      "duration_seconds": 1.153
     },
     "antigravity-ide": {
       "poll_interval_seconds": 900,
