@@ -9,6 +9,17 @@ from unittest.mock import patch
 from tracker import engine, scanners
 
 
+class TestDocumentAnchors(unittest.TestCase):
+    def test_section_names_are_not_model_ids_but_model_paths_and_examples_still_count(self):
+        slug = "gemini-4-caching-pricing-changes"
+        doc = (f"[Upcoming pricing changes](/docs/caching#{slug})\n"
+               f'<h3 id="{slug}">Pricing details</h3>\n'
+               f'## Pricing changes {{% id="{slug}" %}}\n'
+               '[Model](/docs/models/gemini-4-example#limits) and `gemini-4-preview`.')
+        self.assertEqual(scanners._document_model_ids(doc), {"gemini-4-example", "gemini-4-preview"})
+        self.assertTrue(engine._is_retired_card({"scanner": "docs-radar", "models": [{"id": slug}]}))
+
+
 class TestDockerHubFalsePositiveGuards(unittest.TestCase):
     def test_blocks_dev_and_gpu_tags_for_known_models_while_keeping_unreleased(self) -> None:
         known_canon = {

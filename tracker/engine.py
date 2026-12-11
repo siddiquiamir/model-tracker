@@ -151,7 +151,7 @@ CARD_RETENTION = timedelta(days=14)
 NOTIFY_MAX_AGE = timedelta(hours=48)
 STORY_ALERT_VERSION = "alerts:evidence:v1"
 _ENGINE_WRITE_LOCK = threading.RLock()
-_RETRACTED_MODEL_IDS = {"gemini-cw-1", "gemini-cw-200"}
+_RETRACTED_MODEL_IDS = {"gemini-cw-1", "gemini-cw-200", "gemini-4-caching-pricing-changes"}
 
 
 def _story_alert_marks(story: Dict[str, Any]) -> Set[str]:

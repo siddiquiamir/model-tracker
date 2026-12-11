@@ -3395,6 +3395,14 @@ class KimiCodeAndRouterScanner:
         return cards
 
 
+def _document_model_ids(text: str) -> Set[str]:
+    # A fragment identifies a section within a document, not a model within a catalog.
+    text = re.sub(r"#[\w.%-]+", "", text)
+    text = re.sub(r"""(?:\{%\s*id\s*=\s*["'][^"']*["']\s*%\}|<(?:h[1-6]|a)\b[^>]*>)""",
+                  lambda m: re.sub(r"""\b(?:id|name)\s*=\s*(["']).*?\1""", "", m[0], flags=re.I), text, flags=re.I)
+    return extract_models_from_text(text)
+
+
 class DocsAndGlobalRegistryScanner:
     """
     Scans & diffs official API Documentation (Cursor, Anthropic, Google Gemini, GCP Vertex AI,
@@ -3705,7 +3713,7 @@ class DocsAndGlobalRegistryScanner:
         for tgt in self.DOCS_TARGETS:
             try:
                 raw_html = _http_get_text(tgt["url"], timeout=12)
-                found_ids = sorted(extract_models_from_text(raw_html))
+                found_ids = sorted(_document_model_ids(raw_html))
                 if not found_ids:
                     continue
                 # v2 keys: switching to the whitelist-free extractor re-seeds silently instead of flooding
