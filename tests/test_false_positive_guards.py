@@ -19,7 +19,11 @@ class TestPrScrubFalsePositiveGuards(unittest.TestCase):
             (
                 "Tested on gpt-5-mini-fwd, gpt-5-mini-sources, deepseek-v41-flash-8, "
                 "gemini-code, gemini-vertex, claude-bedrock, gpt-azure, claude-for-microsoft-365, "
-                "and leaked gpt-6.3-astra + claude-opus-5-6 + gemini-4-krypton + claude-nougat-eap."
+                "gemini-cw-1, gemini-cw-200, gpt-qa-2, "
+                "and leaked gpt-6.3-astra + claude-opus-5-6 + gemini-4-krypton + claude-nougat-eap.\n"
+                "  - model_name: gemini-proxy-999\n"
+                "    litellm_params:\n"
+                "      model: gemini/gemini-3.8-flash\n"
             )
         ]
         scrubbed = scanners.HighAlphaLeakChannelsScanner._extract_scrubbed_model_ids(
@@ -36,10 +40,88 @@ class TestPrScrubFalsePositiveGuards(unittest.TestCase):
         self.assertNotIn("claude-bedrock", scrubbed)
         self.assertNotIn("gpt-azure", scrubbed)
         self.assertNotIn("claude-for-microsoft-365", scrubbed)
+        self.assertNotIn("gemini-cw-1", scrubbed)
+        self.assertNotIn("gemini-cw-200", scrubbed)
+        self.assertNotIn("gpt-qa-2", scrubbed)
+        self.assertNotIn("gemini-proxy-999", scrubbed)
         self.assertIn("gpt-6.3-astra", scrubbed)
         self.assertIn("claude-opus-5-6", scrubbed)
         self.assertIn("gemini-4-krypton", scrubbed)
         self.assertIn("claude-nougat-eap", scrubbed)
+
+    def test_third_party_pr_scrub_sets_skip_discord_while_first_party_alerts(self) -> None:
+        scanner = scanners.HighAlphaLeakChannelsScanner()
+        fake_graphql = {
+            ("openai", "codex"): {
+                "data": {
+                    "repository": {
+                        "pullRequests": {
+                            "nodes": [
+                                {
+                                    "number": 99999,
+                                    "title": "Add model",
+                                    "url": "https://github.com/openai/codex/pull/99999",
+                                    "updatedAt": "2026-12-11T07:00:00Z",
+                                    "body": "Redacted body",
+                                    "userContentEdits": {
+                                        "totalCount": 2,
+                                        "nodes": [
+                                            {"editedAt": "2026-12-11T07:00:00Z", "diff": "Redacted body"},
+                                            {"editedAt": "2026-12-11T06:55:00Z", "diff": "Added gpt-6.3-astra"},
+                                        ],
+                                    },
+                                }
+                            ]
+                        },
+                        "issues": {"nodes": []},
+                    }
+                }
+            },
+            ("BerriAI", "litellm"): {
+                "data": {
+                    "repository": {
+                        "pullRequests": {
+                            "nodes": [
+                                {
+                                    "number": 57999,
+                                    "title": "Add model",
+                                    "url": "https://github.com/BerriAI/litellm/pull/57999",
+                                    "updatedAt": "2026-12-11T07:00:00Z",
+                                    "body": "Redacted body",
+                                    "userContentEdits": {
+                                        "totalCount": 2,
+                                        "nodes": [
+                                            {"editedAt": "2026-12-11T07:00:00Z", "diff": "Redacted body"},
+                                            {"editedAt": "2026-12-11T06:55:00Z", "diff": "Added gemini-4-krypton"},
+                                        ],
+                                    },
+                                }
+                            ]
+                        },
+                        "issues": {"nodes": []},
+                    }
+                }
+            },
+        }
+
+        def _fake_query(query, variables, token, timeout=12):
+            return fake_graphql.get(
+                (variables["owner"], variables["name"]),
+                {"data": {"repository": {"pullRequests": {"nodes": []}, "issues": {"nodes": []}}}},
+            )
+
+        baselines = {"github_scrub_watch": {"last_checked": "2026-12-11T00:00:00+00:00", "seen_events": []}}
+        with patch.dict("os.environ", {"GITHUB_TOKEN": "dummy"}), patch.object(
+            scanner, "_github_graphql_query", side_effect=_fake_query
+        ):
+            cards, changed = scanner._scan_github_pr_scrubs(baselines, set())
+
+        self.assertTrue(changed)
+        by_repo = {c["links"][0]["label"]: c for c in cards}
+        self.assertIn("openai/codex #99999", by_repo)
+        self.assertFalse(by_repo["openai/codex #99999"].get("skip_discord", False))
+        self.assertIn("BerriAI/litellm #57999", by_repo)
+        self.assertTrue(by_repo["BerriAI/litellm #57999"].get("skip_discord", False))
 
 
 class TestDockerHubFalsePositiveGuards(unittest.TestCase):
@@ -94,6 +176,16 @@ class TestRetiredNoisyCards(unittest.TestCase):
         self.assertTrue(engine._is_retired_card({"id": "gh-scrub-a06189a64b", "scanner": "github-pr-scrub"}))
         self.assertTrue(engine._is_retired_card({"id": "gh-scrub-dc76bf8da8", "scanner": "github-pr-scrub"}))
         self.assertTrue(engine._is_retired_card({"id": "gh-scrub-ebf4ca0916", "scanner": "github-pr-scrub"}))
+        self.assertTrue(engine._is_retired_card({"id": "gh-scrub-7869944197", "scanner": "github-pr-scrub"}))
+        self.assertTrue(
+            engine._is_retired_card(
+                {
+                    "id": "gh-scrub-999999",
+                    "scanner": "github-pr-scrub",
+                    "models": [{"id": "gemini-cw-1"}, {"id": "gemini-cw-200"}],
+                }
+            )
+        )
         self.assertTrue(
             engine._is_retired_card(
                 {"id": "gh-scrub-123456", "scanner": "github-pr-scrub", "models": [{"id": "gemini-code"}]}

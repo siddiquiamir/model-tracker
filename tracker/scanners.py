@@ -3525,6 +3525,17 @@ class DocsAndGlobalRegistryScanner:
             "link_url": "https://docs.x.ai/developers/models",
         },
         {
+            "key": "xai-api-release-notes",
+            "url": "https://docs.x.ai/developers/release-notes.md",
+            "header": "XAI API RELEASE NOTES · XAI",
+            "title": "xAI API Official Release Notes",
+            "evidence": "docs.x.ai/developers/release-notes.md",
+            "source_text": "official xAI developer Markdown release notes.",
+            "provider_slug": "xai",
+            "accent_color": "#e2e8f0",
+            "link_url": "https://docs.x.ai/developers/release-notes",
+        },
+        {
             "key": "azure-foundry-direct",
             "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure",
             "header": "AZURE AI FOUNDRY DIRECT MODELS · MICROSOFT / OPENAI",
@@ -3803,7 +3814,7 @@ class DocsAndGlobalRegistryScanner:
                 "kind": "xai_grok_llms_routes",
                 "header": "XAI / GROK BUILD DOCS ROUTE SCOUT · XAI",
                 "title_prefix": "New Model Route Staged on docs.grok.com",
-                "evidence": "docs.grok.com/llms.txt (/models/*.md & /help/models-and-usage/grok-*.md)",
+                "evidence": "docs.grok.com/llms.txt (/developers/grok-*.md, /models/*.md, /help/models-and-usage/*.md)",
                 "link_url": "https://docs.grok.com/llms.txt",
                 "provider_slug": "xai",
                 "accent_color": "#e2e8f0",
@@ -3969,6 +3980,9 @@ class DocsAndGlobalRegistryScanner:
                     for slug in re.findall(r"/(?:models|help/models-and-usage)/([a-z0-9._-]+)\.md", txt):
                         if not re.match(r"^(?:grok-|claude-|gemini-|gpt-|cursor-composer-|composer-)", slug):
                             continue
+                        if not is_legacy_model_id(slug):
+                            extracted.add(slug)
+                    for slug in re.findall(r"/developers/(grok-[0-9][a-z0-9._-]*)\.md", txt):
                         if not is_legacy_model_id(slug):
                             extracted.add(slug)
                 elif kind == "botocore_bedrock":
@@ -5549,6 +5563,20 @@ class HighAlphaLeakChannelsScanner:
         ("vllm-project", "vllm"),
         ("sgl-project", "sglang"),
     )
+    # Only first-party lab repos alert Discord directly on PR-body edit scrubs; third-party
+    # proxy/engine repos (litellm, vllm, sglang) stay web-only to prevent QA config alias spam.
+    GITHUB_SCRUB_FIRST_PARTY_OWNERS: Set[str] = {"openai", "anthropics", "google-gemini"}
+    _GITHUB_SCRUB_YAML_ALIAS_LINE_RE = re.compile(
+        r"""^\s*(?:-\s*)?["']?model_name["']?\s*:.*$""",
+        re.IGNORECASE | re.MULTILINE,
+    )
+    _GITHUB_SCRUB_SHORT_TEST_CODE_RE = re.compile(
+        r"^(?:gemini|gpt|claude|grok|deepseek|qwen|glm|kimi|minimax)-([a-z]{1,3})-\d+$",
+        re.IGNORECASE,
+    )
+    _GITHUB_SCRUB_ALLOWED_SHORT_SUBFAMILY: Set[str] = {
+        "pro", "max", "air", "oss", "tts", "exp", "eap",
+    }
     GITHUB_SCRUB_POLL_SECONDS = 900
     _GITHUB_SCRUB_CODE_SUFFIX_RE = re.compile(
         r"(?:renderer|parser|tokenizer|processor|config|handler|kernel|wrapper|client|adapter|loader|builder|factory|manager|service)$",
@@ -5757,6 +5785,16 @@ class HighAlphaLeakChannelsScanner:
             "https://gemini.google/release-notes/",
             "html_h3",
             "Gemini Apps Release Notes",
+        ),
+        (
+            "xai-api-release-notes",
+            "XAI",
+            "xai",
+            "#e2e8f0",
+            "https://docs.x.ai/developers/release-notes.md",
+            "https://docs.x.ai/developers/release-notes",
+            "md_entries",
+            "xAI API Release Notes",
         ),
     ]
     OFFICIAL_CHANGELOG_MODEL_RE = re.compile(
@@ -8984,7 +9022,7 @@ class HighAlphaLeakChannelsScanner:
             cleaned = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", cleaned)
             cleaned = re.sub(r"[*_`]+", "", cleaned)
             cleaned = re.sub(r"\s+", " ", cleaned).strip(" :-–—|")
-            if len(cleaned) < 8:
+            if len(cleaned) < 6:
                 return
             low = cleaned.lower()
             if low in cls._CHANGELOG_BOILERPLATE or cls._CHANGELOG_DATE_ONLY_RE.match(cleaned):
@@ -12212,6 +12250,10 @@ class HighAlphaLeakChannelsScanner:
             return True
         if cls._GITHUB_SCRUB_TEST_ALIAS_SUFFIX_RE.search(low):
             return True
+        # Reject synthetic QA/test abbreviations like gemini-cw-1, gemini-cw-200, gpt-qa-2
+        short_m = cls._GITHUB_SCRUB_SHORT_TEST_CODE_RE.match(low)
+        if short_m and short_m.group(1).lower() not in cls._GITHUB_SCRUB_ALLOWED_SHORT_SUBFAMILY:
+            return True
         parts = [p for p in re.split(r"[-_]+", low) if p]
         if len(parts) >= 2:
             for cut in range(len(parts) - 1, 0, -1):
@@ -12246,7 +12288,9 @@ class HighAlphaLeakChannelsScanner:
         for rev in revisions:
             if not rev:
                 continue
-            for mid in extract_models_from_bytes(str(rev).encode("utf-8", "ignore")):
+            # Strip LiteLLM/proxy YAML/JSON `model_name:` alias declarations (user-chosen test aliases)
+            cleaned_rev = cls._GITHUB_SCRUB_YAML_ALIAS_LINE_RE.sub("", str(rev))
+            for mid in extract_models_from_bytes(cleaned_rev.encode("utf-8", "ignore")):
                 low = mid.lower()
                 if low in curr_ids:
                     continue
@@ -12454,31 +12498,32 @@ class HighAlphaLeakChannelsScanner:
                 sig_src = f"{owner}/{name}#{number}:{','.join(m.lower() for m in fresh_scrubbed)}"
                 sig = hashlib.sha256(sig_src.encode("utf-8")).hexdigest()[:10]
 
-                cards.append(
-                    {
-                        "id": f"gh-scrub-{sig}",
-                        "category": "leak",
-                        "scanner": "github-pr-scrub",
-                        "card_headline": f"Scrubbed {prov_title} Model ID",
-                        "header": f"GITHUB PR EDIT SCRUB · {prov_upper}",
-                        "title": f"Model ID Scrubbed from {owner}/{name} #{number}: {', '.join(fresh_scrubbed[:3])}",
-                        "subtitle": f"Appeared in an earlier revision of {owner}/{name} #{number} and was edited out of the current body.",
-                        "models": [{"id": m, "name": humanize_model_id(m)} for m in fresh_scrubbed[:6]],
-                        "card_notes": [
-                            f"Repo: {owner}/{name} #{number}",
-                            f"Edited: {edit_stamp} UTC",
-                        ],
-                        "evidence": f"github.com/{owner}/{name}#{number} (GraphQL userContentEdits)",
-                        "source_text": "public GitHub issue/PR edit history via GitHub GraphQL API.",
-                        "disclaimer_1": "",
-                        "disclaimer_2": "",
-                        "provider_name": prov_upper,
-                        "provider_slug": prov_slug,
-                        "accent_color": prov_color,
-                        "links": [{"label": f"{owner}/{name} #{number}", "url": item_url}],
-                        "detected_at": now_iso,
-                    }
-                )
+                card_payload: Dict[str, Any] = {
+                    "id": f"gh-scrub-{sig}",
+                    "category": "leak",
+                    "scanner": "github-pr-scrub",
+                    "card_headline": f"Scrubbed {prov_title} Model ID",
+                    "header": f"GITHUB PR EDIT SCRUB · {prov_upper}",
+                    "title": f"Model ID Scrubbed from {owner}/{name} #{number}: {', '.join(fresh_scrubbed[:3])}",
+                    "subtitle": f"Appeared in an earlier revision of {owner}/{name} #{number} and was edited out of the current body.",
+                    "models": [{"id": m, "name": humanize_model_id(m)} for m in fresh_scrubbed[:6]],
+                    "card_notes": [
+                        f"Repo: {owner}/{name} #{number}",
+                        f"Edited: {edit_stamp} UTC",
+                    ],
+                    "evidence": f"github.com/{owner}/{name}#{number} (GraphQL userContentEdits)",
+                    "source_text": "public GitHub issue/PR edit history via GitHub GraphQL API.",
+                    "disclaimer_1": "",
+                    "disclaimer_2": "",
+                    "provider_name": prov_upper,
+                    "provider_slug": prov_slug,
+                    "accent_color": prov_color,
+                    "links": [{"label": f"{owner}/{name} #{number}", "url": item_url}],
+                    "detected_at": now_iso,
+                }
+                if owner.lower() not in self.GITHUB_SCRUB_FIRST_PARTY_OWNERS:
+                    card_payload["skip_discord"] = True
+                cards.append(card_payload)
 
         if succeeded == 0:
             self._record_source_health("github-pr-scrub", "degraded", last_err or "all_repos_failed")

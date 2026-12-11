@@ -191,12 +191,21 @@ def _is_retired_card(card: Dict[str, Any]) -> bool:
         # Go .rodata string-gluing artifact on existing ClaimBankedQuotaReset RPC ("Temporary..." adjacent literal)
         or cid == "ag-rpc-claimbankedquotaresettemporary"
         # False-positive PR-scrub deployment/test aliases & generic product/provider slugs (Dec 10-11, 2026)
-        or cid in ("gh-scrub-a06189a64b", "gh-scrub-dc76bf8da8", "gh-scrub-ebf4ca0916")
+        or cid in ("gh-scrub-a06189a64b", "gh-scrub-dc76bf8da8", "gh-scrub-ebf4ca0916", "gh-scrub-7869944197")
         or (
             scanner == "github-pr-scrub"
             and bool(card.get("models"))
             and all(
-                str(m.get("id") or "").lower() in ("gemini-code", "gemini-vertex", "deepseek-v41-flash-8", "gpt-5-mini-fwd", "gpt-5-mini-sources")
+                str(m.get("id") or "").lower()
+                in (
+                    "gemini-code",
+                    "gemini-vertex",
+                    "gemini-cw-1",
+                    "gemini-cw-200",
+                    "deepseek-v41-flash-8",
+                    "gpt-5-mini-fwd",
+                    "gpt-5-mini-sources",
+                )
                 for m in card.get("models", [])
             )
         )

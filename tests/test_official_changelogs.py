@@ -21,6 +21,7 @@ class TestOfficialChangelogRegistration(unittest.TestCase):
             "openai-model-release-notes": "https://help.openai.com/en/articles/9624314-model-release-notes",
             "gemini-api-changelog": "https://aistudio.google.com/docs/changelog.md",
             "gemini-apps-release-notes": "https://gemini.google/us/release-notes/?hl=en",
+            "xai-api-release-notes": "https://docs.x.ai/developers/release-notes.md",
         }
         for key, url in expected_urls.items():
             self.assertIn(key, feeds)
@@ -39,6 +40,10 @@ class TestOfficialChangelogRegistration(unittest.TestCase):
         self.assertEqual(
             doc_pages.get("gemini-api-changelog"),
             "https://aistudio.google.com/docs/changelog.md",
+        )
+        self.assertEqual(
+            doc_pages.get("xai-api-release-notes"),
+            "https://docs.x.ai/developers/release-notes.md",
         )
 
     def test_story_scanner_metadata_registered(self) -> None:
@@ -113,6 +118,13 @@ title: Release notes
         self.assertEqual(match("Edit images with Nano Banana 3 in Gemini"), ["nano-banana-3"])
         self.assertEqual(match("Introducing Claude Opus 5.6 for coding"), ["claude-opus-5.6"])
         self.assertEqual(match("GPT-6.3 Astra and GPT-6.3 Sol in the OpenAI API"), ["gpt-6.3"])
+        self.assertEqual(match("Grok 4.8"), ["grok-4.8"])
+        self.assertEqual(match("Grok 5"), ["grok-5"])
+        xai_entries = scanners.HighAlphaLeakChannelsScanner._extract_official_changelog_entries(
+            "## December\n\n### Grok 5\n\nGrok 5 is now live.\n",
+            "md_entries",
+        )
+        self.assertIn("Grok 5", xai_entries)
 
 
 class TestOfficialChangelogEndToEnd(unittest.TestCase):
