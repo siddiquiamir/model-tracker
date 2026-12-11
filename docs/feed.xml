@@ -3,10 +3,32 @@
   <id>https://statswire.github.io/modelpulse/feed.xml</id>
   <title>Stats Wire Model Tracker</title>
   <subtitle>Live AI model leaks, releases, open-weight drops, removals &amp; spec diffs</subtitle>
-  <updated>2026-12-11T14:06:18.679726+00:00</updated>
+  <updated>2026-12-11T14:10:17.173775+00:00</updated>
   <link rel="self" type="application/atom+xml" href="https://statswire.github.io/modelpulse/feed.xml" />
   <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/" />
   <generator>Stats Wire Model Tracker</generator>
+  <entry>
+    <id>urn:modelpulse:story:story-diff-qwen-3-6</id>
+    <title>Qwen: Qwen3.6 27B Spec Diff</title>
+    <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/diff-qwen-3-6" />
+    <published>2026-12-09T02:28:10.843971+00:00</published>
+    <updated>2026-12-11T14:09:48.962667+00:00</updated>
+    <author><name>Qwen</name></author>
+    <category term="registry" />
+    <category term="qwen" />
+    <summary type="text">Source: OpenRouter Spec Diff
+Models: qwen3.6-27b, qwen3.6-35b-a3b
+Context: 262,144
+Prior absent at: 2026-12-09T02:25:17.294003+00:00
+Change pricing: $0.25 / $2.43 per 1M ($0.02 cached) -&gt; $0.25 / $2.43 per 1M ($0.09 cached)
+Change pricing: $0.25 / $2.43 per 1M ($0.02 cached) -&gt; $0.25 / $2.43 per 1M ($0.09 cached)
+Change pricing: $0.11 / $0.85 per 1M ($0.10 cached) -&gt; $0.12 / $0.90 per 1M ($0.11 cached)
+Diff:
+--- openrouter.ai/api/v1/models (qwen/qwen3.6-27b) (2026-12-09T02:25:17.294003+00:00)
++++ openrouter.ai/api/v1/models (qwen/qwen3.6-27b) (2026-12-09T02:28:10.843971+00:00)
+- pricing: $0.25 / $2.43 per 1M ($0.02 cached)
++ pricing: $0.25 / $2.43 per 1M ($0.09 cached)</summary>
+  </entry>
   <entry>
     <id>urn:modelpulse:story:story-diff-deepseek-4-1-flash</id>
     <title>DeepSeek: DeepSeek V4.1 Flash Spec Diff</title>
@@ -48,28 +70,6 @@ Diff:
 +++ openrouter.ai/api/v1/models (deepseek/deepseek-v4-pro-0813) (2026-12-10T15:49:11.723032+00:00)
 - pricing: $0.12 / $4.40 per 1M ($0.12 cached)
 + pricing: $0.55 / $2.00 per 1M ($0.30 cached)</summary>
-  </entry>
-  <entry>
-    <id>urn:modelpulse:story:story-diff-qwen-3-6</id>
-    <title>Qwen: Qwen3.6 27B Spec Diff</title>
-    <link rel="alternate" type="text/html" href="https://statswire.github.io/modelpulse/#model/diff-qwen-3-6" />
-    <published>2026-12-09T02:28:10.843971+00:00</published>
-    <updated>2026-12-11T13:53:54.127168+00:00</updated>
-    <author><name>Qwen</name></author>
-    <category term="registry" />
-    <category term="qwen" />
-    <summary type="text">Source: OpenRouter Spec Diff
-Models: qwen3.6-27b, qwen3.6-35b-a3b
-Context: 262,144
-Prior absent at: 2026-12-09T02:25:17.294003+00:00
-Change pricing: $0.25 / $2.43 per 1M ($0.02 cached) -&gt; $0.25 / $2.43 per 1M ($0.09 cached)
-Change pricing: $0.25 / $2.43 per 1M ($0.02 cached) -&gt; $0.25 / $2.43 per 1M ($0.09 cached)
-Change pricing: $0.12 / $0.90 per 1M ($0.11 cached) -&gt; $0.11 / $0.85 per 1M ($0.10 cached)
-Diff:
---- openrouter.ai/api/v1/models (qwen/qwen3.6-27b) (2026-12-09T02:25:17.294003+00:00)
-+++ openrouter.ai/api/v1/models (qwen/qwen3.6-27b) (2026-12-09T02:28:10.843971+00:00)
-- pricing: $0.25 / $2.43 per 1M ($0.02 cached)
-+ pricing: $0.25 / $2.43 per 1M ($0.09 cached)</summary>
   </entry>
   <entry>
     <id>urn:modelpulse:story:story-diff-qwen-3-5</id>
@@ -300,7 +300,7 @@ Diff:
     <category term="qwen" />
     <summary type="text">Source: Registry Update
 Lead: 5 h before detection on OpenRouter
-Models: qwen4-35b-a3b, qwen4-35b-a3b-fast
+Models: Qwen/Qwen4-35B-A3B
 Prior absent at: 2026-12-07T19:59:34.861066+00:00
 Diff:
 --- openrouter.ai/api/v1/models (2026-12-07T19:59:34.861066+00:00)
@@ -551,7 +551,7 @@ Version: 2.1.341 -&gt; 2.1.345
     <category term="nvidia" />
     <summary type="text">Source: Registry Update
 Lead: 41 h before detection on OpenRouter
-Models: parakeet-tdt-0.6b-v3
+Models: nvidia/parakeet-tdt-0.6b-v3:batch
 Pricing: $12.50 / $0.00 per 1M
 Prior absent at: 2026-12-10T20:18:55.804492+00:00
 Diff:
@@ -587,7 +587,7 @@ Version: 0.175.0 -&gt; 0.176.0
     <category term="google" />
     <summary type="text">Source: Vertex AI Quotas registry
 Lead: 15 h before detection on Vercel AI Gateway
-Models: gemini-transcribe-1
+Models: google/gemini-transcribe-1
 Prior absent at: 2026-12-08T16:00:03.345637+00:00
 Diff:
 --- generativelanguage.googleapis.com/v1alpha/models (2026-12-08T16:00:03.345637+00:00)
@@ -606,7 +606,7 @@ Diff:
     <category term="google" />
     <summary type="text">Source: Vertex AI Quotas registry
 Lead: 7 days before detection on Vercel AI Gateway
-Models: gemini-transcribe-live-1
+Models: google/gemini-transcribe-live-1
 Prior absent at: 2026-12-08T16:00:03.345637+00:00
 Diff:
 --- generativelanguage.googleapis.com/v1alpha/models (2026-12-08T16:00:03.345637+00:00)
@@ -952,7 +952,7 @@ Models: gpt-rosalind-research</summary>
     <category term="release" />
     <category term="openrouter" />
     <summary type="text">Source: OpenRouter
-Models: flux-3.1-video
+Models: bfl/flux-3.1-video
 Prior absent at: 2026-12-09T15:57:53.792205+00:00
 Diff:
 --- openrouter.ai/api/v1/models (2026-12-09T15:57:53.792205+00:00)
@@ -1011,7 +1011,7 @@ Diff:
     <category term="unknown" />
     <summary type="text">Source: Registry Update
 Lead: 6 days before detection on OpenCode Zen
-Models: flint-v1.1, flint-v1.1-free
+Models: flint-v1.1-free
 Prior absent at: 2026-12-09T05:55:58.483857+00:00
 Diff:
 --- opencode.ai/zen/v1/models (2026-12-09T05:55:58.483857+00:00)
@@ -1311,7 +1311,7 @@ Diff:
     <category term="release" />
     <category term="meta" />
     <summary type="text">Source: OpenRouter
-Models: muse-ember-1.1, muse-ember-1.1-free, muse-ember-1.1-nonprod
+Models: muse-ember-1.1-free
 Context: 1,048,576
 Prior absent at: 2026-12-08T16:09:07.556714+00:00
 Diff:
@@ -1514,7 +1514,7 @@ Diff:
     <category term="unverified" />
     <category term="multi" />
     <summary type="text">Source: OpenCode Zen
-Models: veo-3.1, seedance-2.5, veo-3.1-fast, seedance-2.5-flash
+Models: seedance-2.5, seedance-2.5-flash, veo-3.1, veo-3.1-fast
 Prior absent at: 2026-12-08T16:56:52.961300+00:00
 Diff:
 --- opencode.ai/zen/v1/models (2026-12-08T16:56:52.961300+00:00)
