@@ -1,18 +1,93 @@
 {
-  "generated_at": "2026-12-11T13:02:00.199309+00:00",
-  "scan_completed_at": "2026-12-11T13:04:09.488677+00:00",
+  "generated_at": "2026-12-11T13:04:14.785692+00:00",
+  "scan_completed_at": "2026-12-11T13:04:16.123541+00:00",
   "github_user": "statswire",
   "stats": {
-    "stories": 456,
+    "stories": 457,
     "leaks": 77,
     "releases": 142,
-    "stories_24h": 39,
-    "sources_ok": 22,
+    "stories_24h": 40,
+    "sources_ok": 19,
     "total_cards": 947,
-    "new_in_this_scan": 0,
+    "new_in_this_scan": 1,
     "scan_mode": "fast"
   },
   "stories": [
+    {
+      "id": "story-diff-gpt-5-nano",
+      "group": "diff-gpt-5-nano",
+      "kind": "registry",
+      "open_weights": false,
+      "title": "OpenAI: GPT-5 Nano Spec Diff",
+      "provider_slug": "openai",
+      "provider_name": "OpenAI",
+      "accent_color": "#10b981",
+      "detected_at": "2026-12-11T13:04:14.862645+00:00",
+      "updated_at": "2026-12-11T13:04:14.862645+00:00",
+      "first_source": "OpenRouter Spec Diff",
+      "lead": "",
+      "released_on": "2025-08-07",
+      "pricing": "",
+      "codenames": [],
+      "models": [
+        {
+          "id": "gpt-5-nano",
+          "name": "GPT-5 Nano",
+          "released_on": "2025-08-07"
+        }
+      ],
+      "sources": [
+        {
+          "label": "OpenRouter Spec Diff",
+          "scanner": "openrouter-diff",
+          "detected_at": "2026-12-11T13:04:14.862645+00:00",
+          "title": "OpenAI: GPT-5 Nano Spec Diff",
+          "url": "https://openrouter.ai/openai/gpt-5-nano",
+          "backfill": false,
+          "build": "",
+          "evidence_path": ""
+        }
+      ],
+      "source_count": 1,
+      "backfill": false,
+      "header": "SPEC DIFF · OPENAI",
+      "card_ids": [
+        "openrouter-diff-openai_gpt-5-nano-3c2171dd"
+      ],
+      "event_label": "",
+      "intelligence_only": false,
+      "candidate_only": false,
+      "registry_evidence": [],
+      "context_length": 400000,
+      "input_modalities": [
+        "text",
+        "image",
+        "file"
+      ],
+      "output_modalities": [
+        "text"
+      ],
+      "is_metadata_diff": true,
+      "skip_discord": true,
+      "prior_absent_at": "2026-12-11T12:57:58.815314+00:00",
+      "evidence_diffs": [
+        {
+          "source": "OpenRouter Spec Diff",
+          "scanner": "openrouter-diff",
+          "detected_at": "2026-12-11T13:04:14.862645+00:00",
+          "prior_absent_at": "2026-12-11T12:57:58.815314+00:00",
+          "diff": "--- openrouter.ai/api/v1/models (openai/gpt-5-nano) (2026-12-11T12:57:58.815314+00:00)\n+++ openrouter.ai/api/v1/models (openai/gpt-5-nano) (2026-12-11T13:04:14.862645+00:00)\n- pricing: $0.05 / $0.40 per 1M ($0.005 cached)\n+ pricing: $0.05 / $0.40 per 1M ($0.01 cached)"
+        }
+      ],
+      "metadata_changes": [
+        {
+          "field": "pricing",
+          "before": "$0.05 / $0.40 per 1M ($0.005 cached)",
+          "after": "$0.05 / $0.40 per 1M ($0.01 cached)"
+        }
+      ],
+      "x_post_text": "🔵 REGISTRY UPDATE: OpenAI: GPT-5 Nano Spec Diff\n\nFirst detected 11 Dec 13:04 UTC in OpenRouter Spec Diff\n📅 First released: 2025-08-07\n\nvia @StatsWire"
+    },
     {
       "id": "story-diff-qwen-4",
       "group": "diff-qwen-4",
@@ -37284,6 +37359,68 @@
     }
   ],
   "cards": [
+    {
+      "id": "openrouter-diff-openai_gpt-5-nano-3c2171dd",
+      "category": "cli-sdk-diff",
+      "scanner": "openrouter-diff",
+      "header": "OPENROUTER SPEC & PRICING DIFF · OPENAI",
+      "title": "OpenAI: GPT-5 Nano Spec Diff",
+      "subtitle": "Model specification or pricing changed on OpenRouter (pricing: $0.05 / $0.40 per 1M ($0.005 cached) -> $0.05 / $0.40 per 1M ($0.01 cached))",
+      "build_label": "Metadata Diff",
+      "build_transition": "pricing: $0.05 / $0.40 per 1M ($0.005 cached) -> $0.05 / $0.40 per 1M ($0.01 cached)",
+      "models": [
+        {
+          "id": "openai/gpt-5-nano",
+          "name": "OpenAI: GPT-5 Nano",
+          "context_length": 400000,
+          "input_modalities": [
+            "text",
+            "image",
+            "file"
+          ],
+          "output_modalities": [
+            "text"
+          ]
+        }
+      ],
+      "evidence": "openrouter.ai/api/v1/models?output_modalities=all",
+      "source_text": "official public OpenRouter /api/v1/models JSON registry.",
+      "disclaimer_1": "",
+      "disclaimer_2": "",
+      "provider_name": "OPENAI",
+      "provider_slug": "openai",
+      "accent_color": "#10b981",
+      "is_metadata_diff": true,
+      "skip_discord": true,
+      "metadata_changes": [
+        {
+          "field": "pricing",
+          "before": "$0.05 / $0.40 per 1M ($0.005 cached)",
+          "after": "$0.05 / $0.40 per 1M ($0.01 cached)"
+        }
+      ],
+      "evidence_diff": "--- openrouter.ai/api/v1/models (openai/gpt-5-nano) (2026-12-11T12:57:58.815314+00:00)\n+++ openrouter.ai/api/v1/models (openai/gpt-5-nano) (2026-12-11T13:04:14.862645+00:00)\n- pricing: $0.05 / $0.40 per 1M ($0.005 cached)\n+ pricing: $0.05 / $0.40 per 1M ($0.01 cached)",
+      "prior_absent_at": "2026-12-11T12:57:58.815314+00:00",
+      "links": [
+        {
+          "label": "OpenRouter Model Page",
+          "url": "https://openrouter.ai/openai/gpt-5-nano"
+        }
+      ],
+      "detected_at": "2026-12-11T13:04:14.862645+00:00",
+      "context_length": 400000,
+      "input_modalities": [
+        "text",
+        "image",
+        "file"
+      ],
+      "output_modalities": [
+        "text"
+      ],
+      "pricing": null,
+      "tracker_observed_at": "2026-12-11T13:04:15.429997+00:00",
+      "x_post_text": "🚨 OPENROUTER SPEC & PRICING DIFF · OPENAI\nOpenAI: GPT-5 Nano Spec Diff spotted in Metadata Diff pricing: $0.05 / $0.40 per 1M ($0.005 cached) -> $0.05 / $0.40 per 1M ($0.01 cached)!\n\n• OpenAI: GPT-5 Nano (openai/gpt-5-nano)\n\nEvidence: openrouter.ai/api/v1/models?output_modalities=all\nSource: official public OpenRouter /api/v1/models JSON registry.\n\nTracked by @StatsWire"
+    },
     {
       "id": "openrouter-diff-qwen_qwen4-35b-a3b-43740a8a",
       "category": "cli-sdk-diff",
@@ -110545,52 +110682,6 @@
       "filtered_released": 1,
       "pricing": null,
       "x_post_text": "🚨 ANTIGRAVITY ACP (UNMANIFESTED DROP) · GOOGLE\nSonnet 5.5 High BoN LE (ACP v1.4.2 Discovery Doc) spotted in Discovery Doc Diff v1.4.1 -> v1.4.2 · 1,478,577 -> 1,489,047 bytes (+10,470)!\n\n• Sonnet 5.5 High BoN LE (sonnet-5.5-high-bon-le)\n• Gemini 4 Argon Disabled (gemini-4-argon-disabled)\n• Barium B Concise Final Response DI TF (barium-b-concise-final-response-di-tf)\n• Barium B Final Visibles v7 TF (barium-b-final-visibles-v7-tf)\n• Gemini 4 Argon Cyber Permissive (gemini-4-argon-cyber-permissive)\n\nEvidence: agy_acp_server.par -> google3/google/internal/cloud/code/cloudcode-pa_prod_google_rest_v1internal.json\nSource: official Google Antigravity ACP Server release archives on dl.google.com.\n\nTracked by @StatsWire"
-    },
-    {
-      "id": "gh-python-genai-gemini-4-flash-scrubbed",
-      "category": "cli-sdk-diff",
-      "scanner": "git-forensics",
-      "header": "GOOGLE PYTHON-GENAI SDK GIT FORENSICS · GOOGLE",
-      "title": "Gemini 4 Flash Preview (Added Jun 10 -> Removed Aug 10)",
-      "subtitle": "Historical SDK tokenizer commit scrubbed 2.5 months ago — NOT in current main",
-      "build_label": "Git Commit History",
-      "build_transition": "ca97c580 (2026-06-10 Added) -> 6a4c0b0a (2026-08-10 Removed)",
-      "models": [
-        {
-          "id": "gemini-4-flash-preview",
-          "name": "Added Jun 10, 2026 (Gemma 4 Tokenizer · Commit ca97c580)"
-        },
-        {
-          "id": "-gemini-4-flash-preview",
-          "name": "Removed Aug 10, 2026 (Scrubbed from main · Commit 6a4c0b0a)"
-        },
-        {
-          "id": "gemini-3.8-flash",
-          "name": "Current Active Latest Flash in Google SDK / CLI Today",
-          "released_on": "2026-09-02"
-        }
-      ],
-      "evidence": "googleapis/python-genai -> google/genai/_local_tokenizer_loader.py",
-      "source_text": "official googleapis/python-genai git history (added Jun 10, 2026 in ca97c580; deleted Aug 10, 2026 in 6a4c0b0a — not present in main today).",
-      "disclaimer_1": "Fact-check note: circulating screenshots of gemini-4-flash-preview come from a June 10, 2026 commit removed by Google on August 10, 2026.",
-      "disclaimer_2": "Not a live API rollout; live monitoring is active if Google re-adds gemini-4-flash.",
-      "provider_name": "GOOGLE",
-      "provider_slug": "google",
-      "accent_color": "#38bdf8",
-      "links": [
-        {
-          "label": "Added Commit (Jun 10)",
-          "url": "https://github.com/googleapis/python-genai/commit/ca97c5805666f6386d0148848132c07ce81e2c72"
-        },
-        {
-          "label": "Removed Commit (Aug 10)",
-          "url": "https://github.com/googleapis/python-genai/commit/6a4c0b0a1748bf42ecd78bae9d401592be32eaca"
-        }
-      ],
-      "detected_at": "2026-08-10T16:50:03+00:00",
-      "x_post_text": "🚨 GOOGLE PYTHON-GENAI SDK GIT FORENSICS · GOOGLE\nGemini 4 Flash Preview (Added Jun 10 -> Removed Aug 10) spotted in Git Commit History ca97c580 (2026-06-10 Added) -> 6a4c0b0a (2026-08-10 Removed)!\n\n• Added Jun 10, 2026 (Gemma 4 Tokenizer · Commit ca97c580) (gemini-4-flash-preview)\n• Removed Aug 10, 2026 (Scrubbed from main · Commit 6a4c0b0a) (-gemini-4-flash-preview)\n• Current Active Latest Flash in Google SDK / CLI Today (gemini-3.8-flash)\n\nEvidence: googleapis/python-genai -> google/genai/_local_tokenizer_loader.py\nSource: official googleapis/python-genai git history (added Jun 10, 2026 in ca97c580; deleted Aug 10, 2026 in 6a4c0b0a — not present in main today).\n\nTracked by @StatsWire",
-      "tracker_observed_at": "2026-12-11T13:02:33.127095+00:00",
-      "pricing": null
     }
   ],
   "intelligence_status": {
@@ -110722,52 +110813,52 @@
         },
         "gemini-v1alpha": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:03:09.957384+00:00",
+          "checked_at": "2026-12-11T13:04:14.985033+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:03:10.230320+00:00",
+          "checked_at": "2026-12-11T13:04:15.079643+00:00",
           "reason": ""
         },
         "live-api-openai": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:03:10.980810+00:00",
+          "checked_at": "2026-12-11T13:04:15.629633+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:03:10.980916+00:00",
+          "checked_at": "2026-12-11T13:04:15.629741+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:03:10.980973+00:00",
+          "checked_at": "2026-12-11T13:04:15.629794+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:03:10.980989+00:00",
+          "checked_at": "2026-12-11T13:04:15.629809+00:00",
           "reason": ""
         },
         "live-api-moonshot": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:03:10.981080+00:00",
+          "checked_at": "2026-12-11T13:04:15.629903+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:03:10.981096+00:00",
+          "checked_at": "2026-12-11T13:04:15.629919+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:03:10.230447+00:00",
+          "checked_at": "2026-12-11T13:04:15.079738+00:00",
           "reason": "cooldown"
         },
         "design-arena": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:03:09.969764+00:00",
+          "checked_at": "2026-12-11T13:04:15.097864+00:00",
           "reason": ""
         },
         "artificial-analysis": {
@@ -110777,27 +110868,27 @@
         },
         "keyless-provider-catalogs": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:03:10.053012+00:00",
-          "reason": ""
+          "checked_at": "2026-12-11T13:04:14.889848+00:00",
+          "reason": "cooldown"
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:03:10.446951+00:00",
+          "checked_at": "2026-12-11T13:04:15.152346+00:00",
           "reason": ""
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:03:10.447056+00:00",
+          "checked_at": "2026-12-11T13:04:15.152444+00:00",
           "reason": ""
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:03:10.448172+00:00",
+          "checked_at": "2026-12-11T13:04:15.153627+00:00",
           "reason": ""
         },
         "chutes-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:03:10.448765+00:00",
+          "checked_at": "2026-12-11T13:04:15.154204+00:00",
           "reason": ""
         },
         "docker-hub-tags": {
@@ -110842,7 +110933,7 @@
         },
         "live-api-xai": {
           "status": "failed",
-          "checked_at": "2026-12-11T13:03:10.981061+00:00",
+          "checked_at": "2026-12-11T13:04:15.629883+00:00",
           "reason": "HTTPError (HTTP 403:permission-denied)"
         },
         "eval-leaderboards": {
@@ -110852,7 +110943,7 @@
         },
         "chatgpt-workspace": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:02:12.269565+00:00",
+          "checked_at": "2026-12-11T13:04:15.798635+00:00",
           "reason": "29 models / 111 keys (v142)"
         },
         "github-pr-scrub": {
@@ -111008,97 +111099,97 @@
     "high-alpha-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-11T13:03:09.488483+00:00",
+      "last_attempt": "2026-12-11T13:04:14.786107+00:00",
       "status": "ok",
-      "last_success": "2026-12-11T13:03:11.030160+00:00",
+      "last_success": "2026-12-11T13:04:15.853365+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.542,
+      "duration_seconds": 1.067,
       "subsources": {
         "gemini-v1alpha": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:03:09.957384+00:00",
+          "checked_at": "2026-12-11T13:04:14.985033+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:03:10.230320+00:00",
+          "checked_at": "2026-12-11T13:04:15.079643+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:03:10.230447+00:00",
+          "checked_at": "2026-12-11T13:04:15.079738+00:00",
           "reason": "cooldown"
         },
         "design-arena": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:03:09.969764+00:00",
+          "checked_at": "2026-12-11T13:04:15.097864+00:00",
           "reason": ""
         },
         "chatgpt-workspace": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:02:12.269565+00:00",
+          "checked_at": "2026-12-11T13:04:15.798635+00:00",
           "reason": "29 models / 111 keys (v142)"
         },
         "keyless-provider-catalogs": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:03:10.053012+00:00",
-          "reason": ""
+          "checked_at": "2026-12-11T13:04:14.889848+00:00",
+          "reason": "cooldown"
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:03:10.446951+00:00",
+          "checked_at": "2026-12-11T13:04:15.152346+00:00",
           "reason": ""
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:03:10.447056+00:00",
+          "checked_at": "2026-12-11T13:04:15.152444+00:00",
           "reason": ""
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:03:10.448172+00:00",
+          "checked_at": "2026-12-11T13:04:15.153627+00:00",
           "reason": ""
         },
         "chutes-gateway": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:03:10.448765+00:00",
+          "checked_at": "2026-12-11T13:04:15.154204+00:00",
           "reason": ""
         },
         "live-api-openai": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:03:10.980810+00:00",
+          "checked_at": "2026-12-11T13:04:15.629633+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:03:10.980916+00:00",
+          "checked_at": "2026-12-11T13:04:15.629741+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:03:10.980973+00:00",
+          "checked_at": "2026-12-11T13:04:15.629794+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:03:10.980989+00:00",
+          "checked_at": "2026-12-11T13:04:15.629809+00:00",
           "reason": ""
         },
         "live-api-xai": {
           "status": "failed",
-          "checked_at": "2026-12-11T13:03:10.981061+00:00",
+          "checked_at": "2026-12-11T13:04:15.629883+00:00",
           "reason": "HTTPError (HTTP 403:permission-denied)"
         },
         "live-api-moonshot": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:03:10.981080+00:00",
+          "checked_at": "2026-12-11T13:04:15.629903+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "checked_at": "2026-12-11T13:03:10.981096+00:00",
+          "checked_at": "2026-12-11T13:04:15.629919+00:00",
           "reason": ""
         }
       }
@@ -111106,13 +111197,13 @@
     "openrouter-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-11T13:03:09.489018+00:00",
+      "last_attempt": "2026-12-11T13:04:14.786331+00:00",
       "status": "ok",
-      "last_success": "2026-12-11T13:03:10.479155+00:00",
+      "last_success": "2026-12-11T13:04:15.429997+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.99
+      "duration_seconds": 0.644
     },
     "antigravity-ide": {
       "poll_interval_seconds": 900,
