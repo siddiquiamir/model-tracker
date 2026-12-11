@@ -1,0 +1,120 @@
+"""Regression tests for Discord false-positive guards (PR scrubs, Docker tags, HF org mirrors)."""
+
+from __future__ import annotations
+
+import unittest
+from unittest.mock import patch
+
+from tracker import engine, scanners
+
+
+class TestPrScrubFalsePositiveGuards(unittest.TestCase):
+    def test_blocks_deployment_aliases_and_product_slugs_while_keeping_real_leaks(self) -> None:
+        known_canon = {
+            scanners._canonical_model_slug("gpt-5-mini"),
+            scanners._canonical_model_slug("deepseek-v4.1-flash"),
+            scanners._canonical_model_slug("gemini-4-carbon"),
+        }
+        revisions = [
+            (
+                "Tested on gpt-5-mini-fwd, gpt-5-mini-sources, deepseek-v41-flash-8, "
+                "gemini-code, claude-for-microsoft-365, and leaked gpt-6.3-astra + claude-opus-5-6 + gemini-4-krypton."
+            )
+        ]
+        scrubbed = scanners.HighAlphaLeakChannelsScanner._extract_scrubbed_model_ids(
+            revisions=revisions,
+            current_body="Recipe for DeepSeek-V4.1-Flash and gpt-5-mini.",
+            title="Fix web search and MI355X recipe",
+            known_canon=known_canon,
+        )
+        self.assertNotIn("gpt-5-mini-fwd", scrubbed)
+        self.assertNotIn("gpt-5-mini-sources", scrubbed)
+        self.assertNotIn("deepseek-v41-flash-8", scrubbed)
+        self.assertNotIn("gemini-code", scrubbed)
+        self.assertNotIn("claude-for-microsoft-365", scrubbed)
+        self.assertIn("gpt-6.3-astra", scrubbed)
+        self.assertIn("claude-opus-5-6", scrubbed)
+        self.assertIn("gemini-4-krypton", scrubbed)
+
+
+class TestDockerHubFalsePositiveGuards(unittest.TestCase):
+    def test_blocks_dev_and_gpu_tags_for_known_models_while_keeping_unreleased(self) -> None:
+        known_canon = {
+            scanners._canonical_model_slug("glm-5.3"),
+            scanners._canonical_model_slug("glm-5.3-flash"),
+            scanners._canonical_model_slug("deepseek-v4.1-flash"),
+        }
+        check = scanners.HighAlphaLeakChannelsScanner._is_novel_docker_model_tag
+
+        # False positives observed Dec 10, 2026
+        self.assertFalse(check("glm53-fp8kv-rubin-c569263", known_canon))
+        self.assertFalse(check("dev-cu13-glm53-flash-agentx", known_canon))
+        self.assertFalse(check("dev-glm53-flash-agentx", known_canon))
+        self.assertFalse(check("nightly-dsv41-flash-mi355x-fp4", known_canon))
+        self.assertFalse(check("dev-cu128-qwen-nightly", known_canon))
+
+        # Genuine day-0 unreleased model tags must still fire
+        self.assertTrue(check("v0.5.9-cu128-glm6-preview", known_canon))
+        self.assertTrue(check("nightly-deepseek-v5-fp8", known_canon))
+        self.assertTrue(check("vllm-qwen4-max-b200", known_canon))
+
+
+class TestHuggingFaceMirrorGuard(unittest.TestCase):
+    def test_suppresses_official_org_mirror_of_older_personal_repo(self) -> None:
+        scanner = scanners.HuggingFaceOpenSourceScanner()
+        older_matches = [
+            {"id": "Ruicheng/moge-3-vitg", "createdAt": "2026-08-18T07:43:02.000Z"},
+            {"id": "microsoft/moge-3-vitg", "createdAt": "2026-12-11T02:53:07.000Z"},
+        ]
+        with patch.object(scanners, "_http_get_json", return_value=older_matches):
+            self.assertTrue(
+                scanner._is_existing_hf_mirror("microsoft/moge-3-vitg", "2026-12-11T02:53:07.000Z")
+            )
+
+    def test_allows_genuinely_new_hf_repo_and_fails_open(self) -> None:
+        scanner = scanners.HuggingFaceOpenSourceScanner()
+        only_self = [{"id": "deepseek-ai/DeepSeek-V5", "createdAt": "2026-12-11T03:00:00.000Z"}]
+        with patch.object(scanners, "_http_get_json", return_value=only_self):
+            self.assertFalse(
+                scanner._is_existing_hf_mirror("deepseek-ai/DeepSeek-V5", "2026-12-11T03:00:00.000Z")
+            )
+        with patch.object(scanners, "_http_get_json", side_effect=RuntimeError("timeout")):
+            self.assertFalse(
+                scanner._is_existing_hf_mirror("deepseek-ai/DeepSeek-V5", "2026-12-11T03:00:00.000Z")
+            )
+
+
+class TestRetiredNoisyCards(unittest.TestCase):
+    def test_retires_overnight_false_positive_cards_only(self) -> None:
+        self.assertTrue(engine._is_retired_card({"id": "gh-scrub-a06189a64b", "scanner": "github-pr-scrub"}))
+        self.assertTrue(engine._is_retired_card({"id": "gh-scrub-dc76bf8da8", "scanner": "github-pr-scrub"}))
+        self.assertTrue(
+            engine._is_retired_card(
+                {"id": "gh-scrub-123456", "scanner": "github-pr-scrub", "models": [{"id": "gemini-code"}]}
+            )
+        )
+        self.assertTrue(engine._is_retired_card({"id": "hf-microsoft_moge-3-vitg", "scanner": "huggingface"}))
+        self.assertTrue(engine._is_retired_card({"id": "hf-microsoft_moge-3-vitl", "scanner": "huggingface"}))
+        self.assertTrue(
+            engine._is_retired_card(
+                {
+                    "id": "docker-hub-lmsysorg_sglang-abc123",
+                    "scanner": "docker-hub",
+                    "models": [{"id": "glm53-fp8kv-rubin-c569263"}],
+                }
+            )
+        )
+        # Genuine card remains untouched
+        self.assertFalse(
+            engine._is_retired_card(
+                {
+                    "id": "live-api-gemini-dcdcbcf4",
+                    "scanner": "live-api-diff",
+                    "models": [{"id": "gemini-transcribe-1"}],
+                }
+            )
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -190,6 +190,27 @@ def _is_retired_card(card: Dict[str, Any]) -> bool:
         or cid.endswith("-gemini-pluginits")
         # Go .rodata string-gluing artifact on existing ClaimBankedQuotaReset RPC ("Temporary..." adjacent literal)
         or cid == "ag-rpc-claimbankedquotaresettemporary"
+        # False-positive PR-scrub deployment/test aliases & generic product names (Dec 10-11, 2026)
+        or cid in ("gh-scrub-a06189a64b", "gh-scrub-dc76bf8da8")
+        or (
+            scanner == "github-pr-scrub"
+            and bool(card.get("models"))
+            and all(
+                str(m.get("id") or "").lower() in ("gemini-code", "deepseek-v41-flash-8", "gpt-5-mini-fwd", "gpt-5-mini-sources")
+                for m in card.get("models", [])
+            )
+        )
+        # Official Microsoft org mirror of 4-month-old Ruicheng/moge-3-* weights (Aug 18, 2026, byte-for-byte identical)
+        or cid in ("hf-microsoft_moge-3-vitg", "hf-microsoft_moge-3-vitl")
+        # SGLang dev/GPU Docker tags for already-released GLM-5.3 / GLM-5.3-Flash
+        or (
+            scanner == "docker-hub"
+            and bool(card.get("models"))
+            and all(
+                str(m.get("id") or "").lower() in ("glm53-fp8kv-rubin-c569263", "dev-glm53-flash-agentx", "dev-cu13-glm53-flash-agentx")
+                for m in card.get("models", [])
+            )
+        )
     )
 
 

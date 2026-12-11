@@ -2593,8 +2593,66 @@ class HuggingFaceOpenSourceScanner:
 
     MAX_AGE_DAYS = 90
     BACKFILL_DAYS = 14
+    MIRROR_MIN_AGE_GAP_DAYS = 14
     MAX_CARDS_PER_ORG = 5
     MAX_SEEN_PER_ORG = 400
+
+    def _is_existing_hf_mirror(
+        self,
+        repo_id: str,
+        created_at: str,
+        hf_hdrs: Optional[Dict[str, str]] = None,
+    ) -> bool:
+        """
+        Return True when another Hugging Face repo with the exact same lowercase repo name
+        already existed >MIRROR_MIN_AGE_GAP_DAYS earlier (e.g. an official org re-uploading
+        byte-for-byte weights originally published months earlier under a researcher's account).
+        Fail-open on network errors so genuine launches are never dropped.
+        """
+        if not repo_id or "/" not in repo_id or not created_at:
+            return False
+        short_name = repo_id.split("/")[-1].strip()
+        if len(short_name) < 4:
+            return False
+        try:
+            curr_dt = datetime.fromisoformat(created_at.replace("Z", "+00:00"))
+            if curr_dt.tzinfo is None:
+                curr_dt = curr_dt.replace(tzinfo=timezone.utc)
+        except Exception:
+            return False
+        cutoff_dt = curr_dt - timedelta(days=self.MIRROR_MIN_AGE_GAP_DAYS)
+        try:
+            url = (
+                f"https://huggingface.co/api/models?search={urllib.parse.quote(short_name)}"
+                f"&sort=createdAt&direction=1&limit=10"
+            )
+            rows = _http_get_json(url, timeout=8, extra_headers=hf_hdrs)
+            if not isinstance(rows, list):
+                return False
+            short_low = short_name.lower()
+            repo_low = repo_id.lower()
+            for row in rows:
+                if not isinstance(row, dict):
+                    continue
+                other_id = str(row.get("id") or "").strip()
+                if not other_id or other_id.lower() == repo_low or "/" not in other_id:
+                    continue
+                if other_id.split("/")[-1].strip().lower() != short_low:
+                    continue
+                other_created = str(row.get("createdAt") or "").strip()
+                if not other_created:
+                    continue
+                try:
+                    other_dt = datetime.fromisoformat(other_created.replace("Z", "+00:00"))
+                    if other_dt.tzinfo is None:
+                        other_dt = other_dt.replace(tzinfo=timezone.utc)
+                    if other_dt <= cutoff_dt:
+                        return True
+                except Exception:
+                    continue
+        except Exception:
+            return False
+        return False
 
     def _list_org_repos(self, org: str) -> Dict[str, Dict[str, Any]]:
         """Union of the newest-created and most-recently-modified public repos of an org."""
@@ -2715,15 +2773,26 @@ class HuggingFaceOpenSourceScanner:
             fresh.sort(key=lambda e: e.get("createdAt") or "", reverse=True)
             deferred: Set[str] = set()
             if not first_run:
-                cards.extend(
-                    self._repo_card(
-                        org, label, slug, color, e, now_iso,
-                        prev_checked_at=prev_checked_at, first_run=False, now_dt=now,
+                hf_tok = (os.environ.get("HF_TOKEN") or "").strip()
+                hf_hdrs = {"Authorization": f"Bearer {hf_tok}"} if hf_tok else None
+                emitted = 0
+                deferred_list: List[str] = []
+                for e in fresh:
+                    if emitted >= self.MAX_CARDS_PER_ORG:
+                        deferred_list.append(e["id"])
+                        continue
+                    if self._is_existing_hf_mirror(e["id"], str(e.get("createdAt") or ""), hf_hdrs=hf_hdrs):
+                        print(f"[HFScanner] Skipping org mirror of older HF repo: {e['id']}")
+                        continue
+                    cards.append(
+                        self._repo_card(
+                            org, label, slug, color, e, now_iso,
+                            prev_checked_at=prev_checked_at, first_run=False, now_dt=now,
+                        )
                     )
-                    for e in fresh[: self.MAX_CARDS_PER_ORG]
-                )
+                    emitted += 1
                 # Over the cap: leave unseen so the next scan shows them instead of dropping them
-                deferred = {e["id"] for e in fresh[self.MAX_CARDS_PER_ORG:]}
+                deferred = set(deferred_list)
             else:
                 # First sight: show the last 14 days of repos with their real creation time, without alerting
                 for e in [e for e in fresh if (e.get("createdAt") or "") >= backfill_cutoff][: self.MAX_CARDS_PER_ORG]:
@@ -5483,6 +5552,45 @@ class HighAlphaLeakChannelsScanner:
     GITHUB_SCRUB_POLL_SECONDS = 900
     _GITHUB_SCRUB_CODE_SUFFIX_RE = re.compile(
         r"(?:renderer|parser|tokenizer|processor|config|handler|kernel|wrapper|client|adapter|loader|builder|factory|manager|service)$",
+        re.IGNORECASE,
+    )
+    _GITHUB_SCRUB_PRODUCT_SLUGS: Set[str] = {
+        "gemini-code",
+        "gemini-cli",
+        "gemini-teams",
+        "gemini-workspace",
+        "gemini-enterprise",
+        "claude-code",
+        "claude-cli",
+        "claude-desktop",
+        "openai-codex",
+        "chatgpt-codex",
+    }
+    _GITHUB_SCRUB_TEST_ALIAS_SUFFIX_RE = re.compile(
+        r"(?:[-_])(?:fwd|forward|sources?|src|test\d*|mock|stub|bench(?:mark)?|eval|lane|route|router|"
+        r"proxy|relay|debug|dev|local|staging|canary|shadow|fallback|backup|alias|copy|tmp|temp|smoke|sanity|qa)$",
+        re.IGNORECASE,
+    )
+    _GITHUB_SCRUB_REAL_TIER_TOKENS: Set[str] = {
+        "pro", "ultra", "max", "mini", "nano", "flash", "lite", "live", "thinking",
+        "codex", "preview", "eap", "alpha", "beta", "image", "video", "audio", "tts",
+        "transcribe", "embed", "embedding", "realtime", "search", "research", "robotics",
+        "cyber", "healthcare", "law", "coder", "instruct", "chat", "base", "reasoning",
+        "vision", "omni", "turbo", "spark", "fast", "deep", "heavy", "sonnet", "opus",
+        "haiku", "fable", "mythos", "astra", "sol", "terra", "luna", "rosalind",
+        "carbon", "argon", "neon", "hydrogen", "gluon", "krypton", "helium",
+    }
+    _DOCKER_INFRA_TOKEN_RE = re.compile(
+        r"^(?:"
+        r"dev|nightly|main|master|latest|stable|edge|release|prod|ci|cd|test|bench|eval|preview|"
+        r"rc\d*|v\d+\.\d+(?:\.\d+)*|cu\d+|cuda\d*|rocm\d*|hip\d*|"
+        r"h100|h200|b100|b200|b300|gb200|gb300|rubin|blackwell|hopper|ampere|ada|"
+        r"mi\d{2,4}x?|tpu\w*|xpu|cpu|gpu|amd64|arm64|x86|linux|ubuntu\d*|py\d+|"
+        r"fp8|fp8kv|fp4|fp16|bf16|int4|int8|mxfp4|nvfp4|awq|gptq|gguf|kv|kvcache|"
+        r"agentx|disagg|pd|ep\d*|tp\d*|dp\d*|pp\d*|mtp|dspark|eagle\d*|spec|lora|"
+        r"sglang|vllm|srt|trt|trtllm|mooncake|aiter|flashinfer|triton|"
+        r"202\d{5}|[cg][0-9a-f]{6,12}|(?=[0-9a-f]{7,12}$)(?=.*[a-f])(?=.*\d)[0-9a-f]+"
+        r")$",
         re.IGNORECASE,
     )
     _GITHUB_SCRUB_OWNER_PROVIDER: Dict[str, Tuple[str, str, str, str]] = {
@@ -8324,9 +8432,7 @@ class HighAlphaLeakChannelsScanner:
                     continue
                 model_tags = [
                     t for t in new_tags
-                    if self.DOCKER_HUB_MODEL_TAG_RE.search(t)
-                    and not is_legacy_model_id(t)
-                    and _canonical_model_slug(t) not in known_canon
+                    if self._is_novel_docker_model_tag(t, known_canon)
                 ]
                 if model_tags:
                     inferred = infer_provider(model_tags[0])
@@ -11843,6 +11949,79 @@ class HighAlphaLeakChannelsScanner:
         return cards, True
 
     @classmethod
+    def _is_novel_docker_model_tag(cls, tag: str, known_canon: Set[str]) -> bool:
+        """
+        Return True only when a Docker Hub image tag references a genuinely unreleased model,
+        not a dev/CUDA/GPU/quant/commit-hash container for an already-released model
+        (e.g. `glm53-fp8kv-rubin-c569263` or `dev-cu13-glm53-flash-agentx`).
+        """
+        if not tag or not cls.DOCKER_HUB_MODEL_TAG_RE.search(tag):
+            return False
+        if is_legacy_model_id(tag) or _canonical_model_slug(tag) in known_canon:
+            return False
+        raw_tokens = [tok for tok in re.split(r"[-_.:]+", tag.strip().lower()) if tok]
+        core_tokens = [tok for tok in raw_tokens if not cls._DOCKER_INFRA_TOKEN_RE.match(tok)]
+        if not core_tokens:
+            return False
+        # Normalize compact prefixes like dsv41 -> deepseek-v41 before canonicalizing
+        norm_tokens: List[str] = []
+        for tok in core_tokens:
+            if re.match(r"^ds(?:v?\d|r\d)", tok):
+                norm_tokens.append("deepseek-" + tok[2:])
+            else:
+                norm_tokens.append(tok)
+        core_slug = "-".join(norm_tokens)
+        # Must still match a model family AND carry a version digit (avoid bare family tags like "qwen-dev")
+        if not cls.DOCKER_HUB_MODEL_TAG_RE.search(core_slug) or not re.search(r"\d", core_slug):
+            return False
+        if is_legacy_model_id(core_slug):
+            return False
+        core_canon = _canonical_model_slug(core_slug)
+        if not core_canon or core_canon in known_canon:
+            return False
+        # Also check progressively shorter prefix slices (e.g. glm53-flash-custom -> glm53flash / glm53)
+        for cut in range(len(norm_tokens) - 1, 0, -1):
+            prefix_slug = "-".join(norm_tokens[:cut])
+            if not re.search(r"\d", prefix_slug):
+                break
+            pref_canon = _canonical_model_slug(prefix_slug)
+            if pref_canon in known_canon:
+                trailing = norm_tokens[cut:]
+                if all(t not in cls._GITHUB_SCRUB_REAL_TIER_TOKENS for t in trailing):
+                    return False
+        return True
+
+    @classmethod
+    def _is_known_base_deployment_alias(cls, mid: str, known_and_curr: Set[str]) -> bool:
+        """
+        Return True when `mid` is a deployment/test/benchmark alias of an already-known or
+        still-present model (e.g. `gpt-5-mini-fwd`, `gpt-5-mini-sources`, `deepseek-v41-flash-8`).
+        """
+        low = mid.strip().lower()
+        if low in cls._GITHUB_SCRUB_PRODUCT_SLUGS:
+            return True
+        if re.match(r"^(?:gemini|claude|gpt|openai)-for-", low):
+            return True
+        if cls._GITHUB_SCRUB_TEST_ALIAS_SUFFIX_RE.search(low):
+            return True
+        parts = [p for p in re.split(r"[-_]+", low) if p]
+        if len(parts) >= 2:
+            for cut in range(len(parts) - 1, 0, -1):
+                prefix = "-".join(parts[:cut])
+                if not re.search(r"\d", prefix):
+                    continue
+                pref_canon = _canonical_model_slug(prefix)
+                if pref_canon and pref_canon in known_and_curr:
+                    trailing = parts[cut:]
+                    # Block numeric lane/GPU counts (-8, -16) and non-tier deployment suffixes
+                    if all(
+                        (t.isdigit() or t not in cls._GITHUB_SCRUB_REAL_TIER_TOKENS)
+                        for t in trailing
+                    ):
+                        return True
+        return False
+
+    @classmethod
     def _extract_scrubbed_model_ids(
         cls,
         revisions: List[str],
@@ -11854,6 +12033,7 @@ class HighAlphaLeakChannelsScanner:
         curr_text = f"{title or ''}\n{current_body or ''}"
         curr_ids = {m.lower() for m in extract_models_from_bytes(curr_text.encode("utf-8", "ignore"))}
         curr_canons = {_canonical_model_slug(m) for m in curr_ids}
+        known_and_curr = known_canon | curr_canons
         scrubbed: Dict[str, str] = {}
         for rev in revisions:
             if not rev:
@@ -11863,9 +12043,13 @@ class HighAlphaLeakChannelsScanner:
                 if low in curr_ids:
                     continue
                 canon = _canonical_model_slug(mid)
-                if not canon or canon in curr_canons or canon in known_canon:
+                if not canon or canon in known_and_curr:
                     continue
-                if is_legacy_model_id(mid) or cls._GITHUB_SCRUB_CODE_SUFFIX_RE.search(mid):
+                if (
+                    is_legacy_model_id(mid)
+                    or cls._GITHUB_SCRUB_CODE_SUFFIX_RE.search(mid)
+                    or cls._is_known_base_deployment_alias(mid, known_and_curr)
+                ):
                     continue
                 scrubbed.setdefault(low, mid)
         return sorted(scrubbed.values(), key=str.lower)
@@ -12104,6 +12288,7 @@ class HighAlphaLeakChannelsScanner:
         known_canon = (
             {_canonical_model_slug(k) for k in baselines.get("litellm_keys", [])}
             | {_canonical_model_slug(k) for k in baselines.get("models_dev", [])}
+            | {_canonical_model_slug(k) for k in baselines.get("openrouter_models_v2", [])}
         )
         tasks: List[Tuple[str, Callable[[Dict[str, Any]], Tuple[List[Dict[str, Any]], bool]]]] = [
             ("provider-apis", lambda b: self._scan_live_provider_apis(b, fast_only=True)),
@@ -12123,6 +12308,7 @@ class HighAlphaLeakChannelsScanner:
         known_canon = (
             {_canonical_model_slug(k) for k in baselines.get("litellm_keys", [])}
             | {_canonical_model_slug(k) for k in baselines.get("models_dev", [])}
+            | {_canonical_model_slug(k) for k in baselines.get("openrouter_models_v2", [])}
         )
         tasks: List[Tuple[str, Callable[[Dict[str, Any]], Tuple[List[Dict[str, Any]], bool]]]] = [
             ("cloud-billing", lambda b: self._scan_cloud_billing_pair(b, known_canon)),
