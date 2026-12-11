@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import hmac
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
@@ -25,6 +27,119 @@ from tracker.engine import DOCS_FEED_FILE, FEED_FILE, ROOT_DIR, TrackerEngine
 from tracker.scanners import BASELINES_FILE
 
 DOCS_DIR = ROOT_DIR / "docs"
+
+# Keys whose values churn on every scan without representing new findings.
+# Stripped before hashing feed/baseline content for publish gating, so a
+# timestamp-only rewrite does not produce an empty commit.
+_VOLATILE_FEED_KEYS = {
+    "generated_at", "scan_completed_at", "last_checked", "checked_at",
+    "last_scan_at", "next_retry_at", "new_in_this_scan",
+    "tracker_observed_at", "observed_at", "updated_at", "scheduled_at",
+}
+
+
+def _strip_volatile(obj):
+    if isinstance(obj, dict):
+        return {k: _strip_volatile(v) for k, v in obj.items() if k not in _VOLATILE_FEED_KEYS}
+    if isinstance(obj, list):
+        return [_strip_volatile(v) for v in obj]
+    return obj
+
+
+def _feed_content_digest(root: pathlib.Path, rel_paths) -> str:
+    """Stable digest of substantive feed/baseline content (volatile timestamps stripped)."""
+    h = hashlib.sha256()
+    for rel in rel_paths:
+        p = root / rel
+        if not p.is_file():
+            continue
+        h.update(str(rel).encode("utf-8"))
+        if p.suffix == ".json":
+            try:
+                payload = _strip_volatile(json.loads(p.read_text(encoding="utf-8")))
+                h.update(json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+                continue
+            except Exception:
+                pass
+        h.update(p.read_bytes())
+    return h.hexdigest()
+
+
+def _authorized_scan(headers, expected: str) -> bool:
+    """Gate POST /api/scan when MODELPULSE_SCAN_TOKEN is set (local mode: always allowed)."""
+    if not expected:
+        return True
+    token = ""
+    try:
+        token = headers.get("X-ModelPulse-Token") or ""
+    except Exception:
+        token = ""
+    if not token:
+        try:
+            auth = headers.get("Authorization") or ""
+        except Exception:
+            auth = ""
+        token = auth[7:].strip() if str(auth).lower().startswith("bearer ") else ""
+    return hmac.compare_digest(str(token), str(expected))
+
+
+def _data_only_conflict(paths) -> bool:
+    """True when every rebase-conflicted path is generated feed/baseline data."""
+    if not paths:
+        return False
+    prefixes = ("data/", "docs/data/", "docs/feeds/")
+    exact = {"docs/feed.json", "docs/feed.xml"}
+    return all(p in exact or p.startswith(prefixes) for p in paths)
+
+
+def _safe_rebase_push(root: pathlib.Path, attempts: int = 3) -> bool:
+    """Push HEAD:main, auto-resolving data-only rebase conflicts in favour of the
+    freshly scanned local data (`--theirs` during rebase = the local bot commit).
+    Code conflicts abort and return False so the caller can retry next cycle
+    instead of silently discarding either side with `-X theirs`.
+    """
+    env = {**os.environ, "GIT_EDITOR": "true"}
+
+    def run(cmd, timeout=120):
+        return subprocess.run(cmd, cwd=str(root), capture_output=True, timeout=timeout, env=env)
+
+    for _ in range(attempts):
+        if run(["git", "fetch", "-q", "origin", "main"], timeout=60).returncode != 0:
+            return False
+        behind = run(["git", "rev-list", "--count", "HEAD..origin/main"], timeout=30)
+        behind_n = (behind.stdout.decode("utf-8", "replace").strip() if behind.returncode == 0 else "0")
+        if behind_n in ("0", ""):
+            return run(["git", "push", "-q", "origin", "HEAD:main"], timeout=120).returncode == 0
+        reb = run(["git", "rebase", "origin/main"], timeout=120)
+        if reb.returncode == 0:
+            if run(["git", "push", "-q", "origin", "HEAD:main"], timeout=120).returncode == 0:
+                return True
+            continue
+        conflicts = run(["git", "diff", "--name-only", "--diff-filter=U"], timeout=30)
+        conflict_paths = [ln.strip() for ln in conflicts.stdout.decode("utf-8", "replace").splitlines() if ln.strip()]
+        if conflict_paths and _data_only_conflict(conflict_paths):
+            resolved = True
+            for _round in range(3):
+                for p in conflict_paths:
+                    run(["git", "checkout", "--theirs", "--", p], timeout=30)
+                    run(["git", "add", "--", p], timeout=30)
+                cont = run(["git", "rebase", "--continue"], timeout=120)
+                if cont.returncode == 0:
+                    break
+                remaining = run(["git", "diff", "--name-only", "--diff-filter=U"], timeout=30)
+                conflict_paths = [ln.strip() for ln in remaining.stdout.decode("utf-8", "replace").splitlines() if ln.strip()]
+                if not conflict_paths or not _data_only_conflict(conflict_paths):
+                    resolved = False
+                    break
+            else:
+                resolved = False
+            if resolved:
+                if run(["git", "push", "-q", "origin", "HEAD:main"], timeout=120).returncode == 0:
+                    return True
+                continue
+        run(["git", "rebase", "--abort"], timeout=30)
+        return False
+    return False
 
 
 class ModelPulseHandler(SimpleHTTPRequestHandler):
@@ -61,6 +176,9 @@ class ModelPulseHandler(SimpleHTTPRequestHandler):
     def do_POST(self) -> None:
         parsed = urlparse(self.path)
         if parsed.path == "/api/scan":
+            if not _authorized_scan(self.headers, os.environ.get("MODELPULSE_SCAN_TOKEN", "").strip()):
+                self._send_json({"error": "Unauthorized"}, status=401)
+                return
             try:
                 feed = self.engine.run_all_scans(notify_discord=True)
                 self._send_json(feed)
@@ -172,6 +290,26 @@ def run_ci_daemon(
             existing_paths = [p for p in paths if (ROOT_DIR / p).exists()]
             if not existing_paths:
                 return False
+            # Substantive-change gate: scans rewrite generated_at/last_checked on
+            # every tick, which used to produce a near-empty commit every cycle.
+            # Publish only when content (minus volatile timestamps) actually changed.
+            digest_paths = [
+                p for p in (
+                    "data/feed.json", "data/seen_ids.json", "data/source_baselines.json",
+                    "data/hints.json", "data/discord_receipts.json",
+                ) if (ROOT_DIR / p).exists()
+            ]
+            digest_file = ROOT_DIR / ".cache" / "last_published_digest"
+            digest = _feed_content_digest(ROOT_DIR, digest_paths)
+            if not force:
+                try:
+                    if digest_file.is_file() and digest_file.read_text(encoding="utf-8").strip() == digest:
+                        with state_lock:
+                            state["pending_publish"] = False
+                            state["last_publish_ts"] = time.monotonic()
+                        return False
+                except Exception:
+                    pass
             subprocess.run(["git", "add", *existing_paths], cwd=str(ROOT_DIR), timeout=30, check=False)
             diff_chk = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=str(ROOT_DIR), timeout=15)
             if diff_chk.returncode == 0:
@@ -182,25 +320,19 @@ def run_ci_daemon(
 
             pre_sha = _git_out(["git", "rev-parse", "HEAD"])
             subprocess.run(["git", "commit", "-q", "-m", "chore(feed): update detected model diffs"], cwd=str(ROOT_DIR), timeout=30, check=False)
-            pushed = False
-            for _ in range(3):
-                r1 = subprocess.run(["git", "pull", "-q", "--rebase", "-X", "theirs", "origin", "main"], cwd=str(ROOT_DIR), timeout=60)
-                if r1.returncode == 0:
-                    r2 = subprocess.run(["git", "push", "-q", "origin", "HEAD:main"], cwd=str(ROOT_DIR), timeout=60)
-                    if r2.returncode == 0:
-                        pushed = True
-                        break
-                subprocess.run(["git", "rebase", "--abort"], cwd=str(ROOT_DIR), capture_output=True, timeout=15)
-                time.sleep(4)
-
-            if not pushed:
+            if not _safe_rebase_push(ROOT_DIR):
                 subprocess.run(["git", "reset", "--mixed", "-q", pre_sha], cwd=str(ROOT_DIR), capture_output=True, timeout=15)
-                print("::warning::Feed push failed after 3 attempts; will retry next cycle.")
+                print("::warning::Feed push failed; will retry next cycle.")
                 return False
 
             with state_lock:
                 state["pending_publish"] = False
                 state["last_publish_ts"] = time.monotonic()
+            try:
+                digest_file.parent.mkdir(parents=True, exist_ok=True)
+                digest_file.write_text(digest, encoding="utf-8")
+            except Exception:
+                pass
 
             if start_sha:
                 code_diff = subprocess.run(
@@ -216,10 +348,8 @@ def run_ci_daemon(
     fast_engine = TrackerEngine(github_user=github_user)
     full_engine = TrackerEngine(github_user=github_user)
     end_mono = time.monotonic() + (loop_minutes * 60.0)
-    last_baselines_mtime = BASELINES_FILE.stat().st_mtime_ns if BASELINES_FILE.exists() else 0
 
     def _deep_scan_worker() -> None:
-        nonlocal last_baselines_mtime
         next_full = 0.0
         while not state["stop"] and time.monotonic() < end_mono:
             now_m = time.monotonic()
@@ -231,9 +361,11 @@ def run_ci_daemon(
                 feed = full_engine.run_all_scans(notify_discord=True, fast_only=False)
                 print(f"[ModelPulse:daemon] Deep scan completed in {time.monotonic() - t0:.1f}s ({feed['stats']['new_in_this_scan']} new)", flush=True)
                 _push_heartbeat(feed)
-                curr_bm = BASELINES_FILE.stat().st_mtime_ns if BASELINES_FILE.exists() else 0
-                if feed["stats"]["new_in_this_scan"] > 0 or curr_bm != last_baselines_mtime:
-                    last_baselines_mtime = curr_bm
+                # Baselines mtime alone no longer triggers publishes: every scan
+                # rewrites last_checked timestamps, which caused near-empty
+                # commits every tick. Baselines flush on new-card publishes, the
+                # publish interval, and the final force-publish.
+                if feed["stats"]["new_in_this_scan"] > 0:
                     with state_lock:
                         state["pending_publish"] = True
                 if _publish_if_needed():
@@ -252,13 +384,8 @@ def run_ci_daemon(
             iter_t0 = time.monotonic()
             try:
                 feed_fast = fast_engine.run_all_scans(notify_discord=True, fast_only=True)
-                curr_bm = BASELINES_FILE.stat().st_mtime_ns if BASELINES_FILE.exists() else 0
                 if feed_fast["stats"]["new_in_this_scan"] > 0:
                     _push_heartbeat(feed_fast)
-                    with state_lock:
-                        state["pending_publish"] = True
-                elif curr_bm != last_baselines_mtime:
-                    last_baselines_mtime = curr_bm
                     with state_lock:
                         state["pending_publish"] = True
                 if _publish_if_needed():

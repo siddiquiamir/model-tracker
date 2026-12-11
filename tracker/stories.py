@@ -685,6 +685,8 @@ def _make_story(
     story_out: Dict[str, Any] = {
         "id": f"story-{key}",
         "group": key,
+        "scanner": updated_at_src.get("scanner", ""),
+        "scanners": sorted(s for s in scanners if s),
         "kind": kind,
         "open_weights": open_weights,
         "title": title,
@@ -732,6 +734,8 @@ def _make_story(
         story_out["account_visible"] = True
     if pulled_from_api:
         story_out["pulled_from_api"] = True
+    if any(c.get("timestamp_invalid") for c in cards):
+        story_out["timestamp_invalid"] = True
     if lb_card:
         story_out["leaderboard_top20"] = lb_card["leaderboard_top20"]
         story_out["leaderboard_title"] = lb_card.get("leaderboard_title") or lb_card.get("title") or "Artificial Analysis — Intelligence Index · Top 20"

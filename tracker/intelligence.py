@@ -857,6 +857,119 @@ def classify_known(cards: list[Dict[str, Any]], public_names: Iterable[str]) -> 
     return cards
 
 
+def _intel_canonical_key(card: Dict[str, Any]) -> str:
+    """Canonical model key for cross-scanner intelligence-card dedupe.
+
+    Strips provider prefixes (`commandcode/meta/muse-ember-1.1`, `meta/muse-ember-1.1`
+    and `google/gemini-nano-banana-3` vs `fal_ai/google/nano-banana-3` converge), then
+    normalizes and strips effort variants via the module VARIANT suffix rule.
+    """
+    models = card.get("models") or []
+    raw = str(card.get("family") or (models[0].get("id") if models else card.get("title") or ""))
+    tail = raw.split("/")[-1].lower().strip()
+    toks = tail.split("-")
+    if len(toks) > 2 and toks[0] in {"gemini", "google"}:
+        tail = "-".join(toks[1:])
+    return VARIANT.sub("", normalize(tail))
+
+
+def dedupe_intelligence_cards(cards: list[Dict[str, Any]]) -> list[Dict[str, Any]]:
+    """Collapse intelligence cards for the same canonical model across scanners/gateways.
+
+    Each registry scanner (models.dev API/git, LiteLLM, Devin, …) mints its own card
+    per build, so one released model routinely produced one card per gateway listing
+    (e.g. `commandcode/meta/muse-ember-1.1`, `vivgrid/muse-ember-1.1`, …) plus a
+    models-dev-api/models-dev-git pair for the *same* upstream listing. The earliest
+    non-registry (“primary”) card survives; registry-update duplicates merge into it
+    as sightings. If every duplicate is a registry update, the earliest survives.
+    Non-intelligence cards pass through untouched and order is preserved.
+    """
+    groups: Dict[str, list[Dict[str, Any]]] = {}
+    for card in cards:
+        if not card.get("intelligence"):
+            continue
+        key = _intel_canonical_key(card)
+        if key:
+            groups.setdefault(key, []).append(card)
+
+    merged_by_primary_id: Dict[str, Dict[str, Any]] = {}
+    primary_ids: set = set()
+    for key, members in groups.items():
+        if len(members) < 2:
+            continue
+        primaries = [
+            c for c in members
+            if not (c.get("registry_update") or c.get("event_label") == "Registry update")
+        ]
+        pool = primaries or members
+        primary = min(pool, key=lambda c: (c.get("detected_at") or c.get("first_seen") or ""))
+        merged = dict(primary)
+        models_by_id: Dict[str, Dict[str, Any]] = {}
+        for c in sorted(members, key=lambda c: (c.get("detected_at") or "")):
+            for m in c.get("models") or []:
+                models_by_id.setdefault(str(m.get("id")), dict(m))
+        merged["models"] = list(models_by_id.values())
+        sightings: list[Dict[str, Any]] = []
+        seen_sightings: set = set()
+        for c in members:
+            for s in c.get("sightings") or []:
+                sig = (s.get("source"), s.get("identifier"))
+                if sig not in seen_sightings:
+                    seen_sightings.add(sig)
+                    sightings.append(dict(s))
+        merged["sightings"] = sightings
+        evidence: list[Dict[str, Any]] = []
+        seen_evidence: set = set()
+        for c in members:
+            for r in c.get("registry_evidence") or []:
+                sig = (str(r.get("id", "")), str(r.get("build", "")), str(r.get("source_url", "")))
+                if sig not in seen_evidence:
+                    seen_evidence.add(sig)
+                    evidence.append(r)
+        merged["registry_evidence"] = evidence[:40]
+        merged["source_scanners"] = sorted({c.get("scanner") for c in members if c.get("scanner")})
+        merged["merged_card_ids"] = [c.get("id") for c in members if c.get("id") != primary.get("id")]
+        detected = [c.get("detected_at") or c.get("first_seen") or "" for c in members]
+        detected = [d for d in detected if d]
+        if detected:
+            merged["detected_at"] = min(detected)
+        firsts = [c.get("first_seen") or c.get("detected_at") or "" for c in members]
+        firsts = [f for f in firsts if f]
+        if firsts:
+            merged["first_seen"] = min(firsts)
+        observed = [c.get("observed_at") or c.get("detected_at") or "" for c in members]
+        observed = [o for o in observed if o]
+        if observed:
+            merged["observed_at"] = max(observed)
+        provenance = {provenance_group(c.get("scanner") or "") for c in members}
+        if len(provenance) > 1 and merged.get("event_label") == "New identifier":
+            merged["event_label"] = "Multiple sightings"
+            merged["header"] = "MULTIPLE SIGHTINGS · MULTI-PROVIDER"
+            conf = merged.get("confidence")
+            if isinstance(conf, dict) and not merged.get("candidate_only"):
+                merged["confidence"] = {**conf, "novelty": {**(conf.get("novelty") or {}), "level": "multiple sightings"}}
+        merged_by_primary_id[str(primary.get("id"))] = merged
+        primary_ids.add(str(primary.get("id")))
+
+    if not merged_by_primary_id:
+        return cards
+    duplicated_ids = {
+        dup_id
+        for merged in merged_by_primary_id.values()
+        for dup_id in (merged.get("merged_card_ids") or [])
+    }
+    out: list[Dict[str, Any]] = []
+    for card in cards:
+        cid = str(card.get("id"))
+        if cid in merged_by_primary_id:
+            out.append(merged_by_primary_id[cid])
+        elif cid in duplicated_ids:
+            continue
+        else:
+            out.append(card)
+    return out
+
+
 class DevinCliScanner(ModelRegistryScanner):
     source = "devin-cli"
     label = "Devin CLI"

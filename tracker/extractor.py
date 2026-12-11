@@ -335,11 +335,84 @@ def discover_multi_tier_codenames(text: str) -> Set[str]:
     return out
 
 
+def _match_delimiter(text: str, open_idx: int, open_ch: str, close_ch: str) -> int:
+    """Index of the delimiter matching text[open_idx], skipping strings/comments (best-effort)."""
+    depth = 0
+    in_str = False
+    esc = False
+    i = open_idx
+    while i < len(text):
+        ch = text[i]
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+            i += 1
+            continue
+        if ch == "/" and i + 1 < len(text) and text[i + 1] == "/":
+            nl = text.find("\n", i)
+            i = len(text) if nl == -1 else nl
+            continue
+        if ch == "/" and i + 1 < len(text) and text[i + 1] == "*":
+            end = text.find("*/", i + 2)
+            i = len(text) if end == -1 else end + 2
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch == open_ch:
+            depth += 1
+        elif ch == close_ch:
+            depth -= 1
+            if depth == 0:
+                return i
+        i += 1
+    return len(text) - 1
+
+
+def _mask_test_contexts(text: str) -> str:
+    """Blank test-only regions so fixture model IDs never become sightings.
+
+    Covers Rust `#[cfg(test)]` modules, `#[test]`/`#[tokio::test]` functions, and
+    `test_case(...)` macro invocations (e.g. `xai-org/grok-build` picker tests use
+    `grok-4.8` purely as a fixture). Production occurrences of the same string
+    outside test contexts are preserved (masking is per-region, not per-string).
+    """
+    if not text:
+        return text
+    chars = list(text)
+
+    def blank(start: int, end: int) -> None:
+        for j in range(max(0, start), min(end, len(chars))):
+            if chars[j] != "\n":
+                chars[j] = " "
+
+    for m in re.finditer(r"#\[cfg\(test\)\]", text):
+        brace = text.find("{", m.end())
+        if brace == -1 or not re.search(r"\bmod\b", text[m.end():brace]):
+            continue
+        blank(m.start(), _match_delimiter(text, brace, "{", "}") + 1)
+    for m in re.finditer(r"#\[(?:tokio::)?test(?:\([^\]]*\))?\]", text):
+        fm = re.search(r"\bfn\s+\w+", text[m.end():m.end() + 600])
+        if not fm:
+            continue
+        brace = text.find("{", m.end() + fm.end())
+        if brace == -1:
+            continue
+        blank(m.start(), _match_delimiter(text, brace, "{", "}") + 1)
+    for m in re.finditer(r"\btest_case\s*\(", text):
+        open_idx = text.index("(", m.start())
+        blank(m.start(), _match_delimiter(text, open_idx, "(", ")") + 1)
+    return "".join(chars)
+
+
 def extract_models_from_bytes(data: bytes) -> Set[str]:
     """
     Extract all compiled-in or documented frontier model identifiers from binary/text bytes.
     """
-    text = data.decode("ascii", "ignore")
+    text = _mask_test_contexts(data.decode("ascii", "ignore"))
 
     split_lookahead = (
         r"(?=(?:"
@@ -443,6 +516,7 @@ def extract_models_from_text(text: str) -> Set[str]:
     codenames (e.g. gemini-4-zirconium, claude-opus-6) are caught on first sight.
     """
     models: Set[str] = set()
+    text = _mask_test_contexts(text)
     for m in _TEXT_MODEL_RE.finditer(text):
         mid = m.group(1).rstrip(".-_")
         if _TEXT_FILE_SUFFIX_RE.search(mid) or (

@@ -42,7 +42,7 @@
 
 ## ⏱️ How it runs
 
-GitHub throttles `*/5` cron schedules to one run every few hours, so the workflow does not rely on cron. Each run targets a `python server.py --scan` cycle every ~2 minutes for ~5.6 hours, sends ordinary story alerts when the scan completes, publishes the feed when there are new cards (or every 30 minutes), then re-dispatches itself. Slow scans lengthen that interval; this is not a two-minute detection guarantee. An hourly cron acts only as a watchdog. A `concurrency` group guarantees a single loop, and a push that changes `tracker/`, `server.py` or `.github/` ends the current loop so the next one runs the new code.
+GitHub throttles `*/5` cron schedules to one run every few hours, so the workflow does not rely on cron. Each run targets a `python server.py --scan` cycle every ~2 minutes for ~5.6 hours, sends ordinary story alerts when the scan completes, publishes the feed only when substantive content changes (timestamp-only rewrites are skipped; baselines flush at most every 30 minutes), then re-dispatches itself. Slow scans lengthen that interval; this is not a two-minute detection guarantee. An hourly cron acts only as a watchdog. A `concurrency` group guarantees a single loop, and a push that changes `tracker/`, `server.py` or `.github/` ends the current loop so the next one runs the new code.
 
 Each scanner is isolated: a failure in one source is logged and its previous cards are kept. Baselines live in `data/source_baselines.json` (atomic writes); Discord alerts are only sent for cards detected within the last 48 h and are retried if the webhook fails.
 
@@ -117,7 +117,7 @@ Existing collectors already cover several coding-agent packages, public cloud do
 Every card passes a central filter before it is published or alerted:
 
 - **Already-released models are removed.** The reference is the [models.dev](https://models.dev) catalog (~9k models with release dates). A model is dropped when it was public more than 7 days before the card was detected, matched by normalized name (`GPT-5.4 mini (High)` = `gpt-5-4-mini`), by family prefix (`ERNIE-5.0-Preview` after `ernie-5.0-thinking-preview`), or by being two major generations behind the family frontier. Engine-PR references to Hugging Face repos created over 30 days earlier are dropped too. Cards left with no models disappear.
-- **Codename hints are flagged.** Any token that appears in no public catalog (models.dev, LiteLLM, Arena, OpenRouter, gateways), such as `carbon` in `gemini-4-carbon` or `barium` in `barium-b-final-visibles-v7-tf`, gets a yellow `CODENAME` badge in the UI and a `[CODENAME: …]` prefix in Discord. Words listed in `data/hints.json` (fable, mythos, …) are flagged as long as they are unreleased. Flags are sticky, so they stay after the model ships.
+- **Codename hints are flagged.** Any token that appears in no public catalog (models.dev, LiteLLM, Arena, OpenRouter, gateways), such as `carbon` in `gemini-4-carbon` or `barium` in `barium-b-final-visibles-v7-tf`, gets a yellow `CODENAME` badge in the UI and a `[CODENAME: …]` prefix in Discord. Words listed in `data/hints.json` (fable, mythos, …) are flagged as long as they are unreleased. Flags are recomputed each scan, so they clear once a model is public.
 
 ---
 

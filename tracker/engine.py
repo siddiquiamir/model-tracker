@@ -15,7 +15,7 @@ from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
 from tracker import novelty, pricing as pricing_mod, stories as story_mod
 from tracker.extractor import is_legacy_model_id
-from tracker.intelligence import DevinCliScanner, DevinDesktopScanner, LiteLlmRegistryScanner, ModelsDevApiScanner, ModelsDevGitScanner, IdentityLedger, classify_known, intelligence_metrics, reconcile_identities
+from tracker.intelligence import DevinCliScanner, DevinDesktopScanner, LiteLlmRegistryScanner, ModelsDevApiScanner, ModelsDevGitScanner, IdentityLedger, classify_known, dedupe_intelligence_cards, intelligence_metrics, reconcile_identities
 from tracker.extractor import is_legacy_model_id
 from tracker.notifiers import build_intelligence_embed, build_story_embed, build_x_post_text, send_discord_webhook
 from tracker.feeds import write_syndication_feeds
@@ -166,6 +166,38 @@ def _story_alert_marks(story: Dict[str, Any]) -> Set[str]:
     if story.get("kind") == "release":
         marks.add(story_id + "#release")
     return marks
+
+
+def _is_duplicate_insights_story(story: Dict[str, Any], previous_stories: List[Dict[str, Any]]) -> bool:
+    """True when a CLI-insights story only re-reports model IDs already alerted
+    for the same tool in a previous feed.
+
+    CLI-insights scanners emit one story per version transition (every alpha
+    bump), which otherwise alerts Discord every few hours with the same models.
+    A transition carrying a genuinely new model ID still alerts.
+    """
+    if not (story.get("cli_insights") or story.get("is_cli_insights")):
+        return False
+    tool_key = str(story.get("insights_tool_slug") or story.get("insights_tool") or "").lower()
+    if not tool_key:
+        return False
+    cur_ids = {str(m.get("id") or "") for m in (story.get("models") or []) if m.get("id")}
+    if not cur_ids:
+        return False
+    prior_ids: Set[str] = set()
+    prior_alerted = False
+    for prev in previous_stories or []:
+        if prev.get("id") == story.get("id"):
+            continue
+        if not (prev.get("cli_insights") or prev.get("is_cli_insights")):
+            continue
+        prev_tool = str(prev.get("insights_tool_slug") or prev.get("insights_tool") or "").lower()
+        if prev_tool != tool_key:
+            continue
+        prior_ids.update(str(m.get("id") or "") for m in (prev.get("models") or []) if m.get("id"))
+        if prev.get("discord_alerted_at"):
+            prior_alerted = True
+    return bool(prior_alerted and cur_ids <= prior_ids)
 
 
 def _is_retired_card(card: Dict[str, Any]) -> bool:
@@ -319,6 +351,7 @@ class TrackerEngine:
                 or card.get("skip_discord")
                 or card.get("backfill")
                 or card.get("candidate_only")
+                or card.get("timestamp_invalid")
                 or card.get("registry_update")
                 or card.get("event_label") == "Registry update"
                 or not card.get("evidence_retained")
@@ -347,7 +380,20 @@ class TrackerEngine:
             if card.get("first_seen", "") < (datetime.now(timezone.utc) - NOTIFY_MAX_AGE).isoformat():
                 continue
             pending.append(card)
-        for card in pending[:20]:
+        # Per-family alert budget: at most 3 intelligence alerts per canonical
+        # family per batch. Deferred cards stay unseen and retry next scan
+        # (scanners re-emit state events), so a burst of sightings for one
+        # model cannot flood Discord in a single cycle.
+        family_counts: Dict[str, int] = {}
+        delivered = 0
+        for card in pending:
+            if delivered >= 20:
+                break
+            fam_key = str(card.get("family") or card.get("title") or card.get("id") or "").lower()
+            if fam_key and family_counts.get(fam_key, 0) >= 3:
+                continue
+            family_counts[fam_key] = family_counts.get(fam_key, 0) + 1
+            delivered += 1
             marks = {f"intel-alert-{card['id']}"}
             if self._deliver_item(card, marks, build_intelligence_embed):
                 seen.update(marks)
@@ -702,7 +748,14 @@ class TrackerEngine:
             # Drop models that were already public when the card was detected; flag unknown codename tokens
             n_before = len(all_cards)
             all_cards = novelty.apply(all_cards, catalog)
-            print(f"[ModelPulse] novelty filter: {n_before} -> {len(all_cards)} card(s)")
+            # Collapse cross-scanner/gateway duplicates of the same canonical model
+            # (e.g. models-dev-api + models-dev-git listings of one release) into a
+            # single card with merged sightings before alerting/publishing.
+            all_cards = dedupe_intelligence_cards(all_cards)
+            if len(all_cards) != n_before:
+                print(f"[ModelPulse] novelty filter: {n_before} -> {len(all_cards)} card(s) after filters/dedupe")
+            else:
+                print(f"[ModelPulse] novelty filter: {n_before} -> {len(all_cards)} card(s)")
             self.notify_intelligence([c for c in all_cards if c.get("intelligence") and c["id"] not in early_intelligence_ids], notify_discord, catalog=catalog)
 
             # Attach live pricing from Official Docs, LiteLLM, models.dev & OpenRouter to every card and model
@@ -748,7 +801,9 @@ class TrackerEngine:
                 story_seen_ids |= marks
                 if marks <= seen_ids or s["backfill"] or s.get("candidate_only"):
                     continue
-                if s.get("kind") == "registry" or s.get("event_label") == "Registry update" or s.get("skip_discord") or s.get("is_metadata_diff"):
+                if s.get("kind") == "registry" or s.get("event_label") == "Registry update" or s.get("skip_discord") or s.get("is_metadata_diff") or s.get("timestamp_invalid"):
+                    continue
+                if _is_duplicate_insights_story(s, previous_stories):
                     continue
                 s_models = s.get("models") or []
                 if s_models and not s.get("leaderboard_top20") and not s.get("cli_insights"):

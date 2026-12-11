@@ -5854,7 +5854,7 @@ class HighAlphaLeakChannelsScanner:
         rb"claude-(?:opus|sonnet|haiku|fable|mythos|donut|onigiri|odango|honeycomb|marshmallow|melon|[a-z]{3,14}-(?:[0-9]|eap\b))|"
         rb"(?<!claude-)fable-[567](?:[.-][0-9]+)?|"
         rb"composer-[2345](?:[.-][0-9]+)?|"
-        rb"gpt-(?:[56789]|daybreak|rosalind|aurora)|"
+        rb"gpt-(?:[56789]|oss|image|audio|realtime|live|daybreak|rosalind|aurora|marigold|saffron)|"
         rb"astra-cyber|"
         rb"(?:cactus|kraken|silicon)-(?:low|medium|high|xhigh|max)|"
         rb"hyperion-(?:minimal|low|medium|high|base)|"
@@ -5876,7 +5876,7 @@ class HighAlphaLeakChannelsScanner:
         rb"claude-[a-z]{3,14}-eap(?:-[a-z0-9_-]{1,16})?|"
         rb"fable-[567](?:[.-][0-9]+)?(?:-(?:[a-z0-9_-]|\.[0-9]+)+)?|"
         rb"composer-[2345](?:[.-][0-9]+)?(?:-(?:fast|mini|pro|max|thinking|high))?|"
-        rb"gpt-(?:[56789]|daybreak|rosalind|aurora)(?:\.[0-9]+|[a-z0-9_-]){0,28}|"
+        rb"gpt-(?:[56789]|oss|image|audio|realtime|live|daybreak|rosalind|aurora|marigold|saffron)(?:\.[0-9]+|[a-z0-9_-]){0,28}|"
         rb"astra-cyber(?:\.[0-9]+|[a-z0-9_-]){0,22}|"
         rb"(?:cactus|kraken|silicon)-(?:low|medium|high|xhigh|max)|"
         rb"hyperion-(?:minimal|low|medium|high|base)|"
@@ -11102,7 +11102,7 @@ class HighAlphaLeakChannelsScanner:
     def _extract_amp_registry_codenames(cls, bun_text: str) -> Set[str]:
         """Extract unseen word-codename `gpt-<word>` entries sitting directly inside AMP CLI's model registry cluster."""
         out: Set[str] = set()
-        for anchor in re.finditer(r"\bgpt-(?:6-astra|6-cyber|6\.2-astra|6\.1-sol)\b", bun_text, re.I):
+        for anchor in re.finditer(r"\bgpt-6(?:\.\d+)?-(?:astra|sol|luna|terra|cyber)\b", bun_text, re.I):
             win = bun_text[max(0, anchor.start() - 320) : min(len(bun_text), anchor.end() + 480)]
             for m in re.findall(r"\bgpt-([a-z]{4,16})\b", win, re.I):
                 tail = m.lower()

@@ -1,0 +1,209 @@
+from __future__ import annotations
+
+import json
+import pathlib
+import tempfile
+import unittest
+import urllib.error
+from unittest.mock import patch
+
+from tracker import novelty
+from tracker.engine import _is_duplicate_insights_story
+from tracker.extractor import extract_models_from_text
+from tracker.intelligence import dedupe_intelligence_cards
+import server as server_module
+
+
+class _FakeCatalog:
+    def released_on(self, raw):  # noqa: ANN001 - test double
+        return None
+
+    def unknown_tokens(self, raw):  # noqa: ANN001 - test double
+        return []
+
+
+class TestNoveltyAuditFixes(unittest.TestCase):
+    def test_try_parse_dt_strict(self) -> None:
+        self.assertIsNotNone(novelty._try_parse_dt("2026-12-11T03:19:47Z"))
+        self.assertIsNone(novelty._try_parse_dt(""))
+        self.assertIsNone(novelty._try_parse_dt("not-a-date"))
+        # Legacy fallback retained for existing callers.
+        self.assertIsNotNone(novelty._parse_dt("not-a-date"))
+
+    def test_apply_flags_invalid_timestamp_and_clears_stale_hints(self) -> None:
+        card = {
+            "scanner": "test-scanner",
+            "detected_at": "not-a-date",
+            "title": "grok-4.8",
+            "models": [{"id": "grok-4.8", "name": "grok-4.8"}],
+            "codenames": ["stale-token"],
+        }
+        out = novelty.apply([card], catalog=_FakeCatalog())  # type: ignore[arg-type]
+        self.assertEqual(len(out), 1)
+        self.assertTrue(out[0].get("timestamp_invalid"))
+        self.assertNotIn("stale-token", out[0].get("codenames") or [])
+
+    def test_watchlist_pruned_released_family_tokens(self) -> None:
+        watch = novelty.load_watchlist()
+        for dead in ("astra", "sol", "terra", "luna", "neon", "argon", "carbon", "hydrogen"):
+            self.assertNotIn(dead, watch)
+        self.assertIn("fable", watch)
+        self.assertIn("helium", watch)
+
+    def test_hf_negative_result_not_cached(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            cache_path = pathlib.Path(td) / "hf_created.json"
+
+            def _raise(url, timeout=8):  # noqa: ANN001
+                raise urllib.error.HTTPError(url, 404, "Not Found", hdrs=None, fp=None)
+
+            with patch.object(novelty, "_HF_CACHE", cache_path), patch.object(
+                novelty.urllib.request, "urlopen", side_effect=_raise
+            ):
+                self.assertEqual(novelty.hf_created_at("someorg/some-repo"), "")
+            cached = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
+            self.assertNotIn("someorg/some-repo", cached)
+
+
+class TestIntelligenceDedupe(unittest.TestCase):
+    def test_merges_cross_scanner_duplicates_into_primary(self) -> None:
+        registry_api = {
+            "id": "intel-aaa", "intelligence": True, "scanner": "models-dev-api",
+            "family": "muse-ember-1.1", "title": "muse-ember-1.1",
+            "event_label": "Registry update", "registry_update": True,
+            "detected_at": "2026-12-11T18:15:30Z", "first_seen": "2026-12-11T18:15:30Z",
+            "models": [{"id": "commandcode/meta/muse-ember-1.1", "name": "x", "registry_update": True}],
+            "sightings": [{"source": "models-dev-git", "identifier": "vivgrid/meta/muse-ember-1.1"}],
+            "registry_evidence": [{"id": "commandcode/meta/muse-ember-1.1", "build": "b1"}],
+        }
+        registry_git = {
+            "id": "intel-bbb", "intelligence": True, "scanner": "models-dev-git",
+            "family": "muse-ember-1.1", "title": "muse-ember-1.1",
+            "event_label": "Registry update", "registry_update": True,
+            "detected_at": "2026-12-11T13:26:39Z", "first_seen": "2026-12-11T13:26:39Z",
+            "models": [{"id": "vivgrid/muse-ember-1.1", "name": "x", "registry_update": True}],
+            "sightings": [], "registry_evidence": [{"id": "vivgrid/meta/muse-ember-1.1", "build": "b2"}],
+        }
+        primary = {
+            "id": "intel-ccc", "intelligence": True, "scanner": "litellm-intelligence",
+            "family": "muse-ember-1.1", "title": "muse-ember-1.1",
+            "event_label": "New identifier", "registry_update": False,
+            "detected_at": "2026-12-08T18:47:05Z", "first_seen": "2026-12-08T18:47:05Z",
+            "models": [{"id": "meta/muse-ember-1.1", "name": "x"}],
+            "sightings": [], "registry_evidence": [],
+            "confidence": {"novelty": {"level": "new identifier"}},
+        }
+        plain = {"id": "plain-1", "scanner": "npm", "title": "Unrelated", "models": []}
+        out = dedupe_intelligence_cards([registry_api, plain, registry_git, primary])
+        muses = [c for c in out if c.get("family") == "muse-ember-1.1"]
+        self.assertEqual(len(muses), 1)
+        merged = muses[0]
+        self.assertEqual(merged["id"], "intel-ccc")
+        self.assertEqual(
+            {m["id"] for m in merged["models"]},
+            {"commandcode/meta/muse-ember-1.1", "vivgrid/muse-ember-1.1", "meta/muse-ember-1.1"},
+        )
+        self.assertEqual(merged["source_scanners"], ["litellm-intelligence", "models-dev-api", "models-dev-git"])
+        self.assertEqual(set(merged["merged_card_ids"]), {"intel-aaa", "intel-bbb"})
+        self.assertEqual(merged["detected_at"], "2026-12-08T18:47:05Z")
+        self.assertIn(plain, out)
+
+    def test_merges_gemini_prefix_spelling_variants(self) -> None:
+        a = {
+            "id": "intel-n1", "intelligence": True, "scanner": "models-dev-git",
+            "family": "gemini-nano-banana-3", "title": "gemini-nano-banana-3",
+            "event_label": "Registry update", "registry_update": True,
+            "detected_at": "2026-12-11T15:51:24Z", "first_seen": "2026-12-11T15:51:24Z",
+            "models": [{"id": "google/gemini-nano-banana-3", "name": "x", "registry_update": True}],
+            "sightings": [], "registry_evidence": [],
+        }
+        b = {
+            "id": "intel-n2", "intelligence": True, "scanner": "litellm-intelligence",
+            "family": "nano-banana-3", "title": "nano-banana-3",
+            "event_label": "Registry update", "registry_update": True,
+            "detected_at": "2026-12-10T00:09:53Z", "first_seen": "2026-12-10T00:09:53Z",
+            "models": [{"id": "fal_ai/google/nano-banana-3", "name": "x", "registry_update": True}],
+            "sightings": [], "registry_evidence": [],
+        }
+        out = dedupe_intelligence_cards([a, b])
+        self.assertEqual(len(out), 1)
+        self.assertEqual(
+            {m["id"] for m in out[0]["models"]},
+            {"google/gemini-nano-banana-3", "fal_ai/google/nano-banana-3"},
+        )
+
+
+class TestExtractorTestContextMasking(unittest.TestCase):
+    def test_test_only_ids_excluded_but_production_kept(self) -> None:
+        text = (
+            'pub const DEFAULT_MODEL: &str = "grok-4.7";\n'
+            '#[test]\nfn picker() { let m = "grok-4.8"; assert!(m.contains("grok-4.8")); }\n'
+            '#[test_case("gpt-6.3-astra", true)]\nfn future() {}\n'
+            'pub fn prod() -> &\'static str { "grok-4.8" }\n'
+        )
+        found = extract_models_from_text(text)
+        self.assertIn("grok-4.7", found)
+        self.assertIn("grok-4.8", found)  # production occurrence preserved
+        self.assertNotIn("gpt-6.3-astra", found)  # test_case-only occurrence masked
+
+    def test_cfg_test_module_masked(self) -> None:
+        text = (
+            'pub const M: &str = "gpt-6.2-astra";\n'
+            '#[cfg(test)]\nmod tests { fn t() { let x = "gpt-6.3-astra"; } }\n'
+        )
+        found = extract_models_from_text(text)
+        self.assertIn("gpt-6.2-astra", found)
+        self.assertNotIn("gpt-6.3-astra", found)
+
+
+class TestServerHelpers(unittest.TestCase):
+    def test_digest_ignores_volatile_timestamps(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = pathlib.Path(td)
+            (root / "data").mkdir(parents=True)
+            base = {"generated_at": "2026-12-11T00:00:00Z", "scan_completed_at": "2026-12-11T00:00:01Z",
+                    "stats": {"new_in_this_scan": 0}, "cards": [{"id": "a", "detected_at": "2026-12-11T00:00:00Z"}]}
+            p = root / "data" / "feed.json"
+            p.write_text(json.dumps(base), encoding="utf-8")
+            d1 = server_module._feed_content_digest(root, ["data/feed.json"])
+            base2 = {**base, "generated_at": "2026-12-11T01:00:00Z", "scan_completed_at": "2026-12-11T01:00:01Z",
+                     "stats": {"new_in_this_scan": 5}}
+            p.write_text(json.dumps(base2), encoding="utf-8")
+            d2 = server_module._feed_content_digest(root, ["data/feed.json"])
+            self.assertEqual(d1, d2)
+            base3 = json.loads(json.dumps(base2))
+            base3["cards"] = [{"id": "b", "detected_at": "2026-12-11T01:00:00Z"}]
+            p.write_text(json.dumps(base3), encoding="utf-8")
+            self.assertNotEqual(d1, server_module._feed_content_digest(root, ["data/feed.json"]))
+
+    def test_authorized_scan_token_logic(self) -> None:
+        self.assertTrue(server_module._authorized_scan({}, ""))
+        self.assertFalse(server_module._authorized_scan({}, "secret"))
+        self.assertTrue(server_module._authorized_scan({"X-ModelPulse-Token": "secret"}, "secret"))
+        self.assertTrue(server_module._authorized_scan({"Authorization": "Bearer secret"}, "secret"))
+        self.assertFalse(server_module._authorized_scan({"Authorization": "Bearer wrong"}, "secret"))
+
+    def test_data_only_conflict_classifier(self) -> None:
+        self.assertTrue(server_module._data_only_conflict(["data/feed.json", "docs/data/feed.json"]))
+        self.assertFalse(server_module._data_only_conflict(["tracker/engine.py"]))
+        self.assertFalse(server_module._data_only_conflict([]))
+
+
+class TestDuplicateInsightsSuppression(unittest.TestCase):
+    def test_same_models_same_tool_suppressed_new_model_alerts(self) -> None:
+        prev = [{
+            "id": "story-old", "cli_insights": True, "insights_tool_slug": "codex",
+            "discord_alerted_at": "2026-12-11T03:00:00Z",
+            "models": [{"id": "gpt-9-test"}],
+        }]
+        dup = {"id": "story-new", "cli_insights": True, "insights_tool_slug": "codex", "models": [{"id": "gpt-9-test"}]}
+        fresh = {"id": "story-new2", "cli_insights": True, "insights_tool_slug": "codex", "models": [{"id": "gpt-9-other"}]}
+        plain = {"id": "story-x", "models": [{"id": "gpt-9-test"}]}
+        self.assertTrue(_is_duplicate_insights_story(dup, prev))
+        self.assertFalse(_is_duplicate_insights_story(fresh, prev))
+        self.assertFalse(_is_duplicate_insights_story(plain, prev))
+        self.assertFalse(_is_duplicate_insights_story(dup, []))
+
+
+if __name__ == "__main__":
+    unittest.main()

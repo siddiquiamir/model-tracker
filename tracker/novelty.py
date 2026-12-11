@@ -273,12 +273,17 @@ _HF_CACHE = ROOT_DIR / ".cache" / "hf_created.json"
 
 
 def hf_created_at(repo_id: str) -> str:
-    """createdAt of a public HF repo ('' when private/missing/unreachable). Cached on disk."""
+    """createdAt of a public HF repo ('' when private/missing/unreachable). Cached on disk.
+
+    Negative results (401/404/empty) are deliberately *not* cached: a repo that is
+    private or missing at first check may appear later, and a permanent negative
+    cache entry would suppress it forever.
+    """
     try:
         cache: Dict[str, str] = json.loads(_HF_CACHE.read_text(encoding="utf-8"))
     except Exception:
         cache = {}
-    if repo_id in cache:
+    if cache.get(repo_id):
         return cache[repo_id]
     created = ""
     try:
@@ -288,7 +293,10 @@ def hf_created_at(repo_id: str) -> str:
     except urllib.error.HTTPError as exc:
         if exc.code not in (401, 404):
             return ""
+        return ""
     except Exception:
+        return ""
+    if not created:
         return ""
     cache[repo_id] = created
     _HF_CACHE.parent.mkdir(parents=True, exist_ok=True)
@@ -299,7 +307,8 @@ def hf_created_at(repo_id: str) -> str:
 def load_watchlist() -> Set[str]:
     try:
         return {str(w).strip().lower() for w in json.loads(HINTS_FILE.read_text(encoding="utf-8")).get("codenames", [])}
-    except Exception:
+    except Exception as exc:
+        print(f"[novelty] hints.json load failed ({type(exc).__name__}); codename watchlist disabled")
         return set()
 
 
@@ -310,12 +319,18 @@ def _model_label(m: Dict[str, Any]) -> str:
     return mid
 
 
-def _parse_dt(iso: str) -> datetime:
+def _try_parse_dt(iso: str) -> Optional[datetime]:
+    """Parse an ISO timestamp strictly; None when missing/malformed (never silently 'now')."""
     try:
-        dt = datetime.fromisoformat(iso.replace("Z", "+00:00"))
+        dt = datetime.fromisoformat(str(iso).replace("Z", "+00:00"))
         return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
     except Exception:
-        return datetime.now(timezone.utc)
+        return None
+
+
+def _parse_dt(iso: str) -> datetime:
+    parsed = _try_parse_dt(iso)
+    return parsed if parsed is not None else datetime.now(timezone.utc)
 
 
 def is_old_model(raw: str, detected_at: datetime, catalog: Optional[ReleasedCatalog]) -> Optional[str]:
@@ -348,7 +363,15 @@ def apply(cards: Iterable[Dict[str, Any]], catalog: Optional[ReleasedCatalog] = 
         ):
             out.append(card)
             continue
-        det = _parse_dt(card.get("detected_at") or "")
+        det_try = _try_parse_dt(card.get("detected_at") or "")
+        if det_try is None:
+            # A malformed/missing timestamp must not masquerade as "just detected":
+            # keep the card for filtering with a now-based cutoff, but flag it so
+            # alert lanes (engine) can suppress Discord delivery for it.
+            card["timestamp_invalid"] = True
+            det = datetime.now(timezone.utc)
+        else:
+            det = det_try
         cutoff = (det - RELEASE_GRACE).strftime("%Y-%m-%d")
         kept: List[Dict[str, Any]] = []
         removed: List[str] = []
@@ -391,8 +414,10 @@ def apply(cards: Iterable[Dict[str, Any]], catalog: Optional[ReleasedCatalog] = 
                     card["title"] = card["title"].replace(r, first)
         if card.get("scanner") == "litellm" and all(m.get("registry_update") for m in kept):
             card["registry_update"] = True
-        # Codename flags are sticky: once a card was flagged, a later public release does not unflag it
-        hints: Set[str] = set(card.get("codenames") or [])
+        # Codename flags are recomputed fresh each scan so stale flags expire once a
+        # model ships. (Already-alerted cards bypass apply() entirely above, so
+        # their flags as alerted are preserved in the feed.)
+        hints: Set[str] = set()
         for m in kept if (card.get("scanner") not in NO_CODENAME_SCANNERS and not card.get("intelligence")) else []:
             if m.get("registry_update"):
                 continue
@@ -405,5 +430,8 @@ def apply(cards: Iterable[Dict[str, Any]], catalog: Optional[ReleasedCatalog] = 
                 hints.update(catalog.unknown_tokens(label))
         if hints:
             card["codenames"] = sorted(hints)
+        elif card.get("scanner") not in NO_CODENAME_SCANNERS and not card.get("intelligence"):
+            # Fresh recompute produced no hints: drop stale flags from earlier scans.
+            card.pop("codenames", None)
         out.append(card)
     return out
