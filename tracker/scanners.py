@@ -12583,8 +12583,7 @@ class HighAlphaLeakChannelsScanner:
             ("ide-builds", lambda b: self._scan_ide_desktop_builds(b, known_canon)),
             ("copilot-cli", lambda b: self._scan_copilot_cli_releases(b, known_canon)),
             ("engine-prs", lambda b: self._scan_inference_engine_prs(b, known_canon)),
-            # github-pr-scrub permanently disabled (free-form PR edit prose caused repeated false alerts)
-            ("github-code-leaks", lambda b: self._scan_github_global_code_leaks(b, known_canon)),
+            # github-pr-scrub and github-code-leaks permanently disabled (third-party GitHub prose/repos caused false alerts)
             ("provider-openapi", lambda b: self._scan_provider_openapi_specs(b, known_canon)),
             ("google-schema-radar", lambda b: self._scan_google_discovery_schemas(b, known_canon)),
             ("docker-hub-tags", lambda b: self._scan_docker_hub_tags(b, known_canon)),

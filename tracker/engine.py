@@ -172,10 +172,17 @@ def _is_retired_card(card: Dict[str, Any]) -> bool:
     scanner = card.get("scanner", "")
     return (
         cid in RETIRED_CARD_IDS
-        # Subdomain (CT), AI Studio Angular UI routes, noisy OpenRouter removals, and PR edit-history scrubs removed completely
-        or scanner in ("cert-transparency", "cert-transparency-snapshot", "openrouter-removal", "github-pr-scrub")
+        # Subdomain (CT), AI Studio Angular UI routes, noisy OpenRouter removals, and third-party GitHub PR-scrub/code-search removed
+        or scanner in (
+            "cert-transparency",
+            "cert-transparency-snapshot",
+            "openrouter-removal",
+            "github-pr-scrub",
+            "github-code-leak",
+        )
         or cid.startswith("openrouter-removed-")
         or cid.startswith("gh-scrub-")
+        or cid.startswith("gh-code-leak-")
         or card.get("category") == "subdomain-ct"
         or cid.startswith("web-bundle-aistudio-routes-")
         or scanner == "models-dev-kimi"

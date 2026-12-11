@@ -209,6 +209,7 @@ class TestRetiredNoisyCards(unittest.TestCase):
         )
         self.assertTrue(engine._is_retired_card({"id": "gh-scrub-ab6d29aa07", "scanner": "github-pr-scrub"}))
         self.assertTrue(engine._is_retired_card({"id": "gh-scrub-any-future-id", "scanner": "github-pr-scrub"}))
+        self.assertTrue(engine._is_retired_card({"id": "gh-code-leak-12345678", "scanner": "github-code-leak"}))
         # Genuine card remains untouched
         self.assertFalse(
             engine._is_retired_card(
@@ -234,6 +235,7 @@ class TestRetiredNoisyCards(unittest.TestCase):
             scanner.scan()
 
         self.assertNotIn("github-pr-scrub", scheduled_names)
+        self.assertNotIn("github-code-leaks", scheduled_names)
 
 
 if __name__ == "__main__":
