@@ -12250,6 +12250,11 @@ class HighAlphaLeakChannelsScanner:
                 low = mid.lower()
                 if low in curr_ids:
                     continue
+                # In free-form GitHub PR prose, versionless <family>-<word> strings (e.g.
+                # gemini-vertex, gemini-code, claude-bedrock, gpt-azure) are provider/product
+                # slugs rather than model IDs; require either a version digit or explicit -eap.
+                if not re.search(r"\d", low) and not (low.endswith("-eap") or "-eap-" in low):
+                    continue
                 canon = _canonical_model_slug(mid)
                 if not canon or canon in known_and_curr:
                     continue

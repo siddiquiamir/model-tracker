@@ -18,7 +18,8 @@ class TestPrScrubFalsePositiveGuards(unittest.TestCase):
         revisions = [
             (
                 "Tested on gpt-5-mini-fwd, gpt-5-mini-sources, deepseek-v41-flash-8, "
-                "gemini-code, claude-for-microsoft-365, and leaked gpt-6.3-astra + claude-opus-5-6 + gemini-4-krypton."
+                "gemini-code, gemini-vertex, claude-bedrock, gpt-azure, claude-for-microsoft-365, "
+                "and leaked gpt-6.3-astra + claude-opus-5-6 + gemini-4-krypton + claude-nougat-eap."
             )
         ]
         scrubbed = scanners.HighAlphaLeakChannelsScanner._extract_scrubbed_model_ids(
@@ -31,10 +32,14 @@ class TestPrScrubFalsePositiveGuards(unittest.TestCase):
         self.assertNotIn("gpt-5-mini-sources", scrubbed)
         self.assertNotIn("deepseek-v41-flash-8", scrubbed)
         self.assertNotIn("gemini-code", scrubbed)
+        self.assertNotIn("gemini-vertex", scrubbed)
+        self.assertNotIn("claude-bedrock", scrubbed)
+        self.assertNotIn("gpt-azure", scrubbed)
         self.assertNotIn("claude-for-microsoft-365", scrubbed)
         self.assertIn("gpt-6.3-astra", scrubbed)
         self.assertIn("claude-opus-5-6", scrubbed)
         self.assertIn("gemini-4-krypton", scrubbed)
+        self.assertIn("claude-nougat-eap", scrubbed)
 
 
 class TestDockerHubFalsePositiveGuards(unittest.TestCase):
@@ -88,9 +93,15 @@ class TestRetiredNoisyCards(unittest.TestCase):
     def test_retires_overnight_false_positive_cards_only(self) -> None:
         self.assertTrue(engine._is_retired_card({"id": "gh-scrub-a06189a64b", "scanner": "github-pr-scrub"}))
         self.assertTrue(engine._is_retired_card({"id": "gh-scrub-dc76bf8da8", "scanner": "github-pr-scrub"}))
+        self.assertTrue(engine._is_retired_card({"id": "gh-scrub-ebf4ca0916", "scanner": "github-pr-scrub"}))
         self.assertTrue(
             engine._is_retired_card(
                 {"id": "gh-scrub-123456", "scanner": "github-pr-scrub", "models": [{"id": "gemini-code"}]}
+            )
+        )
+        self.assertTrue(
+            engine._is_retired_card(
+                {"id": "gh-scrub-654321", "scanner": "github-pr-scrub", "models": [{"id": "gemini-vertex"}]}
             )
         )
         self.assertTrue(engine._is_retired_card({"id": "hf-microsoft_moge-3-vitg", "scanner": "huggingface"}))
