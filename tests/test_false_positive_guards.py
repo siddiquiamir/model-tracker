@@ -207,6 +207,8 @@ class TestRetiredNoisyCards(unittest.TestCase):
                 }
             )
         )
+        self.assertTrue(engine._is_retired_card({"id": "gh-scrub-ab6d29aa07", "scanner": "github-pr-scrub"}))
+        self.assertTrue(engine._is_retired_card({"id": "gh-scrub-any-future-id", "scanner": "github-pr-scrub"}))
         # Genuine card remains untouched
         self.assertFalse(
             engine._is_retired_card(
@@ -217,6 +219,21 @@ class TestRetiredNoisyCards(unittest.TestCase):
                 }
             )
         )
+
+    def test_github_pr_scrub_not_scheduled_in_scan(self) -> None:
+        scanner = scanners.HighAlphaLeakChannelsScanner()
+        scheduled_names = []
+
+        def _fake_run(baselines, tasks, max_workers=8, log_prefix=""):
+            scheduled_names.extend(name for name, _ in tasks)
+            return [], False
+
+        with patch.object(scanners, "_load_baselines", return_value={}), patch.object(
+            scanner, "_run_parallel_subscanners", side_effect=_fake_run
+        ):
+            scanner.scan()
+
+        self.assertNotIn("github-pr-scrub", scheduled_names)
 
 
 if __name__ == "__main__":

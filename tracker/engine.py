@@ -172,9 +172,10 @@ def _is_retired_card(card: Dict[str, Any]) -> bool:
     scanner = card.get("scanner", "")
     return (
         cid in RETIRED_CARD_IDS
-        # Subdomain (CT), AI Studio Angular UI routes, and noisy OpenRouter removal cards removed completely
-        or scanner in ("cert-transparency", "cert-transparency-snapshot", "openrouter-removal")
+        # Subdomain (CT), AI Studio Angular UI routes, noisy OpenRouter removals, and PR edit-history scrubs removed completely
+        or scanner in ("cert-transparency", "cert-transparency-snapshot", "openrouter-removal", "github-pr-scrub")
         or cid.startswith("openrouter-removed-")
+        or cid.startswith("gh-scrub-")
         or card.get("category") == "subdomain-ct"
         or cid.startswith("web-bundle-aistudio-routes-")
         or scanner == "models-dev-kimi"
@@ -728,6 +729,7 @@ class TrackerEngine:
                         seen_ids.update(_story_alert_marks(previous_story) - {previous_id, previous_id + "#release"})
                 seen_ids.add(STORY_ALERT_VERSION)
             intel_ids_in_feed = {c["id"] for c in all_cards if c.get("intelligence")}
+            skip_discord_ids_in_feed = {c["id"] for c in all_cards if c.get("skip_discord")}
             notify_cutoff = (now - NOTIFY_MAX_AGE).isoformat()
             notify_stories: List[Dict[str, Any]] = []
             story_seen_ids: Set[str] = set()
@@ -752,15 +754,15 @@ class TrackerEngine:
                         for m in s_models
                     ):
                         continue
-                intel_owned_cids = {
+                muted_cids = {
                     cid for cid in s.get("card_ids", [])
-                    if cid in intel_ids_in_feed or f"intel-alert-{cid}" in seen_ids
+                    if cid in intel_ids_in_feed or cid in skip_discord_ids_in_feed or f"intel-alert-{cid}" in seen_ids
                 }
-                if intel_owned_cids:
-                    non_intel_cids = [cid for cid in s.get("card_ids", []) if cid not in intel_owned_cids]
-                    has_unseen_non_intel = any(f"{s['id']}#evidence:{cid}" not in seen_ids for cid in non_intel_cids)
+                if muted_cids:
+                    non_muted_cids = [cid for cid in s.get("card_ids", []) if cid not in muted_cids]
+                    has_unseen_non_muted = any(f"{s['id']}#evidence:{cid}" not in seen_ids for cid in non_muted_cids)
                     is_new_release = s.get("kind") == "release" and f"{s['id']}#release" not in seen_ids
-                    if not has_unseen_non_intel and not is_new_release:
+                    if not has_unseen_non_muted and not is_new_release:
                         continue
                 if (s.get("updated_at") or "") >= notify_cutoff:
                     notify_stories.append(s)
