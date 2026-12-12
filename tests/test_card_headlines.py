@@ -51,7 +51,7 @@ class TestCardHeadlinesAndQuotaFilters(unittest.TestCase):
         )
         self.assertEqual(
             resolve_card_headline({"card_headline": "New Antigravity CLI RPC"}),
-            "New AGY CLI RPC",
+            "New Antigravity CLI RPC",
         )
 
     def test_legacy_feature_rpc_without_flags_still_gets_rpc_headline(self):
@@ -76,7 +76,7 @@ class TestCardHeadlinesAndQuotaFilters(unittest.TestCase):
             "sources": [{"scanner": "vertex-ai-quotas", "label": "Vertex AI Quotas registry"}],
             "models": [{"id": "sonic-blast"}],
         }
-        self.assertEqual(resolve_card_headline(story), "New Google Quota ID")
+        self.assertEqual(resolve_card_headline(story), "New Google model in cloud quotas")
 
     def test_binary_or_ide_leak_uses_model_id_headline(self):
         story = {
@@ -86,7 +86,7 @@ class TestCardHeadlinesAndQuotaFilters(unittest.TestCase):
             "sources": [{"scanner": "ide-build-diff", "label": "Cursor IDE"}],
             "models": [{"id": "grok-4.7-cyber-red"}, {"id": "grok-4.7-bio"}],
         }
-        self.assertEqual(resolve_card_headline(story), "ID in Cursor IDE")
+        self.assertEqual(resolve_card_headline(story), "New model ID in Cursor IDE")
 
     def test_live_api_evidence_claims_listing_not_launch(self):
         story = {

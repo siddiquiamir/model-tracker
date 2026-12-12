@@ -10,6 +10,7 @@ from unittest.mock import patch
 from datetime import datetime, timedelta, timezone
 
 from tracker import novelty, scanners as scanners_module
+from tracker.card_renderer import resolve_card_headline
 from tracker.engine import _is_duplicate_insights_story
 from tracker.extractor import docker_tag_core, extract_models_from_text
 from tracker.intelligence import dedupe_intelligence_cards
@@ -397,6 +398,78 @@ class TestCliFeatureRpcGlueAndRegistry(unittest.TestCase):
                 snap = scanner.get_snapshot_for_build(build)
         self.assertIn("ClaimBankedQuotaReset", snap["feature_rpcs"])
         self.assertNotIn("ClaimBankedQuotaResettls", snap["feature_rpcs"])
+
+
+class TestCardHeadlineRenames(unittest.TestCase):
+    """Plain-English headlines: verb-first, no bare 'ID in …' surfaces."""
+
+    def test_docker_hub_headline(self) -> None:
+        story = {
+            "kind": "leak", "provider_slug": "qwen", "provider_name": "Qwen",
+            "sources": [{"scanner": "docker-hub", "label": "Docker Hub"}],
+            "models": [{"id": "qwen38-fn-gb300-7b6b75e"}],
+        }
+        self.assertEqual(resolve_card_headline(story), "New model image tag on Docker Hub")
+
+    def test_npm_headline(self) -> None:
+        story = {
+            "kind": "leak", "provider_slug": "openai", "provider_name": "OpenAI",
+            "sources": [{"scanner": "npm", "label": "npm SDK release"}],
+            "models": [{"id": "gpt-6.3"}],
+        }
+        self.assertEqual(resolve_card_headline(story), "New model ID in npm SDK release")
+
+    def test_registry_update_vs_new_listing(self) -> None:
+        base = {
+            "provider_slug": "openai", "provider_name": "OpenAI",
+            "sources": [{"scanner": "litellm-intelligence", "label": "LiteLLM commit-pinned registry"}],
+            "models": [{"id": "gpt-9-test"}],
+        }
+        self.assertEqual(
+            resolve_card_headline({**base, "kind": "registry", "event_label": "Registry update"}),
+            "Registry update in LiteLLM registry",
+        )
+        self.assertEqual(
+            resolve_card_headline({**base, "kind": "leak", "event_label": "New identifier"}),
+            "New model listed in LiteLLM registry",
+        )
+
+    def test_fallback_headlines(self) -> None:
+        reg = {
+            "kind": "registry", "provider_slug": "openai", "provider_name": "OpenAI",
+            "scanner": "devin-cli", "models": [{"id": "gpt-9-test"}],
+        }
+        self.assertEqual(resolve_card_headline(reg), "OpenAI registry update")
+        unver = {
+            "kind": "unverified", "provider_slug": "google", "provider_name": "Google",
+            "scanner": "some-new-scanner", "models": [{"id": "gemini-9-test"}],
+        }
+        self.assertEqual(resolve_card_headline(unver), "Unverified Google model signal")
+        rel = {
+            "kind": "release", "provider_slug": "openai", "provider_name": "OpenAI",
+            "scanner": "some-new-scanner", "models": [{"id": "gpt-9-test"}],
+        }
+        self.assertEqual(resolve_card_headline(rel), "New OpenAI model listed")
+        self.assertEqual(
+            resolve_card_headline({"card_headline": "New AGY CLI RPC"}),
+            "New Antigravity CLI RPC",
+        )
+
+    def test_legacy_stored_generic_headlines_recompute(self) -> None:
+        docker_story = {
+            "card_headline": "ID in Docker Hub",
+            "kind": "leak", "provider_slug": "qwen", "provider_name": "Qwen",
+            "sources": [{"scanner": "docker-hub", "label": "Docker Hub"}],
+            "models": [{"id": "qwen38-fn-gb300-7b6b75e"}],
+        }
+        self.assertEqual(resolve_card_headline(docker_story), "New model image tag on Docker Hub")
+        npm_story = {
+            "card_headline": "ID in npm SDK release",
+            "kind": "leak", "provider_slug": "openai", "provider_name": "OpenAI",
+            "sources": [{"scanner": "npm", "label": "npm SDK release"}],
+            "models": [{"id": "gpt-6.3"}],
+        }
+        self.assertEqual(resolve_card_headline(npm_story), "New model ID in npm SDK release")
 
 
 if __name__ == "__main__":

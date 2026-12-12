@@ -692,7 +692,7 @@ def _headline_for_item(
     if is_feature_rpc:
         sc = scanners or set()
         if "antigravity-cli" in sc:
-            return "New AGY CLI RPC"
+            return "New Antigravity CLI RPC"
         if "antigravity" in sc:
             return "New Antigravity RPC"
         return f"New {prov_display} RPC"
@@ -704,12 +704,14 @@ def _headline_for_item(
         return f"New {prov_display} Checkpoint"
     sc = scanners or set()
     if sc and sc == {"vertex-ai-quotas"} and kind != "release":
-        return f"New {prov_display} Quota {'IDs' if model_count > 1 else 'ID'}"
-    if kind in ("leak", "registry"):
+        return f"New {prov_display} model{'s' if model_count > 1 else ''} in cloud quotas"
+    if kind == "registry":
+        return f"{prov_display} registry update"
+    if kind == "leak":
         return f"New {prov_display} Model {'IDs' if model_count > 1 else 'ID'}"
     if kind == "unverified":
-        return f"New {prov_display} Signal"
-    return "Model listing"
+        return f"Unverified {prov_display} model signal"
+    return f"New {prov_display} model{'s' if model_count > 1 else ''} listed"
 
 
 def resolve_card_headline(item: Dict[str, Any]) -> str:
@@ -717,9 +719,20 @@ def resolve_card_headline(item: Dict[str, Any]) -> str:
     explicit = str(item.get("card_headline") or "").strip()
     if explicit == "New Antigravity Feature RPC":
         return "New Antigravity RPC"
-    if explicit == "New Antigravity CLI RPC":
-        return "New AGY CLI RPC"
-    if explicit:
+    if explicit in ("New Antigravity CLI RPC", "New AGY CLI RPC"):
+        return "New Antigravity CLI RPC"
+    # Legacy generic headlines stored by older builds ("ID in Docker Hub",
+    # "Registry listing", "Model listing", "New X Quota ID", "New X Signal")
+    # fall through and are recomputed below in plain English, so already-
+    # published stories/cards pick up the new naming without a rebuild.
+    is_legacy_generic = (
+        explicit == "Registry listing"
+        or explicit == "Model listing"
+        or explicit.startswith("ID in ")
+        or (explicit.startswith("New ") and explicit.endswith(" Quota ID"))
+        or (explicit.startswith("New ") and explicit.endswith(" Signal") and "model signal" not in explicit.lower())
+    )
+    if explicit and not is_legacy_generic:
         return explicit
     slug = str(item.get("provider_slug") or "opensource").lower().strip()
     raw_prov = str(item.get("provider_name") or "").strip()

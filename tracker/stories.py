@@ -195,17 +195,33 @@ def active_source(item: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def observation_headline(item: Dict[str, Any]) -> str:
-    """Describe the observed surface, not an inferred launch by the model's creator."""
+    """Describe the observed surface in plain English, not an inferred launch by the model's creator.
+
+    Headlines are verb-first so a reader knows *what happened* in one glance:
+    "New model image tag on Docker Hub", "New model ID in npm SDK release",
+    "Registry update in LiteLLM" — never a bare "ID in …".
+    """
     src = active_source(item)
     scanner, label = src.get("scanner"), src.get("label") or "Source"
     if scanner in {"gateway-radar", "openrouter", "zai-gateway", "live-api-diff", "huggingface", "modelscope", "cloud-catalog", "design-arena", "lmarena"}:
         return f"Listed on {label}"
+    if scanner == "docker-hub":
+        return "New model image tag on Docker Hub"
     if scanner == "engine-pr-leak":
-        return f"ID in {label.replace('pull request', 'PR')}"
-    if scanner in {"provider-openapi", "docs-radar", "openai-spec", "npm", "docker-hub", "ide-build-diff", "antigravity", "antigravity-cli", "antigravity-ide", "git-forensics", "web-bundle-diff", "vllm-registry"}:
-        return f"ID in {label}"
+        return f"Model ID in {label}"
+    if scanner in {"provider-openapi", "docs-radar", "openai-spec", "npm", "ide-build-diff", "antigravity", "antigravity-cli", "antigravity-ide", "git-forensics", "web-bundle-diff", "vllm-registry"}:
+        return f"New model ID in {label}"
     if scanner in {"litellm", "litellm-intelligence", "models-dev", "models-dev-api", "models-dev-git"}:
-        return "Registry listing"
+        reg_label = {
+            "litellm": "LiteLLM",
+            "litellm-intelligence": "LiteLLM registry",
+            "models-dev": "models.dev",
+            "models-dev-api": "models.dev API",
+            "models-dev-git": "models.dev registry",
+        }.get(str(scanner), label)
+        if item.get("event_label") == "Registry update" or str(item.get("kind") or "").lower() == "registry":
+            return f"Registry update in {reg_label}"
+        return f"New model listed in {reg_label}"
     return ""
 
 
@@ -799,11 +815,11 @@ def _make_story(
         story_out["header"] = "FEATURE RPC · ANTIGRAVITY" if scanners & {"antigravity", "antigravity-cli"} else f"FEATURE RPC · {provider_name.upper()}".strip(" ·")
         if explicit_headline == "New Antigravity Feature RPC":
             explicit_headline = "New Antigravity RPC"
-        elif explicit_headline == "New Antigravity CLI RPC":
-            explicit_headline = "New AGY CLI RPC"
+        elif explicit_headline in ("New Antigravity CLI RPC", "New AGY CLI RPC"):
+            explicit_headline = "New Antigravity CLI RPC"
         if not explicit_headline:
             if "antigravity-cli" in scanners:
-                explicit_headline = "New AGY CLI RPC"
+                explicit_headline = "New Antigravity CLI RPC"
             elif "antigravity" in scanners:
                 explicit_headline = "New Antigravity RPC"
             else:
