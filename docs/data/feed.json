@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-12T00:06:22.637576+00:00",
-  "scan_completed_at": "2026-12-12T00:09:55.866576+00:00",
+  "generated_at": "2026-12-12T00:09:01.681443+00:00",
+  "scan_completed_at": "2026-12-12T00:11:30.417272+00:00",
   "github_user": "statswire",
   "stats": {
     "stories": 488,
     "leaks": 85,
     "releases": 146,
     "stories_24h": 66,
-    "sources_ok": 19,
-    "total_cards": 1030,
+    "sources_ok": 22,
+    "total_cards": 1031,
     "new_in_this_scan": 0,
     "scan_mode": "fast"
   },
@@ -123539,18 +123539,64 @@
       "filtered_released": 1,
       "pricing": null,
       "x_post_text": "🚨 ANTIGRAVITY ACP (UNMANIFESTED DROP) · GOOGLE\nSonnet 5.5 High BoN LE (ACP v1.4.2 Discovery Doc) spotted in Discovery Doc Diff v1.4.1 -> v1.4.2 · 1,478,577 -> 1,489,047 bytes (+10,470)!\n\n• Sonnet 5.5 High BoN LE (sonnet-5.5-high-bon-le)\n• Gemini 4 Argon Disabled (gemini-4-argon-disabled)\n• Barium B Concise Final Response DI TF (barium-b-concise-final-response-di-tf)\n• Barium B Final Visibles v7 TF (barium-b-final-visibles-v7-tf)\n• Gemini 4 Argon Cyber Permissive (gemini-4-argon-cyber-permissive)\n\nEvidence: agy_acp_server.par -> google3/google/internal/cloud/code/cloudcode-pa_prod_google_rest_v1internal.json\nSource: official Google Antigravity ACP Server release archives on dl.google.com.\n\nTracked by @StatsWire"
+    },
+    {
+      "id": "gh-python-genai-gemini-4-flash-scrubbed",
+      "category": "cli-sdk-diff",
+      "scanner": "git-forensics",
+      "header": "GOOGLE PYTHON-GENAI SDK GIT FORENSICS · GOOGLE",
+      "title": "Gemini 4 Flash Preview (Added Jun 10 -> Removed Aug 10)",
+      "subtitle": "Historical SDK tokenizer commit scrubbed 2.5 months ago — NOT in current main",
+      "build_label": "Git Commit History",
+      "build_transition": "ca97c580 (2026-06-10 Added) -> 6a4c0b0a (2026-08-10 Removed)",
+      "models": [
+        {
+          "id": "gemini-4-flash-preview",
+          "name": "Added Jun 10, 2026 (Gemma 4 Tokenizer · Commit ca97c580)"
+        },
+        {
+          "id": "-gemini-4-flash-preview",
+          "name": "Removed Aug 10, 2026 (Scrubbed from main · Commit 6a4c0b0a)"
+        },
+        {
+          "id": "gemini-3.8-flash",
+          "name": "Current Active Latest Flash in Google SDK / CLI Today",
+          "released_on": "2026-09-02"
+        }
+      ],
+      "evidence": "googleapis/python-genai -> google/genai/_local_tokenizer_loader.py",
+      "source_text": "official googleapis/python-genai git history (added Jun 10, 2026 in ca97c580; deleted Aug 10, 2026 in 6a4c0b0a — not present in main today).",
+      "disclaimer_1": "Fact-check note: circulating screenshots of gemini-4-flash-preview come from a June 10, 2026 commit removed by Google on August 10, 2026.",
+      "disclaimer_2": "Not a live API rollout; live monitoring is active if Google re-adds gemini-4-flash.",
+      "provider_name": "GOOGLE",
+      "provider_slug": "google",
+      "accent_color": "#38bdf8",
+      "links": [
+        {
+          "label": "Added Commit (Jun 10)",
+          "url": "https://github.com/googleapis/python-genai/commit/ca97c5805666f6386d0148848132c07ce81e2c72"
+        },
+        {
+          "label": "Removed Commit (Aug 10)",
+          "url": "https://github.com/googleapis/python-genai/commit/6a4c0b0a1748bf42ecd78bae9d401592be32eaca"
+        }
+      ],
+      "detected_at": "2026-08-10T16:50:03+00:00",
+      "x_post_text": "🚨 GOOGLE PYTHON-GENAI SDK GIT FORENSICS · GOOGLE\nGemini 4 Flash Preview (Added Jun 10 -> Removed Aug 10) spotted in Git Commit History ca97c580 (2026-06-10 Added) -> 6a4c0b0a (2026-08-10 Removed)!\n\n• Added Jun 10, 2026 (Gemma 4 Tokenizer · Commit ca97c580) (gemini-4-flash-preview)\n• Removed Aug 10, 2026 (Scrubbed from main · Commit 6a4c0b0a) (-gemini-4-flash-preview)\n• Current Active Latest Flash in Google SDK / CLI Today (gemini-3.8-flash)\n\nEvidence: googleapis/python-genai -> google/genai/_local_tokenizer_loader.py\nSource: official googleapis/python-genai git history (added Jun 10, 2026 in ca97c580; deleted Aug 10, 2026 in 6a4c0b0a — not present in main today).\n\nTracked by @StatsWire",
+      "tracker_observed_at": "2026-12-12T00:09:33.318123+00:00",
+      "pricing": null
     }
   ],
   "intelligence_status": {
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-12T00:02:08.644055+00:00",
+      "last_attempt": "2026-12-12T00:09:01.682214+00:00",
       "status": "ok",
-      "last_success": "2026-12-12T00:02:10.562506+00:00",
+      "last_success": "2026-12-12T00:09:02.396630+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.931,
+      "duration_seconds": 0.714,
       "latest_build": "e4c286ab882197f40b0b7e5cfb5d57cb828c0fccb8b0def83064899c989ba8af",
       "builds_retained": 534,
       "identifiers": 11184,
@@ -123559,12 +123605,12 @@
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-12T00:02:08.644223+00:00",
+      "last_attempt": "2026-12-12T00:09:01.682389+00:00",
       "status": "ok",
-      "last_success": "2026-12-12T00:02:27.555475+00:00",
+      "last_success": "2026-12-12T00:09:03.449930+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 18.919,
+      "duration_seconds": 2.071,
       "latest_build": "9c4b773b066e9bfff84084f4a8446cae0d0fd718",
       "builds_retained": 216,
       "identifiers": 7410,
@@ -123573,12 +123619,12 @@
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-11T23:56:33.259461+00:00",
+      "last_attempt": "2026-12-12T00:09:01.688614+00:00",
       "status": "ok",
-      "last_success": "2026-12-11T23:56:35.690088+00:00",
+      "last_success": "2026-12-12T00:09:03.856585+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.475,
+      "duration_seconds": 2.224,
       "latest_build": "b73d94632480f2819a9c61cf9e62751a1480e369",
       "builds_retained": 578,
       "identifiers": 12862,
@@ -123587,13 +123633,13 @@
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-12T00:02:21.318087+00:00",
+      "last_attempt": "2026-12-12T00:09:14.539224+00:00",
       "status": "ok",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.576,
+      "duration_seconds": 0.686,
       "error_detail": null,
-      "last_success": "2026-12-12T00:02:21.893942+00:00",
+      "last_success": "2026-12-12T00:09:15.225469+00:00",
       "latest_build": "3000.17.16",
       "builds_retained": 3,
       "identifiers": 0,
@@ -123618,248 +123664,248 @@
     "npm": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-12T00:02:08.643572+00:00",
+      "last_attempt": "2026-12-12T00:09:01.681733+00:00",
       "status": "ok",
-      "last_success": "2026-12-12T00:02:20.961199+00:00",
+      "last_success": "2026-12-12T00:09:14.164849+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 12.318,
+      "duration_seconds": 12.483,
       "error_detail": null
     },
     "antigravity-acp": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-12T00:02:08.643690+00:00",
+      "last_attempt": "2026-12-12T00:09:01.681840+00:00",
       "status": "ok",
-      "last_success": "2026-12-12T00:02:57.760116+00:00",
+      "last_success": "2026-12-12T00:09:57.598196+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 49.116,
+      "duration_seconds": 55.916,
       "error_detail": null
     },
     "docs-registries": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-12T00:02:08.643809+00:00",
+      "last_attempt": "2026-12-12T00:09:01.681966+00:00",
       "status": "ok",
-      "last_success": "2026-12-12T00:02:42.753330+00:00",
+      "last_success": "2026-12-12T00:09:33.318123+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 34.117,
+      "duration_seconds": 31.637,
       "error_detail": null
     },
     "high-alpha": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-12T00:02:08.643948+00:00",
+      "last_attempt": "2026-12-12T00:09:01.682098+00:00",
       "status": "ok",
-      "last_success": "2026-12-12T00:03:17.692342+00:00",
+      "last_success": "2026-12-12T00:10:07.066433+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 69.048,
+      "duration_seconds": 65.384,
       "subsources": {
         "cloud-billing": {
           "status": "ok",
-          "scheduled_at": "2026-12-12T00:02:36.082019+00:00",
-          "checked_at": "2026-12-12T00:02:36.082019+00:00",
-          "last_success": "2026-12-12T00:02:36.082019+00:00",
+          "scheduled_at": "2026-12-12T00:09:27.172401+00:00",
+          "checked_at": "2026-12-12T00:09:27.172401+00:00",
+          "last_success": "2026-12-12T00:09:27.172401+00:00",
           "reason": "fallback via public SKU catalog (HTTP 403)"
         },
         "cloud-billing-public": {
           "status": "ok",
-          "scheduled_at": "2026-12-12T00:02:36.081999+00:00",
-          "checked_at": "2026-12-12T00:02:36.081999+00:00",
-          "last_success": "2026-12-12T00:02:36.081999+00:00",
+          "scheduled_at": "2026-12-12T00:09:27.172380+00:00",
+          "checked_at": "2026-12-12T00:09:27.172380+00:00",
+          "last_success": "2026-12-12T00:09:27.172380+00:00",
           "reason": ""
         },
         "gemini-v1alpha": {
           "status": "ok",
-          "scheduled_at": "2026-12-12T00:09:51.070694+00:00",
-          "checked_at": "2026-12-12T00:09:51.070694+00:00",
-          "last_success": "2026-12-12T00:09:51.070694+00:00",
+          "scheduled_at": "2026-12-12T00:10:10.924044+00:00",
+          "checked_at": "2026-12-12T00:10:10.924044+00:00",
+          "last_success": "2026-12-12T00:10:10.924044+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "scheduled_at": "2026-12-12T00:09:51.579689+00:00",
-          "checked_at": "2026-12-12T00:09:51.579689+00:00",
-          "last_success": "2026-12-12T00:09:51.579689+00:00",
+          "scheduled_at": "2026-12-12T00:10:11.094030+00:00",
+          "checked_at": "2026-12-12T00:10:11.094030+00:00",
+          "last_success": "2026-12-12T00:10:11.094030+00:00",
           "reason": ""
         },
         "live-api-openai": {
           "status": "ok",
-          "scheduled_at": "2026-12-12T00:09:53.694750+00:00",
-          "checked_at": "2026-12-12T00:09:53.694750+00:00",
-          "last_success": "2026-12-12T00:09:53.694750+00:00",
+          "scheduled_at": "2026-12-12T00:10:11.823462+00:00",
+          "checked_at": "2026-12-12T00:10:11.823462+00:00",
+          "last_success": "2026-12-12T00:10:11.823462+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "scheduled_at": "2026-12-12T00:09:53.694863+00:00",
-          "checked_at": "2026-12-12T00:09:53.694863+00:00",
-          "last_success": "2026-12-12T00:09:53.694863+00:00",
+          "scheduled_at": "2026-12-12T00:10:11.823574+00:00",
+          "checked_at": "2026-12-12T00:10:11.823574+00:00",
+          "last_success": "2026-12-12T00:10:11.823574+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "scheduled_at": "2026-12-12T00:09:53.694930+00:00",
-          "checked_at": "2026-12-12T00:09:53.694930+00:00",
-          "last_success": "2026-12-12T00:09:53.694930+00:00",
+          "scheduled_at": "2026-12-12T00:10:11.823639+00:00",
+          "checked_at": "2026-12-12T00:10:11.823639+00:00",
+          "last_success": "2026-12-12T00:10:11.823639+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "scheduled_at": "2026-12-12T00:09:53.694948+00:00",
-          "checked_at": "2026-12-12T00:09:53.694948+00:00",
-          "last_success": "2026-12-12T00:09:53.694948+00:00",
+          "scheduled_at": "2026-12-12T00:10:11.823656+00:00",
+          "checked_at": "2026-12-12T00:10:11.823656+00:00",
+          "last_success": "2026-12-12T00:10:11.823656+00:00",
           "reason": ""
         },
         "live-api-moonshot": {
           "status": "ok",
-          "scheduled_at": "2026-12-12T00:09:53.695127+00:00",
-          "checked_at": "2026-12-12T00:09:53.695127+00:00",
-          "last_success": "2026-12-12T00:09:53.695127+00:00",
+          "scheduled_at": "2026-12-12T00:10:11.823734+00:00",
+          "checked_at": "2026-12-12T00:10:11.823734+00:00",
+          "last_success": "2026-12-12T00:10:11.823734+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "scheduled_at": "2026-12-12T00:09:53.695144+00:00",
-          "checked_at": "2026-12-12T00:09:53.695144+00:00",
-          "last_success": "2026-12-12T00:09:53.695144+00:00",
+          "scheduled_at": "2026-12-12T00:10:11.823751+00:00",
+          "checked_at": "2026-12-12T00:10:11.823751+00:00",
+          "last_success": "2026-12-12T00:10:11.823751+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "skipped",
-          "scheduled_at": "2026-12-12T00:09:51.579794+00:00",
+          "scheduled_at": "2026-12-12T00:10:11.094145+00:00",
           "checked_at": null,
           "last_success": null,
           "reason": "cooldown"
         },
         "design-arena": {
           "status": "ok",
-          "scheduled_at": "2026-12-12T00:09:51.158131+00:00",
-          "checked_at": "2026-12-12T00:09:51.158131+00:00",
-          "last_success": "2026-12-12T00:09:51.158131+00:00",
+          "scheduled_at": "2026-12-12T00:10:11.009420+00:00",
+          "checked_at": "2026-12-12T00:10:11.009420+00:00",
+          "last_success": "2026-12-12T00:10:11.009420+00:00",
           "reason": ""
         },
         "artificial-analysis": {
           "status": "skipped",
-          "scheduled_at": "2026-12-12T00:02:08.992488+00:00",
+          "scheduled_at": "2026-12-12T00:09:02.317904+00:00",
           "checked_at": "2026-12-11T23:51:03.171304+00:00",
           "last_success": null,
           "reason": "cooldown"
         },
         "keyless-provider-catalogs": {
           "status": "skipped",
-          "scheduled_at": "2026-12-12T00:09:50.902675+00:00",
+          "scheduled_at": "2026-12-12T00:10:10.632236+00:00",
           "checked_at": "2026-12-12T00:09:10.808258+00:00",
           "last_success": "2026-12-12T00:09:10.808258+00:00",
           "reason": "cooldown"
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-12T00:09:52.516306+00:00",
-          "checked_at": "2026-12-12T00:09:52.516306+00:00",
-          "last_success": "2026-12-12T00:09:52.516306+00:00",
+          "scheduled_at": "2026-12-12T00:10:11.191512+00:00",
+          "checked_at": "2026-12-12T00:10:11.191512+00:00",
+          "last_success": "2026-12-12T00:10:11.191512+00:00",
           "reason": ""
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-12T00:09:52.516491+00:00",
-          "checked_at": "2026-12-12T00:09:52.516491+00:00",
-          "last_success": "2026-12-12T00:09:52.516491+00:00",
+          "scheduled_at": "2026-12-12T00:10:11.191701+00:00",
+          "checked_at": "2026-12-12T00:10:11.191701+00:00",
+          "last_success": "2026-12-12T00:10:11.191701+00:00",
           "reason": ""
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-12T00:09:52.518127+00:00",
-          "checked_at": "2026-12-12T00:09:52.518127+00:00",
-          "last_success": "2026-12-12T00:09:52.518127+00:00",
+          "scheduled_at": "2026-12-12T00:10:11.193315+00:00",
+          "checked_at": "2026-12-12T00:10:11.193315+00:00",
+          "last_success": "2026-12-12T00:10:11.193315+00:00",
           "reason": ""
         },
         "chutes-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-12T00:09:52.519029+00:00",
-          "checked_at": "2026-12-12T00:09:52.519029+00:00",
-          "last_success": "2026-12-12T00:09:52.519029+00:00",
+          "scheduled_at": "2026-12-12T00:10:11.194031+00:00",
+          "checked_at": "2026-12-12T00:10:11.194031+00:00",
+          "last_success": "2026-12-12T00:10:11.194031+00:00",
           "reason": ""
         },
         "docker-hub-tags": {
-          "status": "skipped",
-          "scheduled_at": "2026-12-12T00:02:15.932755+00:00",
-          "checked_at": "2026-12-11T23:51:06.920749+00:00",
-          "last_success": "2026-12-11T23:51:06.920749+00:00",
-          "reason": "cooldown"
+          "status": "ok",
+          "scheduled_at": "2026-12-12T00:09:09.842236+00:00",
+          "checked_at": "2026-12-12T00:09:09.842236+00:00",
+          "last_success": "2026-12-12T00:09:09.842236+00:00",
+          "reason": ""
         },
         "cloud-catalog-azure": {
           "status": "skipped",
-          "scheduled_at": "2026-12-12T00:02:15.932854+00:00",
+          "scheduled_at": "2026-12-12T00:09:09.842394+00:00",
           "checked_at": "2026-12-11T23:51:13.756252+00:00",
           "last_success": "2026-12-11T23:51:13.756252+00:00",
           "reason": "cooldown"
         },
         "cloud-catalog-bedrock": {
           "status": "skipped",
-          "scheduled_at": "2026-12-12T00:02:15.932878+00:00",
+          "scheduled_at": "2026-12-12T00:09:09.842421+00:00",
           "checked_at": "2026-12-11T23:51:14.566475+00:00",
           "last_success": "2026-12-11T23:51:14.566475+00:00",
           "reason": "cooldown"
         },
         "media-labs-radar": {
           "status": "skipped",
-          "scheduled_at": "2026-12-12T00:02:15.932891+00:00",
+          "scheduled_at": "2026-12-12T00:09:09.842436+00:00",
           "checked_at": "2026-12-11T23:51:23.983901+00:00",
           "last_success": "2026-12-11T23:51:23.983901+00:00",
           "reason": "cooldown"
         },
         "benchmark-radar": {
           "status": "skipped",
-          "scheduled_at": "2026-12-12T00:02:15.932894+00:00",
+          "scheduled_at": "2026-12-12T00:09:09.842439+00:00",
           "checked_at": "2026-12-11T23:51:24.285696+00:00",
           "last_success": "2026-12-11T23:51:24.285696+00:00",
           "reason": "cooldown"
         },
         "lab-newsrooms-rss": {
-          "status": "skipped",
-          "scheduled_at": "2026-12-12T00:02:15.932905+00:00",
-          "checked_at": "2026-12-11T23:51:10.916145+00:00",
-          "last_success": "2026-12-11T23:51:10.916145+00:00",
-          "reason": "cooldown"
+          "status": "ok",
+          "scheduled_at": "2026-12-12T00:09:11.973053+00:00",
+          "checked_at": "2026-12-12T00:09:11.973053+00:00",
+          "last_success": "2026-12-12T00:09:11.973053+00:00",
+          "reason": ""
         },
         "modelscope-hub": {
           "status": "skipped",
-          "scheduled_at": "2026-12-12T00:02:15.932930+00:00",
+          "scheduled_at": "2026-12-12T00:09:17.291810+00:00",
           "checked_at": null,
           "last_success": null,
-          "reason": "cooldown"
+          "reason": "waf_egress (HTTPError)"
         },
         "google-discovery-schemas": {
-          "status": "skipped",
-          "scheduled_at": "2026-12-12T00:02:15.932736+00:00",
-          "checked_at": "2026-12-11T23:51:09.526226+00:00",
-          "last_success": "2026-12-11T23:51:09.526226+00:00",
-          "reason": "cooldown"
+          "status": "ok",
+          "scheduled_at": "2026-12-12T00:09:14.427772+00:00",
+          "checked_at": "2026-12-12T00:09:14.427772+00:00",
+          "last_success": "2026-12-12T00:09:14.427772+00:00",
+          "reason": ""
         },
         "live-api-xai": {
           "status": "failed",
-          "scheduled_at": "2026-12-12T00:09:53.695105+00:00",
-          "checked_at": "2026-12-12T00:09:53.695105+00:00",
+          "scheduled_at": "2026-12-12T00:10:11.823716+00:00",
+          "checked_at": "2026-12-12T00:10:11.823716+00:00",
           "last_success": null,
           "reason": "HTTPError (HTTP 403:permission-denied)"
         },
         "eval-leaderboards": {
           "status": "skipped",
-          "scheduled_at": "2026-12-12T00:02:08.992842+00:00",
+          "scheduled_at": "2026-12-12T00:09:02.318911+00:00",
           "checked_at": "2026-12-11T23:51:04.286125+00:00",
           "last_success": "2026-12-11T23:51:04.286125+00:00",
           "reason": "cooldown"
         },
         "chatgpt-workspace": {
-          "status": "ok",
-          "scheduled_at": "2026-12-12T00:09:55.013832+00:00",
+          "status": "skipped",
+          "scheduled_at": "2026-12-12T00:10:10.632623+00:00",
           "checked_at": "2026-12-12T00:09:55.013832+00:00",
           "last_success": "2026-12-12T00:09:55.013832+00:00",
-          "reason": "29 models / 111 keys (v142)"
+          "reason": "cooldown"
         },
         "github-pr-scrub": {
           "status": "ok",
@@ -123867,37 +123913,37 @@
           "reason": "6/6 repos"
         },
         "official-changelogs": {
-          "status": "skipped",
-          "scheduled_at": "2026-12-12T00:02:15.932917+00:00",
-          "checked_at": "2026-12-11T23:51:15.080714+00:00",
-          "last_success": "2026-12-11T23:51:15.080714+00:00",
-          "reason": "cooldown"
+          "status": "ok",
+          "scheduled_at": "2026-12-12T00:09:18.210633+00:00",
+          "checked_at": "2026-12-12T00:09:18.210633+00:00",
+          "last_success": "2026-12-12T00:09:18.210633+00:00",
+          "reason": ""
         },
         "zai-docs": {
           "status": "ok",
-          "scheduled_at": "2026-12-12T00:02:15.559691+00:00",
-          "checked_at": "2026-12-12T00:02:15.559691+00:00",
-          "last_success": "2026-12-12T00:02:15.559691+00:00",
+          "scheduled_at": "2026-12-12T00:09:08.857006+00:00",
+          "checked_at": "2026-12-12T00:09:08.857006+00:00",
+          "last_success": "2026-12-12T00:09:08.857006+00:00",
           "reason": ""
         },
         "bigmodel-docs": {
           "status": "ok",
-          "scheduled_at": "2026-12-12T00:02:15.905406+00:00",
-          "checked_at": "2026-12-12T00:02:15.905406+00:00",
-          "last_success": "2026-12-12T00:02:15.905406+00:00",
+          "scheduled_at": "2026-12-12T00:09:09.261021+00:00",
+          "checked_at": "2026-12-12T00:09:09.261021+00:00",
+          "last_success": "2026-12-12T00:09:09.261021+00:00",
           "reason": ""
         },
         "minimax-docs-cn": {
           "status": "failed",
-          "scheduled_at": "2026-12-12T00:02:20.235062+00:00",
-          "checked_at": "2026-12-12T00:02:20.235062+00:00",
+          "scheduled_at": "2026-12-12T00:09:13.421878+00:00",
+          "checked_at": "2026-12-12T00:09:13.421878+00:00",
           "last_success": null,
           "reason": "ValueError"
         },
         "minimax-docs": {
           "status": "blind",
-          "scheduled_at": "2026-12-12T00:02:20.454150+00:00",
-          "checked_at": "2026-12-12T00:02:20.454150+00:00",
+          "scheduled_at": "2026-12-12T00:09:13.747273+00:00",
+          "checked_at": "2026-12-12T00:09:13.747273+00:00",
           "last_success": null,
           "reason": "no_structured_model_links"
         }
@@ -123907,12 +123953,12 @@
     "models-dev-api": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-12T00:02:08.644055+00:00",
+      "last_attempt": "2026-12-12T00:09:01.682214+00:00",
       "status": "ok",
-      "last_success": "2026-12-12T00:02:10.562506+00:00",
+      "last_success": "2026-12-12T00:09:02.396630+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 1.931,
+      "duration_seconds": 0.714,
       "latest_build": "e4c286ab882197f40b0b7e5cfb5d57cb828c0fccb8b0def83064899c989ba8af",
       "builds_retained": 534,
       "identifiers": 11184,
@@ -123921,12 +123967,12 @@
     "litellm-intelligence": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-12T00:02:08.644223+00:00",
+      "last_attempt": "2026-12-12T00:09:01.682389+00:00",
       "status": "ok",
-      "last_success": "2026-12-12T00:02:27.555475+00:00",
+      "last_success": "2026-12-12T00:09:03.449930+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 18.919,
+      "duration_seconds": 2.071,
       "latest_build": "9c4b773b066e9bfff84084f4a8446cae0d0fd718",
       "builds_retained": 216,
       "identifiers": 7410,
@@ -123935,12 +123981,12 @@
     "models-dev-git": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-11T23:56:33.259461+00:00",
+      "last_attempt": "2026-12-12T00:09:01.688614+00:00",
       "status": "ok",
-      "last_success": "2026-12-11T23:56:35.690088+00:00",
+      "last_success": "2026-12-12T00:09:03.856585+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 2.475,
+      "duration_seconds": 2.224,
       "latest_build": "b73d94632480f2819a9c61cf9e62751a1480e369",
       "builds_retained": 578,
       "identifiers": 12862,
@@ -123949,13 +123995,13 @@
     "devin-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-12T00:02:21.318087+00:00",
+      "last_attempt": "2026-12-12T00:09:14.539224+00:00",
       "status": "ok",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.576,
+      "duration_seconds": 0.686,
       "error_detail": null,
-      "last_success": "2026-12-12T00:02:21.893942+00:00",
+      "last_success": "2026-12-12T00:09:15.225469+00:00",
       "latest_build": "3000.17.16",
       "builds_retained": 3,
       "identifiers": 0,
@@ -123978,197 +124024,197 @@
     "antigravity": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-12T00:02:08.650306+00:00",
+      "last_attempt": "2026-12-12T00:09:01.689910+00:00",
       "status": "ok",
-      "last_success": "2026-12-12T00:03:05.770407+00:00",
+      "last_success": "2026-12-12T00:09:57.253370+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 57.12,
+      "duration_seconds": 55.563,
       "error_detail": null
     },
     "kimi-vllm-openrouter": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-12T00:02:10.575465+00:00",
+      "last_attempt": "2026-12-12T00:09:03.912427+00:00",
       "status": "ok",
-      "last_success": "2026-12-12T00:02:17.445233+00:00",
+      "last_success": "2026-12-12T00:09:11.629398+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 6.87,
+      "duration_seconds": 7.717,
       "error_detail": null
     },
     "arena": {
       "poll_interval_seconds": 180,
       "stale": false,
-      "last_attempt": "2026-12-12T00:02:13.566447+00:00",
+      "last_attempt": "2026-12-12T00:09:06.589981+00:00",
       "status": "ok",
-      "last_success": "2026-12-12T00:02:56.831014+00:00",
+      "last_success": "2026-12-12T00:09:49.624380+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 43.265,
+      "duration_seconds": 43.034,
       "error_detail": null
     },
     "huggingface": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-12T00:02:17.445272+00:00",
+      "last_attempt": "2026-12-12T00:09:11.629430+00:00",
       "status": "ok",
-      "last_success": "2026-12-12T00:02:23.937120+00:00",
+      "last_success": "2026-12-12T00:09:17.612450+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 6.506,
+      "duration_seconds": 5.983,
       "error_detail": null
     },
     "openai-spec": {
       "poll_interval_seconds": 120,
       "stale": false,
-      "last_attempt": "2026-12-12T00:02:20.961238+00:00",
+      "last_attempt": "2026-12-12T00:09:14.164890+00:00",
       "status": "ok",
-      "last_success": "2026-12-12T00:02:21.318061+00:00",
+      "last_success": "2026-12-12T00:09:14.539193+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 0.357,
+      "duration_seconds": 0.374,
       "error_detail": null
     },
     "antigravity-cli": {
       "poll_interval_seconds": 300,
       "stale": false,
-      "last_attempt": "2026-12-12T00:02:09.226418+00:00",
+      "last_attempt": "2026-12-12T00:09:02.396746+00:00",
       "status": "ok",
-      "last_success": "2026-12-12T00:02:13.566424+00:00",
+      "last_success": "2026-12-12T00:09:06.589962+00:00",
       "error_type": null,
       "consecutive_failures": 0,
-      "duration_seconds": 4.34,
+      "duration_seconds": 4.193,
       "error_detail": null
     },
     "high-alpha-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-12T00:09:50.622450+00:00",
+      "last_attempt": "2026-12-12T00:10:10.571271+00:00",
       "status": "ok",
-      "last_success": "2026-12-12T00:09:55.519188+00:00",
+      "last_success": "2026-12-12T00:10:11.860618+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 4.897,
+      "duration_seconds": 1.289,
       "subsources": {
         "gemini-v1alpha": {
           "status": "ok",
-          "scheduled_at": "2026-12-12T00:09:51.070694+00:00",
-          "checked_at": "2026-12-12T00:09:51.070694+00:00",
-          "last_success": "2026-12-12T00:09:51.070694+00:00",
+          "scheduled_at": "2026-12-12T00:10:10.924044+00:00",
+          "checked_at": "2026-12-12T00:10:10.924044+00:00",
+          "last_success": "2026-12-12T00:10:10.924044+00:00",
           "reason": ""
         },
         "keyless-provider-catalogs": {
           "status": "skipped",
-          "scheduled_at": "2026-12-12T00:09:50.902675+00:00",
+          "scheduled_at": "2026-12-12T00:10:10.632236+00:00",
           "checked_at": "2026-12-12T00:09:10.808258+00:00",
           "last_success": "2026-12-12T00:09:10.808258+00:00",
           "reason": "cooldown"
         },
         "design-arena": {
           "status": "ok",
-          "scheduled_at": "2026-12-12T00:09:51.158131+00:00",
-          "checked_at": "2026-12-12T00:09:51.158131+00:00",
-          "last_success": "2026-12-12T00:09:51.158131+00:00",
+          "scheduled_at": "2026-12-12T00:10:11.009420+00:00",
+          "checked_at": "2026-12-12T00:10:11.009420+00:00",
+          "last_success": "2026-12-12T00:10:11.009420+00:00",
           "reason": ""
         },
         "gemini-v1beta": {
           "status": "ok",
-          "scheduled_at": "2026-12-12T00:09:51.579689+00:00",
-          "checked_at": "2026-12-12T00:09:51.579689+00:00",
-          "last_success": "2026-12-12T00:09:51.579689+00:00",
+          "scheduled_at": "2026-12-12T00:10:11.094030+00:00",
+          "checked_at": "2026-12-12T00:10:11.094030+00:00",
+          "last_success": "2026-12-12T00:10:11.094030+00:00",
           "reason": ""
         },
         "live-api-cohere": {
           "status": "skipped",
-          "scheduled_at": "2026-12-12T00:09:51.579794+00:00",
+          "scheduled_at": "2026-12-12T00:10:11.094145+00:00",
           "checked_at": null,
           "last_success": null,
           "reason": "cooldown"
         },
         "opencode-zen-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-12T00:09:52.516306+00:00",
-          "checked_at": "2026-12-12T00:09:52.516306+00:00",
-          "last_success": "2026-12-12T00:09:52.516306+00:00",
+          "scheduled_at": "2026-12-12T00:10:11.191512+00:00",
+          "checked_at": "2026-12-12T00:10:11.191512+00:00",
+          "last_success": "2026-12-12T00:10:11.191512+00:00",
           "reason": ""
         },
         "vercel-ai-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-12T00:09:52.516491+00:00",
-          "checked_at": "2026-12-12T00:09:52.516491+00:00",
-          "last_success": "2026-12-12T00:09:52.516491+00:00",
+          "scheduled_at": "2026-12-12T00:10:11.191701+00:00",
+          "checked_at": "2026-12-12T00:10:11.191701+00:00",
+          "last_success": "2026-12-12T00:10:11.191701+00:00",
           "reason": ""
         },
         "deepinfra-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-12T00:09:52.518127+00:00",
-          "checked_at": "2026-12-12T00:09:52.518127+00:00",
-          "last_success": "2026-12-12T00:09:52.518127+00:00",
+          "scheduled_at": "2026-12-12T00:10:11.193315+00:00",
+          "checked_at": "2026-12-12T00:10:11.193315+00:00",
+          "last_success": "2026-12-12T00:10:11.193315+00:00",
           "reason": ""
         },
         "chutes-gateway": {
           "status": "ok",
-          "scheduled_at": "2026-12-12T00:09:52.519029+00:00",
-          "checked_at": "2026-12-12T00:09:52.519029+00:00",
-          "last_success": "2026-12-12T00:09:52.519029+00:00",
+          "scheduled_at": "2026-12-12T00:10:11.194031+00:00",
+          "checked_at": "2026-12-12T00:10:11.194031+00:00",
+          "last_success": "2026-12-12T00:10:11.194031+00:00",
           "reason": ""
         },
         "chatgpt-workspace": {
-          "status": "ok",
-          "scheduled_at": "2026-12-12T00:09:55.013832+00:00",
+          "status": "skipped",
+          "scheduled_at": "2026-12-12T00:10:10.632623+00:00",
           "checked_at": "2026-12-12T00:09:55.013832+00:00",
           "last_success": "2026-12-12T00:09:55.013832+00:00",
-          "reason": "29 models / 111 keys (v142)"
+          "reason": "cooldown"
         },
         "live-api-openai": {
           "status": "ok",
-          "scheduled_at": "2026-12-12T00:09:53.694750+00:00",
-          "checked_at": "2026-12-12T00:09:53.694750+00:00",
-          "last_success": "2026-12-12T00:09:53.694750+00:00",
+          "scheduled_at": "2026-12-12T00:10:11.823462+00:00",
+          "checked_at": "2026-12-12T00:10:11.823462+00:00",
+          "last_success": "2026-12-12T00:10:11.823462+00:00",
           "reason": ""
         },
         "live-api-anthropic": {
           "status": "ok",
-          "scheduled_at": "2026-12-12T00:09:53.694863+00:00",
-          "checked_at": "2026-12-12T00:09:53.694863+00:00",
-          "last_success": "2026-12-12T00:09:53.694863+00:00",
+          "scheduled_at": "2026-12-12T00:10:11.823574+00:00",
+          "checked_at": "2026-12-12T00:10:11.823574+00:00",
+          "last_success": "2026-12-12T00:10:11.823574+00:00",
           "reason": ""
         },
         "live-api-zai": {
           "status": "ok",
-          "scheduled_at": "2026-12-12T00:09:53.694930+00:00",
-          "checked_at": "2026-12-12T00:09:53.694930+00:00",
-          "last_success": "2026-12-12T00:09:53.694930+00:00",
+          "scheduled_at": "2026-12-12T00:10:11.823639+00:00",
+          "checked_at": "2026-12-12T00:10:11.823639+00:00",
+          "last_success": "2026-12-12T00:10:11.823639+00:00",
           "reason": ""
         },
         "live-api-deepseek": {
           "status": "ok",
-          "scheduled_at": "2026-12-12T00:09:53.694948+00:00",
-          "checked_at": "2026-12-12T00:09:53.694948+00:00",
-          "last_success": "2026-12-12T00:09:53.694948+00:00",
+          "scheduled_at": "2026-12-12T00:10:11.823656+00:00",
+          "checked_at": "2026-12-12T00:10:11.823656+00:00",
+          "last_success": "2026-12-12T00:10:11.823656+00:00",
           "reason": ""
         },
         "live-api-xai": {
           "status": "failed",
-          "scheduled_at": "2026-12-12T00:09:53.695105+00:00",
-          "checked_at": "2026-12-12T00:09:53.695105+00:00",
+          "scheduled_at": "2026-12-12T00:10:11.823716+00:00",
+          "checked_at": "2026-12-12T00:10:11.823716+00:00",
           "last_success": null,
           "reason": "HTTPError (HTTP 403:permission-denied)"
         },
         "live-api-moonshot": {
           "status": "ok",
-          "scheduled_at": "2026-12-12T00:09:53.695127+00:00",
-          "checked_at": "2026-12-12T00:09:53.695127+00:00",
-          "last_success": "2026-12-12T00:09:53.695127+00:00",
+          "scheduled_at": "2026-12-12T00:10:11.823734+00:00",
+          "checked_at": "2026-12-12T00:10:11.823734+00:00",
+          "last_success": "2026-12-12T00:10:11.823734+00:00",
           "reason": ""
         },
         "live-api-groq": {
           "status": "ok",
-          "scheduled_at": "2026-12-12T00:09:53.695144+00:00",
-          "checked_at": "2026-12-12T00:09:53.695144+00:00",
-          "last_success": "2026-12-12T00:09:53.695144+00:00",
+          "scheduled_at": "2026-12-12T00:10:11.823751+00:00",
+          "checked_at": "2026-12-12T00:10:11.823751+00:00",
+          "last_success": "2026-12-12T00:10:11.823751+00:00",
           "reason": ""
         }
       }
@@ -124176,13 +124222,13 @@
     "openrouter-fast": {
       "poll_interval_seconds": 25,
       "stale": false,
-      "last_attempt": "2026-12-12T00:09:50.628469+00:00",
+      "last_attempt": "2026-12-12T00:10:10.571391+00:00",
       "status": "ok",
-      "last_success": "2026-12-12T00:09:54.227389+00:00",
+      "last_success": "2026-12-12T00:10:11.314748+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 3.599
+      "duration_seconds": 0.743
     },
     "antigravity-ide": {
       "poll_interval_seconds": 900,
@@ -124198,13 +124244,13 @@
     "cli-insights": {
       "poll_interval_seconds": 600,
       "stale": false,
-      "last_attempt": "2026-12-11T23:56:35.734627+00:00",
+      "last_attempt": "2026-12-12T00:09:03.753535+00:00",
       "status": "ok",
-      "last_success": "2026-12-11T23:57:23.358334+00:00",
+      "last_success": "2026-12-12T00:09:54.123389+00:00",
       "error_type": null,
       "error_detail": null,
       "consecutive_failures": 0,
-      "duration_seconds": 47.624
+      "duration_seconds": 50.37
     }
   },
   "identities": {
