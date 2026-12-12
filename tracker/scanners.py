@@ -993,7 +993,7 @@ class AntigravityCliScanner:
     def get_snapshot_for_build(self, build: Dict[str, str]) -> Dict[str, Any]:
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         slug = re.sub(r"[^0-9A-Za-z._-]", "_", f"{build['version']}_{build['execution_id']}")
-        snap_file = CACHE_DIR / f"ag_cli_{slug}.json"
+        snap_file = CACHE_DIR / f"ag_cli_{slug}_v2.json"
         if snap_file.exists():
             try:
                 cached = json.loads(snap_file.read_text(encoding="utf-8"))
@@ -1177,7 +1177,26 @@ class AntigravityCliScanner:
         if include_feature_rpcs:
             old_rpcs = old_snap.get("feature_rpcs") or {}
             new_rpcs = new_snap.get("feature_rpcs") or {}
-            added_rpcs = sorted(set(new_rpcs.keys()) - set(old_rpcs.keys()))
+            # Multi-build lookback: absent-vs-previous-build alone is NOT novelty.
+            # Snapshot variance once re-alerted BattleMode (present since at
+            # most 1.5.23) as "new" in 1.5.30. A method counts as new only if
+            # absent from the previous 5 builds' snapshots.
+            lookback_keys: Set[str] = set(old_rpcs.keys())
+            try:
+                builds = self.list_available_builds(max_builds=8)
+                ids = [b.get("execution_id") for b in builds]
+                start = ids.index(new_build.get("execution_id")) + 1 if new_build.get("execution_id") in ids else 1
+                for b in builds[start:start + 5]:
+                    if b.get("execution_id") == new_build.get("execution_id"):
+                        continue
+                    try:
+                        snap_b = self.get_snapshot_for_build(b)
+                        lookback_keys.update((snap_b.get("feature_rpcs") or {}).keys())
+                    except Exception:
+                        pass
+            except Exception:
+                pass
+            added_rpcs = sorted(set(new_rpcs.keys()) - lookback_keys)
             # Glue guard (mirrors the desktop diff): skip lowercase-glued variants
             # of an existing method (e.g. ClaimBankedQuotaResettls extending
             # ClaimBankedQuotaReset) — genuine extensions keep a PascalCase/digit tail.
@@ -1185,13 +1204,13 @@ class AntigravityCliScanner:
                 m for m in added_rpcs
                 if not any(
                     len(old_m) >= 10 and m.startswith(old_m) and m[len(old_m):].islower()
-                    for old_m in old_rpcs
+                    for old_m in lookback_keys
                 )
             ]
             # Never-forget registry: a method alerts once ever, not once per
             # build-pair diff (glue variants flip in/out as string tables churn).
             registry_file = CACHE_DIR / "ag_cli_seen_feature_rpcs.json"
-            seen_ever: Set[str] = set(old_rpcs.keys())
+            seen_ever: Set[str] = set(lookback_keys)
             try:
                 if registry_file.is_file():
                     seen_ever.update(json.loads(registry_file.read_text(encoding="utf-8")) or [])
@@ -1228,7 +1247,7 @@ class AntigravityCliScanner:
                         "evidence": "cli_linux_x64.tar.gz (agy binary)",
                         "source_text": "official public Antigravity CLI releases.",
                         "disclaimer_1": "Verified gRPC route difference between official Antigravity CLI builds.",
-                        "disclaimer_2": "Compiled-in RPC endpoint; does not confirm public rollout.",
+                        "disclaimer_2": "Compiled-in RPC endpoint absent from the previous 5 builds; does not confirm public rollout.",
                         "provider_name": "Google",
                         "provider_slug": "google",
                         "accent_color": "#4285F4",
@@ -1707,7 +1726,7 @@ class AntigravityIdeScanner:
     def get_snapshot_for_build(self, build: Dict[str, str]) -> Dict[str, Any]:
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         slug = re.sub(r"[^0-9A-Za-z._-]", "_", f"{build['channel']}_{build['version']}_{build['execution_id']}")
-        snap_file = CACHE_DIR / f"ag_ide_{slug}.json"
+        snap_file = CACHE_DIR / f"ag_ide_{slug}_v2.json"
         if snap_file.exists():
             try:
                 return json.loads(snap_file.read_text(encoding="utf-8"))

@@ -310,6 +310,14 @@ def _card_keys(card: Dict[str, Any]) -> List[Tuple[str, Dict[str, Any]]]:
     return out
 
 
+_KNOWN_CORRECTIONS: Dict[str, str] = {
+    "story-battlemode": (
+        "BattleMode was not new on 2026-12-12 — it has been in agy since "
+        "1.5.23 or earlier (Dec 3). The endpoint is real; the timing was "
+        "wrong. The tracker now requires absence from the previous 5 builds "
+        "before alerting a new RPC."
+    ),
+}
 _CODENAME_STOPLIST: Set[str] = {
     "unlabelled", "unlabeled", "vllm", "cloud", "internal", "service", "nonprod",
     "google", "anthropic", "openai", "promptopus", "bundle", "filetrans", "docling",
@@ -421,6 +429,9 @@ def _sanitize_story(story: Dict[str, Any]) -> None:
         story["provider_name"] = "Thinking Machines"
     if str(story.get("stage_word") or "") == "EARLY SIGNAL":
         story["stage_word"] = "UNVERIFIED"
+    known_correction = _KNOWN_CORRECTIONS.get(str(story.get("id") or ""))
+    if known_correction:
+        story["correction"] = known_correction
     if _is_special_story(story):
         return
     scanners = _story_scanners(story)

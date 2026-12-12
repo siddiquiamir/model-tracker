@@ -1318,6 +1318,7 @@
         return true;
       });
       if (cleanCodenames.length) noteParts.push(`Codename: ${cleanCodenames.join(", ")}`);
+      if (s.correction) noteParts.push(`Correction: ${s.correction}`);
       const noteHtml = noteParts.length ? `<div class="embed-note">${escapeHtml(noteParts.join(" · "))}</div>` : "";
 
       const logoSlug = (isInsights && s.insights_icon_slug) ? String(s.insights_icon_slug).toLowerCase() : slug;
@@ -2746,6 +2747,7 @@
             <button class="btn btn-sm" onclick="closeDossier()">Close</button>
           </div>
         </div>
+        ${s.correction ? `<div class="dossier-sec"><h3>Correction</h3><p>${escapeHtml(s.correction)}</p></div>` : ""}
         ${idPills ? `<div class="dossier-sec"><h3>Identifiers (click to copy)</h3><div class="id-pills">${idPills}</div></div>` : ""}
         ${specHtml}
         ${tlItems.length ? `<div class="dossier-sec"><h3>Discovery &amp; Sightings Timeline</h3><ul class="timeline">${tlItems.join("")}</ul></div>` : ""}

@@ -340,7 +340,8 @@ class TestCliFeatureRpcGlueAndRegistry(unittest.TestCase):
         old_b = {"version": "1.0", "execution_id": "1", "archive_url": "https://x/old.tgz", "feed_url": "https://x/releases"}
         new_b = {"version": "1.1", "execution_id": "2", "archive_url": "https://x/new.tgz", "feed_url": "https://x/releases"}
         snaps = {"1.0": old_snap, "1.1": new_snap}
-        with patch.object(scanner, "get_snapshot_for_build", side_effect=lambda b: snaps[b["version"]]):
+        with patch.object(scanner, "get_snapshot_for_build", side_effect=lambda b: snaps[b["version"]]), \
+             patch.object(scanner, "list_available_builds", return_value=[new_b, old_b]):
             return scanner.diff_two_builds(old_b, new_b, include_feature_rpcs=True)
 
     def test_glued_variant_suppressed_genuine_extension_kept(self) -> None:
@@ -365,6 +366,28 @@ class TestCliFeatureRpcGlueAndRegistry(unittest.TestCase):
                 self.assertIn("ClaimBankedQuotaReset", rpc_ids1)
                 cards2 = self._diff(scanner, old_snap, new_snap)
         self.assertEqual([c for c in cards2 if c.get("is_feature_rpc")], [])
+
+    def test_lookback_suppresses_method_present_two_builds_back(self) -> None:
+        # BattleMode regression: present in 1.5.23+, missing from the 1.5.29
+        # snapshot by window variance, present again in 1.5.30. Absent-vs-
+        # previous-build alone must not alert; genuinely new methods still do.
+        scanner = scanners_module.AntigravityCliScanner()
+        older_b = {"version": "0.9", "execution_id": "0", "archive_url": "https://x/older.tgz", "feed_url": "https://x/releases"}
+        old_b = {"version": "1.0", "execution_id": "1", "archive_url": "https://x/old.tgz", "feed_url": "https://x/releases"}
+        new_b = {"version": "1.1", "execution_id": "2", "archive_url": "https://x/new.tgz", "feed_url": "https://x/releases"}
+        snaps = {
+            "0.9": self._snap(["BattleMode"]),
+            "1.0": self._snap([]),
+            "1.1": self._snap(["BattleMode", "BrandNewThing"]),
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(scanners_module, "CACHE_DIR", pathlib.Path(tmp)), \
+                 patch.object(scanner, "get_snapshot_for_build", side_effect=lambda b: snaps[b["version"]]), \
+                 patch.object(scanner, "list_available_builds", return_value=[new_b, old_b, older_b]):
+                cards = scanner.diff_two_builds(old_b, new_b, include_feature_rpcs=True)
+        mids = {m["id"] for c in cards if c.get("is_feature_rpc") for m in c.get("models", [])}
+        self.assertNotIn("BattleMode", mids)
+        self.assertIn("BrandNewThing", mids)
 
     def test_cross_window_anchor_trims_glued_method(self) -> None:
         import gzip
@@ -658,6 +681,30 @@ class TestSiteAuditFixes(unittest.TestCase):
         self.assertIn(".ping-bar, .toolbar, .channel-meta .mono { display: none !important; }", html)
         self.assertIn('<span class="mention-pill"', html)
         self.assertNotIn('<button class="mention-pill"', html)
+        self.assertIn("s.correction", html)
+
+    def test_battlemode_story_carries_correction(self) -> None:
+        card = self._card(
+            "ag-rpc-battlemode", "antigravity-cli",
+            [{"id": "BattleMode", "name": "Battle Mode"}],
+            is_feature_rpc=True, card_headline="New Antigravity CLI RPC",
+        )
+        stories = self._stories([card])
+        self.assertEqual(len(stories), 1)
+        self.assertEqual(stories[0]["id"], "story-battlemode")
+        self.assertIn("not new", stories[0].get("correction", ""))
+
+    def test_correction_workflow_and_cache_version(self) -> None:
+        root = pathlib.Path(__file__).resolve().parent.parent
+        workflow_path = root / ".github" / "workflows" / "corrections.yml"
+        if workflow_path.is_file():
+            workflow = workflow_path.read_text(encoding="utf-8")
+            self.assertIn("workflow_dispatch", workflow)
+            self.assertIn("tracker.corrections", workflow)
+            self.assertIn("DISCORD_WEBHOOK_URL", workflow)
+        scanners_src = (root / "tracker" / "scanners.py").read_text(encoding="utf-8")
+        self.assertIn("ag_cli_{slug}_v2.json", scanners_src)
+        self.assertIn("previous 5 builds", scanners_src)
 
 
 if __name__ == "__main__":
