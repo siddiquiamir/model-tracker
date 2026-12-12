@@ -12,8 +12,10 @@ from datetime import datetime, timedelta, timezone
 from tracker import novelty, scanners as scanners_module
 from tracker.card_renderer import _display_model_id, render_alert_card_png, resolve_card_headline
 from tracker.engine import _is_duplicate_insights_story
-from tracker.extractor import docker_tag_core, extract_models_from_text
+from tracker.extractor import docker_tag_core, extract_models_from_text, humanize_model_id, infer_family_title, readable_arch_id
 from tracker.intelligence import dedupe_intelligence_cards
+from tracker.pricing import PricingCatalog
+from tracker.stories import build_stories
 import server as server_module
 
 
@@ -288,14 +290,9 @@ class TestDockerScannerCoreSuppression(unittest.TestCase):
         )
         vllm_cards = [c for c in cards if "vllm" in c["id"]]
         self.assertEqual(len(vllm_cards), 1)
-        self.assertEqual(
-            {m["id"] for m in vllm_cards[0]["models"]},
-            {
-                "kimi-k31-mc-cu132-d72a8848",
-                "kimi-k31-mc-arm64-cu132-d72a8848",
-                "kimi-k31-mc-x86_64-cu132-d72a8848",
-            },
-        )
+        # One bullet per canonical core — rebuild hash/arch variants are evidence
+        # in evidence_diff/subtitle, not separate model bullets.
+        self.assertEqual({m["id"] for m in vllm_cards[0]["models"]}, {"kimi-k31"})
 
 
 class TestDedupeDockerCards(unittest.TestCase):
@@ -519,6 +516,143 @@ class TestCardHeadlineRenames(unittest.TestCase):
         }
         png = render_alert_card_png(story)
         self.assertTrue(png and png.startswith(b"\x89PNG"))
+
+
+class TestSiteAuditFixes(unittest.TestCase):
+    """Regression tests for the 2026-12-12 live-site audit (P0-P2)."""
+
+    NOW = datetime(2026, 12, 13, tzinfo=timezone.utc)
+
+    def _stories(self, cards):
+        return build_stories(cards, pricing_catalog=PricingCatalog({}), now=self.NOW)
+
+    def _card(self, cid, scanner, models, detected="2026-12-11T10:00:00Z", **kw):
+        c = {
+            "id": cid, "scanner": scanner, "category": "test", "header": "TEST · X",
+            "title": kw.pop("title", "Test"),
+            "models": [{"id": m, "name": m} if isinstance(m, str) else m for m in models],
+            "detected_at": detected,
+            "provider_name": kw.pop("provider_name", "OpenAI"),
+            "provider_slug": kw.pop("provider_slug", "openai"),
+            "links": [{"label": "src", "url": "https://example.org/x"}],
+        }
+        c.update(kw)
+        return c
+
+    def test_extractor_rejects_glued_ids(self) -> None:
+        text = (
+            "ids claude-fable-5-2claude-opus-4-5 and "
+            "claude-haiku-5-5us.anthropic.claude-fable-5-1 plus legit "
+            "gemini-4-neon and gpt-6.3-astra shipped"
+        )
+        got = extract_models_from_text(text)
+        self.assertNotIn("claude-fable-5-2claude-opus-4-5", got)
+        self.assertNotIn("claude-haiku-5-5us.anthropic.claude-fable-5-1", got)
+        self.assertTrue(any("neon" in g for g in got), got)
+        self.assertTrue(any("astra" in g for g in got), got)
+
+    def test_humanize_strips_noise_and_splits_glued_words(self) -> None:
+        self.assertEqual(humanize_model_id("gemma4embedding"), "Gemma 4 Embedding")
+        self.assertEqual(humanize_model_id("kimi-k31-cbadf19"), "Kimi K31")
+        self.assertEqual(
+            infer_family_title(["LitAgent-Single-SFT-9B-lgb6a0-2n-12-04-2026"]),
+            "Litagent Single SFT 9B",
+        )
+        self.assertEqual(readable_arch_id("CohereAsrV2ForConditionalGeneration"), "Cohere ASR V2")
+        self.assertEqual(readable_arch_id("JinaEmbeddingsV3Model"), "Jina Embeddings V3")
+
+    def test_glued_and_empty_bullets_removed(self) -> None:
+        card = self._card("npm-1", "npm", [
+            "claude-fable-5-2claude-opus-4-5",
+            {"id": "", "name": ""},
+            "gpt-9-test-card",
+        ])
+        stories = self._stories([card])
+        self.assertEqual(len(stories), 1)
+        self.assertEqual([m["id"] for m in stories[0]["models"]], ["gpt-9-test-card"])
+
+    def test_glued_only_card_dropped(self) -> None:
+        card = self._card("npm-2", "npm", ["claude-fable-5-2claude-opus-4-5"])
+        self.assertEqual(self._stories([card]), [])
+
+    def test_docker_bullets_become_cores_and_codename_cleaned(self) -> None:
+        card = self._card(
+            "docker-1", "docker-hub",
+            ["qwen38-fn-gb300-1cb9601", "qwen38-fn-gb300-70d8dfe-unlabelled", "qwen38-27b"],
+            provider_name="Qwen", provider_slug="qwen",
+            codenames=["unlabelled"],
+        )
+        stories = self._stories([card])
+        self.assertEqual(len(stories), 1)
+        self.assertEqual({m["id"] for m in stories[0]["models"]}, {"qwen38-fn", "qwen38-27b"})
+        self.assertEqual(len(stories[0]["models"]), 2)
+        self.assertEqual(stories[0].get("codenames"), [])
+
+    def test_vllm_registry_class_names_become_readable(self) -> None:
+        card = self._card("vllm-1", "vllm-registry", ["CohereAsrV2ForConditionalGeneration"])
+        stories = self._stories([card])
+        self.assertEqual(len(stories), 1)
+        self.assertEqual(stories[0]["models"][0]["id"], "Cohere ASR V2")
+
+    def test_cross_spelling_same_model_merges(self) -> None:
+        hf = self._card("hf-1", "huggingface", ["cohere-transcribe-2.0"], detected="2026-12-07T13:18:00Z")
+        orc = self._card("or-1", "openrouter", ["cohere/transcribe-2"], detected="2026-12-08T06:02:00Z")
+        stories = self._stories([hf, orc])
+        self.assertEqual(len(stories), 1)
+        self.assertEqual(len(stories[0]["models"]), 1)
+        scanners = {s["scanner"] for s in stories[0]["sources"]}
+        self.assertEqual(scanners, {"huggingface", "openrouter"})
+
+    def test_same_minute_family_batch_merges(self) -> None:
+        a = self._card("hf-a", "huggingface", ["specter3-base"], detected="2026-12-08T19:37:00Z")
+        b = self._card("hf-b", "huggingface", ["specter3-small"], detected="2026-12-08T19:37:00Z")
+        stories = self._stories([a, b])
+        self.assertEqual(len(stories), 1)
+        self.assertEqual({m["id"] for m in stories[0]["models"]}, {"specter3-base", "specter3-small"})
+
+    def test_identical_leaderboard_snapshot_deduped(self) -> None:
+        rows = [
+            {"rank": 1, "name": "Model A", "score": 90.0},
+            {"rank": 2, "name": "Model B", "score": 80.0},
+            {"rank": 3, "name": "Model C", "score": 70.0},
+        ]
+        c1 = self._card("lb-1", "eval-leaderboards", [{"id": "Model A", "name": "Model A"}],
+                        detected="2026-12-08T13:42:00Z", leaderboard_top20=rows,
+                        leaderboard_title="LiveBench · Top 20", title="LiveBench · Top 20")
+        c2 = self._card("lb-2", "eval-leaderboards", [{"id": "Model A", "name": "Model A"}],
+                        detected="2026-12-12T01:37:00Z", leaderboard_top20=list(rows),
+                        leaderboard_title="LiveBench · Top 20", title="LiveBench · Top 20")
+        stories = self._stories([c1, c2])
+        self.assertEqual(len([s for s in stories if s.get("leaderboard_top20")]), 1)
+
+    def test_rpc_route_bullet_deduped_and_headline_normalized(self) -> None:
+        card = self._card(
+            "rpc-1", "antigravity-cli",
+            [{"id": "BattleMode", "name": "Battle Mode"},
+             {"id": "/google.internal.cloud.code.v1internal.JetskiService/BattleMode",
+              "name": "/google.internal.cloud.code.v1internal.JetskiService/BattleMode"}],
+            is_feature_rpc=True, card_headline="New AGY CLI RPC",
+            codenames=["battlemode", "cloud", "jetskiservice"],
+        )
+        stories = self._stories([card])
+        self.assertEqual(len(stories), 1)
+        self.assertEqual([m["id"] for m in stories[0]["models"]], ["BattleMode"])
+        self.assertEqual(stories[0].get("codenames"), [])
+        self.assertEqual(stories[0].get("card_headline"), "New Antigravity CLI RPC")
+
+    def test_site_frontend_static_assertions(self) -> None:
+        html = (pathlib.Path(__file__).resolve().parent.parent / "docs" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('<h1 class="sr-only">', html)
+        self.assertIn('<meta name="description"', html)
+        self.assertIn("Sequential first-success", html)
+        self.assertNotIn("Promise.allSettled(urls.map", html)
+        self.assertIn("hiddenInsights", html)
+        self.assertIn("flex-wrap: nowrap", html)
+        self.assertIn(".sw-logo", html)
+        self.assertIn('return "New Antigravity CLI RPC"', html)
+        self.assertNotIn('return "New AGY CLI RPC"', html)
+        self.assertIn("normalizeStoredHeadline", html)
+        self.assertIn("source sighting${sortedSrcs.length === 1", html)
 
 
 if __name__ == "__main__":

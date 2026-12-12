@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 import re
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
-from tracker.extractor import infer_provider
+from tracker.extractor import _is_glued_model_id, docker_tag_core, infer_family_title, infer_provider, readable_arch_id
 from tracker.novelty import RELEASE_GRACE, ReleasedCatalog, extract_embedded_date, normalize, strip_variants
 from tracker.pricing import PricingCatalog, get_pricing_catalog
 
@@ -310,6 +310,361 @@ def _card_keys(card: Dict[str, Any]) -> List[Tuple[str, Dict[str, Any]]]:
     return out
 
 
+_CODENAME_STOPLIST: Set[str] = {
+    "unlabelled", "unlabeled", "vllm", "cloud", "internal", "service", "nonprod",
+    "google", "anthropic", "openai", "promptopus", "bundle", "filetrans", "docling",
+    "jetskiservice", "predictionservice",
+}
+_PROVIDER_SLUG_ALIASES: Dict[str, str] = {
+    "bfl": "black-forest-labs",
+    "black_forest_labs": "black-forest-labs",
+}
+_KIND_RANK: Dict[str, int] = {"release": 3, "leak": 2, "unverified": 1, "registry": 0}
+_FAMILY_SUFFIX_WORDS: Set[str] = {
+    "base", "small", "large", "medium", "mini", "xl", "xs", "lite", "plus",
+    "flash", "thinker", "atd", "pro", "max", "ultra", "late", "early",
+}
+
+
+_CANON_PROVIDER_TOKENS: Set[str] = {
+    "cohere", "openai", "anthropic", "google", "qwen", "mistral", "meta", "microsoft",
+    "nvidia", "deepseek", "kimi", "moonshot", "zai", "zhipu", "minimax", "amazon",
+    "xai", "perplexity", "cursor", "alibaba", "tencent", "baidu", "ibm",
+}
+
+
+def _canonical_model_key(mid: str) -> str:
+    """Cross-spelling identity: 'cohere/transcribe-2' == 'cohere-transcribe-2.0'."""
+    k = story_key(str(mid or ""))
+    if not k:
+        return str(mid or "").lower().strip()
+    toks = k.split("-")
+    while len(toks) > 2 and toks[-1] == "0" and toks[-2].isdigit():
+        toks.pop()
+    # story_key strips provider prefixes only for slash IDs; align hyphenated
+    # spellings ('cohere-transcribe-2' -> 'transcribe-2') the same way.
+    if len(toks) > 2 and toks[0] in _CANON_PROVIDER_TOKENS:
+        toks = toks[1:]
+    return "-".join(toks)
+
+
+def _story_scanners(story: Dict[str, Any]) -> Set[str]:
+    out = {str(s.get("scanner") or "").lower() for s in (story.get("sources") or []) if isinstance(s, dict)}
+    out |= {str(s).lower() for s in (story.get("scanners") or [])}
+    if story.get("scanner"):
+        out.add(str(story["scanner"]).lower())
+    out.discard("")
+    return out
+
+
+def _is_special_story(story: Dict[str, Any]) -> bool:
+    return bool(
+        story.get("leaderboard_top20")
+        or story.get("cli_insights")
+        or story.get("is_billing")
+        or story.get("is_cli_insights")
+    )
+
+
+def _clean_codenames(codenames: List[Any], bullets: List[str], story: Dict[str, Any]) -> List[str]:
+    route_segs: Set[str] = set()
+    squashed: List[str] = []
+    last_segs: Set[str] = set()
+    for b in bullets:
+        low = str(b).lower()
+        last_segs.add(low.rsplit("/", 1)[-1])
+        if low.startswith("/"):
+            route_segs.update(t for t in re.split(r"[./]", low) if t)
+        squashed.append(re.sub(r"[^a-z0-9]", "", low))
+    out: List[str] = []
+    seen: Set[str] = set()
+    for cn in codenames or []:
+        t = str(cn or "").strip().lower()
+        if not t or t in seen or t in _CODENAME_STOPLIST:
+            continue
+        if t in route_segs or t in last_segs:
+            continue
+        if re.fullmatch(r"[0-9a-f]{5,}", t) and any(c.isdigit() for c in t):
+            continue
+        if "docker-hub" in _story_scanners(story) and re.fullmatch(r"[0-9a-f]{4,}", t):
+            continue
+        if any(sq.startswith(t) and len(sq) > len(t) for sq in squashed):
+            continue
+        seen.add(t)
+        out.append(t)
+    return out
+
+
+def _title_needs_recompute(title: str, bullets: List[str], is_docker: bool) -> bool:
+    if is_docker or not title:
+        return True
+    if re.search(r"\b\d{1,2} \d{1,2} \d{4}\s*$", title):
+        return True
+    for b in bullets:
+        for seg in re.split(r"[-_/]", str(b)):
+            if (
+                len(seg) >= 6
+                and sum(c.isdigit() for c in seg) >= 2
+                and sum(c.isalpha() for c in seg) >= 2
+                and seg.lower() in title.lower().replace("-", " ").replace("_", " ")
+            ):
+                return True
+    return False
+
+
+def _sanitize_story(story: Dict[str, Any]) -> None:
+    slug = str(story.get("provider_slug") or "").lower().strip().lstrip("~")
+    slug = _PROVIDER_SLUG_ALIASES.get(slug, slug)
+    if slug:
+        story["provider_slug"] = slug
+    if slug == "thinkingmachines":
+        story["provider_name"] = "Thinking Machines"
+    if str(story.get("stage_word") or "") == "EARLY SIGNAL":
+        story["stage_word"] = "UNVERIFIED"
+    if _is_special_story(story):
+        return
+    scanners = _story_scanners(story)
+    is_rpc = bool(
+        story.get("is_feature_rpc")
+        or str(story.get("category") or "").lower() == "feature-rpc-diff"
+        or "FEATURE RPC" in str(story.get("header") or "").upper()
+    )
+    is_docker = "docker-hub" in scanners
+    is_vllm_reg = "vllm-registry" in scanners
+    for field in ("observed_models", "models"):
+        lst = story.get(field)
+        if not isinstance(lst, list):
+            continue
+        out: List[Dict[str, Any]] = []
+        seen: Set[str] = set()
+        for m in lst:
+            if not isinstance(m, dict):
+                continue
+            mid = str(m.get("id") or m.get("name") or "").strip()
+            if not mid:
+                continue
+            if mid.endswith(".") and len(mid) > 1 and mid[-2].isalnum():
+                mid = mid[:-1]
+            if _is_glued_model_id(mid):
+                continue
+            if is_vllm_reg and re.fullmatch(r"[A-Z][A-Za-z0-9]*", mid):
+                mid = readable_arch_id(mid)
+                m = {**m, "id": mid, "name": mid}
+            if is_docker:
+                core = docker_tag_core(mid)
+                if not core:
+                    continue
+                mid = core
+                m = {**m, "id": core, "name": core}
+            ck = _canonical_model_key(mid)
+            if ck in seen:
+                continue
+            seen.add(ck)
+            out.append({**m, "id": str(m.get("id") or mid).strip()} if not is_docker and not is_vllm_reg else m)
+        if is_rpc:
+            methods = {
+                str(m.get("id") or "").rsplit("/", 1)[-1]
+                for m in out
+                if not str(m.get("id") or "").startswith("/")
+            }
+            out = [
+                m for m in out
+                if not (str(m.get("id") or "").startswith("/") and str(m.get("id") or "").rsplit("/", 1)[-1] in methods)
+            ]
+        story[field] = out
+    bullets = [str(m.get("id") or m.get("name") or "") for m in displayed_models(story)]
+    story["codenames"] = _clean_codenames(list(story.get("codenames") or []), bullets, story)
+    if bullets and _title_needs_recompute(str(story.get("title") or ""), bullets, is_docker):
+        story["title"] = infer_family_title(bullets)
+    try:
+        from tracker.card_renderer import resolve_card_headline
+
+        story["card_headline"] = resolve_card_headline(story)
+    except Exception:
+        pass
+
+
+def _merge_story_group(group: List[Dict[str, Any]]) -> Dict[str, Any]:
+    base = max(
+        group,
+        key=lambda s: (
+            _KIND_RANK.get(str(s.get("kind") or ""), 0),
+            len(s.get("sources") or []),
+            str(s.get("updated_at") or s.get("detected_at") or ""),
+        ),
+    )
+    for other in group:
+        if other is base:
+            continue
+        have_src = {
+            (x.get("scanner"), x.get("url"), x.get("detected_at"))
+            for x in (base.get("sources") or [])
+            if isinstance(x, dict)
+        }
+        for src in other.get("sources") or []:
+            if not isinstance(src, dict):
+                continue
+            k = (src.get("scanner"), src.get("url"), src.get("detected_at"))
+            if k not in have_src:
+                base.setdefault("sources", []).append(src)
+                have_src.add(k)
+        for field in ("models", "observed_models"):
+            if field == "observed_models" and "observed_models" in base:
+                continue
+            if not isinstance(other.get(field), list):
+                continue
+            have = {
+                _canonical_model_key(str(m.get("id") or m.get("name") or ""))
+                for m in (base.get(field) or [])
+                if isinstance(m, dict)
+            }
+            for m in other[field]:
+                if not isinstance(m, dict):
+                    continue
+                ck = _canonical_model_key(str(m.get("id") or m.get("name") or ""))
+                if ck not in have:
+                    base.setdefault(field, []).append(m)
+                    have.add(ck)
+        for field in ("card_ids",):
+            if isinstance(other.get(field), list):
+                have_ids = set(base.get(field) or [])
+                for cid in other[field]:
+                    if cid not in have_ids:
+                        base.setdefault(field, []).append(cid)
+                        have_ids.add(cid)
+        base["codenames"] = sorted(set(base.get("codenames") or []) | set(other.get("codenames") or []))
+        if (other.get("detected_at") or "9999") < (base.get("detected_at") or "9999"):
+            base["detected_at"] = other.get("detected_at", "")
+        if (other.get("updated_at") or "") > (base.get("updated_at") or ""):
+            base["updated_at"] = other.get("updated_at", "")
+        if _KIND_RANK.get(str(other.get("kind") or ""), 0) > _KIND_RANK.get(str(base.get("kind") or ""), 0):
+            base["kind"] = other.get("kind")
+    srcs = [s for s in (base.get("sources") or []) if isinstance(s, dict) and s.get("detected_at")]
+    if srcs:
+        latest = max(srcs, key=lambda s: s.get("detected_at") or "")
+        base["active_source"] = {
+            "scanner": latest.get("scanner", ""),
+            "label": latest.get("label", ""),
+            "url": latest.get("url", ""),
+            "detected_at": latest.get("detected_at", ""),
+        }
+    base["source_count"] = len(base.get("sources") or [])
+    base["scanners"] = sorted(_story_scanners(base))
+    bullets = [str(m.get("id") or m.get("name") or "") for m in displayed_models(base)]
+    base["codenames"] = _clean_codenames(list(base.get("codenames") or []), bullets, base)
+    if not _is_special_story(base):
+        stage_map = {
+            "leak": "LEAK",
+            "release": "HUB LISTING" if base.get("open_weights") else "LISTING",
+            "registry": "REGISTRY UPDATE",
+            "unverified": "UNVERIFIED",
+        }
+        stage = stage_map.get(str(base.get("kind") or ""), "LEAK")
+        base["header"] = f"{stage} · {str(base.get('provider_name') or '').upper()}".strip(" ·")
+        try:
+            from tracker.card_renderer import resolve_card_headline
+
+            base["card_headline"] = resolve_card_headline(base)
+        except Exception:
+            pass
+    return base
+
+
+def _sanitize_stories(stories: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Post-build hygiene: drop garbage bullets, clean codenames/titles/headlines,
+    merge cross-spelling duplicates, collapse same-minute family batches,
+    and dedupe identical leaderboard snapshots."""
+    for s in stories:
+        _sanitize_story(s)
+    mergeable = [s for s in stories if not _is_special_story(s) and not s.get("is_feature_rpc")]
+    specials = [s for s in stories if s not in mergeable]
+
+    def _ts(s: Dict[str, Any]) -> datetime:
+        return _parse(s.get("detected_at") or s.get("updated_at") or "")
+
+    # 1) Exact canonical-model merges across sources/spellings within 7 days.
+    parent: Dict[int, int] = {id(s): id(s) for s in mergeable}
+
+    def find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(a: int, b: int) -> None:
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[rb] = ra
+
+    by_key: Dict[str, List[Dict[str, Any]]] = {}
+    for s in mergeable:
+        for m in displayed_models(s):
+            ck = _canonical_model_key(str(m.get("id") or m.get("name") or ""))
+            if ck:
+                by_key.setdefault(ck, []).append(s)
+    for group in by_key.values():
+        for i in range(len(group)):
+            for j in range(i + 1, len(group)):
+                if abs((_ts(group[i]) - _ts(group[j])).total_seconds()) <= 7 * 86400:
+                    union(id(group[i]), id(group[j]))
+    merged: Dict[int, List[Dict[str, Any]]] = {}
+    for s in mergeable:
+        merged.setdefault(find(id(s)), []).append(s)
+    out: List[Dict[str, Any]] = list(specials)
+    for group in merged.values():
+        out.append(group[0] if len(group) == 1 else _merge_story_group(group))
+
+    # 2) Same-scanner, same-minute family batches (specter3 sizes, realtime variants).
+    def _family_stem(ck: str) -> str:
+        toks = ck.split("-")
+        while len(toks) > 1 and toks[-1] in _FAMILY_SUFFIX_WORDS:
+            toks.pop()
+        return "-".join(toks)
+
+    batch: Dict[Tuple[str, str, str], List[Dict[str, Any]]] = {}
+    rest: List[Dict[str, Any]] = []
+    for s in out:
+        if _is_special_story(s):
+            rest.append(s)
+            continue
+        scanners = _story_scanners(s)
+        scanner = str(active_source(s).get("scanner") or "").lower() or (sorted(scanners)[0] if scanners else "")
+        minute = str(s.get("detected_at") or "")[:16]
+        stem = ""
+        for m in displayed_models(s):
+            stem = _family_stem(_canonical_model_key(str(m.get("id") or m.get("name") or "")))
+            if stem:
+                break
+        if scanner and minute and stem:
+            batch.setdefault((scanner, minute, stem), []).append(s)
+        else:
+            rest.append(s)
+    for group in batch.values():
+        rest.append(group[0] if len(group) == 1 else _merge_story_group(group))
+
+    # 3) Insights stories are preserved per version in the feed archive;
+    # display throttling (one per tool/day in the All view) lives in the
+    # site JS, and Discord dedupe lives in engine._is_duplicate_insights_story.
+    deduped = rest
+
+    # 4) Leaderboards: drop identical-snapshot repeats (same title + same top-3).
+    seen_lb: Set[Tuple[str, Tuple[Any, ...]]] = set()
+    final: List[Dict[str, Any]] = []
+    for s in sorted(deduped, key=lambda x: str(x.get("updated_at") or x.get("detected_at") or ""), reverse=True):
+        rows = s.get("leaderboard_top20") or []
+        if rows:
+            title_slug = re.sub(r"[^a-z0-9]+", " ", str(s.get("leaderboard_title") or s.get("title") or "").lower()).strip()
+            sig = tuple((str(r.get("name") or r.get("slug") or ""), r.get("score")) for r in rows[:3])
+            k = (title_slug, sig)
+            if k in seen_lb:
+                continue
+            seen_lb.add(k)
+        if not _is_special_story(s) and not displayed_models(s):
+            continue
+        final.append(s)
+    return final
+
+
 def build_stories(
     cards: Iterable[Dict[str, Any]],
     catalog: Optional[ReleasedCatalog] = None,
@@ -381,6 +736,7 @@ def build_stories(
         story = _make_story(key, g["cards"], g["models"], catalog, pricing_catalog=pricing_catalog)
         if _parse(story["updated_at"]) >= now - STORY_WINDOW:
             stories.append(story)
+    stories = _sanitize_stories(stories)
     stories.sort(key=lambda s: (s.get("updated_at") or s.get("detected_at", ""), s.get("detected_at", "")), reverse=True)
     return stories
 

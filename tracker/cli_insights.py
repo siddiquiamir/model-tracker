@@ -250,7 +250,7 @@ def _classify_topic(bullet: str) -> str:
     return "Platform Update"
 
 
-def _condense_sentence(text: str, max_len: int = 195) -> str:
+def _condense_sentence(text: str, max_len: int = 320) -> str:
     """Keep the first crisp clause/sentence and highlight the core impact phrase."""
     s = text.strip()
     # Split on semicolon or sentence boundary if overly long
@@ -261,8 +261,10 @@ def _condense_sentence(text: str, max_len: int = 195) -> str:
                 s = s[:cut].rstrip(".,; ") + "."
                 break
     if len(s) > max_len:
-        s = s[: max_len - 1].rsplit(" ", 1)[0].rstrip(".,;:") + "…"
-    if not s.endswith((".", "!", "?", "…")):
+        # End at a clause/word boundary with a full stop — never a mid-sentence "…".
+        cut = max(s.rfind(", ", 0, max_len), s.rfind(" ", 0, max_len))
+        s = s[:cut].rstrip(".,;: ") + "."
+    if not s.endswith((".", "!", "?")):
         s += "."
     return s
 

@@ -91,7 +91,7 @@ EXCLUDED_EXACT: Set[str] = {
 
 DOCKER_INFRA_TOKEN_RE = re.compile(
     r"^(?:"
-    r"dev|nightly|main|master|latest|stable|edge|release|prod|ci|cd|test|bench|eval|preview|"
+    r"dev|nightly|main|master|latest|stable|edge|release|prod|ci|cd|test|bench|eval|preview|unlabelled|unlabeled|"
     r"rc\d*|v\d+\.\d+(?:\.\d+)*|cu\d+|cuda\d*|rocm\d*|hip\d*|"
     r"h100|h200|b100|b200|b300|gb200|gb300|rubin|blackwell|hopper|ampere|ada|"
     r"mi\d{2,4}x?|tpu\w*|xpu|cpu|gpu|amd64|arm64|x86|linux|ubuntu\d*|py\d+|"
@@ -545,6 +545,42 @@ _TEXT_FILE_SUFFIX_RE = re.compile(r"\.(?:js|mjs|cjs|ts|tsx|jsx|md|mdx|json|ya?ml
 
 _DIGITLESS_TEXT_PREFIXES = ("gpt-marigold", "gpt-saffron", "gpt-rosalind", "gpt-daybreak", "gpt-aurora")
 
+_GLUE_FAMILY_RE = re.compile(r"(?:claude|gpt|gemini|grok|llama|qwen|mistral|deepseek|glm|kimi)-")
+
+
+def _is_glued_model_id(mid: str) -> bool:
+    """True for JS-bundle/rodata string-table glue artifacts that fuse two IDs.
+
+    Examples seen live: ``claude-fable-5-2claude-opus-4-5`` (two family IDs in
+    one token), ``claude-haiku-5-5us.anthropic.claude-fable-5-1`` (digit-letter
+    glue into a dotted routing ID), ``…lean_promptopus_5_prompt_bundle``.
+    """
+    low = str(mid or "").lower()
+    if not low:
+        return False
+    # Count families in the final path segment only: org names repeat the
+    # family ('deepseek-ai/DeepSeek-V4') without being glue.
+    tail = low.rsplit("/", 1)[-1]
+    if len(_GLUE_FAMILY_RE.findall(tail)) >= 2:
+        return True
+    if re.search(r"-\d+[a-z]{2,}\.[a-z]", low):
+        return True
+    if "promptopus" in low or "_prompt_bundle" in low or "lean_prompt" in low:
+        return True
+    return False
+
+
+def readable_arch_id(mid: str) -> str:
+    """'CohereAsrV2ForConditionalGeneration' -> 'Cohere ASR V2' (vLLM registry classes)."""
+    s = str(mid or "").strip()
+    if not re.fullmatch(r"[A-Z][A-Za-z0-9]*", s):
+        return s
+    toks = re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ", s).split()
+    drop = {"for", "conditional", "generation", "causal", "lm", "backbone", "model", "architecture", "arch", "network", "module"}
+    caps = {"asr": "ASR", "tts": "TTS", "mlp": "MLP", "cnn": "CNN", "rnn": "RNN", "vl": "VL", "llm": "LLM"}
+    kept = [caps.get(t.lower(), t) for t in toks if t.lower() not in drop]
+    return " ".join(kept) if kept else s
+
 
 def extract_models_from_text(text: str) -> Set[str]:
     """
@@ -563,6 +599,8 @@ def extract_models_from_text(text: str) -> Set[str]:
             continue
         if mid in EXCLUDED_EXACT or len(mid) < 5 or is_legacy_model_id(mid):
             continue
+        if _is_glued_model_id(mid):
+            continue
         if mid.startswith("muse-") and re.search(r"(?:free-week|pricing|at-a-glance|first-call|overview|docs)$", mid):
             continue
         models.add(mid)
@@ -577,6 +615,29 @@ def humanize_model_id(model_id: str) -> str:
     parts = model_id.split("-")
     if not parts:
         return model_id
+
+    # Drop trailing date (…-12-04-2026) and hash-like (…-cbadf19, …-lgb6a0)
+    # segments: build artifacts, not part of the model's name.
+    if (
+        len(parts) >= 4
+        and parts[-3].isdigit()
+        and parts[-2].isdigit()
+        and len(parts[-1]) == 4
+        and parts[-1].isdigit()
+    ):
+        parts = parts[:-3]
+    while len(parts) > 2:
+        last = parts[-1]
+        if (
+            re.fullmatch(r"[0-9a-z]+", last)
+            and len(last) >= 6
+            and sum(c.isdigit() for c in last) >= 2
+            and sum(c.isalpha() for c in last) >= 2
+            and not re.fullmatch(r"\d+[bmk]", last)
+        ):
+            parts = parts[:-1]
+            continue
+        break
 
     tier_parentheticals = {"high", "medium", "low", "max"}
     extra_tier = None
@@ -623,6 +684,7 @@ def humanize_model_id(model_id: str) -> str:
         "mai": "MAI",
         "swe": "SWE",
         "magi": "MAGI",
+        "sft": "SFT",
         "seedance": "Seedance",
         "seedream": "Seedream",
         "pixverse": "PixVerse",
@@ -630,9 +692,16 @@ def humanize_model_id(model_id: str) -> str:
 
     words = []
     for p in parts:
-        if p in special_caps:
-            words.append(special_caps[p])
-        elif re.fullmatch(r"[0-9]+(?:\.[0-9]+)?[bmk]?", p):
+        glued = re.fullmatch(r"([a-z]{3,})(\d+(?:\.\d+)?)([a-z]{3,})", p)
+        if glued and p not in special_caps:
+            # 'gemma4embedding' -> 'Gemma 4 Embedding'; 'minicpm5xml' -> 'Minicpm 5 XML'
+            first, num, tail = glued.groups()
+            words.append(special_caps.get(first, first.capitalize()))
+            words.append(num)
+            words.append({"xml": "XML", "asr": "ASR"}.get(tail, tail.capitalize()))
+        elif p.lower() in special_caps:
+            words.append(special_caps[p.lower()])
+        elif re.fullmatch(r"[0-9]+(?:\.[0-9]+)?[bmk]?", p, re.I):
             words.append(p.upper() if p[-1].isalpha() else p)
         else:
             words.append(p.capitalize())
@@ -651,7 +720,24 @@ def infer_family_title(model_ids: List[str]) -> str:
     sorted_ids = sorted(model_ids, key=len)
     shortest = sorted_ids[0]
     stem = re.sub(r"-(?:extra-low|high|medium|low|max|preview|latest|tiered)$", "", shortest)
-    return humanize_model_id(stem)
+    parts = stem.split("-")
+    if len(parts) >= 4 and parts[-3].isdigit() and parts[-2].isdigit() and len(parts[-1]) == 4 and parts[-1].isdigit():
+        parts = parts[:-3]
+    while len(parts) > 2:
+        last = parts[-1]
+        if (
+            (len(last) >= 6 and sum(c.isdigit() for c in last) >= 2 and sum(c.isalpha() for c in last) >= 2)
+            or (
+                len(last) <= 2
+                and any(c.isdigit() for c in last)
+                and any(c.isalpha() for c in last)
+                and not re.fullmatch(r"\d+[bmk]", last, re.I)
+            )
+        ):
+            parts = parts[:-1]
+            continue
+        break
+    return humanize_model_id("-".join(parts))
 
 
 def infer_provider(model_id: str) -> Dict[str, str]:
