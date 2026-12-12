@@ -653,6 +653,11 @@ class TestSiteAuditFixes(unittest.TestCase):
         self.assertNotIn('return "New AGY CLI RPC"', html)
         self.assertIn("normalizeStoredHeadline", html)
         self.assertIn("source sighting${sortedSrcs.length === 1", html)
+        # Scroll-first chrome: filter UI hidden by CSS, controls kept in DOM.
+        self.assertIn("#sound-btn, #notify-btn, #layout-btn,", html)
+        self.assertIn(".ping-bar, .toolbar, .channel-meta .mono { display: none !important; }", html)
+        self.assertIn('<span class="mention-pill"', html)
+        self.assertNotIn('<button class="mention-pill"', html)
 
 
 if __name__ == "__main__":

@@ -373,6 +373,13 @@
     }
     .bot-avatar .sw-logo { width: 100%; height: 100%; }
     .credit .sw-logo { width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0; }
+    /* Scroll-first layout: filter/triage chrome hidden. The controls stay in
+       the DOM with their defaults (All Drops · Last 7 days · no search), so
+       rendering and keyboard shortcuts keep working underneath. Remove
+       these rules to bring the filter UI back. */
+    #sound-btn, #notify-btn, #layout-btn,
+    .nav-actions .btn[onclick*="openFeedsModal"], .nav-actions .btn[onclick*="openShortcutsModal"],
+    .ping-bar, .toolbar, .channel-meta .mono { display: none !important; }
     .model-list.two-col .m-id { font-size: 1.02rem; }
     .m-id:hover { color: var(--link-hover); text-decoration: underline; }
     .m-meta {
@@ -1330,7 +1337,7 @@
               ${isUnread ? '<span class="unread-dot" title="Unread alert"></span>' : ""}
             </div>
             <div class="ping-line">
-              <button class="mention-pill" style="background:${hexToRgba(accent, 0.18)};color:${accent};" onclick="filterProvider(${escapeHtml(JSON.stringify(provFilterName))})">${escapeHtml(mention)}</button>
+              <span class="mention-pill" style="background:${hexToRgba(accent, 0.18)};color:${accent};">${escapeHtml(mention)}</span>
               <span class="ping-dash">—</span>
               <span>${escapeHtml(headline)}</span>
             </div>
@@ -2890,9 +2897,11 @@
       }
       if (typing) return;
       if (e.key === "/") {
-        e.preventDefault();
         const s = document.getElementById("search");
-        s.focus(); s.select();
+        if (s && s.offsetParent !== null) {
+          e.preventDefault();
+          s.focus(); s.select();
+        }
       } else if (e.key === "?") {
         e.preventDefault();
         openShortcutsModal();
