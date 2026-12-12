@@ -1017,12 +1017,27 @@ class AntigravityCliScanner:
         pub_iso = datetime.now(timezone.utc).isoformat()
         decomp = zlib.decompressobj(16 + zlib.MAX_WBITS)
         overlap = b""
+        # Cross-window RPC anchors: route strings and their Request/Response proto
+        # symbols usually land in different 256KB stream windows, so per-window
+        # trimming misses anchors and emits glued variants (e.g.
+        # ClaimBankedQuotaReset + tls -> ClaimBankedQuotaResettls). Collect raw
+        # pairs + anchor names across all windows and re-trim once at the end.
+        raw_rpc_pairs: List[Tuple[str, str]] = []
+        rpc_anchor_names: Set[str] = set()
 
         def _process_window(win: bytes) -> None:
             nonlocal capturing_changelog
             models.update(extract_models_from_bytes(win))
             for meth, routes in extract_antigravity_feature_rpcs(win).items():
                 feature_rpcs.setdefault(meth, set()).update(routes)
+            for m in _AG_GCA_RPC_RE.finditer(win):
+                raw_rpc_pairs.append(
+                    (m.group(1).decode("ascii", "ignore"), m.group(2).decode("ascii", "ignore"))
+                )
+            for m in re.finditer(rb"([A-Z][A-Za-z0-9]{5,80})(?:Request|Response)\b", win):
+                rpc_anchor_names.add(m.group(1).decode("ascii", "ignore"))
+            for m in re.finditer(rb"_([A-Z][A-Za-z0-9]{5,80})_Handler\b", win):
+                rpc_anchor_names.add(m.group(1).decode("ascii", "ignore"))
             feats = extract_agy_cli_features(win)
             cli_subcommands.update(feats["subcommands"])
             cli_slash_cmds.update(feats["slash_commands"])
@@ -1073,6 +1088,20 @@ class AntigravityCliScanner:
             parsed = extract_agy_embedded_changelog(bytes(changelog_buf), max_sections=4)
             if parsed:
                 changelog_sections.update(parsed)
+
+        if raw_rpc_pairs and rpc_anchor_names:
+            synthetic = b"\x00".join(
+                f"{name}Request".encode("ascii", "ignore") for name in sorted(rpc_anchor_names)
+            )
+            all_raw = [rm for _, rm in raw_rpc_pairs]
+            recomputed: Dict[str, Set[str]] = {}
+            for svc, raw_method in raw_rpc_pairs:
+                clean_method = _trim_go_rodata_method(raw_method, all_raw, synthetic)
+                if clean_method in _AG_ROUTINE_RPC_IGNORE or not _AG_FEATURE_RPC_KEYWORDS.search(clean_method):
+                    continue
+                recomputed.setdefault(clean_method, set()).add(f"/{svc}/{clean_method}")
+            if recomputed:
+                feature_rpcs = recomputed
 
         snap = {
             "version": build["version"],
@@ -1148,6 +1177,34 @@ class AntigravityCliScanner:
             old_rpcs = old_snap.get("feature_rpcs") or {}
             new_rpcs = new_snap.get("feature_rpcs") or {}
             added_rpcs = sorted(set(new_rpcs.keys()) - set(old_rpcs.keys()))
+            # Glue guard (mirrors the desktop diff): skip lowercase-glued variants
+            # of an existing method (e.g. ClaimBankedQuotaResettls extending
+            # ClaimBankedQuotaReset) — genuine extensions keep a PascalCase/digit tail.
+            added_rpcs = [
+                m for m in added_rpcs
+                if not any(
+                    len(old_m) >= 10 and m.startswith(old_m) and m[len(old_m):].islower()
+                    for old_m in old_rpcs
+                )
+            ]
+            # Never-forget registry: a method alerts once ever, not once per
+            # build-pair diff (glue variants flip in/out as string tables churn).
+            registry_file = CACHE_DIR / "ag_cli_seen_feature_rpcs.json"
+            seen_ever: Set[str] = set(old_rpcs.keys())
+            try:
+                if registry_file.is_file():
+                    seen_ever.update(json.loads(registry_file.read_text(encoding="utf-8")) or [])
+            except Exception:
+                pass
+            fresh_rpcs = [m for m in added_rpcs if m not in seen_ever]
+            updated_seen = seen_ever | set(new_rpcs.keys())
+            if updated_seen != seen_ever:
+                try:
+                    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+                    registry_file.write_text(json.dumps(sorted(updated_seen)), encoding="utf-8")
+                except Exception:
+                    pass
+            added_rpcs = fresh_rpcs
             for method in added_rpcs:
                 routes = new_rpcs[method]
                 readable = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", method)

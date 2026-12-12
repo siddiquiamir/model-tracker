@@ -327,5 +327,77 @@ class TestDedupeDockerCards(unittest.TestCase):
         self.assertEqual(out[0]["merged_card_ids"], [dec12["id"]])
 
 
+class TestCliFeatureRpcGlueAndRegistry(unittest.TestCase):
+    def _snap(self, rpcs):
+        routes = {k: [f"/google.gca.aicode.v1main.PredictionService/{k}"] for k in rpcs}
+        return {
+            "models": [],
+            "feature_rpcs": routes,
+            "detected_at": "2026-12-12T00:00:00Z",
+            "changelog_sections": {},
+            "cli_features": {"subcommands": [], "slash_commands": [], "flags": []},
+        }
+
+    def _diff(self, scanner, old_snap, new_snap):
+        old_b = {"version": "1.0", "execution_id": "1", "archive_url": "https://x/old.tgz", "feed_url": "https://x/releases"}
+        new_b = {"version": "1.1", "execution_id": "2", "archive_url": "https://x/new.tgz", "feed_url": "https://x/releases"}
+        snaps = {"1.0": old_snap, "1.1": new_snap}
+        with patch.object(scanner, "get_snapshot_for_build", side_effect=lambda b: snaps[b["version"]]):
+            return scanner.diff_two_builds(old_b, new_b, include_feature_rpcs=True)
+
+    def test_glued_variant_suppressed_genuine_extension_kept(self) -> None:
+        scanner = scanners_module.AntigravityCliScanner()
+        old_snap = self._snap(["ClaimBankedQuotaReset"])
+        new_snap = self._snap(["ClaimBankedQuotaReset", "ClaimBankedQuotaResettls", "ClaimBankedQuotaResetV2"])
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(scanners_module, "CACHE_DIR", pathlib.Path(tmp)):
+                cards = self._diff(scanner, old_snap, new_snap)
+        mids = {m["id"] for c in cards for m in c.get("models", [])}
+        self.assertNotIn("ClaimBankedQuotaResettls", mids)
+        self.assertIn("ClaimBankedQuotaResetV2", mids)
+
+    def test_seen_registry_suppresses_second_diff(self) -> None:
+        scanner = scanners_module.AntigravityCliScanner()
+        old_snap = self._snap([])
+        new_snap = self._snap(["ClaimBankedQuotaReset"])
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(scanners_module, "CACHE_DIR", pathlib.Path(tmp)):
+                cards1 = self._diff(scanner, old_snap, new_snap)
+                rpc_ids1 = {m["id"] for c in cards1 if c.get("is_feature_rpc") for m in c.get("models", [])}
+                self.assertIn("ClaimBankedQuotaReset", rpc_ids1)
+                cards2 = self._diff(scanner, old_snap, new_snap)
+        self.assertEqual([c for c in cards2 if c.get("is_feature_rpc")], [])
+
+    def test_cross_window_anchor_trims_glued_method(self) -> None:
+        import gzip
+        import hashlib
+        import io
+
+        filler = b"".join(hashlib.sha256(str(i).encode()).digest() for i in range(12000))
+        payload = (
+            b"/google.gca.aicode.v1main.PredictionService/ClaimBankedQuotaResettls"
+            + filler
+            + b"ClaimBankedQuotaResetRequestClaimBankedQuotaResetResponse"
+        )
+        gz = gzip.compress(payload)
+
+        class _FakeResp(io.BytesIO):
+            headers = {"Last-Modified": "Fri, 12 Dec 2026 00:00:00 GMT"}
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+
+        def fake_urlopen(req, timeout=90):
+            return _FakeResp(gz)
+
+        build = {"version": "9.9", "execution_id": "42", "archive_url": "https://x/new.tgz", "feed_url": "https://x/releases"}
+        scanner = scanners_module.AntigravityCliScanner()
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(scanners_module, "CACHE_DIR", pathlib.Path(tmp)), \
+                 patch("urllib.request.urlopen", side_effect=fake_urlopen):
+                snap = scanner.get_snapshot_for_build(build)
+        self.assertIn("ClaimBankedQuotaReset", snap["feature_rpcs"])
+        self.assertNotIn("ClaimBankedQuotaResettls", snap["feature_rpcs"])
+
+
 if __name__ == "__main__":
     unittest.main()
