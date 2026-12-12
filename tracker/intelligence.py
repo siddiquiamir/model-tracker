@@ -23,7 +23,7 @@ import zipfile
 import uuid
 from typing import Any, Dict, Iterable
 
-from tracker.extractor import is_legacy_model_id
+from tracker.extractor import docker_tag_core, is_legacy_model_id
 from tracker.novelty import RELEASE_GRACE, extract_embedded_date, normalize
 
 try:
@@ -864,6 +864,11 @@ def _intel_canonical_key(card: Dict[str, Any]) -> str:
     and `google/gemini-nano-banana-3` vs `fal_ai/google/nano-banana-3` converge), then
     normalizes and strips effort variants via the module VARIANT suffix rule.
     """
+    if card.get("scanner") == "docker-hub":
+        models = card.get("models") or []
+        first_id = str(models[0].get("id") or "") if models else ""
+        core = docker_tag_core(first_id) if first_id else ""
+        return f"docker:{core}" if core else ""
     models = card.get("models") or []
     raw = str(card.get("family") or (models[0].get("id") if models else card.get("title") or ""))
     tail = raw.split("/")[-1].lower().strip()
@@ -886,7 +891,7 @@ def dedupe_intelligence_cards(cards: list[Dict[str, Any]]) -> list[Dict[str, Any
     """
     groups: Dict[str, list[Dict[str, Any]]] = {}
     for card in cards:
-        if not card.get("intelligence"):
+        if not (card.get("intelligence") or card.get("scanner") == "docker-hub"):
             continue
         key = _intel_canonical_key(card)
         if key:

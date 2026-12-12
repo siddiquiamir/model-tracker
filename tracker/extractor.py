@@ -89,6 +89,42 @@ EXCLUDED_EXACT: Set[str] = {
 }
 
 
+DOCKER_INFRA_TOKEN_RE = re.compile(
+    r"^(?:"
+    r"dev|nightly|main|master|latest|stable|edge|release|prod|ci|cd|test|bench|eval|preview|"
+    r"rc\d*|v\d+\.\d+(?:\.\d+)*|cu\d+|cuda\d*|rocm\d*|hip\d*|"
+    r"h100|h200|b100|b200|b300|gb200|gb300|rubin|blackwell|hopper|ampere|ada|"
+    r"mi\d{2,4}x?|tpu\w*|xpu|cpu|gpu|amd64|arm64|x86|linux|ubuntu\d*|py\d+|"
+    r"fp8|fp8kv|fp4|fp16|bf16|int4|int8|mxfp4|nvfp4|awq|gptq|gguf|kv|kvcache|"
+    r"agentx|disagg|pd|ep\d*|tp\d*|dp\d*|pp\d*|mtp|dspark|eagle\d*|spec|lora|"
+    r"sglang|vllm|srt|trt|trtllm|mooncake|aiter|flashinfer|triton|"
+    r"202\d{5}|[cg][0-9a-f]{6,12}|(?=[0-9a-f]{7,12}$)(?=.*[a-f])(?=.*\d)[0-9a-f]+"
+    r")$",
+    re.IGNORECASE,
+)
+
+
+def docker_tag_core(tag: str) -> str:
+    """Canonical model core of a Docker Hub serving tag.
+
+    Strips infrastructure tokens (arch/CUDA/quant/commit-hash/tooling) so build
+    variants of one model converge: `kimi-k31-mc-cu132-d72a8848`,
+    `kimi-k31-mc-arm64-cu132-d72a8848` and `kimi-k31-cbadf19` all -> `kimi-k31`;
+    `qwen38-fn-gb300-<hash>` -> `qwen38-fn`. Also expands compact `dsv41` prefixes.
+    """
+    norm_tag = (tag or "").strip().lower().replace("x86_64", "x86").replace("x86-64", "x86")
+    raw_tokens = [tok for tok in re.split(r"[-_.:]+", norm_tag) if tok]
+    core_tokens: List[str] = []
+    for tok in raw_tokens:
+        if tok == "mc" or DOCKER_INFRA_TOKEN_RE.match(tok):
+            continue
+        if re.match(r"^ds(?:v?\d|r\d)", tok):
+            core_tokens.append("deepseek-" + tok[2:])
+        else:
+            core_tokens.append(tok)
+    return "-".join(core_tokens)
+
+
 def is_legacy_model_id(model_id: str) -> bool:
     """Return True if a model ID belongs to a 2024/2025/early-2026 legacy generation and should not trigger leak cards."""
     m = model_id.lower().strip()

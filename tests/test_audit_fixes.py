@@ -7,9 +7,11 @@ import unittest
 import urllib.error
 from unittest.mock import patch
 
-from tracker import novelty
+from datetime import datetime, timedelta, timezone
+
+from tracker import novelty, scanners as scanners_module
 from tracker.engine import _is_duplicate_insights_story
-from tracker.extractor import extract_models_from_text
+from tracker.extractor import docker_tag_core, extract_models_from_text
 from tracker.intelligence import dedupe_intelligence_cards
 import server as server_module
 
@@ -203,6 +205,126 @@ class TestDuplicateInsightsSuppression(unittest.TestCase):
         self.assertFalse(_is_duplicate_insights_story(fresh, prev))
         self.assertFalse(_is_duplicate_insights_story(plain, prev))
         self.assertFalse(_is_duplicate_insights_story(dup, []))
+
+
+class TestDockerTagCore(unittest.TestCase):
+    def test_kimi_build_variants_converge(self) -> None:
+        cores = {
+            docker_tag_core(t)
+            for t in (
+                "kimi-k31-mc-cu132-d72a8848",
+                "kimi-k31-mc-arm64-cu132-d72a8848",
+                "kimi-k31-mc-x86_64-cu132-d72a8848",
+                "kimi-k31-cbadf19",
+            )
+        }
+        self.assertEqual(cores, {"kimi-k31"})
+
+    def test_sglang_hash_variants_converge(self) -> None:
+        cores = {
+            docker_tag_core(t)
+            for t in (
+                "qwen38-fn-gb300-c8fee7c",
+                "qwen38-fn-gb300-1cb9601",
+                "qwen38-fn-gb300-70d8dfe",
+            )
+        }
+        self.assertEqual(cores, {"qwen38-fn"})
+
+    def test_infra_only_tags_collapse_to_model(self) -> None:
+        self.assertEqual(docker_tag_core("glm53-fp8kv-rubin-c569263"), "glm53")
+        self.assertEqual(docker_tag_core("nightly-dsv41-flash-mi355x-fp4"), "deepseek-v41-flash")
+
+
+class TestDockerScannerCoreSuppression(unittest.TestCase):
+    def _baselines(self, seen_tags, seen_cores=None):
+        b = {
+            "docker_hub_seen_tags": seen_tags,
+            "docker_hub_last_checked": (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat(),
+        }
+        if seen_cores is not None:
+            b["docker_hub_seen_cores"] = seen_cores
+        return b
+
+    def _scan(self, baselines, tag_names):
+        scanner = scanners_module.HighAlphaLeakChannelsScanner()
+        doc = {"results": [{"name": t} for t in tag_names]}
+        with patch.object(scanners_module, "_http_get_json", return_value=doc):
+            return scanner._scan_docker_hub_tags(baselines, set())
+
+    def test_seen_core_suppresses_new_build_hash(self) -> None:
+        baselines = self._baselines(
+            {"vllm/vllm-openai": ["kimi-k31-cbadf19"]},
+            {"vllm/vllm-openai": ["kimi-k31"]},
+        )
+        cards, _changed = self._scan(
+            baselines,
+            ["kimi-k31-mc-cu132-d72a8848", "kimi-k31-mc-arm64-cu132-d72a8848"],
+        )
+        self.assertEqual(cards, [])
+        self.assertIn("kimi-k31", baselines["docker_hub_seen_cores"]["vllm/vllm-openai"])
+
+    def test_cores_migrated_from_seen_tags_suppress_rebuilds(self) -> None:
+        # Pre-fix baselines have exact tags but no cores key: migration must
+        # derive cores so the next build of the same model does not re-alert.
+        baselines = self._baselines({"vllm/vllm-openai": ["kimi-k31-cbadf19"]})
+        cards, _changed = self._scan(baselines, ["kimi-k31-mc-cu132-d72a8848"])
+        self.assertEqual(cards, [])
+        self.assertIn("kimi-k31", baselines["docker_hub_seen_cores"]["vllm/vllm-openai"])
+
+    def test_fresh_core_alerts_once_grouped(self) -> None:
+        baselines = self._baselines(
+            {"vllm/vllm-openai": ["unrelated-tag"]},
+            {"vllm/vllm-openai": ["unrelated-tag"]},
+        )
+        cards, _changed = self._scan(
+            baselines,
+            [
+                "kimi-k31-mc-cu132-d72a8848",
+                "kimi-k31-mc-arm64-cu132-d72a8848",
+                "kimi-k31-mc-x86_64-cu132-d72a8848",
+            ],
+        )
+        vllm_cards = [c for c in cards if "vllm" in c["id"]]
+        self.assertEqual(len(vllm_cards), 1)
+        self.assertEqual(
+            {m["id"] for m in vllm_cards[0]["models"]},
+            {
+                "kimi-k31-mc-cu132-d72a8848",
+                "kimi-k31-mc-arm64-cu132-d72a8848",
+                "kimi-k31-mc-x86_64-cu132-d72a8848",
+            },
+        )
+
+
+class TestDedupeDockerCards(unittest.TestCase):
+    def test_historical_docker_rebuilds_merge_into_one_card(self) -> None:
+        dec8 = {
+            "id": "docker-hub-vllm_vllm-openai-8d19a8cb", "scanner": "docker-hub",
+            "title": "vLLM Docker: kimi-k31-cbadf19",
+            "detected_at": "2026-12-08T23:18:26Z", "first_seen": "2026-12-08T23:18:26Z",
+            "models": [
+                {"id": "kimi-k31-cbadf19", "name": "kimi-k31-cbadf19"},
+                {"id": "kimi-k31-mc-arm64-cu132", "name": "kimi-k31-mc-arm64-cu132"},
+                {"id": "kimi-k31-mc-x86_64-cu132", "name": "kimi-k31-mc-x86_64-cu132"},
+            ],
+            "sightings": [], "registry_evidence": [],
+        }
+        dec12 = {
+            "id": "docker-hub-vllm_vllm-openai-e07cc064", "scanner": "docker-hub",
+            "title": "vLLM Docker: kimi-k31-mc-cu132-d72a8848",
+            "detected_at": "2026-12-12T07:55:03Z", "first_seen": "2026-12-12T07:55:03Z",
+            "models": [
+                {"id": "kimi-k31-mc-cu132-d72a8848", "name": "kimi-k31-mc-cu132-d72a8848"},
+                {"id": "kimi-k31-mc-arm64-cu132-d72a8848", "name": "kimi-k31-mc-arm64-cu132-d72a8848"},
+            ],
+            "sightings": [], "registry_evidence": [],
+        }
+        out = dedupe_intelligence_cards([dec12, dec8])
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out[0]["id"], dec8["id"])
+        self.assertEqual(len(out[0]["models"]), 5)
+        self.assertEqual(out[0]["merged_card_ids"], [dec12["id"]])
 
 
 if __name__ == "__main__":

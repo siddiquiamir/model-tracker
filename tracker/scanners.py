@@ -29,8 +29,10 @@ import zlib
 
 from tracker.extractor import (
     CACHE_DIR,
+    DOCKER_INFRA_TOKEN_RE,
     EXCLUDED_EXACT,
     clean_go_model_id,
+    docker_tag_core,
     extract_models_from_bytes,
     extract_models_from_text,
     fetch_elf_rodata_slice,
@@ -5636,19 +5638,7 @@ class HighAlphaLeakChannelsScanner:
         "haiku", "fable", "mythos", "astra", "sol", "terra", "luna", "rosalind",
         "carbon", "argon", "neon", "hydrogen", "gluon", "krypton", "helium",
     }
-    _DOCKER_INFRA_TOKEN_RE = re.compile(
-        r"^(?:"
-        r"dev|nightly|main|master|latest|stable|edge|release|prod|ci|cd|test|bench|eval|preview|"
-        r"rc\d*|v\d+\.\d+(?:\.\d+)*|cu\d+|cuda\d*|rocm\d*|hip\d*|"
-        r"h100|h200|b100|b200|b300|gb200|gb300|rubin|blackwell|hopper|ampere|ada|"
-        r"mi\d{2,4}x?|tpu\w*|xpu|cpu|gpu|amd64|arm64|x86|linux|ubuntu\d*|py\d+|"
-        r"fp8|fp8kv|fp4|fp16|bf16|int4|int8|mxfp4|nvfp4|awq|gptq|gguf|kv|kvcache|"
-        r"agentx|disagg|pd|ep\d*|tp\d*|dp\d*|pp\d*|mtp|dspark|eagle\d*|spec|lora|"
-        r"sglang|vllm|srt|trt|trtllm|mooncake|aiter|flashinfer|triton|"
-        r"202\d{5}|[cg][0-9a-f]{6,12}|(?=[0-9a-f]{7,12}$)(?=.*[a-f])(?=.*\d)[0-9a-f]+"
-        r")$",
-        re.IGNORECASE,
-    )
+    _DOCKER_INFRA_TOKEN_RE = DOCKER_INFRA_TOKEN_RE
     SLOW_POLL_LIVE_API_PROVIDERS: Dict[str, int] = {
         "cohere": 900,  # 15-min cooldown: prevents 25s fast-lane polls from tripping HTTP 429
     }
@@ -8452,6 +8442,13 @@ class HighAlphaLeakChannelsScanner:
             str(k): list(v) for k, v in (baselines.get("docker_hub_seen_tags") or {}).items()
             if isinstance(v, list)
         }
+        # Canonical cores (hash/arch/CUDA stripped) already alerted per repo.
+        # Exact-tag baselines alone re-alert on every rebuild because vLLM/SGLang
+        # mint a new hash suffix per build (e.g. kimi-k31-mc-cu132-<hash>).
+        seen_cores_map: Dict[str, List[str]] = {
+            str(k): list(v) for k, v in (baselines.get("docker_hub_seen_cores") or {}).items()
+            if isinstance(v, list)
+        }
         changed = False
         any_ok = False
         last_reason = "empty_response"
@@ -8467,26 +8464,42 @@ class HighAlphaLeakChannelsScanner:
                 curr_names = [str(r.get("name") or "").strip() for r in rows if isinstance(r, dict) and r.get("name")]
                 had_seed = repo in seen_map
                 prev_set = set(seen_map.get(repo, []))
+                # Migrate: derive seen cores from exact tags when the core baseline
+                # is absent (pre-fix state), so upgrades don't re-alert known cores.
+                if repo in seen_map and repo not in seen_cores_map:
+                    seen_cores_map[repo] = sorted(
+                        {c for t in prev_set if (c := docker_tag_core(t))}
+                    )
+                prev_cores: Set[str] = set(seen_cores_map.get(repo, []))
+                curr_cores = {c for t in curr_names if (c := docker_tag_core(t))}
+                if curr_cores - prev_cores:
+                    changed = True
+                seen_cores_map[repo] = sorted(prev_cores | curr_cores)
                 new_tags = [t for t in curr_names if t not in prev_set]
                 if new_tags or not had_seed:
                     seen_map[repo] = sorted(prev_set | set(curr_names))[-250:]
                     changed = True
                 if not had_seed:
                     continue
-                model_tags = [
-                    t for t in new_tags
-                    if self._is_novel_docker_model_tag(t, known_canon)
-                ]
-                if model_tags:
+                tags_by_core: Dict[str, List[str]] = {}
+                for t in new_tags:
+                    if not self._is_novel_docker_model_tag(t, known_canon):
+                        continue
+                    core = docker_tag_core(t)
+                    if not core or core in prev_cores:
+                        continue
+                    tags_by_core.setdefault(core, []).append(t)
+                for core in sorted(tags_by_core):
+                    model_tags = sorted(tags_by_core[core])
                     inferred = infer_provider(model_tags[0])
-                    sig = hashlib.sha256(f"{repo}:{','.join(model_tags[:6])}".encode("utf-8")).hexdigest()[:8]
+                    sig = hashlib.sha256(f"{repo}:{core}".encode("utf-8")).hexdigest()[:8]
                     card: Dict[str, Any] = {
                         "id": re.sub(r"[^a-zA-Z0-9._-]", "_", f"docker-hub-{repo}-{sig}"),
                         "category": "open-source",
                         "scanner": "docker-hub",
                         "header": f"{label.upper()} TAG DIFF · {inferred['name']}",
                         "title": f"{label}: {model_tags[0]}",
-                        "subtitle": f"New model-specific image tag pushed to Docker Hub ({repo})",
+                        "subtitle": f"New model core {core} on Docker Hub ({repo}): {len(model_tags)} new tag(s)",
                         "build_label": "Docker Tag",
                         "build_transition": model_tags[0],
                         "models": [{"id": t, "name": t} for t in model_tags[:8]],
@@ -8516,6 +8529,7 @@ class HighAlphaLeakChannelsScanner:
             self._record_source_health("docker-hub-tags", "ok")
             baselines["docker_hub_last_checked"] = now_iso
             baselines["docker_hub_seen_tags"] = seen_map
+            baselines["docker_hub_seen_cores"] = seen_cores_map
             changed = True
         else:
             self._record_source_health("docker-hub-tags", "failed", last_reason)
@@ -11974,18 +11988,12 @@ class HighAlphaLeakChannelsScanner:
             return False
         if is_legacy_model_id(tag) or _canonical_model_slug(tag) in known_canon:
             return False
-        raw_tokens = [tok for tok in re.split(r"[-_.:]+", tag.strip().lower()) if tok]
-        core_tokens = [tok for tok in raw_tokens if not cls._DOCKER_INFRA_TOKEN_RE.match(tok)]
-        if not core_tokens:
+        # Canonical core (infra/hash/arch tokens stripped, ds* expanded) — shared
+        # with the seen-core suppression in _scan_docker_hub_tags.
+        core_slug = docker_tag_core(tag)
+        norm_tokens = [tok for tok in core_slug.split("-") if tok]
+        if not norm_tokens:
             return False
-        # Normalize compact prefixes like dsv41 -> deepseek-v41 before canonicalizing
-        norm_tokens: List[str] = []
-        for tok in core_tokens:
-            if re.match(r"^ds(?:v?\d|r\d)", tok):
-                norm_tokens.append("deepseek-" + tok[2:])
-            else:
-                norm_tokens.append(tok)
-        core_slug = "-".join(norm_tokens)
         # Must still match a model family AND carry a version digit (avoid bare family tags like "qwen-dev")
         if not cls.DOCKER_HUB_MODEL_TAG_RE.search(core_slug) or not re.search(r"\d", core_slug):
             return False
