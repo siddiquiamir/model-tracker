@@ -10,7 +10,7 @@ from unittest.mock import patch
 from datetime import datetime, timedelta, timezone
 
 from tracker import novelty, scanners as scanners_module
-from tracker.card_renderer import resolve_card_headline
+from tracker.card_renderer import _display_model_id, render_alert_card_png, resolve_card_headline
 from tracker.engine import _is_duplicate_insights_story
 from tracker.extractor import docker_tag_core, extract_models_from_text
 from tracker.intelligence import dedupe_intelligence_cards
@@ -449,7 +449,7 @@ class TestCardHeadlineRenames(unittest.TestCase):
             "kind": "release", "provider_slug": "openai", "provider_name": "OpenAI",
             "scanner": "some-new-scanner", "models": [{"id": "gpt-9-test"}],
         }
-        self.assertEqual(resolve_card_headline(rel), "New OpenAI model listed")
+        self.assertEqual(resolve_card_headline(rel), "New OpenAI Model")
         self.assertEqual(
             resolve_card_headline({"card_headline": "New AGY CLI RPC"}),
             "New Antigravity CLI RPC",
@@ -470,6 +470,55 @@ class TestCardHeadlineRenames(unittest.TestCase):
             "models": [{"id": "gpt-6.3"}],
         }
         self.assertEqual(resolve_card_headline(npm_story), "New model ID in npm SDK release")
+
+    def test_live_api_headline_is_short_provider_model(self) -> None:
+        story = {
+            "kind": "release", "provider_slug": "openai", "provider_name": "OpenAI",
+            "sources": [{"scanner": "live-api-diff", "label": "Live Provider API", "detected_at": "2026-12-11T18:54:15Z"}],
+            "models": [{"id": "gpt-6.3-astra", "name": "GPT 6.3 Astra"}],
+        }
+        self.assertEqual(resolve_card_headline(story), "New OpenAI Model")
+        legacy = {**story, "card_headline": "Listed on Live Provider API"}
+        self.assertEqual(resolve_card_headline(legacy), "New OpenAI Model")
+        # Single-source live-API alerts are taxonomy "leak" until a release
+        # source merges — headline still uses the short form, not "Model ID".
+        self.assertEqual(resolve_card_headline({**story, "kind": "leak"}), "New OpenAI Model")
+        raw_card = {
+            "scanner": "live-api-diff", "provider_slug": "openai", "provider_name": "OPENAI",
+            "models": [{"id": "gpt-6.3-astra", "name": "GPT 6.3 Astra"}],
+        }
+        self.assertEqual(resolve_card_headline(raw_card), "New OpenAI Model")
+        pulled = {**raw_card, "pulled_from_api": True, "is_removal": True}
+        self.assertEqual(resolve_card_headline(pulled), "Pulled OpenAI Model")
+
+    def test_png_bullet_display_labels(self) -> None:
+        # Clean IDs humanize (Lumina-style); evidence IDs stay verbatim.
+        self.assertEqual(_display_model_id("gpt-6.3-astra", "GPT 6.3 Astra"), "GPT 6.3 Astra")
+        self.assertEqual(_display_model_id("gpt-6.3-astra"), "GPT 6.3 Astra")
+        self.assertEqual(_display_model_id("gemini-4-neon"), "Gemini 4 Neon")
+        self.assertEqual(_display_model_id("openai/gpt-6.3-astra"), "openai/gpt-6.3-astra")
+        self.assertEqual(_display_model_id("global.openai.gpt-6.3-astra"), "global.openai.gpt-6.3-astra")
+        self.assertEqual(_display_model_id("kimi-k31-mc-cu132-d72a8848"), "kimi-k31-mc-cu132-d72a8848")
+        self.assertEqual(_display_model_id("ClaimBankedQuotaReset", "Claim Banked Quota Reset"), "ClaimBankedQuotaReset")
+        docker_item = {"scanner": "docker-hub"}
+        self.assertEqual(
+            _display_model_id("qwen38-fn-gb300", "qwen38-fn-gb300", item=docker_item),
+            "qwen38-fn-gb300",
+        )
+        self.assertEqual(
+            _display_model_id("gemini-4-neon", "Gemini 4 Neon", is_checkpoint=True),
+            "gemini-4-neon",
+        )
+
+    def test_live_api_png_renders_with_short_headline(self) -> None:
+        story = {
+            "kind": "release", "provider_slug": "openai", "provider_name": "OpenAI",
+            "sources": [{"scanner": "live-api-diff", "label": "Live Provider API", "detected_at": "2026-12-11T18:54:15Z"}],
+            "models": [{"id": "gpt-6.3-astra", "name": "GPT 6.3 Astra"}],
+            "detected_at": "2026-12-11T18:54:15Z",
+        }
+        png = render_alert_card_png(story)
+        self.assertTrue(png and png.startswith(b"\x89PNG"))
 
 
 if __name__ == "__main__":

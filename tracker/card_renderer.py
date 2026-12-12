@@ -9,6 +9,8 @@ import pathlib
 import re
 from typing import Any, Dict, List, Optional, Set, Tuple
 
+from tracker.extractor import humanize_model_id
+
 try:
     from PIL import Image, ImageDraw, ImageFont
 except Exception:  # pragma: no cover - graceful fallback when Pillow is absent
@@ -677,6 +679,83 @@ def _mention_colors(rgb: Tuple[int, int, int]) -> Tuple[Tuple[int, int, int], Tu
     return bg, fg
 
 
+def _is_clean_display_model_id(model_id: str) -> bool:
+    """True for plain lowercase hyphenated IDs that humanize safely.
+
+    Provider-prefixed (``openai/gpt-…``), underscored, PascalCase (RPC method
+    names), space-bearing, and hash-suffixed IDs (``…-d72a8848``, Docker rebuild
+    tags) are evidence strings — they must stay verbatim on the PNG.
+    """
+    mid = str(model_id or "").strip()
+    if not mid or len(mid) > 80:
+        return False
+    if any(ch.isupper() for ch in mid):
+        return False
+    if any(ch in mid for ch in ("/", "\\", "_", ":", " ", "`")):
+        return False
+    if re.search(r"\.(?=[A-Za-z])", mid):
+        # Dotted provider prefixes (global.openai.gpt-…, us.openai.…) are
+        # routing evidence, not plain model IDs — keep verbatim.
+        return False
+    parts = mid.split("-")
+    if any(not p for p in parts):
+        return False
+    for part in parts:
+        if (
+            len(part) >= 6
+            and re.fullmatch(r"[0-9a-f]+", part)
+            and any(ch.isdigit() for ch in part)
+            and any(ch.isalpha() for ch in part)
+        ):
+            return False
+    return True
+
+
+def _display_model_id(
+    model_id: str,
+    display_name: str = "",
+    *,
+    item: Optional[Dict[str, Any]] = None,
+    is_checkpoint: bool = False,
+) -> str:
+    """PNG bullet label: humanized for clean IDs, verbatim otherwise.
+
+    Scanners already store a humanized ``name`` for most models (e.g. live-API
+    ``gpt-6.3-astra`` → ``GPT 6.3 Astra``); prefer it when it looks like a clean
+    display name, else derive one with :func:`humanize_model_id`. Docker tags,
+    RPC routes/methods, checkpoints, and provider-prefixed/hash IDs stay raw.
+    The Discord embed text still carries the raw ID in ticks for verification.
+    """
+    mid = str(model_id or "").strip()
+    if not mid or is_checkpoint:
+        return mid
+    item = item or {}
+    scanners: Set[str] = set()
+    if item.get("scanner"):
+        scanners.add(str(item["scanner"]).lower().strip())
+    for src in (item.get("sources") or []):
+        if isinstance(src, dict) and src.get("scanner"):
+            scanners.add(str(src["scanner"]).lower().strip())
+    is_feature_rpc = (
+        bool(item.get("is_feature_rpc"))
+        or str(item.get("category") or "").lower() == "feature-rpc-diff"
+        or "FEATURE RPC" in str(item.get("header") or "").upper()
+    )
+    if is_feature_rpc or "docker-hub" in scanners or mid.startswith("/google."):
+        return mid
+    if not _is_clean_display_model_id(mid):
+        return mid
+    name = str(display_name or "").strip()
+    if (
+        name
+        and name.lower() != mid.lower()
+        and not any(ch in name for ch in ("/", "\\", "_", ":", "`", "—", "–"))
+        and not _is_clean_display_model_id(name.replace(" ", "-"))
+    ):
+        return name
+    return humanize_model_id(mid)
+
+
 def _headline_for_item(
     prov_display: str,
     kind: str,
@@ -711,7 +790,7 @@ def _headline_for_item(
         return f"New {prov_display} Model {'IDs' if model_count > 1 else 'ID'}"
     if kind == "unverified":
         return f"Unverified {prov_display} model signal"
-    return f"New {prov_display} model{'s' if model_count > 1 else ''} listed"
+    return f"New {prov_display} Model{'s' if model_count > 1 else ''}"
 
 
 def resolve_card_headline(item: Dict[str, Any]) -> str:
@@ -722,12 +801,14 @@ def resolve_card_headline(item: Dict[str, Any]) -> str:
     if explicit in ("New Antigravity CLI RPC", "New AGY CLI RPC"):
         return "New Antigravity CLI RPC"
     # Legacy generic headlines stored by older builds ("ID in Docker Hub",
-    # "Registry listing", "Model listing", "New X Quota ID", "New X Signal")
-    # fall through and are recomputed below in plain English, so already-
-    # published stories/cards pick up the new naming without a rebuild.
+    # "Registry listing", "Model listing", "Listed on Live Provider API",
+    # "New X Quota ID", "New X Signal") fall through and are recomputed below
+    # in plain English, so already-published stories/cards pick up the new
+    # naming without a rebuild.
     is_legacy_generic = (
         explicit == "Registry listing"
         or explicit == "Model listing"
+        or explicit.startswith("Listed on Live Provider")
         or explicit.startswith("ID in ")
         or (explicit.startswith("New ") and explicit.endswith(" Quota ID"))
         or (explicit.startswith("New ") and explicit.endswith(" Signal") and "model signal" not in explicit.lower())
@@ -773,8 +854,14 @@ def resolve_card_headline(item: Dict[str, Any]) -> str:
         else:
             kind = "leak"
     if not (is_feature_rpc or is_ckpt or item.get("is_metadata_diff") or item.get("pulled_from_api") or item.get("is_removal")):
-        from tracker.stories import observation_headline
+        # Live /models additions get the short tracker-standard headline
+        # ("New OpenAI Model") regardless of leak/release taxonomy; the
+        # surface stays visible in the PNG source pill and Discord source line.
+        # Pulled/staging removals are excluded above and keep "Pulled …".
+        from tracker.stories import active_source, observation_headline
 
+        if kind != "registry" and str(active_source(item).get("scanner") or "").lower() == "live-api-diff":
+            return f"New {prov_display} Model{'s' if len(model_ids) > 1 else ''}"
         observed = observation_headline(item)
         if observed:
             return observed
@@ -1445,7 +1532,8 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
     ts_full = _fmt_utc_compact(iso_ts)
     ts_short = _fmt_hhmm_utc(iso_ts)
 
-    # Collect raw model IDs + detect Arena checkpoint metadata
+    # Collect model IDs + detect Arena checkpoint metadata. PNG bullets use
+    # humanized display labels for clean IDs; raw IDs stay in Discord text.
     from tracker.stories import displayed_models
     raw_models = displayed_models(item)
     ckpt_items = [m for m in raw_models if isinstance(m, dict) and m.get("uuid")]
@@ -1459,7 +1547,9 @@ def render_alert_card_png(item: Dict[str, Any]) -> Optional[bytes]:
         mid = str(m.get("id") or m.get("name") or "").strip()
         if mid and mid.lower() not in seen_m:
             seen_m.add(mid.lower())
-            model_ids.append(mid)
+            model_ids.append(
+                _display_model_id(mid, str(m.get("name") or ""), item=item, is_checkpoint=is_ckpt)
+            )
     if not model_ids:
         model_ids = [title or "new-model"]
 

@@ -88,7 +88,10 @@ class TestCardHeadlinesAndQuotaFilters(unittest.TestCase):
         }
         self.assertEqual(resolve_card_headline(story), "New model ID in Cursor IDE")
 
-    def test_live_api_evidence_claims_listing_not_launch(self):
+    def test_live_api_headline_is_short_new_provider_model(self):
+        # Live /models listings are release-grade: short "New {Provider} Model"
+        # headline (source surface stays in the pill/source lines), matching
+        # competitor tracker cards instead of the truncating "Listed on …".
         story = {
             "kind": "release",
             "provider_slug": "google",
@@ -96,7 +99,7 @@ class TestCardHeadlinesAndQuotaFilters(unittest.TestCase):
             "sources": [{"scanner": "live-api-diff", "label": "Gemini Live API"}],
             "models": [{"id": "gemini-nano-banana-3"}],
         }
-        self.assertEqual(resolve_card_headline(story), "Listed on Gemini Live API")
+        self.assertEqual(resolve_card_headline(story), "New Google Model")
 
     def test_gateway_update_uses_its_own_source_not_the_creators_older_specs(self):
         creator = {

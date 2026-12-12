@@ -203,7 +203,10 @@ def observation_headline(item: Dict[str, Any]) -> str:
     """
     src = active_source(item)
     scanner, label = src.get("scanner"), src.get("label") or "Source"
-    if scanner in {"gateway-radar", "openrouter", "zai-gateway", "live-api-diff", "huggingface", "modelscope", "cloud-catalog", "design-arena", "lmarena"}:
+    # live-api-diff intentionally excluded: an authenticated /models listing is a
+    # release-grade signal, so it falls through to "New {Provider} Model" instead
+    # of the long, truncating "Listed on Live Provider API".
+    if scanner in {"gateway-radar", "openrouter", "zai-gateway", "huggingface", "modelscope", "cloud-catalog", "design-arena", "lmarena"}:
         return f"Listed on {label}"
     if scanner == "docker-hub":
         return "New model image tag on Docker Hub"
