@@ -1186,6 +1186,10 @@
           ? String(m.name || rawId)
           : rawId.replace(/^(?:chatgpt|openai|anthropic|google|vertex_ai|bedrock|azure|dashscope)\//i, "");
         if (!displayId.trim()) return "";
+        const lowTail = displayId.toLowerCase().split("/").pop();
+        if ((lowTail.match(/(?:claude|gpt|gemini|grok|llama|qwen|mistral|deepseek|glm|kimi)-/g) || []).length >= 2) return "";
+        if (/promptopus|_prompt_bundle|lean_prompt/.test(displayId.toLowerCase())) return "";
+        if (/-\d+[a-z]{2,}\.[a-z]/.test(displayId.toLowerCase())) return "";
         return `<li><span class="m-dot">•</span><span class="m-id" title="Click to copy model ID" onclick="copyModelId(${escapeHtml(JSON.stringify(displayId))})">${escapeHtml(displayId)}</span></li>`;
       }).filter(Boolean).join("");
     }
@@ -1299,7 +1303,13 @@
       if (relDates.length && !isCkpt) noteParts.push(relDates.length === 1 ? `Released ${relDates[0]}` : `Released ${relDates[0]} – ${relDates[relDates.length - 1]}`);
       if (s.pricing) noteParts.push(`Pricing: ${s.pricing}`);
       if (minted && !isCkpt) noteParts.push(`DB minted ${minted}`);
-      const cleanCodenames = (s.codenames || []).filter(c => !["unlabelled", "unlabeled", "vllm", "cloud", "internal", "service", "nonprod", "google", "anthropic", "openai", "promptopus", "bundle", "filetrans", "docling", "jetskiservice", "predictionservice"].includes(String(c).toLowerCase()));
+      const bulletText = models.map(m => String((m && m.id) || "").toLowerCase()).join(" ");
+      const cleanCodenames = (s.codenames || []).filter(c => {
+        const t = String(c).toLowerCase();
+        if (["unlabelled", "unlabeled", "vllm", "cloud", "internal", "service", "nonprod", "google", "anthropic", "openai", "promptopus", "bundle", "filetrans", "docling", "jetskiservice", "predictionservice"].includes(t)) return false;
+        if (/^[0-9a-f]{5,}$/.test(t) && bulletText.includes(t)) return false;
+        return true;
+      });
       if (cleanCodenames.length) noteParts.push(`Codename: ${cleanCodenames.join(", ")}`);
       const noteHtml = noteParts.length ? `<div class="embed-note">${escapeHtml(noteParts.join(" · "))}</div>` : "";
 
